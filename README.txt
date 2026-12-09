@@ -1,9 +1,9 @@
-CHRONOS 4.0 – Stadt, Land und Lernatelier
+CHRONOS 4.1 – Halle der Zeit
 
 GitHub-Test
 ZIP entpacken und alle Dateien ins Hauptverzeichnis von Chronostest laden.
 Dateien gleichen Namens ersetzen. JavaScript und JPGs gehören neben index.html.
-Nach Veröffentlichung: https://flummi78.github.io/Chronostest/?v=4.0
+Nach Veröffentlichung: https://flummi78.github.io/Chronostest/?v=4.1
 In der Halle der Zeit das Portal „Mittelalter“ betreten.
 
 Unterricht
@@ -63,3 +63,11 @@ Alle acht Mittelalterstationen enthalten Sachtexte in einfacher Sprache mit
 nummerierten Worterklärungen. Originalquellen stehen in aufklappbaren Bereichen.
 Die drei PDF-Hefte zum Ausdruck liegen im Ordner arbeitsblaetter/.
 Diesen Ordner mit hochladen, damit die Links innerhalb des Spiels funktionieren.
+
+4.1 – Halle der Zeit
+Die Halle hat ein Steinrippengewölbe, ein eingelassenes Bodenornament und einen
+Brunnen mit bewegter Wasseroberfläche. Feuerschalen, Pflanzenkübel und warme
+Lichtinseln helfen bei der Orientierung. Die vier zugänglichen Portale zeigen
+farbigen, aufsteigenden Nebel und kleine Lichtpartikel. Bei aktivierter
+Systemeinstellung für reduzierte Bewegung bleibt die Hallendekoration ruhig.
+Die PDFs sind weiterhin im Unterordner arbeitsblaetter/ enthalten.

@@ -3,7 +3,7 @@
 const graphScenes = {
   medieval:{sky:['#677b8e','#afbdbe','#e6ceaa'],floor:'#7f805f',fog:[.72,.74,.66],far:150},
   castle:{sky:['#3b3736','#65564a','#877261'],floor:'#827462',fog:[.41,.36,.33],far:58},
-  hall: {sky:['#211e2c','#5a4a48','#977954'], floor:'#4f4239', fog:[.34,.28,.26], far:64},
+  hall: {sky:['#34313d','#58535b','#8b7864'], floor:'#6e6258', fog:[.39,.33,.31], far:76},
   cave: {sky:['#1b1420','#382821','#69503b'], floor:'#3b2b25', fog:[.22,.15,.13], far:41},
   stone: {sky:['#527eae','#9ec1ce','#f2d9a8'], floor:'#828261', fog:[.78,.80,.69], far:148},
   roman: {sky:['#537ca4','#9bbcc8','#ffe6be'], floor:'#939a67', fog:[.82,.81,.68], far:165},
@@ -53,6 +53,8 @@ uniform vec3 fog;
 uniform float farPlane;
 uniform float caveLight;
 uniform float detail;
+uniform float hallClock;
+uniform float hallLight;
 float hash(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*.1031);
   p3+=dot(p3,p3.yzx+33.33);
@@ -70,6 +72,20 @@ void main(){
     vec3 n=abs(surfaceNormal);
     vec2 uv=n.y>.58 ? worldPos.xz :
       (n.x>n.z ? vec2(worldPos.z,worldPos.y) : worldPos.xy);
+    if(surface>5.5){
+      float t=hallClock;
+      vec2 stream=vec2(uv.x*1.14,uv.y*.83-t*.52);
+      float bend=noise(stream*.82+vec2(-t*.21,t*.10));
+      float vapor=noise(stream*1.44+vec2(bend*1.90,t*.071));
+      float billow=noise(stream*.68+vec2(t*.15,-t*.10));
+      float veil=smoothstep(.22,.96,vapor*.60+billow*.40);
+      float rim=.22*(1.-smoothstep(.48,4.7,uv.y));
+      float strength=surface<6.5?1.:.48;
+      lightColor=lightColor*(.70+1.12*veil*strength)+
+        vec3(.90,.86,.97)*(pow(veil,2.4)*.36*strength+rim*.30);
+      gl_FragColor=vec4(mix(lightColor,fog,smoothstep(27.,76.,depth)*.62),1.);
+      return;
+    }
     float nearDetail=(1.-smoothstep(20.,51.,depth))*detail;
     if(surface>.5 && nearDetail>.025){
       float grain=noise(uv*8.)-.5;
@@ -92,7 +108,12 @@ void main(){
       }
       lightColor*=1.+finish*nearDetail;
     }
-    if(caveLight>0.){
+    if(hallLight>.5){
+      float torch=1.-smoothstep(.6,8.5,length(vec3(abs(worldPos.x)-8.3,worldPos.y-1.6,abs(worldPos.z)-10.7)));
+      float flicker=.88+.08*sin(hallClock*7.+worldPos.x)+.04*sin(hallClock*11.);
+      lightColor*=mix(vec3(.82,.83,.94),vec3(1.34,1.14,.91),torch*flicker);
+      lightColor+=torch*flicker*vec3(.075,.034,.010);
+    } else if(caveLight>0.){
       float glow=1.-smoothstep(.25,10.,distance(worldPos,vec3(4.,.9,3.)));
       lightColor*=vec3(.69,.63,.64)+glow*caveLight*vec3(.72,.40,.16);
     } else {
@@ -131,34 +152,6 @@ function paintSky() {
   }
   g.fillStyle=palette.floor;
   g.fillRect(0,H*.49,W,H);
-}
-
-function hallTrim() {
-  surfaceMaterial=2;
-  for(const z of [-19,19]) {
-    for(let x=-16;x<=16;x+=4) {
-      box(x,0,z,2.1,.15,.46,'#665159');
-      box(x,.15,z,1.75,.10,.34,'#ab8254');
-    }
-  }
-  for(const side of [-1,1]) {
-    for(const z of [-12,0,12]) {
-      const x=side*17;
-      box(x,0,z,1.75,.26,1.75,'#58434b');
-      box(x,.26,z,1.38,.22,1.38,'#9b795f');
-      box(x,.48,z,1.12,6.45,1.12,'#745661');
-      for(const y of [1.01,6.45,6.86]) box(x,y,z,1.32,.16,1.32,'#b68b65');
-    }
-    const arch=(radius,angle,offset)=>[side*17+offset,6.5+radius*Math.sin(angle),radius*Math.cos(angle)];
-    for(let i=0;i<16;i++){
-      const a=i*Math.PI/16,b=(i+1)*Math.PI/16;
-      for(const offset of [-.54,.54]) {
-        poly([arch(5.62,a,offset),arch(5.62,b,offset),arch(6.08,b,offset),arch(6.08,a,offset)],
-          shade('#b58d70',.82+.18*Math.sin(a)));
-      }
-    }
-  }
-  surfaceMaterial=0;
 }
 
 function trackSide() {
