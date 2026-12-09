@@ -1,0 +1,280 @@
+'use strict';
+
+const weimarRoadXs = [-48,-14,0,48];
+const weimarRoadZs = [-35,12,42];
+const weimarView = 110;
+const weimarGround = [];
+function groundTile(x,z,size,road,water) {
+  const color=water?'#547c8b':road?'#9d8d79':'#748953';
+  weimarGround.push({
+    x:x+size/2,z:z+size/2,material:water?0:road?1:5,
+    vertices:[[x,0,z],[x+size,0,z],[x+size,0,z+size],[x,0,z+size]],
+    color:worldTint(color,.97+.06*Math.abs(Math.sin(x*9+z*3)))
+  });
+}
+for(let x=-72;x<72;x+=4) for(let z=-72;z<72;z+=4) {
+  const bridge=weimarRoadZs.some(center=>Math.abs(z+2-center)<4);
+  const road=bridge||weimarRoadXs.some(center=>Math.abs(x+2-center)<4);
+  groundTile(x,z,4,road,(x===28||x===32)&&!bridge);
+}
+for(let x=-184;x<184;x+=8) for(let z=-184;z<184;z+=8) {
+  if(x>=-72&&x<72&&z>=-72&&z<72) continue;
+  groundTile(x,z,8,false,false);
+}
+function worldTint(color,light) {
+  return '#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(color.slice(i,i+2),16)*light)).toString(16).padStart(2,'0')).join('');
+}
+function weimarGroundPlane() {
+  const viewSquared=weimarView*weimarView;
+  for(const tile of weimarGround) {
+    if((tile.x-px)**2+(tile.z-pz)**2>viewSquared) continue;
+    surfaceMaterial=tile.material;
+    poly(tile.vertices,tile.color);
+  }
+  surfaceMaterial=0;
+}
+
+const blockColors=['#bba389','#c5b398','#aa8978','#ac9b7e','#b9ac9c'];
+const roofColors=['#654d48','#6f5551','#53565a','#7f5044'];
+function makeWeimarBlocks(stations) {
+  const blocks=[];
+  let index=0;
+  function place(x,z,faceX,faceZ) {
+    const seed=index++,w=5.1+((seed*5)%7)*.12+(seed%3)*.35,d=4.2;
+    const hx=(faceX?d:w)/2,hz=(faceX?w:d)/2;
+    if(weimarRoadXs.some(road=>Math.abs(x-road)<hx+4.3)||
+       weimarRoadZs.some(road=>Math.abs(z-road)<hz+4.3)||
+       Math.abs(x-32)<hx+6||
+       (Math.abs(x+55.8)<hx+2 && Math.abs(z-48)<hz+12)||
+       stations.some(site=>Math.abs(site.x-x)<hx+(site.n==='Rathaus'?7:4.7)&&Math.abs(site.z-z)<hz+4.7)||
+       blocks.some(other=>Math.abs(other.x-x)<other.hx+hx+.28&&Math.abs(other.z-z)<other.hz+hz+.28)) return;
+    blocks.push({x,z,faceX,faceZ,w,d,hx,hz,h:4.1+(seed%4)*.8,
+      wall:blockColors[seed%blockColors.length],roof:roofColors[(seed*3)%roofColors.length],seed});
+  }
+  for(const z of weimarRoadZs) for(const side of [-1,1]) {
+    for(let x=-65;x<=64;x+=7.5) place(x,z+side*7.1,0,-side);
+  }
+  for(const x of weimarRoadXs) for(const side of [-1,1]) {
+    for(let z=-61;z<=64;z+=7.5) place(x+side*7.1,z,-side,0);
+  }
+  return blocks;
+}
+
+function localFrame(x,z,fx,fz) {
+  return (u,y,v)=>[x+fz*u+fx*v,y,z-fx*u+fz*v];
+}
+function localBox(point,x,y,z,w,h,d,color) {
+  const a=x-w/2,b=x+w/2,l=z-d/2,r=z+d/2,t=y+h;
+  const corners=[[a,y,l],[b,y,l],[b,y,r],[a,y,r],[a,t,l],[b,t,l],[b,t,r],[a,t,r]]
+    .map(vertex=>point(...vertex));
+  const faces=[
+    [[0,1,5,4],.78],[[1,2,6,5],.84],[[2,3,7,6],1],[[3,0,4,7],.89],[[4,5,6,7],1.09]
+  ];
+  for (const [indices,light] of faces) poly(indices.map(i=>corners[i]),shade(color,light));
+}
+function weimarBuilding(block) {
+  const {x,z,faceX,faceZ,w,d,h,wall,roof,seed}=block;
+  const distance=Math.hypot(x-px,z-pz);
+  if(distance>weimarView-6) return;
+  const point=localFrame(x,z,faceX,faceZ);
+  const B=(...args)=>localBox(point,...args);
+  surfaceMaterial=distance<32&&seed%3===0?2:5;
+  B(0,0,0,w,h,d,wall);
+  surfaceMaterial=0;
+  const pitch=1.35+(seed%3)*.56, u=w/2+.18, v=d/2+.18;
+  for(const side of [-1,1]) {
+    poly([point(-u,h,side*v),point(u,h,side*v),point(u,h+pitch,0),point(-u,h+pitch,0)],
+      shade(roof,side===1?1:.8));
+    poly([point(side*w/2,h,-v),point(side*w/2,h,v),point(side*w/2,h+pitch,0)],shade(wall,.89));
+  }
+  const front=d/2+.03;
+  if(distance<64) {
+    B(0,h-.19,0,w+.12,.18,d+.12,'#c4b197');
+    B(w*.25,h+.6,-.6,.33,1.15,.42,'#81675a');
+    B(0,.1,front,.85,1.88,.085,'#655748');
+    const floors=h>5.3?3:2;
+    for(let row=0;row<floors;row++) for(const k of [-1,0,1]) {
+      if(k===0&&row===0) continue;
+      const wy=.92+row*1.68, wx=k*w*.29;
+      B(wx,wy,front,.84,.83,.08,'#49555a');
+      if(distance<32){
+        B(wx,wy-.1,front+.10,1.02,.1,.20,'#d7c4a6');
+        B(wx,wy,front+.05,.06,.83,.04,'#bba98e');
+      }
+    }
+  }
+}
+
+function weimarTownHall(site) {
+  const point=localFrame(site.x,site.z+.62,0,-1);
+  const B=(...args)=>localBox(point,...args);
+  surfaceMaterial=5;
+  B(0,0,0,9.3,4.7,4.5,'#c8af88');
+  B(0,0,1.64,2.14,8.35,1.36,'#c5aa81');
+  surfaceMaterial=0;
+  B(0,4.27,0,9.5,.18,4.6,'#a59075');
+  const front=2.31;
+  function pointedWindow(x,y,w,h) {
+    const arch=(u,v)=>point(u,v,front+.035);
+    const silhouette=(u,v)=>[[u-w*.5,v],[u+w*.5,v],[u+w*.5,v+h*.62],[u,v+h],[u-w*.5,v+h*.62]];
+    poly(silhouette(x,y).map(([u,v])=>arch(u,v)),'#8d7863');
+    poly([[x-w*.37,y+.10],[x+w*.37,y+.10],[x+w*.37,y+h*.59],[x,y+h*.86],[x-w*.37,y+h*.59]]
+      .map(([u,v])=>point(u,v,front+.047)),'#46545a');
+    B(x,y+.10,front+.07,.055,h*.59,.025,'#c9b191');
+  }
+  for(const x of [-3.45,-2.05,0,2.05,3.45]) {
+    pointedWindow(x,.25,x===0?1.20:.92,1.89);
+    pointedWindow(x,2.60,.91,1.34);
+  }
+  for(const x of [-4.3,-1.15,1.15,4.3]) {
+    B(x,.20,front,.26,4.6,.29,'#bfa37a');
+    B(x,4.36,front,.37,.31,.34,'#d5bd98');
+  }
+  for(let x=-4.4;x<4.5;x+=.57) B(x,4.63,front,.31,.49,.38,'#c7ab81');
+  for(const x of [-4.37,4.37]) B(x,4.7,front,.38,.84,.42,'#bba078');
+  B(0,7.26,1.65,2.32,.16,1.63,'#ab9173');
+  B(0,8.36,1.65,2.34,.14,1.62,'#ac9475');
+  for(const x of [-.88,.88]) for(const v of [1.01,2.28]) B(x,8.41,v,.24,.45,.22,'#bea47c');
+  B(0,8.40,1.61,1.03,1.05,.95,'#b6a183');
+  const peak=point(0,10.05,1.61);
+  const roof=[[-.62,9.39,1.04],[.62,9.39,1.04],[.62,9.39,2.19],[-.62,9.39,2.19]];
+  roof.forEach((v,i)=>poly([point(...v),point(...roof[(i+1)%4]),peak],i%2?'#4c5151':'#626666'));
+  const clock=(radius,i,depth)=>point(Math.cos(i*Math.PI/12)*radius,6.45+Math.sin(i*Math.PI/12)*radius,depth);
+  for(let i=0;i<24;i++) {
+    poly([point(0,6.45,2.333),clock(.62,i,2.333),clock(.62,i+1,2.333)],'#856749');
+    poly([point(0,6.45,2.345),clock(.55,i,2.345),clock(.55,i+1,2.345)],'#eee0bf');
+  }
+  B(0,6.45,2.36,.055,.35,.025,'#363637');
+  poly([point(-.025,6.47,2.369),point(.025,6.42,2.369),point(.31,6.29,2.369)],'#363637');
+}
+
+const turnRadius=5;
+const arcLength=turnRadius*Math.PI/2;
+const wagonRoute=[
+  {x:-43,z:12,dx:1,dz:0,length:38},
+  {x:-5,z:17,start:-Math.PI/2,length:arcLength},
+  {x:0,z:17,dx:0,dz:1,length:20},
+  {x:-5,z:37,start:0,length:arcLength},
+  {x:-5,z:42,dx:-1,dz:0,length:38},
+  {x:-43,z:37,start:Math.PI/2,length:arcLength},
+  {x:-48,z:37,dx:0,dz:-1,length:20},
+  {x:-43,z:17,start:Math.PI,length:arcLength}
+];
+const wagonLap=wagonRoute.reduce((sum,segment)=>sum+segment.length,0);
+function wagonPosition(distance) {
+  let remaining=((distance%wagonLap)+wagonLap)%wagonLap;
+  for(const segment of wagonRoute){
+    if(remaining>segment.length){remaining-=segment.length;continue;}
+    if(segment.dx!==undefined) return {x:segment.x+remaining*segment.dx,z:segment.z+remaining*segment.dz,fx:segment.dx,fz:segment.dz};
+    const a=segment.start+remaining/turnRadius;
+    return {x:segment.x+turnRadius*Math.cos(a),z:segment.z+turnRadius*Math.sin(a),fx:-Math.sin(a),fz:Math.cos(a)};
+  }
+}
+function wagonWheel(point,x,z,travel,frontTurn) {
+  const phase=travel/.48;
+  const ring=(radius,angle,offset)=>point(x+offset*Math.cos(frontTurn)+radius*Math.sin(angle)*Math.sin(frontTurn),
+    .48+radius*Math.cos(angle),z-offset*Math.sin(frontTurn)+radius*Math.sin(angle)*Math.cos(frontTurn));
+  for(let i=0;i<12;i++){
+    const a=phase+i*Math.PI/6,b=a+Math.PI/6;
+    for(const k of [-.055,.055]) {
+      poly([ring(.48,a,k),ring(.48,b,k),ring(.405,b,k),ring(.405,a,k)],'#433b36');
+    }
+    poly([ring(.48,a,-.055),ring(.48,b,-.055),ring(.48,b,.055),ring(.48,a,.055)],'#514a43');
+    if(i%2===0) poly([ring(.035,a-.3,.06),ring(.42,a-.03,.06),ring(.42,a+.03,.06),ring(.035,a+.3,.06)],'#b99768');
+  }
+  localBox(point,x,.37,z,.17,.22,.21,'#81634a');
+}
+function horseVolume(point,x,y,z,rx,ry,rz,color) {
+  const rings=[[-1,0],[-.65,.76],[0,1],[.65,.76],[1,0]];
+  const ring=([vertical,radial],i)=>point(x+Math.cos(i*Math.PI/4)*rx*radial,y+vertical*ry,
+    z+Math.sin(i*Math.PI/4)*rz*radial);
+  for(let row=0;row<rings.length-1;row++) for(let i=0;i<8;i++){
+    const corners=[ring(rings[row],i),ring(rings[row],i+1),ring(rings[row+1],i+1),ring(rings[row+1],i)];
+    if(row===0) corners.splice(0,1);
+    if(row===rings.length-2) corners.pop();
+    poly(corners,shade(color,.76+row*.085+.07*Math.cos(i*.79)));
+  }
+}
+function drawHorse(point,travel) {
+  const phase=travel*2*Math.PI/1.26;
+  const bob=.034*Math.sin(phase*2);
+  const brown='#805c44', dark='#594331';
+  const volume=(...args)=>horseVolume(point,...args);
+  volume(0,1.15+bob,-.14,.36,.33,.79,brown);
+  volume(0,1.22+bob,.46,.28,.36,.42,'#906749');
+  volume(0,1.46+bob,.67,.22,.49,.33,brown);
+  volume(0,1.79+bob,.89,.23,.26,.30,brown);
+  volume(0,1.68+bob,1.10,.19,.15,.25,'#9b795a');
+  for(const k of [-1,1]){
+    volume(k*.14,2+bob,.80,.062,.15,.067,dark);
+    localBox(point,k*.19,1.82+bob,.96,.045,.04,.05,'#30241d');
+  }
+  localBox(point,0,1.41+bob,.37,.09,.38,.20,dark);
+  localBox(point,0,.70,-.93,.11,.44,.16,dark);
+  for (const side of [-1,1]) for(const fore of [-1,1]) {
+    const t=(phase/(2*Math.PI)+(side===1?.5:0)+(fore===1?.25:0))%1;
+    const planted=t<.63;
+    const p=planted?t/.63:(t-.63)/.37;
+    const offset=planted?.37-.74*p:-.37+.74*(.5-.5*Math.cos(Math.PI*p));
+    const lift=planted?0:.19*Math.sin(Math.PI*p);
+    const x=side*.205,z=fore===1?.48:-.54;
+    const kneeZ=z+offset*.48+(fore===1?.11:-.09);
+    horseLink(point,[x,1.03+bob,z],[x,.56+lift*.5,kneeZ],.145,dark);
+    horseLink(point,[x,.56+lift*.5,kneeZ],[x,.09+lift,z+offset],.104,brown);
+    localBox(point,x,lift,z+offset+.045,.14,.12,.19,'#433934');
+  }
+  localBox(point,0,1.36+bob,.36,.73,.11,.15,'#41352d');
+}
+function horseLink(point,a,b,width,color) {
+  a=point(...a); b=point(...b);
+  const flat=Math.hypot(b[0]-a[0],b[2]-a[2]);
+  const dx=flat?(b[2]-a[2])/flat:1, dz=flat?-(b[0]-a[0])/flat:0;
+  const rings=[a,b].map(([x,y,z])=>[[-1,-1],[1,-1],[1,1],[-1,1]]
+    .map(([u,v])=>[x+(u*dx-v*dz)*width/2,y,z+(u*dz+v*dx)*width/2]));
+  for(let i=0;i<4;i++) poly([rings[0][i],rings[0][(i+1)%4],rings[1][(i+1)%4],rings[1][i]],shade(color,.84+i*.055));
+}
+let wagonDistance=29,wagonSpeed=1.65;
+function updateWagon(dt) {
+  const horse=wagonPosition(wagonDistance+4.30);
+  const ahead=wagonPosition(wagonDistance+5.25);
+  const clearance=Math.min(Math.hypot(px-horse.x,pz-horse.z),Math.hypot(px-ahead.x,pz-ahead.z));
+  const target=1.65*Math.max(0,Math.min(1,(clearance-1.10)/1.20));
+  const delta=Math.max(-dt*3.4,Math.min(dt*1.35,target-wagonSpeed));
+  wagonSpeed+=delta;
+  wagonDistance+=wagonSpeed*dt;
+}
+function drawWagon() {
+  const travel=wagonDistance;
+  const cart=wagonPosition(travel);
+  if(Math.hypot(cart.x-px,cart.z-pz)>weimarView-6) return;
+  const horse=wagonPosition(travel+3.06);
+  const cartPoint=localFrame(cart.x,cart.z,cart.fx,cart.fz);
+  const horsePoint=localFrame(horse.x,horse.z,horse.fx,horse.fz);
+  shadow(cart.x,cart.z,1.8,2.4,.4);
+  shadow(horse.x,horse.z,.7,1.5,.4);
+  const box=(...args)=>localBox(cartPoint,...args);
+  box(0,.66,0,1.31,.16,2.8,'#886748');
+  box(0,.84,.83,1.37,.19,.43,'#94724c');
+  box(0,.84,-1.31,1.34,.40,.11,'#94724c');
+  box(-.23,.84,-.58,.44,.44,.53,'#9c7d57');
+  box(.25,.84,-.44,.40,.33,.51,'#af9063');
+  const front=wagonPosition(travel+.87);
+  const frontTurn=Math.atan2(front.fx*cart.fz-front.fz*cart.fx,front.fx*cart.fx+front.fz*cart.fz);
+  for(const side of [-1,1]) {
+    box(side*.61,.84,-.47,.10,.41,1.65,'#94724c');
+    wagonWheel(cartPoint,side*.73,.89,travel,frontTurn);
+    wagonWheel(cartPoint,side*.77,-.94,travel,0);
+    const hitch=horsePoint(side*.30,.99,-.65);
+    const rear=cartPoint(side*.52,.79,1.25);
+    for(let i=0;i<2;i++){
+      const d=i*.042;
+      poly([[rear[0],rear[1]+d,rear[2]], [hitch[0],hitch[1]+d,hitch[2]],
+        [hitch[0]+.046,hitch[1]+d,hitch[2]+.033],[rear[0]+.046,rear[1]+d,rear[2]+.033]],'#66503f');
+    }
+  }
+  box(0,1.02,.82,.59,.56,.31,'#645a4d');
+  box(0,1.55,.91,.27,.25,.25,'#c79e7b');
+  box(0,1.75,.91,.36,.09,.32,'#493f35');
+  for(const side of [-1,1]) horseLink(cartPoint,[side*.28,1.49,.89],[side*.33,1.32,1.23],.09,'#645a4d');
+  drawHorse(horsePoint,travel+3.06);
+}

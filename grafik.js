@@ -5,7 +5,7 @@ const graphScenes = {
   cave: {sky:['#1b1420','#382821','#69503b'], floor:'#3b2b25', fog:[.22,.15,.13], far:23},
   stone: {sky:['#527eae','#9ec1ce','#f2d9a8'], floor:'#828261', fog:[.78,.80,.69], far:148},
   roman: {sky:['#496d9e','#9bb9cd','#ffe1b4'], floor:'#a58f6a', fog:[.88,.79,.64], far:125},
-  weimar: {sky:['#506e91','#a1b3c2','#f4cca0'], floor:'#8e8067', fog:[.77,.75,.70], far:126}
+  weimar: {sky:['#506e91','#a1b3c2','#f4cca0'], floor:'#8e8067', fog:[.77,.75,.70], far:104}
 };
 
 function sceneGraphics() {
@@ -68,7 +68,7 @@ void main(){
     vec2 uv=n.y>.58 ? worldPos.xz :
       (n.x>n.z ? vec2(worldPos.z,worldPos.y) : worldPos.xy);
     float nearDetail=(1.-smoothstep(20.,51.,depth))*detail;
-    if(nearDetail>.025){
+    if(surface>.5 && nearDetail>.025){
       float grain=noise(uv*8.)-.5;
       float mottling=noise(uv*1.7)-.5;
       float finish=grain*.21+mottling*.21;
@@ -96,7 +96,7 @@ void main(){
       lightColor*=mix(vec3(.94,.97,1.04),vec3(1.08,1.04,.98),n.y);
     }
   }
-  gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.23,farPlane,depth)*.82),color.a);
+  gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.28,farPlane,depth)*.90),color.a);
 }`;
 
 function paintSky() {
