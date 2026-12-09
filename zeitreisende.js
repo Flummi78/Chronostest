@@ -129,7 +129,7 @@ function travelerModel(person,phase,amount,emit) {
   }
 }
 function drawTraveler() {
-  const y=examMode?0:terrain(px,pz)-(stone&&!cave&&swamp(px,pz)?.22:0);
+  const y=examMode?0:terrain(px,pz)-(stone&&!cave&&!discoveryInside&&swamp(px,pz)?.22:0);
   const position=localFrame(px,pz,Math.sin(heading),Math.cos(heading));
   travelerModel(travelers[travelerId],walk,gait,(vertices,color)=>{
     poly(vertices.map(([x,height,z])=>position(x,height+y,z)),color);

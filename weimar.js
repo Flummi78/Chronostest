@@ -2,7 +2,7 @@
 
 const weimarRoadXs = [-48,-14,0,48];
 const weimarRoadZs = [-35,12,42];
-const weimarView = 110;
+const weimarView = 131;
 const weimarGround = [];
 function groundTile(x,z,size,road,water) {
   const color=water?'#547c8b':road?'#9d8d79':'#748953';
@@ -235,18 +235,27 @@ function horseLink(point,a,b,width,color) {
     .map(([u,v])=>[x+(u*dx-v*dz)*width/2,y,z+(u*dz+v*dx)*width/2]));
   for(let i=0;i<4;i++) poly([rings[0][i],rings[0][(i+1)%4],rings[1][(i+1)%4],rings[1][i]],shade(color,.84+i*.055));
 }
-let wagonDistance=29,wagonSpeed=1.65;
-function updateWagon(dt) {
-  const horse=wagonPosition(wagonDistance+4.30);
-  const ahead=wagonPosition(wagonDistance+5.25);
-  const clearance=Math.min(Math.hypot(px-horse.x,pz-horse.z),Math.hypot(px-ahead.x,pz-ahead.z));
-  const target=1.65*Math.max(0,Math.min(1,(clearance-1.10)/1.20));
-  const delta=Math.max(-dt*3.4,Math.min(dt*1.35,target-wagonSpeed));
-  wagonSpeed+=delta;
-  wagonDistance+=wagonSpeed*dt;
+const weimarWagons=[
+  {distance:29,speed:1.65,paint:'#94724c',hood:false},
+  {distance:29+wagonLap/2,speed:1.65,paint:'#626e6b',hood:true}
+];
+function updateWagon(dt){
+  const before=weimarWagons.map(wagon=>wagon.distance);
+  weimarWagons.forEach((wagon,i)=>{
+    const horse=wagonPosition(wagon.distance+4.30);
+    const ahead=wagonPosition(wagon.distance+5.25);
+    const clearance=Math.min(Math.hypot(px-horse.x,pz-horse.z),Math.hypot(px-ahead.x,pz-ahead.z));
+    const gap=((before[1-i]-before[i])%wagonLap+wagonLap)%wagonLap;
+    const target=1.65*Math.max(0,Math.min(1,(clearance-1.10)/1.20,(gap-8)/4));
+    wagon.speed+=Math.max(-dt*3.4,Math.min(dt*1.35,target-wagon.speed));
+    wagon.distance+=wagon.speed*dt;
+  });
 }
-function drawWagon() {
-  const travel=wagonDistance;
+function drawWagon(){
+  weimarWagons.forEach(drawWeimarCart);
+}
+function drawWeimarCart(wagon){
+  const {distance:travel,paint,hood}=wagon;
   const cart=wagonPosition(travel);
   if(Math.hypot(cart.x-px,cart.z-pz)>weimarView-6) return;
   const horse=wagonPosition(travel+3.06);
@@ -256,14 +265,14 @@ function drawWagon() {
   shadow(horse.x,horse.z,.7,1.5,.4);
   const box=(...args)=>localBox(cartPoint,...args);
   box(0,.66,0,1.31,.16,2.8,'#886748');
-  box(0,.84,.83,1.37,.19,.43,'#94724c');
-  box(0,.84,-1.31,1.34,.40,.11,'#94724c');
+  box(0,.84,.83,1.37,.19,.43,paint);
+  box(0,.84,-1.31,1.34,.40,.11,paint);
   box(-.23,.84,-.58,.44,.44,.53,'#9c7d57');
   box(.25,.84,-.44,.40,.33,.51,'#af9063');
   const front=wagonPosition(travel+.87);
   const frontTurn=Math.atan2(front.fx*cart.fz-front.fz*cart.fx,front.fx*cart.fx+front.fz*cart.fz);
   for(const side of [-1,1]) {
-    box(side*.61,.84,-.47,.10,.41,1.65,'#94724c');
+    box(side*.61,.84,-.47,.10,.41,1.65,paint);
     wagonWheel(cartPoint,side*.73,.89,travel,frontTurn);
     wagonWheel(cartPoint,side*.77,-.94,travel,0);
     const hitch=horsePoint(side*.30,.99,-.65);
@@ -278,5 +287,46 @@ function drawWagon() {
   box(0,1.55,.91,.27,.25,.25,'#c79e7b');
   box(0,1.75,.91,.36,.09,.32,'#493f35');
   for(const side of [-1,1]) horseLink(cartPoint,[side*.28,1.49,.89],[side*.33,1.32,1.23],.09,'#645a4d');
+  if(hood){
+    for(const k of [-1,1]) {
+      box(k*.48,.86,-.60,.085,.84,.105,'#716555');
+      poly([cartPoint(k*.59,1.21,-1.22),cartPoint(k*.59,1.21,.17),
+        cartPoint(k*.39,1.89,.12),cartPoint(k*.39,1.89,-1.17)],'#b9aa89');
+    }
+    box(0,1.82,-.53,.81,.10,1.32,'#c7b998');
+  }
   drawHorse(horsePoint,travel+3.06);
+}
+
+
+const distantWeimarBlocks=[];
+for(const side of [-1,1]){
+  for(const band of [80,102,124]) for(let i=0;i<18;i++){
+    const u=-105+i*12.3+(band%3)*1.20;
+    const z=side*band;
+    if(!weimarRoadXs.some(road=>Math.abs(u-road)<6)&&Math.abs(u-32)>8) distantWeimarBlocks.push({x:u,z,id:i+band});
+    if(!weimarRoadZs.some(road=>Math.abs(u-road)<6)&&Math.abs(u)<84) distantWeimarBlocks.push({x:side*(band+3),z:u,id:i+band+2});
+  }
+}
+function drawWeimarHorizon(){
+  surfaceMaterial=1;
+  for(const sign of [-1,1])for(let n=72;n<142;n+=10){
+    const a=sign*n,b=sign*(n+10);
+    for(const x of weimarRoadXs)if(Math.hypot(x-px,(a+b)/2-pz)<weimarView-6)
+      poly([[x-2.7,.011,a],[x+2.7,.011,a],[x+2.7,.011,b],[x-2.7,.011,b]],'#938573',1);
+    for(const z of weimarRoadZs)if(Math.hypot((a+b)/2-px,z-pz)<weimarView-6)
+      poly([[a,.011,z-2.5],[b,.011,z-2.5],[b,.011,z+2.5],[a,.011,z+2.5]],'#938573',1);
+  }
+  surfaceMaterial=0;
+  for(const {x,z,id} of distantWeimarBlocks){
+    const dx=x-px,dz=z-pz;
+    if(dx*dx+dz*dz>(weimarView-6)**2||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-5) continue;
+    const p=localFrame(x,z,0,1),h=4+(id%5)*1.26,w=7.6+(id%3)*.65,d=5.1;
+    localBox(p,0,0,0,w,h,d,blockColors[id%blockColors.length]);
+    for(const k of [-1,1])
+      poly([p(-w/2,h,k*d/2),p(w/2,h,k*d/2),p(w/2,h+1.6,0),p(-w/2,h+1.6,0)],roofColors[id%roofColors.length]);
+    const gable=k=>poly([p(k*w/2,h,-d/2),p(k*w/2,h,d/2),p(k*w/2,h+1.6,0)],blockColors[id%blockColors.length]);
+    gable(-1);gable(1);
+    if(id%7===0)localBox(p,.7,h+.45,0,1.7,3.8,1.7,'#a39081');
+  }
 }

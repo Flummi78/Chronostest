@@ -1,17 +1,17 @@
 'use strict';
 
 const graphScenes = {
-  medieval:{sky:['#677b8e','#afbdbe','#e6ceaa'],floor:'#7f805f',fog:[.72,.74,.66],far:107},
+  medieval:{sky:['#677b8e','#afbdbe','#e6ceaa'],floor:'#7f805f',fog:[.72,.74,.66],far:150},
   castle:{sky:['#3b3736','#65564a','#877261'],floor:'#827462',fog:[.41,.36,.33],far:58},
   hall: {sky:['#211e2c','#5a4a48','#977954'], floor:'#4f4239', fog:[.34,.28,.26], far:64},
   cave: {sky:['#1b1420','#382821','#69503b'], floor:'#3b2b25', fog:[.22,.15,.13], far:41},
   stone: {sky:['#527eae','#9ec1ce','#f2d9a8'], floor:'#828261', fog:[.78,.80,.69], far:148},
-  roman: {sky:['#496d9e','#9bb9cd','#ffe1b4'], floor:'#a58f6a', fog:[.88,.79,.64], far:125},
-  weimar: {sky:['#506e91','#a1b3c2','#f4cca0'], floor:'#8e8067', fog:[.77,.75,.70], far:104}
+  roman: {sky:['#537ca4','#9bbcc8','#ffe6be'], floor:'#939a67', fog:[.82,.81,.68], far:165},
+  weimar: {sky:['#506e91','#a1b3c2','#f4cca0'], floor:'#8e8067', fog:[.77,.75,.70], far:137}
 };
 
 function sceneGraphics() {
-  return castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? graphScenes.stone :
+  return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? graphScenes.stone :
     roman ? graphScenes.roman : graphScenes.weimar;
 }
 
@@ -108,7 +108,7 @@ function paintSky() {
   palette.sky.forEach((color,index)=>sky.addColorStop(index*.5,color));
   g.fillStyle=sky;
   g.fillRect(0,0,W,H);
-  if(hall||cave||castleInside) return;
+  if(hall||cave||castleInside||discoveryInside) return;
   const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
   const aura=g.createRadialGradient(sunX,sunY,2,sunX,sunY,Math.max(14,W*.26));
   aura.addColorStop(0,'#fff2c9b0');

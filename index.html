@@ -41,4 +41,40 @@
 #pn{display:block;width:100%;padding:.55rem;font:inherit;border:1px solid #aa9274;border-radius:.5rem}
 #pq{font:inherit;padding:.45rem}
 @media(max-width:520px){.traveler-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#panel{overflow-anchor:none}</style><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 3.7</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><div id="actions"><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button><button id="resetCamera" aria-label="Kamera hinter der Figur ausrichten">Ansicht</button></div><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Figur / Grafik</button><button id="touchMode" aria-pressed="false">Steuerkreuz</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><script src="quellen.js?v=3.7"></script><script src="steinzeit.js?v=3.7"></script><script src="grafik.js?v=3.7"></script><script src="weimar.js?v=3.7"></script><script src="welten.js?v=3.7"></script><script src="landschaft.js?v=3.7"></script><script src="zeitreisende.js?v=3.7"></script><script src="mittelalter.js?v=3.7"></script><script src="spiel.js?v=3.7"></script></html>
+#panel{overflow-anchor:none}
+.rom-material figure{margin:.5rem 0 1rem}
+.rom-material figcaption{font-size:.92em;line-height:1.45}
+.rom-material details{padding:.35rem 0}
+.rom-material summary{cursor:pointer;min-height:40px;padding:.35rem 0;font-weight:650}
+.rom-diagram{display:block;width:100%;max-width:570px;height:auto;margin:.45rem auto}
+.rom-material details[open] .rom-animated .rom-motion{animation:rom-evidence 2.4s ease-in-out 2}
+.rom-material details[open] .rom-cart .rom-motion{animation:rom-cart 2.6s ease-in-out 2}
+.rom-material details[open] .rom-reconstruct .rom-motion{animation:rom-reconstruct 3.2s ease-out 1}
+@keyframes rom-evidence{0%,100%{opacity:1}50%{opacity:.42}}
+@keyframes rom-cart{0%,100%{transform:translateX(0)}70%{transform:translateX(35px)}}
+@keyframes rom-reconstruct{0%,20%{opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.rom-material details[open] .rom-diagram .rom-motion{animation:none}}
+
+#panel:has(#writingTasks),#panel:has(#discoveryWriting),#panel:has(#examAnswers){font-size:clamp(18px,2.1vw,22px);line-height:1.55}
+#writingTasks label,.research-writing{display:block;color:#161c25;background:#fff;border:2px solid #53667c;border-left:7px solid #314763;border-radius:10px;padding:14px;margin:12px 0;font-weight:720}
+#writingTasks textarea,.research-writing textarea{display:block;width:100%;margin-top:9px;padding:8px;font:inherit;font-weight:400;background:#fff;color:#161c25}
+#panel:has(#writingTasks) .source,#panel .quellen,#panel:has(#discoveryWriting) .source{color:#2e251b;background:#f3e5c9;border-left:5px solid #936532}
+#panel .quellen label[for="quellen-antwort"]{display:block;background:#fff;color:#172131;border-left:6px solid #314763;padding:.65rem}
+#panel #learnQuiz button,#panel #discoveryQuiz button,#panel #examAnswers button{font-size:1em;font-weight:620;min-height:48px}
+.worksheet-menu{margin:1rem 0;padding:.6rem 1rem;background:#e6edf2;color:#1c2a3c;border-radius:8px}
+.worksheet-menu summary{cursor:pointer;font-weight:700}
+.worksheet-menu a{color:#1b3d66}
+.discovery-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:.8rem}
+.discovery-images figure{margin:.5rem 0}
+.discovery-images img{display:block;width:100%;height:175px;object-fit:contain;background:#e3d6bd;border-radius:6px}
+.discovery-images figcaption{font-size:.85em;margin-top:.35rem}
+
+.medieval-reading h4{margin:.65em 0 .25em}
+.medieval-reading ol{margin:.25em 0 .55em;padding-left:1.55em}
+.medieval-reading sup a{font-weight:750;color:#234369;padding:0 .2em}
+.medieval-reading figure{margin:.9em 0 .55em}
+.medieval-reading img{display:block;width:min(100%,440px);max-height:430px;object-fit:contain;background:#e8d8ba;border-radius:8px}
+.medieval-reading figcaption{font-size:.875em}
+.medieval-source-details{margin:.75rem 0 1.1rem;background:#edf2f8;padding:.5rem .85rem;border-radius:8px;color:#24354a}
+.medieval-source-details summary{cursor:pointer;font-weight:720;padding:.35rem 0}
+</style><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 4.0</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><div id="actions"><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button><button id="resetCamera" aria-label="Kamera hinter der Figur ausrichten">Ansicht</button></div><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Figur / Grafik</button><button id="touchMode" aria-pressed="false">Steuerkreuz</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><script src="quellen.js?v=4.0"></script><script src="steinzeit.js?v=4.0"></script><script src="grafik.js?v=4.0"></script><script src="weimar.js?v=4.0"></script><script src="welten.js?v=4.0"></script><script src="landschaft.js?v=4.0"></script><script src="zeitreisende.js?v=4.0"></script><script src="mittelalter.js?v=4.0"></script><script src="rom.js?v=4.0"></script><script src="vertiefung.js?v=4.0"></script><script src="spiel.js?v=4.0"></script></html>

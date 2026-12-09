@@ -82,6 +82,26 @@ const medievalHouses=[
   [-6,-10,5,4,4.4],[7,-9,6,4.6,5.3],[-7,12,4,4,4.1],[6,12,4,4,4.7],
   [-22,43,9,6,3.8],[-28,42,4,5,2.4],[23,43,8,7,5.4],[29,43,4,7,4.3]
 ];
+const medievalBoundary=108;
+const medievalWallsAt={halfWidth:34,south:-39,north:18};
+const medievalStreetXs=[-19,0,19];
+const medievalStreetZs=[-28,-5,5];
+for(const side of [-1,1]){
+  // Continuous frontages around two new side streets and a southern square.
+  for(const z of [-33.7,-23,-15.0,1.8,11.5]){
+    const i=medievalHouses.length;
+    medievalHouses.push([side*25.8,z,6.1+(i%3)*.65,5.1,4.2+(i%4)*.68]);
+  }
+  for(const z of [-33.7,-22.1,-15]){
+    const i=medievalHouses.length;
+    medievalHouses.push([side*11.3,z,5.7+(i%3)*.59,5.2,4.15+(i%4)*.54]);
+  }
+  for(const z of [-33.4,-20]){
+    const i=medievalHouses.length;
+    medievalHouses.push([side*5.7,z,4.5,4.7,4.2+(i%4)*.51]);
+  }
+}
+medievalHouses.push([-48,12,6.6,4.2,3.8],[47,-13,7.3,4.9,3.5],[47,42,6.4,4.0,3.7],[-55,66,8.0,5.0,3.6]);
 const medievalStalls=[-7,-4.5,4.5,7,9.5];
 const castleBounds={x:10,z0:-12,z1:12,ceiling:7.8};
 function enterMedievalCastle(){
@@ -95,8 +115,9 @@ function leaveMedievalCastle(){
 function medievalPass(x,z){
   if(castleInside) return Math.abs(x)<9.15&&z>-11&&z<11;
   if(z>24&&z<32&&Math.abs(x)>2.7) return false;
-  if(Math.abs(Math.abs(x)-15)<.75&&z>-16.8&&z<18.8) return false;
-  if((Math.abs(z-18)<.75||Math.abs(z+16)<.75)&&Math.abs(x)<15.8&&Math.abs(x)>2.15) return false;
+  const {halfWidth,south,north}=medievalWallsAt;
+  if(Math.abs(Math.abs(x)-halfWidth)<.75&&z>south-.8&&z<north+.8&&Math.abs(z+5)>2.15) return false;
+  if((Math.abs(z-north)<.75||Math.abs(z-south)<.75)&&Math.abs(x)<halfWidth+.8&&Math.abs(x)>2.15) return false;
   if(z>50.6&&z<63.2&&Math.abs(x)<9.05) return false;
   if(Math.hypot(x-14,z-54)<2.05) return false;
   if(Math.abs(z-5.6)<.9&&medievalStalls.some(stall=>Math.abs(x-stall)<1.02)) return false;
@@ -139,19 +160,46 @@ function medievalBuilding(x,z,w,d,h,i){
   }
   surfaceMaterial=0;
 }
-function buildMedievalGround(){
-  for(let x=-84;x<84;x+=4)for(let z=-68;z<80;z+=4){
-    if((x+2-px)**2+(z+2-pz)**2>103**2) continue;
+const medievalLandTiles=[];
+function medievalElevation(x,z){
+  const fringe=Math.min(1,Math.max(0,Math.abs(x)-109,Math.abs(z)-109)/42);
+  return fringe*(2.5+3.1*Math.sin(x*.058+z*.073)+2.4*Math.cos(x*.035-z*.081));
+}
+function seedMedievalLand(x0,x1,z0,z1,step){
+  for(let x=x0;x<x1;x+=step)for(let z=z0;z<z1;z+=step){
+    const x2=Math.min(x+step,x1),z2=Math.min(z+step,z1),u=(x+x2)/2,v=(z+z2)/2;
     const river=z>=24&&z<32;
-    const town=Math.abs(x+2)<15&&z>=-16&&z<18;
-    const road=Math.abs(x+2)<4||Math.abs(z-36)<4||(town&&Math.abs(z)<5);
-    const color=river?'#567e82':town?(road?'#897c68':'#786a55'):road?'#9b8565':'#788751';
-    const y=river?-.24:0;
+    const town=Math.abs(u)<34&&v>-39&&v<18;
+    const road=Math.abs(u)<3.15||(town&&(medievalStreetXs.some(i=>Math.abs(u-i)<2.1)||medievalStreetZs.some(i=>Math.abs(v-i)<2.25)))||
+      Math.abs(v+5)<2.15||Math.abs(v-36)<2.4;
+    const growth=Math.sin(u*.075+v*.083)+.62*Math.cos(v*.112-u*.061);
+    const field=u<-35&&u>-83&&v>46&&v<85||u>42&&u<82&&v>-38&&v<-17;
+    const color=river?'#567e82':town?(road?'#8a7965':'#76664f'):road?'#9b8565':field?'#a59a67':growth>.52?'#738456':'#88935e';
+    const point=(a,b)=>[a,river?-.24:medievalElevation(a,b),b];
+    const corners=[point(x,z),point(x2,z),point(x2,z2),point(x,z2)];
+    medievalLandTiles.push({u,v,town,road,river,corners,flat:corners.every(p=>p[1]===corners[0][1]),
+      color:worldTint(color,.94+.08*Math.abs(Math.sin(u*.6+v*.5)))});
+  }
+}
+seedMedievalLand(-64,64,-64,24,4);
+seedMedievalLand(-200,200,24,32,8);
+seedMedievalLand(-64,64,32,80,4);
+for(const [a,b] of [[-200,-64],[64,200]]){
+  seedMedievalLand(a,b,-64,24,8);
+  seedMedievalLand(a,b,32,80,8);
+}
+seedMedievalLand(-200,200,-200,-64,12);
+seedMedievalLand(-200,200,80,200,12);
+function buildMedievalGround(){
+  for(const {u,v,town,road,river,corners,flat,color} of medievalLandTiles){
+    const dx=u-px,dz=v-pz,squared=dx*dx+dz*dz;
+    if(squared>153**2||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-11) continue;
     surfaceMaterial=river?0:town&&road?1:5;
-    poly([[x,y,z],[x+4,y,z],[x+4,y,z+4],[x,y,z+4]],shade(color,.92+.1*Math.abs(Math.sin(x*5+z*2))),2);
-    if(town&&!road&&Math.hypot(x-px,z-pz)<26){
+    if(flat)poly(corners,color,2);
+    else {poly(corners.slice(0,3),color,2);poly([corners[0],corners[2],corners[3]],color,2);}
+    if(town&&!road&&squared<23**2){
       surfaceMaterial=0;
-      poly([[x+.22,.014,z+.7],[x+2.35,.014,z+.45],[x+3.45,.014,z+1.3],[x+2.15,.014,z+2.2],[x+.28,.014,z+1.8]],'#51473770',1);
+      poly([[u-1.6,.014,v-.8],[u+.27,.014,v-1.15],[u+1.3,.014,v-.35],[u+.04,.014,v+.60],[u-1.48,.014,v+.22]],'#51473770',1);
     }
   }
   surfaceMaterial=0;
@@ -166,21 +214,25 @@ function buildMedievalGround(){
   }
 }
 function medievalWalls(){
+  const {halfWidth,south,north}=medievalWallsAt;
   surfaceMaterial=1;
-  for(const k of [-1,1]){
-    box(k*15,0,1,.96,4.1,34,'#908679');
-    for(const z of [-16,18]){
-      box(k*8.94,0,z,12.12,3.8,.93,'#9b8e7c');
-      for(let x=3.45;x<15;x+=2.05)box(k*x,3.8,z,.85,.57,1.04,'#908271');
+  for(const side of [-1,1]){
+    for(const [from,to] of [[south,-7.15],[-2.85,north]]){
+      box(side*halfWidth,0,(from+to)/2,.96,4.1,to-from,'#908679');
+      for(let z=from+1;z<to-1;z+=2.6)box(side*halfWidth,4.1,z,1.04,.57,.88,'#908271');
     }
-    for(const z of [-15.6,17.7]){
-      box(k*14.75,0,z,2.85,5.65,2.73,'#9c8e7b');
-      box(k*14.75,5.45,z,3.10,.23,3.08,'#b0a18a');
+    for(const z of [south,north]){
+      box(side*(halfWidth+2.15)/2,0,z,halfWidth-2.15,3.8,.93,'#9b8e7c');
+      for(let x=3.45;x<halfWidth;x+=2.25)box(side*x,3.8,z,.85,.57,1.04,'#908271');
+      box(side*halfWidth,0,z,3.1,6.2,3.1,'#9c8e7b');
+      box(side*halfWidth,6.04,z,3.38,.22,3.36,'#b0a18a');
     }
+    for(const z of [-8,-2])box(side*halfWidth,0,z,2.1,4.65,1.12,'#9c8e7b');
+    box(side*halfWidth,4.35,-5,1.05,.48,5.15,'#a1937e');
   }
   surfaceMaterial=0;
-  medievalArch(0,18,4.3,4.7,'#9d8e7b');
-  medievalArch(0,-16,4.3,4.7,'#9d8e7b');
+  medievalArch(0,north,4.3,4.7,'#9d8e7b');
+  medievalArch(0,south,4.3,4.7,'#9d8e7b');
 }
 function marketStall(x,z,color){
   for(const u of [-.85,.85])for(const v of [-.54,.54])box(x+u,0,z+v,.12,2.18,.12,'#76563c');
@@ -259,19 +311,42 @@ function castleExterior(){
 }
 function siegeExhibit(){
   const p=localFrame(14,54,.43,.90);
-  const wood='#74604c';
-  // Static silhouette for observing what a medieval depiction represents.
-  localBox(p,0,.08,0,3.55,.29,2.93,wood);
-  for(const x of [-.88,.88]){
-    poly([p(x,0,-1.7),p(x,3.34,-.03),p(x,0,1.46),p(x,0,1.08),p(x,2.73,-.03),p(x,0,-1.29)],wood);
+  const wood='#76593e',iron='#57504a';
+  // Static, stylized reconstruction for looking at a historical silhouette.
+  const timber=(...args)=>localBox(p,...args);
+  timber(0,.05,0,3.8,.20,3.85,wood);
+  const brace=(a,b,width,color)=>{
+    const A=p(...a),B=p(...b);
+    const dx=B[0]-A[0],dz=B[2]-A[2],l=Math.hypot(dx,dz)||1;
+    const u=dz/l*width,v=-dx/l*width;
+    poly([[A[0]+u,A[1],A[2]+v],[B[0]+u,B[1],B[2]+v],[B[0]-u,B[1],B[2]-v],[A[0]-u,A[1],A[2]-v]],color);
+    poly([[A[0]+u,A[1],A[2]+v],[B[0]+u,B[1],B[2]+v],[B[0]+u,B[1]+width,B[2]+v],[A[0]+u,A[1]+width,A[2]+v]],shade(color,.79));
+  };
+  for(const side of [-1,1]){
+    const x=side*1.12;
+    timber(x,.23,.02,.22,.21,3.38,wood);
+    brace([x,.32,-1.69],[x,3.31,-.14],.13,wood);
+    brace([x,.32,1.58],[x,3.31,-.14],.13,wood);
+    brace([x,.74,-1.19],[x,1.22,1.02],.10,'#896849');
+    timber(x,3.20,-.14,.42,.29,.43,iron);
   }
-  poly([p(-.16,1.85,-1.24),p(-.14,3.68,1.91),p(.15,3.76,1.94),p(.16,1.93,-1.23)],'#8d734e');
-  localBox(p,0,.97,-1.14,.73,.60,.71,'#594e43');
+  timber(0,3.28,-.14,2.65,.18,.23,'#615043');
+  timber(0,1.62,-1.22,1.29,.83,1.13,'#665748');
+  timber(0,2.44,-1.23,1.38,.10,1.21,'#987450');
+  brace([0,2.43,-1.21],[0,4.43,2.53],.13,'#886544');
+  brace([0,4.42,2.53],[0,2.15,3.43],.022,'#ad9570');
+  timber(0,2.01,3.45,.29,.18,.31,'#695848');
 }
 function medievalOutside(){
   buildMedievalGround();
   medievalWalls();
-  medievalHouses.forEach((v,i)=>medievalBuilding(...v,i));
+  medievalHouses.forEach((v,i)=>{
+    const d=Math.hypot(v[0]-px,v[1]-pz);
+    if(d<76) medievalBuilding(...v,i);
+    else if(d<111) simpleMedievalRoof(v,i);
+  });
+  extendedMedievalNature();
+  medievalDistricts();
   for(let i=0;i<medievalStalls.length;i++)marketStall(medievalStalls[i],5.6,i%2?'#84594b':'#627665');
   for(const [x,z,c] of [[-4.3,6.4,'#8e634a'],[2.2,6.35,'#687450'],[-6.3,-7,'#705a4c'],[8.3,-5.7,'#65556a']])medievalPerson(x,z,c,'town');
   barrel(-7.3,-5.9);barrel(-6.3,-5.7);
@@ -319,6 +394,129 @@ function medievalMaterial(site){
     <text x="155" y="16">Burg</text><text x="47" y="41">Bauernhof</text><text x="263" y="41">Kloster</text>
     <text x="192" y="69">Brücke</text><text x="155" y="120">Stadt und Markt</text><text x="155" y="91">Stadttor</text></g></svg></section>`;
   if(site.n===medievalHallSite.n)return '<section class="study-material"><h4>Wer gibt wem ein Lehen?</h4><ol class="study-timeline"><li>König – vergibt zum Beispiel Landrechte an einen Herzog oder Bischof.</li><li>Kronvasall – empfängt das Lehen direkt vom König und kann seinerseits weitere Vasallen belehnen.</li><li>Weiterer Vasall – empfängt Rechte von einem Lehnsherrn und schuldet ihm Treue und Dienste.</li></ol><p>Die Pfeilrichtung im Heft hängt davon ab, ob du das Lehen oder die Gegenleistung beschriftest.</p></section>';
-  if(site.n==='Rathaus und Bürgerschaft')return '<section class="study-material"><h4>Spurensuche in Osnabrück</h4><p>Der Bucksturm gehörte zur mittelalterlichen Stadtmauer. Finde im Foto ein Merkmal, das ihn als Teil einer Befestigung erkennbar macht.</p><p><a href="https://erleben.osnabrueck.de/de/stadt-erleben/sehenswertes/bucksturm/" target="_blank" rel="noopener">Bucksturm bei der Stadt Osnabrück</a></p></section>';
   return '';
+}
+
+function simpleMedievalRoof([x,z,w,d,h],i){
+  box(x,0,z,w,h,d,i%2?'#b4a089':'#a08c76');
+  for(const k of [-1,1])
+    poly([[x-w*.54,h,z+k*d*.54],[x+w*.54,h,z+k*d*.54],
+      [x+w*.54,h+w*.40,z],[x-w*.54,h+w*.40,z]],i%2?'#79594a':'#6d5645');
+}
+const medievalGrove=[];
+for(let i=0;i<320;i++){
+  const x=Math.sin(i*12.391+.6)*151,z=Math.cos(i*17.937+.7)*148;
+  const density=Math.sin(x*.071+z*.057)+Math.cos(z*.073-x*.065);
+  if(z>21&&z<35||Math.abs(x)<6||Math.abs(z+5)<5||Math.abs(z-36)<5||
+     Math.abs(x)<40&&z>-44&&z<21||density<-.27||
+     medievalSites.some(site=>Math.hypot(site.x-x,site.z-z)<9)||
+     Math.hypot(x-45,z-50)<8||Math.hypot(x,z-56)<11||
+     (x<-35&&x>-83&&z>46&&z<85)||(x>42&&x<82&&z>-38&&z<-17)) continue;
+  medievalGrove.push({x,z,style:i%3,scale:.82+.06*(i%9)});
+}
+function extendedMedievalNature(){
+  for(const {x,z,style,scale:k} of medievalGrove){
+    const dx=x-px,dz=z-pz,d2=dx*dx+dz*dz;
+    if(d2>144**2||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-5) continue;
+    const y=medievalElevation(x,z);
+    if(d2<47**2){
+      if(style===0)pine(x,y,z,k,false);
+      else if(style===1)leafTree(x,y,z,k);
+      else {
+        box(x,y,z,.30*k,2.9*k,.28*k,'#6e563e');
+        jewel(x,y+3.1*k,z,1.3*k,1.4*k,1.27*k,'#6d8150');
+        jewel(x+.93*k,y+2.7*k,z+.27*k,.93*k,1.04*k,.98*k,'#778853');
+      }
+    } else {
+      const w=(style===0?1.26:1.55)*k,h=(style===0?5:3.95)*k,color=['#526746','#7c8760','#64744d'][style];
+      poly([[x-.07,y,z],[x+.07,y,z],[x+.07,y+h*.67,z],[x-.07,y+h*.67,z]],'#716450');
+      const crown=(a,b,c)=>[x+a,y+b,z+c];
+      poly([crown(-w,h*.42,0),crown(w,h*.42,0),crown(w*.53,h*.83,0),crown(0,h,0),crown(-w*.57,h*.83,0)],color);
+      poly([crown(0,h*.42,-w),crown(0,h*.42,w),crown(0,h*.83,w*.53),crown(0,h,0),crown(0,h*.83,-w*.57)],shade(color,.94));
+    }
+  }
+  for(const [x0,z0] of [[-66,60],[55,-28]]){
+    if(Math.hypot(x0-px,z0-pz)>68) continue;
+    surfaceMaterial=5;
+    for(let i=0;i<10;i++){
+      const z=z0+i*1.05;
+      poly([[x0,.012,z],[x0+18.5,.012,z],[x0+18.5,.012,z+.57],[x0,.012,z+.57]],i%2?'#9e8a4c':'#ad9958',1);
+      if(Math.hypot(x0+9-px,z-pz)<49)for(let j=0;j<12;j++){
+        const x=x0+j*1.55;
+        poly([[x-.09,.02,z],[x+.11,.02,z],[x+.12+.08*Math.sin(sceneTime*1.4+i+j),.44+(j%3)*.10,z+.15]],'#ba9c59');
+      }
+    }
+    surfaceMaterial=0;
+  }
+  for(const [x,z,i] of [[-48,53,0],[-58,52,1],[58,57,2],[60,51,3],[57,53,4]]){
+    if(Math.hypot(x-px,z-pz)<53)pastureCow(x,z,i);
+  }
+  for(let i=0;i<39;i++){
+    const x=-70+(i*4.12%140),z=i%2?22.9:32.75;
+    if(Math.hypot(x-px,z-pz)>42||Math.abs(x)<4.1) continue;
+    for(let j=0;j<3;j++){
+      const u=x+j*.18;
+      poly([[u-.04,.012,z],[u+.035,.012,z],[u+.10,.35+(j%2)*.24,z+.15]],'#859062');
+    }
+  }
+}
+function medievalDistricts(){
+  for(const [x,z,color] of [[-13,-28,'#896952'],[14,-27,'#667257'],[25,-5,'#846d66'],[-25,-5,'#8e7757'],[-19,-19,'#586b5b'],[18,8,'#89564c']]){
+    if(Math.hypot(x-px,z-pz)>56) continue;
+    medievalPerson(x,z,color,'town');
+    if(Math.abs(x)>19) barrel(x+1.12,z+1.05);
+  }
+  for(const [x,z] of [[-7,-27],[7,-29],[22,-11],[-22,10]]){
+    if(Math.hypot(x-px,z-pz)<53){
+      box(x,0,z,.51,.28,.46,'#9b7955');box(x+.57,0,z+.20,.42,.41,.42,'#896c49');
+    }
+  }
+}
+
+const medievalReading={
+ 'Stadttor und Gründungsrechte':{
+   text:'Konrad von Zähringen ließ auf seinem Land in Freiburg einen Markt[1] einrichten. Er gab Kaufleuten besondere Rechte. Bei Streit sollte man sich an den Regeln der Kaufleute orientieren. Die Gründungsurkunde[2] zeigt, was Konrad als Stadtherr wollte.',
+   notes:['Markt · Ort, an dem Menschen ihre Waren kaufen und verkaufen.', 'Gründungsurkunde · Schriftstück, das Rechte und Regeln bei einer Gründung festhält.']
+ },
+ 'Marktplatz':{
+   text:'Bauern brachten Getreide, Eier und Tiere in die Stadt. Handwerker verkauften zum Beispiel Schuhe oder Werkzeuge. Wer Lebensmittel kaufte, konnte mit einem vereinbarten Maß[1] die Mengen vergleichen. Kaufleute brachten auch Waren aus anderen Orten.',
+   notes:['Maß · vereinbarte Einheit, mit der man beispielsweise die Menge von Getreide angab.']
+ },
+ 'Werkstatt und Zunft':{
+   text:'In Freiburg mussten bestimmte Handwerker Mitglieder der Schmiedezunft sein. Die Zunft[1] hatte Regeln für ihr Handwerk. Ein Geselle[2] hatte seine Lehre beendet. Eine eigene Werkstatt durfte er nicht automatisch führen.',
+   notes:['Zunft · Zusammenschluss von Menschen aus einem oder mehreren Handwerken.', 'Geselle · ausgebildeter Handwerker, der häufig in einer Werkstatt arbeitete, die einem Meister gehörte.']
+ },
+ 'Rathaus und Bürgerschaft':{
+   text:'In manchen Städten bestimmten reiche Familien den Rat[1]. In anderen konnten auch Zünfte mitentscheiden. Wer in einer Stadt wohnte, hatte deshalb noch kein Bürgerrecht[2]. In Osnabrück erinnert der Bucksturm an die Stadtmauer. Der Turm aus dem 13. Jahrhundert half, die Stadt zu bewachen.',
+   notes:['Rat · Gruppe von Menschen, die über Angelegenheiten der Stadt entschied.', 'Bürgerrecht · besondere Rechte, die damals nur ein Teil der Stadtbevölkerung hatte.'],
+   reference:'https://erleben.osnabrueck.de/de/stadt-erleben/sehenswertes/bucksturm/',
+   label:'Bucksturm bei der Stadt Osnabrück'
+ },
+ 'Bauernhof und Grundherrschaft':{
+   text:'Auf dem Oktoberbild streut eine Person Saat aus. Eine andere bearbeitet den Boden. Viele Familien lebten vom Feld und von Tieren. Wer Land eines Grundherrn[1] nutzte, musste mancherorts Abgaben[2] liefern oder für ihn arbeiten. Das Bild zeigt nicht, wie viel die Familien abgeben mussten.',
+   notes:['Grundherr · Person oder Einrichtung, der Land und die damit verbundenen Rechte zustanden.', 'Abgabe · Pflichtleistung, etwa ein Teil der Ernte.']
+ },
+ 'Kloster und Klerus':{
+   text:'In der Benediktsregel[1] stehen Zeiten für Handarbeit und Lesen. Sie beschreibt, wie die Gemeinschaft ihren Tag ordnen sollte. Zum Klerus[2] zählten zum Beispiel Priester und Bischöfe. Manche Klöster oder Bischöfe besaßen Land und bekamen Abgaben. Damit hatten sie auch Einfluss außerhalb der Kirche.',
+   notes:['Benediktsregel · Regeln für das Zusammenleben in einem Benediktinerkloster.', 'Klerus · Geistliche einer Kirche, etwa Priester und Bischöfe.']
+ },
+ 'Burgsaal und Lehnswesen':{
+   text:'Ein König konnte einem Herzog oder einem Bischof ein Lehen[1] geben. Wer das Lehen direkt vom König bekam, heißt im Spiel Kronvasall[2]. So ein Kronvasall konnte Rechte an weitere Vasallen vergeben. Die Empfänger schuldeten ihren Lehnsherren unter anderem Treue und Dienste. Die Handschrift Sachsenspiegel hält Rechtsregeln fest.',
+   notes:['Lehen · verliehenes Land oder verliehene Rechte, verbunden mit Pflichten.', 'Kronvasall · Vasall, der sein Lehen unmittelbar vom König erhielt.']
+ },
+ 'Burgvorfeld und Belagerung':{
+   text:'Mauer, Wachturm und Tor sollten die Burg schützen. Bei einer Belagerung[1] konnten Angreifer Wege sperren. Dann kamen Lebensmittel schlechter in die Burg, und der Handel konnte ausfallen. Die Nachbildung im Spiel zeigt ein Trebuchet[2], eine mittelalterliche Wurfmaschine.',
+   notes:['Belagerung · Angreifer umgeben einen Ort oder eine Burg und versuchen, die Menschen zur Aufgabe zu zwingen.', 'Trebuchet · Name für eine große Wurfmaschine des Mittelalters.']
+ }
+};
+function medievalReadingBlock(site){
+  const entry=medievalReading[site.n];
+  if(!entry) return '';
+  const text=esc(entry.text).replace(/\[(\d+)\]/g,(_,n)=>`<sup><a aria-label="Worterklärung ${n}" href="#ma-wort-${n}">${n}</a></sup>`);
+  const notes=entry.notes.map((note,i)=>`<li id="ma-wort-${i+1}">${esc(note)}</li>`).join('');
+  const ref=entry.reference?`<details><summary>Herkunft und weiterführender Link</summary><p><a href="${entry.reference}" target="_blank" rel="noopener">${entry.label}</a></p></details>`:'';
+  const image=site.n==='Bauernhof und Grundherrschaft'?quellenDossiers[site.n].image:null;
+  const figure=image?`<figure><img src="./${image.file}" alt="${esc(image.alt)}"><figcaption>${esc(image.title)}. ${esc(image.credit)}. ${esc(image.license)}.</figcaption></figure>`:'';
+  return `<section class="source medieval-reading"><h3>Sachtext in einfacher Sprache</h3><p>${text}</p>${figure}
+    <h4>Worterklärungen</h4><ol>${notes}</ol>${ref}</section>`;
 }
