@@ -83,9 +83,10 @@ const quellenDossiers = {
   Palatin: {
     type: 'Schriftquelle · Titus Livius, Ab urbe condita, Buch 1, Abschnitt 7',
     title: 'Livius erzählt die Gründungssage',
-    quote: 'novos transiluisse muros',
+    quote: '[Remus sei] über die neuen Mauern gesprungen.',
+    textLabel: 'Lateinischer Originaltext zum Nachweis',
     textUrl: 'https://www.thelatinlibrary.com/livy/liv.1.shtml',
-    context: 'Eigene Übersetzung des Ausschnitts: „[Remus sei] über die neuen Mauern gesprungen“. Livius gibt eine Erzählung wieder, die lange vor seiner Lebenszeit spielt.',
+    context: 'Der Ausschnitt ist hier auf Deutsch wiedergegeben. Livius gibt eine Erzählung wieder, die lange vor seiner Lebenszeit spielt.',
     task: 'Gib die Handlung in einem Satz wieder. Welche Art von Befund könnte frühe Besiedlung des Palatins belegen?',
     solution: 'Remus soll über die neuen Mauern gesprungen sein. Datierbare Hüttenreste, Pfostenlöcher oder Keramik können frühe Besiedlung belegen.'
   },
@@ -93,7 +94,7 @@ const quellenDossiers = {
     type: 'Bildquelle · Höhlenkunst, fotografisch dokumentiert',
     title: 'Höhlenmalerei untersuchen',
     image: lascauxQuelle,
-    textUrl: 'https://archeologie.culture.gouv.fr/lascaux/en/construction-panels',
+    textUrl: 'https://archeologie.culture.gouv.fr/lascaux/de/der-aufbau-der-panneaus',
     textLabel: 'Fachkommentar des französischen Kulturministeriums',
     context: 'An einigen Stellen überdecken Figuren andere Figuren. Solche Überlagerungen helfen, die Reihenfolge der Malereien zu untersuchen.',
     task: 'Beschreibe zwei sichtbare Merkmale der Malerei. Formuliere eine Frage nach ihrer Bedeutung, die das Bild offenlässt.',
@@ -122,10 +123,10 @@ const quellenDossiers = {
 quellenDossiers.Bahnhof = {
   type: 'Schriftquelle · Waffenstillstandsabkommen, 11. November 1918',
   title: 'Wann sollten die Kämpfe enden?',
-  quote: 'Cessation of hostilities upon land and in air six hours after the signature of the Armistice.',
-  textUrl: 'https://history.army.mil/Portals/143/Images/Publications/catalog/23-15.pdf#page=66',
-  textLabel: 'Abkommen in der englischen Dokumentenedition',
-  context: 'Eigene Übersetzung: Die Kämpfe zu Land und in der Luft enden sechs Stunden nach der Unterzeichnung des Waffenstillstands. Der Friedensvertrag folgte 1919.',
+  quote: 'Die Feindseligkeiten zu Land und in der Luft enden sechs Stunden nach der Unterzeichnung des Waffenstillstands.',
+  textUrl: 'https://archiv.diplo.de/arc-de/das-politische-archiv/das-besondere-dokument/2148332-2148332',
+  textLabel: 'Politisches Archiv des Auswärtigen Amts zum Waffenstillstand',
+  context: 'Der Ausschnitt ist hier in eigener deutscher Übersetzung wiedergegeben. Der Friedensvertrag folgte 1919.',
   task: 'Gib wieder, wann und wo die Kämpfe laut Quelle enden sollten. Erkläre den Unterschied zum Friedensvertrag.',
   solution: 'Die Kampfhandlungen zu Land und in der Luft sollten sechs Stunden nach der Unterzeichnung aufhören. Der Versailler Vertrag regelte später die Friedensbedingungen.'
 };
@@ -141,12 +142,42 @@ quellenDossiers['Die Jagd'] = {
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://commons.wikimedia.org/wiki/File:Sch%C3%B6ningen_wooden_artifacts_Lower_Palaeolithic.jpg'
   },
-  textUrl: 'https://doi.org/10.1073/pnas.2320484121',
-  textLabel: 'Archäologische Untersuchung und Originalabbildung',
+  textUrl: 'https://fmw.iza.uni-goettingen.de/de/631309.html',
+  textLabel: 'Universität Göttingen zu den Schöninger Speeren',
   context: 'Einige Holzstücke sind nur in Teilen erhalten. Die Forschenden haben fehlende Spitzen und Längen in der Abbildung zeichnerisch ergänzt.',
   task: 'Beschreibe die Form eines Speers. Erkläre, weshalb ein eingezeichnetes Ende eine andere Aussagekraft hat als ein erhaltenes Holzstück.',
   solution: 'Ein Speer ist lang und läuft spitz zu. Das Holzstück ist ein Originalfund. Die eingezeichnete Spitze zeigt, wie ein fehlender Teil ausgesehen haben könnte.'
 };
+
+Object.assign(quellenDossiers,{
+  Wollhaarmammut:{
+    type:'Sachquelle · Museum für Naturkunde Chemnitz',
+    title:'Ein Pflanzenfresser der offenen Steppe',
+    textUrl:'https://museum.naturkundemuseum-chemnitz.de/de/Mammut.html',
+    textLabel:'Wollhaarmammut beim Museum für Naturkunde Chemnitz',
+    context:'Wollhaarmammuts lebten vor allem in offenen Landschaften. Dort fanden sie Gräser und niedrige Sträucher als Nahrung. Das dichte Fell half gegen die Kälte.',
+    task:'Nenne zwei Dinge, die das Wollhaarmammut in seiner Umgebung finden konnte. Suche am Modell ein Merkmal, das es vor Kälte schützte.',
+    solution:'Es fraß unter anderem Gräser und kleine Sträucher. Am Modell kann man das dichte Fell am Rumpf beschreiben.'
+  },
+  Rentier:{
+    type:'Sachquelle · Zooschule des Erlebnis-Zoos Hannover',
+    title:'Was dem Rentier im Schnee hilft',
+    textUrl:'https://www.zoo-hannover.de/api/media/file/themenheft-tiere-in-der-kaelte-zooschule-2021.pdf#page=30',
+    textLabel:'Themenheft zum Rentier und Karibu',
+    context:'Karibus sind nordamerikanische Rentiere. Ihre breiten Hufe verteilen das Gewicht auf eine größere Fläche. Im Winter finden die Tiere unter anderem Flechten als Nahrung.',
+    task:'Erkläre die Wirkung breiter Hufe. Was passiert, wenn dasselbe Gewicht auf einer kleineren Fläche lastet?',
+    solution:'Breite Hufe verteilen das Gewicht. Auf einer kleineren Fläche drückt es stärker, weshalb die Hufe tiefer in lockeren Schnee einsinken können.'
+  },
+  Wollnashorn:{
+    type:'Sachquelle · Naturhistorisches Museum Mainz',
+    title:'Das Wollnashorn in der Kaltzeit',
+    textUrl:'https://www.mainz.de/microsite/naturhistorisches-museum/entdecken/ausstellung/pleistozaen',
+    textLabel:'Wollnashorn in der Eiszeitausstellung in Mainz',
+    context:'Auch in den kalten Phasen der Eiszeit gab es auf offenen Flächen genug Pflanzen für große Pflanzenfresser. Zu diesen Tieren gehörte das Wollnashorn. Sein dichtes Fell schützte es vor Kälte.',
+    task:'Erkläre, wovon das Wollnashorn lebte. Vergleiche seine Körperform mit der des Wollhaarmammuts im Spiel.',
+    solution:'Das Wollnashorn fraß Pflanzen. Beide Tiere hatten dichtes Fell. Das Nashorn hatte Hörner an der Schnauze, das Mammut einen Rüssel und Stoßzähne.'
+  }
+});
 
 quellenDossiers.Geldkiste = quellenDossiers.Bäckerei;
 quellenDossiers['Tierbilder an der Felswand'] = quellenDossiers['Das alltägliche Leben'];
@@ -158,8 +189,8 @@ function quellenAtelier(site) {
   const figure = image ? `<figure>
     <a href="./${image.file}" target="_blank" rel="noopener"><img src="./${image.file}" alt="${esc(image.alt)}" loading="lazy"></a>
     <figcaption>${esc(image.title)}. ${esc(image.credit)}.
-    <a href="${image.url}" target="_blank" rel="noopener">Dateinachweis</a>
-    · ${image.licenseUrl ? `<a href="${image.licenseUrl}" target="_blank" rel="noopener">${image.license}</a>` : image.license}</figcaption>
+    <a href="${image.url}?uselang=de" target="_blank" rel="noopener">Dateinachweis</a>
+    · ${image.licenseUrl ? `<a href="${image.licenseUrl}deed.de" target="_blank" rel="noopener">${image.license}</a>` : image.license}</figcaption>
   </figure>` : '';
   return `<section class="workshop quellen">
     <p class="workshop-label">${esc(dossier.type)}</p>

@@ -200,16 +200,34 @@ const mammothHerd=[
   {...iceAnimals[0],cx:71,cz:81,rx:8,rz:5,phase:2},
   {...iceAnimals[0],cx:79,cz:73,rx:8,rz:6,phase:4}
 ];
-function updateIceAnimals() {
+const animalClearance={
+  Wollhaarmammut:{width:1.04,back:2.22,front:3.26},
+  Rentier:{width:.73,back:1.21,front:1.47},
+  Wollnashorn:{width:.88,back:1.56,front:1.92}
+};
+function iceAnimalOccupies(animal,x,z,pose=animal){
+  const {width,back,front}=animalClearance[animal.n];
+  const dx=x-pose.x,dz=z-pose.z;
+  const across=dx*pose.fz-dz*pose.fx, forward=dx*pose.fx+dz*pose.fz;
+  return (across/width)**2+(forward/(forward<0?back:front))**2<1;
+}
+function iceAnimalPose(animal,a){
+  const dx=-Math.sin(a)*animal.rx,dz=Math.cos(a)*animal.rz,l=Math.hypot(dx,dz);
+  return {x:animal.cx+Math.cos(a)*animal.rx,z:animal.cz+Math.sin(a)*animal.rz,fx:dx/l,fz:dz/l};
+}
+function updateIceAnimals(dt=0){
   for(const animal of [...iceAnimals,...mammothHerd]){
-    const a=sceneTime*animal.speed+animal.phase;
-    animal.x=animal.cx+Math.cos(a)*animal.rx;
-    animal.z=animal.cz+Math.sin(a)*animal.rz;
-    const dx=-Math.sin(a)*animal.rx,dz=Math.cos(a)*animal.rz,l=Math.hypot(dx,dz);
-    animal.fx=dx/l; animal.fz=dz/l;
-    animal.step=sceneTime*animal.speed*(animal.rx+animal.rz)*.5*4+animal.phase;
+    const a=animal.angle??animal.phase;
+    const next=a+animal.speed*dt;
+    const pose=iceAnimalPose(animal,next);
+    if(dt&&iceAnimalOccupies(animal,px,pz,pose)&&!iceAnimalOccupies(animal,px,pz)){
+      animal.angle=a;
+      continue;
+    }
+    Object.assign(animal,pose,{angle:next,step:(next-animal.phase)*(animal.rx+animal.rz)*2+animal.phase});
   }
 }
+updateIceAnimals();
 function iceAnimal(animal) {
   const {name=animal.n,x,z,fx,fz,step}=animal;
   const mammoth=name==='Wollhaarmammut',rhino=name==='Wollnashorn',bear=name==='Höhlenbär';

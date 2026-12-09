@@ -4,6 +4,17 @@ const caveBounds={x:11.2,minZ:-15,maxZ:15,ceiling:7.8};
 let caveRoom='gallery';
 function swamp(x,z){return x>5&&x<34&&z>-12&&z<23;}
 const caveEntrances={gallery:{x:-12,z:-48},shelter:{x:-42,z:-28}};
+function outdoorCameraDistance(distance,target,pitch){
+  const maxRise=Math.tan(pitch),sx=Math.sin(yaw),sz=Math.cos(yaw);
+  for(let d=.55;d<=distance;d+=.22){
+    const x=px-d*sx,z=pz-d*sz, y=target+d*maxRise;
+    const solidEntrance=Object.values(caveEntrances).some(entry=>
+      Math.abs(x-entry.x)<5.35&&z>entry.z-5&&z<entry.z+3.1&&
+      y<stoneElevation(entry.x,entry.z)+6.65);
+    if(solidEntrance||y<stoneElevation(x,z)+.43) return Math.max(.55,d-.30);
+  }
+  return distance;
+}
 function stoneLandRaw(x,z){
   const hills=1.15*Math.sin(x*.107)+.96*Math.sin(z*.11+x*.033)+.93*Math.sin((x-z)*.076);
   const ridge=-49+10*Math.sin(x*.072)+3*Math.cos(x*.15);

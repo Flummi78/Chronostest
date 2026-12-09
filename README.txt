@@ -1,9 +1,9 @@
-CHRONOS 3.5 – Zeitreisende und Eiszeitlandschaft
+CHRONOS 3.6 – Lernstationen und Höhlenkamera
 
 GitHub-Test
 ZIP entpacken und alle Dateien ins Hauptverzeichnis von Chronostest hochladen.
 Gleichnamige Dateien ersetzen. Bilder und JavaScript gehören neben index.html.
-Nach Veröffentlichung: https://flummi78.github.io/Chronostest/?v=3.5
+Nach Veröffentlichung: https://flummi78.github.io/Chronostest/?v=3.6
 
 Figuren
 Drei weibliche und drei männliche Zeitreisefiguren mit Vorschau.
@@ -20,3 +20,7 @@ Steinzeitlandschaft. „Das alltägliche Leben“ führt in die Bilderhöhle.
 Im Lernort „Neandertaler“ öffnet „Felsunterstand betreten“ den zweiten Innenraum.
 Beide haben eine geschlossene Raumhülle und Kamera-Begrenzungen.
 Am römischen Legionslager marschiert eine kleine Gruppe auf und ab.
+
+3.6 öffnet jedes Lernfenster oben. Die Tierdossiers haben eigene deutsche
+Sachquellen. Die Tiermodelle blockieren den Weg und halten bei Annäherung an.
+Beim Höhlenausgang bleibt die Kamera vor dem Fels.
