@@ -145,7 +145,7 @@ function openDiscovery(){
     <div class="study-material"><h3>Forschungsaufträge</h3><div id="discoveryWriting"></div>
     <p><strong>${esc(room.q)}</strong></p><div id="discoveryQuiz"></div><p id="discoveryFeedback" aria-live="polite"></p></div>
     <button id="discoveryCheck">Antworten vergleichen und Station abschließen</button><div id="discoverySolution"></div>
-    <button onclick="closePanel()">Zurück in die Werkstatt</button>${worksheetMenu()}`);
+    <button onclick="closePanel()">Zurück in die Werkstatt</button>`);
   const status=document.querySelector('#discoveryFeedback');
   room.tasks.forEach((task,i)=>{
     const label=document.createElement('label');
@@ -178,12 +178,4 @@ function openDiscovery(){
     status.textContent='Vertiefungsort abgeschlossen.';
   };
   if(result.finished) reveal();
-}
-const worksheetFiles=[
-  ['Basis mit Hilfen','CHRONOS_Arbeitsblaetter_Basis.pdf'],
-  ['Standard','CHRONOS_Arbeitsblaetter_Standard.pdf'],
-  ['Vertiefung','CHRONOS_Arbeitsblaetter_Vertiefung.pdf']
-];
-function worksheetMenu(){
-  return `<details class="worksheet-menu"><summary>Arbeitsblätter zum Ausdrucken</summary><ul>${worksheetFiles.map(([title,file])=>`<li><a href="arbeitsblaetter/${file}" target="_blank" rel="noopener">${title} als PDF öffnen</a></li>`).join('')}</ul></details>`;
 }

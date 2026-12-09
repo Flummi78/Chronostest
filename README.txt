@@ -3,7 +3,7 @@ CHRONOS 4.1 – Halle der Zeit
 GitHub-Test
 ZIP entpacken und alle Dateien ins Hauptverzeichnis von Chronostest laden.
 Dateien gleichen Namens ersetzen. JavaScript und JPGs gehören neben index.html.
-Nach Veröffentlichung: https://flummi78.github.io/Chronostest/?v=4.1
+Nach Veröffentlichung: https://flummi78.github.io/Chronostest/?v=4.2
 In der Halle der Zeit das Portal „Mittelalter“ betreten.
 
 Unterricht
@@ -38,11 +38,6 @@ Die Rom-Welt rendert entfernte Bäume vereinfacht und zeigt mehr Uferlandschaft,
 Baumgruppen, Straßenmobiliar, Brunnen, Amphoren und bewirtschaftete Flächen.
 
 3.9 – Lernatelier
-Die drei PDFs stehen in den Lernfenstern unter „Arbeitsblätter zum Ausdrucken“
-und im Menü „Spielstand / Pokale“ bereit. Der Ordner arbeitsblaetter/ muss beim
-Hochladen seine Struktur behalten. Die A4-Hefte enthalten pro Hauptstation ein
-Blatt. Basis bietet Wortbanken und Satzanfänge, Standard enthält Material und
-Wissensfragen, Vertiefung gewichtet Quellenvergleich und begründete Urteile.
 
 Freiwillige Entdecker-Orte
 Steinzeit: Spurenhöhle – für Entdecker
@@ -61,8 +56,6 @@ Spielgrenze hinaus fort. Die Belagerungsstation zeigt ein detaillierteres
 unbewegliches Trebuchet-Modell.
 Alle acht Mittelalterstationen enthalten Sachtexte in einfacher Sprache mit
 nummerierten Worterklärungen. Originalquellen stehen in aufklappbaren Bereichen.
-Die drei PDF-Hefte zum Ausdruck liegen im Ordner arbeitsblaetter/.
-Diesen Ordner mit hochladen, damit die Links innerhalb des Spiels funktionieren.
 
 4.1 – Halle der Zeit
 Die Halle hat ein Steinrippengewölbe, ein eingelassenes Bodenornament und einen
@@ -70,4 +63,16 @@ Brunnen mit bewegter Wasseroberfläche. Feuerschalen, Pflanzenkübel und warme
 Lichtinseln helfen bei der Orientierung. Die vier zugänglichen Portale zeigen
 farbigen, aufsteigenden Nebel und kleine Lichtpartikel. Bei aktivierter
 Systemeinstellung für reduzierte Bewegung bleibt die Hallendekoration ruhig.
-Die PDFs sind weiterhin im Unterordner arbeitsblaetter/ enthalten.
+
+4.2 – Einführung, Figuren und Druckausgabe
+Eine kurze Kamerafahrt führt in die Halle der Zeit. Der Einführungstext bleibt
+bis zur Figurenwahl sichtbar. Bei der Systemeinstellung für reduzierte Bewegung
+zeigt das Intro eine feste Kameraperspektive. Miras Gehbewegung wurde an den Rock
+angepasst. Helene trägt zur Knopfbluse einen langen braunen Rock.
+Die Arbeitsblätter werden in separaten Epochen-PDFs bereitgestellt.
+
+4.3 – Erinnerungsstücke in der Halle
+Jeder abgeschlossene Hauptlernort fügt dem Portal einen Pflanztopf hinzu.
+Ein bestandener Prüfungspfad schaltet einen beschrifteten Pokal beim Portal
+und ein Erinnerungsstück am Ankunftsbereich frei. Beides erscheint beim Laden
+auch für frühere Spielstände, die den passenden Fortschritt enthalten.

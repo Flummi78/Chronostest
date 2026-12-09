@@ -10,7 +10,10 @@ function hallTime(){
 function hallPass(x,z){
   return Math.hypot(x,z)>3.05&&
     !hallBraziers.some(([u,v])=>Math.hypot(x-u,z-v)<1.02)&&
-    !hallPlanters.some(([u,v])=>Math.hypot(x-u,z-v)<1.02);
+    !hallPlanters.some(([u,v])=>Math.hypot(x-u,z-v)<1.02)&&
+    !hallRewardDisplays().some(({x:u,z:v,progress,won,item})=>
+      (won && (Math.hypot(x-u,z-v)<.85 || Math.hypot(x-item.x,z-item.z)<.95)) ||
+      (progress && Math.abs(x-u)<1.24 && Math.abs(z-(v+(v<0?1.27:-1.27)))<.60));
 }
 function hallRing(x,z,y,inner,outer,color,steps=32){
   for(let i=0;i<steps;i++){
@@ -191,4 +194,136 @@ function drawPortalHall(){
   hallCenterpiece();
   hallBraziers.forEach(([x,z],i)=>hallBrazier(x,z,i*1.6));
   hallPlanters.forEach(([x,z],i)=>hallGreenery(x,z,i*.67));
+  drawHallRewards();
+}
+
+const hallCollection = {
+  stone: {name:'Mammut-Figur', x:-3.1, z:-4.8, color:'#8a5e46'},
+  rome: {name:'Römische Öllampe', x:3.1, z:-4.8, color:'#b96e4d'},
+  medieval: {name:'Burgmodell', x:5.2, z:-5.5, color:'#9c9790'},
+  weimar: {name:'Weimarer Druckerpresse', x:-5.2, z:-5.5, color:'#79543e'}
+};
+
+function hallRewardProgress(){
+  return {stone:stoneDone.size, rome:romanDone.size, medieval:medievalDone.size, weimar:weimarDone.size};
+}
+
+function hallRewardPortalPosition(portal){
+  const side=Math.abs(portal.x)>Math.abs(portal.z);
+  const inward=side?-Math.sign(portal.x):-Math.sign(portal.z);
+  return side ? [portal.x+1.55*inward,portal.z+4.4*inward]
+              : [portal.x-4.4*inward,portal.z+1.55*inward];
+}
+
+function hallRewardDisplays(){
+  const progress=hallRewardProgress();
+  return Object.entries(hallCollection).map(([key,item])=>{
+    const portal=portals.find(p=>p.n===eraTitles[key]);
+    const [x,z]=hallRewardPortalPosition(portal);
+    return {key,item,x,z,progress:progress[key],won:Boolean(awards[key])};
+  });
+}
+
+function hallTrophy(x,z){
+  const gold='#d8a54b';
+  box(x,0,z,1.35,.72,1.35,'#655244');
+  box(x,.72,z,1.26,.12,1.26,'#d9b67a');
+  box(x,.84,z,.77,.13,.67,'#856344');
+  box(x,.97,z,.23,.47,.23,gold);
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/8,b=(i+1)*Math.PI/8;
+    const point=(angle,r,y)=>[x+Math.cos(angle)*r,y,z+Math.sin(angle)*r];
+    poly([point(a,.18,1.44),point(b,.18,1.44),
+          point(b,.46,1.92),point(a,.46,1.92)],shade(gold,.84+.18*Math.cos(a)));
+  }
+  hallRing(x,z,1.92,.38,.48,'#ffe0a2',16);
+  for(const side of [-1,1]){
+    box(x+side*.49,1.54,z,.32,.10,.14,gold);
+    box(x+side*.62,1.61,z,.10,.31,.14,gold);
+    box(x+side*.52,1.92,z,.27,.11,.14,gold);
+  }
+}
+
+function hallKeepsake({key,item:{x,z,color}}){
+  box(x,0,z,1.56,.86,1.36,'#495657');
+  box(x,.86,z,1.69,.13,1.49,'#c7ab7b');
+  if(key==='stone'){
+    for(const dx of [-.24,.24])for(const dz of [-.36,.32])
+      box(x+dx,.99,z+dz,.23,.37,.22,color);
+    jewel(x,1.61,z,.48,.48,.68,color);
+    jewel(x,1.65,z-.48,.41,.39,.39,'#9b6b50');
+    jewel(x,1.30,z-.78,.13,.33,.13,color);
+    for(const side of [-1,1]){
+      jewel(x+side*.27,1.65,z-.53,.18,.24,.13,'#674d41');
+      box(x+side*.23,1.32,z-.72,.08,.08,.36,'#f1dfb8');
+      jewel(x+side*.23,1.41,z-.91,.05,.13,.06,'#f1dfb8');
+    }
+  }else if(key==='rome'){
+    jewel(x,1.19,z,.51,.23,.52,color);
+    jewel(x,1.12,z-.48,.18,.14,.31,color);
+    hallRing(x,z,1.39,.15,.23,'#de9370',14);
+    jewel(x,1.41,z-.59,.065,.24,.08,'#ffc471');
+  }else if(key==='medieval'){
+    box(x,.99,z,1.17,.40,.92,color);
+    box(x,1.05,z-.47,.25,.29,.03,'#4e4039');
+    for(const dx of [-.47,.47]){
+      box(x+dx,1.26,z,.29,.64,.77,color);
+      for(const dz of [-.31,0,.31])box(x+dx,1.90,z+dz,.29,.14,.13,'#c5b7a3');
+    }
+  }else{
+    for(const dx of [-.44,.44])box(x+dx,.99,z,.16,1.06,.48,color);
+    box(x,1.03,z,.94,.13,.59,color);
+    box(x,1.56,z,.69,.14,.52,color);
+    box(x,1.71,z,.18,.34,.18,'#555151');
+    box(x,2.01,z,1.05,.14,.51,color);
+    box(x,2.21,z,.68,.10,.13,'#796650');
+    box(x,1.19,z-.07,.60,.025,.42,'#eadcbd');
+  }
+}
+
+function drawHallRewards(){
+  for(const display of hallRewardDisplays()){
+    const {x,z,item,progress,won}=display;
+    if(progress){
+      const pots=Math.min(9,progress);
+      const shelfZ=z+(z<0?1.27:-1.27);
+      box(x,0,shelfZ,2.13,.53,.80,'#655244');
+      box(x,.53,shelfZ,2.23,.12,.87,'#a88a64');
+      for(let i=0;i<pots;i++){
+        const lx=x+(i%5-2)*.40, lz=shelfZ+(i<5?-.21:.21);
+        box(lx,.65,lz,.25,.14,.25,'#906d59');
+        for(let leaf=0;leaf<5;leaf++){
+          const a=leaf*2.399+i, dx=Math.cos(a), dz=Math.sin(a);
+          poly([[lx,.79,lz],[lx+dx*.06-dz*.045,.94,lz+dz*.06+dx*.045],
+                [lx+dx*.14,1.03+(leaf%2)*.07,lz+dz*.14],
+                [lx+dx*.06+dz*.045,.94,lz+dz*.06-dx*.045]],
+               leaf%2?'#a1ae6d':'#789a67');
+        }
+        jewel(lx,1.09,lz,.062,.07,.062,item.color);
+      }
+    }
+    if(won){
+      hallTrophy(x,z);
+      hallKeepsake(display);
+    }
+  }
+}
+
+function drawHallRewardLabels(){
+  for(const {key,item,x,z,won} of hallRewardDisplays()){
+    if(!won)continue;
+    for(const [u,y,v,label] of [[x,2.34,z,'Pokal · '+eraTitles[key]],
+                                [item.x,2.43,item.z,item.name]]){
+      if(Math.hypot(u-px,v-pz)>16)continue;
+      const [sx,sy,depth]=project(u,y,v);
+      if(depth<1||sx<0||sx>W||sy<0||sy>H)continue;
+      g.font='bold 14px system-ui';
+      const width=g.measureText(label).width+14;
+      g.fillStyle='#19261ff5';
+      g.fillRect(sx-width/2,sy-16,width,23);
+      g.textAlign='center';
+      g.fillStyle='#f5d69c';
+      g.fillText(label,sx,sy);
+    }
+  }
 }
