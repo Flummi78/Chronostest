@@ -162,6 +162,18 @@ function enlargedCave(){
       for(const horn of [0,.16]) poly([[x+1.25+horn,y+.46,back],[x+1.22+horn,y+.82,back],[x+1.33+horn,y+.50,back]],'#8f633f');
     }
     fire(4,3);
+    const {x,z}=caveDailyLife;
+    poly([[x-1.42,.041,z-.91],[x-.66,.045,z-1.00],[x+1.25,.04,z-.74],
+          [x+1.23,.04,z+.63],[x+.49,.04,z+.89],[x-.94,.04,z+.74],[x-1.48,.04,z+.30]],'#bd966b',1);
+    for(const [u,v] of [[-.83,-.25],[-.62,.11],[-.15,.42]]){
+      jewel(x+u,.16,z+v,.24,.14,.16,'#a2aab0',.7);
+    }
+    const basket=localFrame(x+.72,z-.17,0,1);
+    horseVolume(basket,0,.33,0,.44,.33,.41,'#a87544');
+    hallRing(x+.72,z-.17,.66,.30,.45,'#d1ac69',12);
+    hallRing(x+.72,z-.17,.28,.36,.41,'#c69451',12);
+    for(let i=0;i<4;i++)localBox(basket,-.23+i*.15,.38,0,.055,.34,.085,'#69533c');
+    jewel(x+.72,.48,z-.17,.30,.17,.27,'#63442c');
   } else {
     fire(4,3);
     for(let i=0;i<6;i++) jewel(-4+i*.44,.43,8+(i%2)*.31,.27,.15,.23,'#b1a58f');

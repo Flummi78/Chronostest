@@ -138,7 +138,7 @@ function openDiscovery(){
     const image=Object.values(quellenDossiers).find(d=>d.image?.file===file)?.image;
     if(!image) return '';
     const license=image.licenseUrl?`<a href="${image.licenseUrl}deed.de" target="_blank" rel="noopener">${esc(image.license)}</a>`:esc(image.license);
-    return `<figure><img src="./${image.file}" alt="${esc(image.alt)}"><figcaption>${esc(image.title)}. ${esc(image.credit)}. ${license}</figcaption></figure>`;
+    return `<figure><img src="assets/${image.file}" alt="${esc(image.alt)}"><figcaption>${esc(image.title)}. ${esc(image.credit)}. ${license}</figcaption></figure>`;
   }).join('');
   show(`<h2>${esc(room.title)}</h2><p>${esc(room.text)}</p>
     <div class="source"><h3>Vergleichsmaterial</h3><p>${esc(room.material)}</p><div class="discovery-images">${sourceImages}</div><ul>${sourceLinks}</ul></div>

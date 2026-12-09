@@ -31,11 +31,19 @@ function villagePerson(x,z,large,cloth) {
   }
   horseVolume(p,0,1.05*k,0,w,.46*k,.29,cloth);
   localBox(p,0,.82*k,.20,w*1.72,.11,.21,'#62482e');
-  horseVolume(p,0,1.65*k,.01,.23,.27,.22,'#bb8d71');
-  horseVolume(p,0,1.86*k,-.05,.25,.13,.25,large?'#50382c':'#765235');
-  localBox(p,.15,1.73*k,-.17,.23,.14,.29,large?'#50382c':'#765235');
-  for(const side of [-1,1]) localBox(p,side*.08,1.70*k,.22,.038,.036,.025,'#38322a');
-  if(large) horseVolume(p,0,1.51*k,.13,.16,.15,.13,'#5b4030');
+  npcFace(p,1.53*k,.01,'#bb8d71',large?'#50382c':'#765235');
+  // Plaid cloth, neck ring and oval shield distinguish the two guards.
+  for(let i=0;i<3;i++){
+    localBox(p,0,(.72+i*.17)*k,.255,w*1.52,.034,.038,shade(cloth,1.48));
+    localBox(p,(i-1)*w*.41,.75*k,.267,.026,.55*k,.033,shade(cloth,.70));
+  }
+  horseLink(p,[-w*.47,1.41*k,.15],[w*.45,1.24*k,.28],.059,'#c7a364');
+  const shield=large?-.57:.55;
+  horseVolume(p,shield,.91*k,.40,.25,.61*k,.084,large?'#744940':'#526744');
+  localBox(p,shield,.40*k,.475,.048,1.02*k,.048,'#bc9d67');
+  horseVolume(p,shield,.91*k,.49,.099,.100,.071,'#969895');
+  if(large)horseVolume(p,0,1.52*k,.14,.133,.107,.099,'#5b4030');
+  else horseVolume(p,0,1.78*k,-.015,.200,.13,.194,'#88867f');
 }
 function gallischesDorf() {
   const {x,z,radius:r}=village;
@@ -87,8 +95,13 @@ function romanWalkers() {
     }
     horseVolume(frame,0,1.02,0,.32,.40,.23,cloth);
     localBox(frame,0,.93,.12,.56,.09,.28,'#695240');
-    horseVolume(frame,0,1.54,0,.2,.24,.20,'#b88e6b');
-    horseVolume(frame,0,1.69,-.055,.21,.12,.21,'#5a4134');
+    npcFace(frame,1.43,0,['#b88e6b','#bb967a','#98745c','#c89a75','#ad8065'][i],'#5a4134');
+    horseLink(frame,[-.27,1.31,-.11],[.23,.85,.25],.13,shade(cloth,1.36));
+    for(const side of [-1,1]){
+      localBox(frame,side*.14,.06,side*swing+.07,.175,.057,.27,'#674d38');
+      localBox(frame,side*.14,.19,side*swing,.175,.032,.24,'#77604a');
+      localBox(frame,side*.37,.74,-side*swing,.112,.14,.14,'#b88e6b');
+    }
   }
   surfaceMaterial=0;
 }

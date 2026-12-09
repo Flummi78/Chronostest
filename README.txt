@@ -94,3 +94,12 @@ erhalten Flüsse bewegte Lichtreflexe und die Hallenportale farbige Lichtzonen.
 Wisent, Höhlenbär, Höhlenlöwe und Riesenhirsch laufen als untersuchbare
 Tiermodelle in der Steinzeitwelt. Jeder Tierlernort enthält eine Illustration,
 einen deutschen Sachtext und Schreibaufgaben. Das Druckblatt ist separat.
+
+4.6 – Höhlenwerkplatz, Tiersteckbriefe und Circus Maximus
+Der Arbeitsplatz am Höhlenboden markiert „Das alltägliche Leben“. Wandkunst,
+Feuerstelle und Werkplatz haben jeweils eigene Aufgaben.
+Die Tierstationen zeigen Größe, Lebenszeit und Beziehung zum Menschen.
+Die römische Rennbahn hat eine Mittelmauer und zwei bewegte Pferdegespanne.
+Nahe dem Forum steht Gaius Julius Cäsar als ansprechbare Figur.
+Die Minikarte erscheint vergrößert oben links. Musik läuft über MP3-Dateien
+in assets/, sobald der Schalter betätigt wird. Das Paket enthält sie bereits.

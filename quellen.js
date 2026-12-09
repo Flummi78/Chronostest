@@ -220,13 +220,84 @@ Object.assign(quellenDossiers,{
 
 quellenDossiers.Geldkiste = quellenDossiers.Bäckerei;
 quellenDossiers['Tierbilder an der Felswand'] = quellenDossiers['Das alltägliche Leben'];
+delete quellenDossiers['Das alltägliche Leben'];
+
+const animalReading={
+  Wollhaarmammut:{
+    size:'Große Männchen wurden etwa 3 bis 3,4 Meter hoch, gemessen an der Schulter.',
+    time:'In Mitteleuropa ist das Wollhaarmammut beispielsweise schon vor rund 100.000 Jahren belegt. Kleine Inselgruppen lebten noch bis vor rund 4.000 Jahren.',
+    people:'Menschen jagten Mammuts und nutzten ihr Fleisch, aber auch Knochen und Elfenbein. In der Altsteinzeit schnitzten Menschen kleine Kunstwerke aus Mammutelfenbein.',
+    explanation:'Unter dem langen Deckhaar lag eine dichte Schicht kürzerer Haare. Die kleinen Ohren gaben weniger Wärme ab als große. Damit war das Mammut gut an kalte offene Landschaften angepasst.',
+    imagined:'Stell dir vor, du erzählst deiner Gruppe am Abend von einem Mammut, das du aus sicherer Entfernung gesehen hast. Beschreibe zwei Merkmale und erkläre, wie eines davon gegen Kälte half.'
+  },
+  Rentier:{
+    size:'Ein erwachsenes Rentier ist an der Schulter ungefähr 1 bis 1,4 Meter hoch. Je nach Unterart sind die Tiere unterschiedlich groß.',
+    time:'Rentiere lebten schon während der letzten Eiszeit. Heute leben sie weiterhin in kalten Regionen der Nordhalbkugel.',
+    people:'In der Altsteinzeit jagten Menschen Rentiere. Sie nutzten Fleisch als Nahrung, Häute für Kleidung sowie Knochen und Geweih unter anderem für Werkzeuge.',
+    explanation:'Die Hufe können das Gewicht auf eine größere Fläche verteilen. So sinkt ein Rentier auf weichem Untergrund weniger tief ein. Es kann mit den Hufen Schnee beiseitescharren, um an Nahrung zu gelangen.',
+    imagined:'Stell dir vor, du siehst auf einer Schneefläche ein Rentier. Erkläre deiner Gruppe, woran du es erkennst und wie seine Hufe ihm im Winter helfen.'
+  },
+  Wollnashorn:{
+    size:'Das Wollnashorn konnte an der Schulter ungefähr 2 Meter hoch werden.',
+    time:'Vor 50.000 Jahren lebte es in weiten Teilen Eurasiens. Die letzten Tiere verschwanden vor etwa 14.500 Jahren.',
+    people:'Menschen der Altsteinzeit kannten Wollnashörner. In der französischen Chauvet-Höhle sind Nashörner auf Wandbildern zu erkennen.',
+    explanation:'Langes Fell schützte den Körper vor Kälte. Die beiden Hörner saßen auf der Schnauze. Auf den offenen Flächen wuchsen Gräser und Kräuter, die das Wollnashorn fressen konnte.'
+  },
+  Wisent:{
+    size:'Heutige Wisente können rund 2 Meter Schulterhöhe erreichen.',
+    time:'Während der letzten Eiszeit lebten der Steppenwisent und frühe Verwandte heutiger Wisente. Der Steppenwisent ist ausgestorben. Den europäischen Wisent gibt es noch.',
+    people:'In altsteinzeitlichen Höhlen malten Menschen Bisons. Die Bilder zeigen, dass sie diese Tiere kannten. Welche Bisonart ein einzelnes Bild zeigt, ist nicht immer leicht zu erkennen.',
+    explanation:'Der Vorderkörper wirkt durch kräftige Schultern und längeres Fell größer als der Hinterkörper. Die kurzen, gebogenen Hörner sind ein weiteres Merkmal. Im Spiel siehst du ein Modell des europäischen Wisents.'
+  },
+  Höhlenbär:{
+    size:'Große Höhlenbären konnten aufgerichtet fast 3 Meter hoch sein.',
+    time:'Höhlenbären und Menschen lebten in Europa seit mindestens rund 320.000 Jahren nebeneinander. Ursus spelaeus starb vor etwa 24.000 Jahren aus.',
+    people:'Spuren an Knochen zeigen, dass Menschen manche Bären häuteten. Menschen und Bären nutzten Höhlen als Schutzräume, manchmal auch dieselben Höhlen zu unterschiedlichen Zeiten.',
+    explanation:'Der Höhlenbär war groß und kräftig. Trotzdem fraß er vor allem Pflanzen. Vor der Winterruhe musste er genug fressen, um von seinen Reserven leben zu können.',
+    imagined:'Stell dir vor, du findest Bärenknochen am Eingang einer Höhle. Notiere zwei mögliche Erklärungen dafür, wie sie dorthin gekommen sein könnten. Kennzeichne sie als Vermutungen.'
+  },
+  Höhlenlöwe:{
+    size:'Große Höhlenlöwen konnten an der Schulter etwa 1,5 Meter hoch sein.',
+    time:'Höhlenlöwen sind aus der letzten Eiszeit bekannt. In Eurasien verschwanden sie etwa vor 14.000 bis 14.500 Jahren.',
+    people:'Menschen hielten Höhlenlöwen in Zeichnungen und kleinen Figuren fest. Bei Vogelherd in Süddeutschland wurde eine Löwenfigur aus Mammutelfenbein gefunden.',
+    explanation:'Der Höhlenlöwe war ein Raubtier, das auch im Freien jagte. Knochen bleiben in Höhlen oft besser erhalten. Der Fundort eines Knochens verrät deshalb nicht automatisch, wo das Tier gewöhnlich jagte.'
+  },
+  Riesenhirsch:{
+    size:'Große Männchen erreichten an der Schulter ungefähr 2 Meter. Ihr Geweih konnte von Spitze zu Spitze mehr als 3 Meter messen.',
+    time:'Der Riesenhirsch lebte in der Eiszeit. Einzelne Bestände in Westsibirien überlebten bis vor rund 7.700 Jahren.',
+    people:'Menschen der Altsteinzeit jagten auch große Hirsche. Geweihfunde zeigen, wie ausladend der Kopfschmuck war. Ein loses Geweih allein beweist jedoch keine Jagd: Hirsche werfen ihr Geweih auch von selbst ab.',
+    explanation:'Ein männlicher Riesenhirsch trug breite, flache Geweihschaufeln. Das unterscheidet dieses Modell vom Rentier, bei dem du ein stärker verzweigtes Geweih siehst.',
+    imagined:'Stell dir vor, du findest ein Geweihstück. Beschreibe, welche Hinweise für einen Riesenhirsch sprechen. Erkläre dann, was der Fund über die Menschen in der Gegend offenlässt.'
+  }
+};
+
+function animalReadingPanel(site){
+  const read=animalReading[site.n];
+  if(!read)return '';
+  return `<section class="study-material">
+    <h3>Das Tier im Steckbrief</h3>
+    <dl><dt><strong>Größe</strong></dt><dd>${esc(read.size)}</dd>
+    <dt><strong>Wann lebte es?</strong></dt><dd>${esc(read.time)}</dd>
+    <dt><strong>Was verbindet es mit den Menschen?</strong></dt><dd>${esc(read.people)}</dd></dl>
+    <p>${esc(read.explanation)}</p>
+  </section>`;
+}
+quellenDossiers['Circus Maximus']={
+  type:'Sachtext nach der Stadt Rom und Digital Augustan Rome',
+  title:'Start, Gerade und Kurve',
+  textUrl:'https://www.digitalaugustanrome.org/records/circus-maximus/',
+  textLabel:'Digital Augustan Rome · Forschungsbeitrag auf Englisch',
+  context:'Der Circus Maximus lag im Tal zwischen Palatin und Aventin. In der späten Republik ließ Cäsar ihn ausbauen. Startboxen, Zuschauerplätze und die lange Rennbahn hatten jeweils eine eigene Aufgabe. Am Ende der Mittelwand standen Wendemarken.',
+  task:'Ordne Startbox, Wendemarke und Zuschauerplatz drei Aufgaben zu.',
+  solution:'An den Startboxen begann das Rennen. An den Wendemarken bogen die Wagen ab. Auf den Plätzen verfolgte das Publikum das Rennen.'
+};
 
 function quellenAtelier(site) {
   const dossier = quellenDossiers[site.n];
   if (!dossier) return '';
   const image = dossier.image;
   const figure = image ? `<figure>
-    <a href="./${image.file}" target="_blank" rel="noopener"><img src="./${image.file}" alt="${esc(image.alt)}" loading="lazy"></a>
+    <a href="assets/${image.file}" target="_blank" rel="noopener"><img src="assets/${image.file}" alt="${esc(image.alt)}" loading="lazy"></a>
     <figcaption>${esc(image.title)}. ${esc(image.credit)}.
     <a href="${image.url}?uselang=de" target="_blank" rel="noopener">Dateinachweis</a>
     · ${image.licenseUrl ? `<a href="${image.licenseUrl}deed.de" target="_blank" rel="noopener">${image.license}</a>` : image.license}</figcaption>
@@ -237,7 +308,7 @@ function quellenAtelier(site) {
     ${figure}
     ${dossier.quote ? `<blockquote>${esc(dossier.quote)}</blockquote>` : ''}
     <p>${esc(dossier.context)}</p>
-    ${dossier.textUrl ? `<p><a href="${dossier.textUrl}" target="_blank" rel="noopener">${dossier.textLabel || 'Text im Originalkontext öffnen'}</a></p>` : ''}
+    ${dossier.textUrl ? `<details><summary>Quelle zum Weiterlesen</summary><p><a href="${dossier.textUrl}" target="_blank" rel="noopener">${dossier.textLabel || 'Text im Originalkontext öffnen'}</a></p></details>` : ''}
     <label for="quellen-antwort"><strong>Quellenauftrag zur Vertiefung</strong><br>${esc(dossier.task)}</label>
     ${dossier.help ? `<p><strong>Worthilfe</strong> ${esc(dossier.help)}</p>` : ''}
     <textarea id="quellen-antwort" maxlength="3000" rows="3" placeholder="Deine Antwort in Stichpunkten oder ganzen Sätzen"></textarea>

@@ -1,127 +1,107 @@
 'use strict';
 
-// Original instrumental loops, styled for the game rather than reconstructions.
-const chronosScores = {
-  hall:     {tempo:72, root:48, scale:[0,2,3,7,9], bass:[0,3,2,1], lead:'sine',     pluck:'triangle'},
-  stone:    {tempo:64, root:50, scale:[0,2,5,7,10],bass:[0,0,3,0], lead:'sine',     pluck:'sine'},
-  rome:     {tempo:84, root:53, scale:[0,2,3,5,7], bass:[0,2,4,0], lead:'triangle', pluck:'triangle'},
-  medieval: {tempo:82, root:55, scale:[0,2,3,5,7,9,10],bass:[0,3,4,0],lead:'triangle',pluck:'triangle'},
-  weimar:   {tempo:96, root:53, scale:[0,2,4,5,7,9,10],bass:[0,5,1,4],lead:'triangle',pluck:'triangle'}
+const chronosTracks={
+  "hall": {
+    "": "ton-hall-00.mp3"
+  },
+  "stone": {
+    "": "ton-stone-00.mp3",
+    "Die ersten Menschen": "ton-stone-01.mp3",
+    "Die ersten Werkzeuge": "ton-stone-02.mp3",
+    "Nomadentum": "ton-stone-03.mp3",
+    "Tiere der Steinzeit": "ton-stone-04.mp3",
+    "Die Jagd": "ton-stone-05.mp3",
+    "Jäger und Sammler": "ton-stone-06.mp3",
+    "Neandertaler": "ton-stone-07.mp3",
+    "Das alltägliche Leben": "ton-stone-08.mp3",
+    "Ötzi – der Mann aus dem Eis": "ton-stone-09.mp3",
+    "Wollhaarmammut": "ton-stone-10.mp3",
+    "Rentier": "ton-stone-11.mp3",
+    "Wollnashorn": "ton-stone-12.mp3",
+    "Wisent": "ton-stone-13.mp3",
+    "Höhlenbär": "ton-stone-14.mp3",
+    "Höhlenlöwe": "ton-stone-15.mp3",
+    "Riesenhirsch": "ton-stone-16.mp3",
+    "Tierbilder an der Felswand": "ton-stone-17.mp3",
+    "Feuer und Licht": "ton-stone-18.mp3",
+    "Forscherecke": "ton-stone-19.mp3"
+  },
+  "rome": {
+    "": "ton-rome-00.mp3",
+    "Palatin": "ton-rome-01.mp3",
+    "Forum Romanum": "ton-rome-02.mp3",
+    "Legionslager": "ton-rome-03.mp3",
+    "Übungsplatz": "ton-rome-04.mp3",
+    "Stadtviertel": "ton-rome-05.mp3",
+    "Villa rustica": "ton-rome-06.mp3",
+    "Limes": "ton-rome-07.mp3",
+    "Gallisches Dorf": "ton-rome-08.mp3",
+    "Circus Maximus": "ton-rome-09.mp3",
+    "Gaius Julius Cäsar": "ton-rome-10.mp3",
+    "Forscherecke": "ton-rome-11.mp3"
+  },
+  "medieval": {
+    "": "ton-medieval-00.mp3",
+    "Stadttor und Gründungsrechte": "ton-medieval-01.mp3",
+    "Marktplatz": "ton-medieval-02.mp3",
+    "Werkstatt und Zunft": "ton-medieval-03.mp3",
+    "Rathaus und Bürgerschaft": "ton-medieval-04.mp3",
+    "Bauernhof und Grundherrschaft": "ton-medieval-05.mp3",
+    "Kloster und Klerus": "ton-medieval-06.mp3",
+    "Burgsaal und Lehnswesen": "ton-medieval-07.mp3",
+    "Burgvorfeld und Belagerung": "ton-medieval-08.mp3",
+    "Forscherecke": "ton-medieval-09.mp3"
+  },
+  "weimar": {
+    "": "ton-weimar-00.mp3",
+    "Rathaus": "ton-weimar-01.mp3",
+    "Bahnhof": "ton-weimar-02.mp3",
+    "Zeitungskiosk": "ton-weimar-03.mp3",
+    "Versammlungshaus": "ton-weimar-04.mp3",
+    "Bäckerei": "ton-weimar-05.mp3",
+    "Gustav Stresemann": "ton-weimar-06.mp3",
+    "Litfaßsäule": "ton-weimar-07.mp3",
+    "Geldkiste": "ton-weimar-08.mp3",
+    "Reisekoffer": "ton-weimar-09.mp3",
+    "Zeitungsständer": "ton-weimar-10.mp3"
+  }
 };
 
-function stationMotif(name, count){
-  let hash=2166136261;
-  for(const char of name) hash=Math.imul(hash^char.codePointAt(0),16777619)>>>0;
-  return Array.from({length:8},()=>{
-    hash=(Math.imul(hash,1664525)+1013904223)>>>0;
-    return (hash>>>16)%count;
-  });
-}
-
 function createChronosMusic(button){
-  let context, master, voice, timer, enabled=false, gesture=0;
-  let world='hall', station='', beat=0, next=0;
-  function label(state){
-    button.textContent=state;
+  const player=document.querySelector('#musicPlayer');
+  let file=chronosTracks.hall[''], enabled=false, attempt=0;
+  function label(text){
+    button.textContent=text;
     button.setAttribute('aria-pressed',String(enabled));
   }
-  function stop(){
-    if(timer!==undefined){clearInterval(timer);timer=undefined;}
-    if(!voice)return;
-    const closing=voice;
-    const at=context.currentTime;
-    closing.gain.setTargetAtTime(0,at,.035);
-    setTimeout(()=>closing.disconnect(),250);
-    voice=null;
+  function play(){
+    const id=++attempt;
+    if(player.getAttribute('src')!==('assets/'+file)) player.src='assets/'+file;
+    player.muted=false;
+    player.play().then(()=>{
+      if(id===attempt)label('Musik an');
+    }).catch(()=>{
+      if(id!==attempt)return;
+      enabled=false;
+      label('Musik erneut starten');
+    });
   }
-  function tone(at,midi,length,volume,type,attack=.035){
-    const oscillator=context.createOscillator(), envelope=context.createGain();
-    oscillator.type=type;
-    oscillator.frequency.value=440*2**((midi-69)/12);
-    envelope.gain.setValueAtTime(.0001,at);
-    envelope.gain.exponentialRampToValueAtTime(volume,at+attack);
-    envelope.gain.exponentialRampToValueAtTime(.0001,at+length);
-    oscillator.connect(envelope);
-    envelope.connect(voice);
-    oscillator.start(at);
-    oscillator.stop(at+length+.02);
-  }
-  function start(){
-    stop();
-    if(!enabled || document.hidden || !context || context.state!=='running')return;
-    voice=context.createGain();
-    voice.gain.value=1;
-    voice.connect(master);
-    const score=chronosScores[world];
-    const motif=station?stationMotif(station,score.scale.length):[0,2,3,1,2,4,3,1];
-    const duration=60/score.tempo;
-    beat=0;
-    next=context.currentTime+.05;
-    function schedule(){
-      if(next<context.currentTime) next=context.currentTime+.025;
-      while(next<context.currentTime+.19){
-        const position=beat%8, bar=Math.floor(beat/8)%4;
-        const root=score.root, harmony=root+score.scale[score.bass[bar]];
-        if(position===0 || position===4){
-          tone(next,harmony-12,duration*1.76,.13,world==='weimar'?'triangle':'sine',.10);
-          if(world==='hall')tone(next,harmony+7,duration*2.15,.048,'sine',.25);
-        }
-        if(position===0 || position===2 || position===4 || position===5 || position===7){
-          let index=(position+bar*2)%motif.length;
-          const note=root+12+score.scale[motif[index]%score.scale.length];
-          const offset=world==='weimar'&&position%2 ? duration*.18 : 0;
-          tone(next+offset,note,duration*(position===0?1.65:.86),.073,score.lead,world==='stone'?.16:.043);
-        }
-        if(world==='stone' && (position===0 || position===5)){
-          tone(next,29,.28,.12,'sine',.018);
-        }else if(world!=='stone' && (position===1 || position===3 || position===6)){
-          tone(next,harmony+(position===3?12:7),duration*.65,.042,score.pluck,.014);
-        }
-        beat++;
-        next+=duration*.5;
-      }
-    }
-    schedule();
-    timer=setInterval(schedule,90);
-  }
-  button.addEventListener('click',async ()=>{
-    const id=++gesture;
+  button.addEventListener('click',()=>{
+    enabled=!enabled;
     if(enabled){
-      enabled=false;
-      stop();
+      label('Musik startet …');
+      play();
+    }else{
+      attempt++;
+      player.pause();
       label('Musik aus');
-      return;
-    }
-    try{
-      const Audio=window.AudioContext||window.webkitAudioContext;
-      if(!Audio)throw Error('Audio unavailable');
-      if(!context){
-        context=new Audio();
-        master=context.createGain();
-        master.gain.value=.33;
-        master.connect(context.destination);
-      }
-      await context.resume();
-      if(id!==gesture)return;
-      if(context.state!=='running')throw Error('Audio suspended');
-      enabled=true;
-      label('Musik an');
-      start();
-    }catch(error){
-      if(id!==gesture)return;
-      enabled=false;
-      stop();
-      label('Musik nicht verfügbar');
     }
   });
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)stop();
-    else start();
-  });
-  return function selectMusic(nextWorld,nextStation=''){
-    if(world===nextWorld && station===nextStation)return;
-    world=nextWorld;
-    station=nextStation;
-    if(enabled)start();
+  return function selectMusic(world,station=''){
+    const tracks=chronosTracks[world];
+    const next=tracks[station]||(station&&tracks.Forscherecke)||tracks[''];
+    if(file===next)return;
+    file=next;
+    if(enabled)play();
   };
 }

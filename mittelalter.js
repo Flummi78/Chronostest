@@ -251,7 +251,16 @@ function medievalPerson(x,z,cloth,role){
     horseVolume(frame,k*.36,.97,0,.115,.35,.13,cloth);
   }
   horseVolume(frame,0,.97,0,.32,.54,.22,cloth);
-  horseVolume(frame,0,1.61,0,.19,.24,.20,'#bd9270');
+  npcFace(frame,1.48,0,'#bd9270','#654c3a');
+  const mantle=role==='king'?'#874742':role==='clergy'?'#52545b':shade(cloth,.76);
+  for(const side of [-1,1]){
+    poly([frame(side*.32,1.43,-.10),frame(side*.45,.45,-.23),
+          frame(side*.13,.47,-.28),frame(side*.11,1.44,-.23)],mantle);
+    localBox(frame,side*.36,.65,.02,.12,.17,.13,'#b18869');
+    localBox(frame,side*.14,.026,.065,.19,.10,.29,'#4e3930');
+  }
+  localBox(frame,0,.86,.206,.53,.065,.062,'#5b4638');
+  localBox(frame,.05,.86,.248,.082,.070,.044,'#b39b6c');
   if(role==='king'){
     localBox(frame,0,1.75,0,.40,.08,.42,'#d7ad5b');
     for(const u of [-.15,0,.15]) localBox(frame,u,1.82,.15,.075,.09,.08,'#d7ad5b');
@@ -516,7 +525,7 @@ function medievalReadingBlock(site){
   const notes=entry.notes.map((note,i)=>`<li id="ma-wort-${i+1}">${esc(note)}</li>`).join('');
   const ref=entry.reference?`<details><summary>Herkunft und weiterführender Link</summary><p><a href="${entry.reference}" target="_blank" rel="noopener">${entry.label}</a></p></details>`:'';
   const image=site.n==='Bauernhof und Grundherrschaft'?quellenDossiers[site.n].image:null;
-  const figure=image?`<figure><img src="./${image.file}" alt="${esc(image.alt)}"><figcaption>${esc(image.title)}. ${esc(image.credit)}. ${esc(image.license)}.</figcaption></figure>`:'';
+  const figure=image?`<figure><img src="assets/${image.file}" alt="${esc(image.alt)}"><figcaption>${esc(image.title)}. ${esc(image.credit)}. ${esc(image.license)}.</figcaption></figure>`:'';
   return `<section class="source medieval-reading"><h3>Sachtext in einfacher Sprache</h3><p>${text}</p>${figure}
     <h4>Worterklärungen</h4><ol>${notes}</ol>${ref}</section>`;
 }
