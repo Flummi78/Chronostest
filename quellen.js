@@ -156,7 +156,7 @@ function quellenAtelier(site) {
   if (!dossier) return '';
   const image = dossier.image;
   const figure = image ? `<figure>
-    <a href="assets/${image.file}" target="_blank" rel="noopener"><img src="assets/${image.file}" alt="${esc(image.alt)}" loading="lazy"></a>
+    <a href="./${image.file}" target="_blank" rel="noopener"><img src="./${image.file}" alt="${esc(image.alt)}" loading="lazy"></a>
     <figcaption>${esc(image.title)}. ${esc(image.credit)}.
     <a href="${image.url}" target="_blank" rel="noopener">Dateinachweis</a>
     · ${image.licenseUrl ? `<a href="${image.licenseUrl}" target="_blank" rel="noopener">${image.license}</a>` : image.license}</figcaption>

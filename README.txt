@@ -1,23 +1,19 @@
-CHRONOS 3.1 – Quellenatelier
+CHRONOS 3.2 – Grafikfassung
 
-Grundlage: CHRONOS 3.0 mit Halle der Zeit, Steinzeit, Römischem Reich und Weimarer Republik.
-Die bestehende Spielstand-Datei im CHRONOS-JSON-Format Version 1 kann geladen werden.
+Basis ist das Quellenatelier CHRONOS 3.1 mit Halle der Zeit, Steinzeit,
+Römischem Reich, Weimarer Republik und allen Lern- und Prüfungspfaden.
+Spielstände im bisherigen CHRONOS-JSON-Format lassen sich weiter laden.
 
-GitHub Pages
-1. ZIP entpacken. In einem Test-Repository alle enthaltenen Dateien und den Ordner assets/
-   mit den Bildern in das Veröffentlichungsverzeichnis hochladen.
-   index.html, spiel.js, steinzeit.js und quellen.js liegen nebeneinander.
-2. Unter Settings → Pages „Deploy from a branch“ wählen, etwa main und /(root).
-3. Den Pages-Link auf dem iPad in Safari öffnen. Die Quellenbilder sind lokal im Spielpaket enthalten.
-   Externe Nachweis- und Lizenzlinks benötigen Internet.
+GitHub Pages im Test-Repository
+1. ZIP entpacken und alle enthaltenen Dateien ins Hauptverzeichnis von
+   Chronostest hochladen. Die JPG-Dateien liegen neben index.html.
+2. Bestehende Dateien gleichen Namens durch die neue Fassung ersetzen.
+3. Sobald Pages veröffentlicht hat, in Safari öffnen:
+   https://flummi78.github.io/Chronostest/?v=3.2
+   Beim Start steht im HUD „CHRONOS · Halle der Zeit · 3.2“.
 
-Steuerung
-Links mit dem Joystick laufen. Über „Steuerkreuz“ auf Richtungstasten wechseln.
-Auf der freien Spielfläche wischen oder die Drehknöpfe halten. Laufen und Drehen gehen gleichzeitig.
-An einer Station „Untersuchen“ wählen oder das Schild antippen.
-Am PC: WASD/Pfeile, Q/E und F.
-
-Unterricht
-Die Quellenaufträge sind Vertiefungen. Sie verändern die bisherigen Voraussetzungen des
-Prüfungspfads nicht. Antworten im Quellenatelier werden über „Spielstand speichern“ in die
-JSON-Datei übernommen. An jedem Bild stehen Urheber, Dateinachweis und Lizenz.
+Grafik
+WebGL berechnet Materialstrukturen und Licht. In der Höhle leuchtet das
+Feuer auf die Felsflächen. Am Weimarer Bahnhof steht eine modellierte
+Dampflok zur Veranschaulichung. Die Quellenbilder befinden sich im Paket.
+Die Canvas-Reserve springt ein, wenn WebGL fehlt oder ausfällt.

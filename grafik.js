@@ -1,0 +1,199 @@
+'use strict';
+
+const graphScenes = {
+  hall: {sky:['#211e2c','#5a4a48','#977954'], floor:'#4f4239', fog:[.34,.28,.26], far:64},
+  cave: {sky:['#1b1420','#382821','#69503b'], floor:'#3b2b25', fog:[.22,.15,.13], far:23},
+  stone: {sky:['#527eae','#9ec1ce','#f2d9a8'], floor:'#828261', fog:[.78,.80,.69], far:148},
+  roman: {sky:['#496d9e','#9bb9cd','#ffe1b4'], floor:'#a58f6a', fog:[.88,.79,.64], far:125},
+  weimar: {sky:['#506e91','#a1b3c2','#f4cca0'], floor:'#8e8067', fog:[.77,.75,.70], far:126}
+};
+
+function sceneGraphics() {
+  return hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? graphScenes.stone :
+    roman ? graphScenes.roman : graphScenes.weimar;
+}
+
+const chronosVertexSource = `
+attribute vec3 pos;
+attribute vec4 col;
+attribute vec3 normal;
+attribute float material;
+uniform vec4 camera;
+uniform vec2 scale;
+varying vec4 color;
+varying vec3 worldPos;
+varying vec3 surfaceNormal;
+varying float surface;
+varying float depth;
+void main(){
+  float dx=pos.x-camera.x, dz=pos.z-camera.y;
+  float x=dx*camera.z-dz*camera.w;
+  float z=dx*camera.w+dz*camera.z+9.;
+  float y=pos.y-4.7;
+  float d=z*.94-y*.342, v=y*.94+z*.342;
+  gl_Position=vec4(x*scale.x,v*scale.y+d*.02,d*1.001-.4,d);
+  color=col;
+  worldPos=pos;
+  surfaceNormal=normal;
+  surface=material;
+  depth=d;
+}`;
+
+const chronosFragmentSource = `
+precision mediump float;
+varying vec4 color;
+varying vec3 worldPos;
+varying vec3 surfaceNormal;
+varying float surface;
+varying float depth;
+uniform vec3 fog;
+uniform float farPlane;
+uniform float caveLight;
+uniform float detail;
+float hash(vec2 p){
+  vec3 p3=fract(vec3(p.xyx)*.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+             mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+}
+void main(){
+  vec3 lightColor=color.rgb;
+  if(color.a>.98){
+    vec3 n=abs(surfaceNormal);
+    vec2 uv=n.y>.58 ? worldPos.xz :
+      (n.x>n.z ? vec2(worldPos.z,worldPos.y) : worldPos.xy);
+    float nearDetail=(1.-smoothstep(20.,51.,depth))*detail;
+    if(nearDetail>.025){
+      float grain=noise(uv*8.)-.5;
+      float mottling=noise(uv*1.7)-.5;
+      float finish=grain*.21+mottling*.21;
+      if(surface>.5 && surface<2.5){
+        vec2 mortarUv=uv*mix(vec2(1.16,1.56),vec2(2.15,3.8),step(1.5,surface));
+        mortarUv.x+=mod(floor(mortarUv.y),2.)*.5;
+        vec2 cell=fract(mortarUv);
+        float edge=min(min(cell.x,1.-cell.x),min(cell.y,1.-cell.y));
+        float joint=1.-smoothstep(.013,.052,edge+grain*.035);
+        float block=hash(floor(mortarUv))-.5;
+        finish+=block*.18-joint*.25;
+      } else if(surface>2.5 && surface<3.5){
+        finish+=.07*sin(uv.x*33.+noise(uv*2.7)*3.)+.11*mottling;
+      } else if(surface>3.5 && surface<4.5){
+        finish+=.10*sin(uv.y*13.+noise(uv*1.2)*5.)+.17*mottling;
+      } else if(surface>4.5){
+        finish+=.17*(noise(uv*.52)-.5);
+      }
+      lightColor*=1.+finish*nearDetail;
+    }
+    if(caveLight>0.){
+      float glow=1.-smoothstep(.25,10.,distance(worldPos,vec3(4.,.9,3.)));
+      lightColor*=vec3(.69,.63,.64)+glow*caveLight*vec3(.72,.40,.16);
+    } else {
+      lightColor*=mix(vec3(.94,.97,1.04),vec3(1.08,1.04,.98),n.y);
+    }
+  }
+  gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.23,farPlane,depth)*.82),color.a);
+}`;
+
+function paintSky() {
+  const palette = sceneGraphics();
+  const sky = g.createLinearGradient(0,0,0,H*.58);
+  palette.sky.forEach((color,index)=>sky.addColorStop(index*.5,color));
+  g.fillStyle=sky;
+  g.fillRect(0,0,W,H);
+  if(hall||cave) return;
+  const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
+  const aura=g.createRadialGradient(sunX,sunY,2,sunX,sunY,Math.max(14,W*.26));
+  aura.addColorStop(0,'#fff2c9b0');
+  aura.addColorStop(.24,'#ffe0a648');
+  aura.addColorStop(1,'#ffe0a600');
+  g.fillStyle=aura;
+  g.fillRect(0,0,W,H*.6);
+  for (let bank=0;bank<2;bank++) {
+    g.beginPath();
+    g.moveTo(0,H*.49);
+    for(let i=0;i<=28;i++) {
+      const t=i*.23+yaw*(bank?.76:.51);
+      const ridge=.39+bank*.035+Math.sin(t*1.13)*.026+Math.sin(t*2.66+bank)*.016;
+      g.lineTo(W*i/28,H*ridge);
+    }
+    g.lineTo(W,H*.5);
+    g.closePath();
+    g.fillStyle=bank?'#8f9885':'#adb1ac';
+    g.fill();
+  }
+  g.fillStyle=palette.floor;
+  g.fillRect(0,H*.49,W,H);
+}
+
+function hallTrim() {
+  surfaceMaterial=2;
+  for(const z of [-19,19]) {
+    for(let x=-16;x<=16;x+=4) {
+      box(x,0,z,2.1,.15,.46,'#665159');
+      box(x,.15,z,1.75,.10,.34,'#ab8254');
+    }
+  }
+  for(const side of [-1,1]) {
+    for(const z of [-12,0,12]) {
+      const x=side*17;
+      box(x,0,z,1.75,.26,1.75,'#58434b');
+      box(x,.26,z,1.38,.22,1.38,'#9b795f');
+      box(x,.48,z,1.12,6.45,1.12,'#745661');
+      for(const y of [1.01,6.45,6.86]) box(x,y,z,1.32,.16,1.32,'#b68b65');
+    }
+    const arch=(radius,angle,offset)=>[side*17+offset,6.5+radius*Math.sin(angle),radius*Math.cos(angle)];
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/16,b=(i+1)*Math.PI/16;
+      for(const offset of [-.54,.54]) {
+        poly([arch(5.62,a,offset),arch(5.62,b,offset),arch(6.08,b,offset),arch(6.08,a,offset)],
+          shade('#b58d70',.82+.18*Math.sin(a)));
+      }
+    }
+  }
+  surfaceMaterial=0;
+}
+
+function trackSide() {
+  const x=-55.8,z=48;
+  if (Math.hypot(x-px,z-pz)>45) return;
+  surfaceMaterial=1;
+  box(x,0,z,2.8,.12,22,'#68666a');
+  surfaceMaterial=3;
+  for(let offset=-10;offset<=10;offset+=.64) box(x,.13,z+offset,2.5,.075,.22,'#69503f');
+  surfaceMaterial=0;
+  for(const side of [-.78,.78]) box(x+side,.205,z,.085,.075,22,'#85858a');
+  const bodyZ=z+1;
+  box(x,.9,bodyZ,1.85,.29,5.7,'#313b3d');
+  box(x,1.18,bodyZ-1.6,1.78,1.5,1.65,'#304d49');
+  box(x,2.67,bodyZ-1.6,2.03,.15,1.88,'#303a3e');
+  box(x,.85,bodyZ+2.55,2.12,.28,.18,'#8e3f31');
+  roundTrainPart(x,1.78,bodyZ+.47,.62,3.55,false,'#374d4d');
+  roundTrainPart(x,1.83,bodyZ+2.27,.53,.15,false,'#383532');
+  box(x,2.22,bodyZ+1.6,.38,.63,.38,'#384444');
+  box(x,2.82,bodyZ+1.6,.53,.13,.48,'#323a3b');
+  for(const side of [-1,1]) {
+    box(x+side*.9,2.02,bodyZ-1.55,.075,.48,.54,'#729092');
+    for(const axle of [-1.57,-.29,1.05]) {
+      roundTrainPart(x+side*.82,.64,bodyZ+axle,.43,.15,true,'#503a38');
+      roundTrainPart(x+side*.92,.64,bodyZ+axle,.21,.045,true,'#986c55');
+    }
+    box(x+side*.95,.59,bodyZ-.27,.062,.105,2.8,'#928887');
+  }
+}
+function roundTrainPart(x,y,z,r,length,alongX,color) {
+  const steps=12;
+  const ring=(angle,d)=>alongX ? [x+d,y+r*Math.cos(angle),z+r*Math.sin(angle)] :
+    [x+r*Math.cos(angle),y+r*Math.sin(angle),z+d];
+  const front=alongX?[x+length/2,y,z]:[x,y,z+length/2];
+  for(let i=0;i<steps;i++){
+    const a=2*Math.PI*i/steps,b=2*Math.PI*(i+1)/steps;
+    const c=ring(a,length/2),d=ring(b,length/2);
+    poly([ring(a,-length/2),c,d,ring(b,-length/2)],shade(color,.76+.24*(1+Math.cos(a+.5))*.5));
+    poly([front,c,d],shade(color,.9+(.06*(i%2))));
+  }
+}
