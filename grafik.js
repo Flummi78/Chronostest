@@ -2,7 +2,7 @@
 
 const graphScenes = {
   hall: {sky:['#211e2c','#5a4a48','#977954'], floor:'#4f4239', fog:[.34,.28,.26], far:64},
-  cave: {sky:['#1b1420','#382821','#69503b'], floor:'#3b2b25', fog:[.22,.15,.13], far:23},
+  cave: {sky:['#1b1420','#382821','#69503b'], floor:'#3b2b25', fog:[.22,.15,.13], far:41},
   stone: {sky:['#527eae','#9ec1ce','#f2d9a8'], floor:'#828261', fog:[.78,.80,.69], far:148},
   roman: {sky:['#496d9e','#9bb9cd','#ffe1b4'], floor:'#a58f6a', fog:[.88,.79,.64], far:125},
   weimar: {sky:['#506e91','#a1b3c2','#f4cca0'], floor:'#8e8067', fog:[.77,.75,.70], far:104}
@@ -19,6 +19,7 @@ attribute vec4 col;
 attribute vec3 normal;
 attribute float material;
 uniform vec4 camera;
+uniform vec4 viewAngle;
 uniform vec2 scale;
 varying vec4 color;
 varying vec3 worldPos;
@@ -28,9 +29,9 @@ varying float depth;
 void main(){
   float dx=pos.x-camera.x, dz=pos.z-camera.y;
   float x=dx*camera.z-dz*camera.w;
-  float z=dx*camera.w+dz*camera.z+9.;
-  float y=pos.y-4.7;
-  float d=z*.94-y*.342, v=y*.94+z*.342;
+  float z=dx*camera.w+dz*camera.z+viewAngle.x;
+  float y=pos.y-viewAngle.y;
+  float d=z*viewAngle.z-y*viewAngle.w, v=y*viewAngle.z+z*viewAngle.w;
   gl_Position=vec4(x*scale.x,v*scale.y+d*.02,d*1.001-.4,d);
   color=col;
   worldPos=pos;

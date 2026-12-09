@@ -1,16 +1,22 @@
-CHRONOS 3.3 – Weimarer Straßen
-Diese Fassung baut auf CHRONOS 3.2 auf. Die drei Welten, das Quellenatelier
-und das bisherige CHRONOS-JSON-Spielstandformat sind enthalten.
+CHRONOS 3.5 – Zeitreisende und Eiszeitlandschaft
 
-Test über GitHub Pages
-ZIP entpacken und alle enthaltenen Dateien ins Hauptverzeichnis von
-Chronostest hochladen. Gleichnamige Dateien ersetzen. Die JPG-Dateien
-liegen neben index.html. Nach der Veröffentlichung in Safari öffnen:
-https://flummi78.github.io/Chronostest/?v=3.3
+GitHub-Test
+ZIP entpacken und alle Dateien ins Hauptverzeichnis von Chronostest hochladen.
+Gleichnamige Dateien ersetzen. Bilder und JavaScript gehören neben index.html.
+Nach Veröffentlichung: https://flummi78.github.io/Chronostest/?v=3.5
 
-Weimar erkunden
-Das Pferdefuhrwerk nutzt einen Rundkurs auf den Straßen westlich des Flusses.
-Das Rathaus steht am bisherigen Lernort. Seine Fassade ist als vereinfachtes
-Spielmodell dem neugotischen Rathaus am Weimarer Marktplatz nachempfunden.
-Die übrigen Häuserzeilen sind illustrative Platzhalter.
-Historische Vorlage: https://stadt.weimar.de/de/datei/anzeigen/id/12537%2C48/februar_2023.pdf
+Figuren
+Drei weibliche und drei männliche Zeitreisefiguren mit Vorschau.
+Das Modell und die Kleidung reisen in jede Welt mit. Im Menü „Figur / Grafik“
+kann die Figur neu gewählt werden. Das bestehende CHRONOS-JSON-Format
+speichert zusätzlich die Figuren-ID. Ältere Spielstände ohne diese ID erhalten
+eine 1920er-Figur passend zur bisherigen Auswahl.
+Vorlage für die Stilmerkmale der 1920er:
+https://fashionhistory.fitnyc.edu/1920-1929/
+
+Steinzeit und Rom
+Schnee, Hügel, Nadelwald, lichte Laubwälder und ein Gebirgszug bilden die
+Steinzeitlandschaft. „Das alltägliche Leben“ führt in die Bilderhöhle.
+Im Lernort „Neandertaler“ öffnet „Felsunterstand betreten“ den zweiten Innenraum.
+Beide haben eine geschlossene Raumhülle und Kamera-Begrenzungen.
+Am römischen Legionslager marschiert eine kleine Gruppe auf und ab.

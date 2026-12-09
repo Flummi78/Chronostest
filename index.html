@@ -19,4 +19,26 @@
 @media(max-width:600px){#hint{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 145px);left:max(10px,env(safe-area-inset-left));transform:none;max-width:45%}}
 @media(max-height:500px){#actions{grid-template-columns:repeat(2,auto)}#turn{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.learn-art *{animation:none!important}}
-</style><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 3.3</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><div id="actions"><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button></div><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Figur / Grafik</button><button id="touchMode" aria-pressed="false">Steuerkreuz</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><script src="quellen.js?v=3.3"></script><script src="steinzeit.js?v=3.3"></script><script src="grafik.js?v=3.3"></script><script src="weimar.js?v=3.3"></script><script src="spiel.js?v=3.3"></script></html>
+
+#turn #resetCamera{width:auto;padding-inline:.5em;touch-action:manipulation}
+.study-material{padding:1rem;background:#eee3cf;border-radius:12px}
+.study-material h4{margin:0 0 .65rem;color:#663c27}
+.study-timeline{margin:.5rem 0;padding-left:1.55rem}
+.bread-chart dd{margin:.35rem 0 .85rem;display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:12px;align-items:center}
+.bread-chart dt{font-weight:550}
+.bread-bar{display:block;width:var(--bread-width);min-height:20px;border-radius:4px;background:#a67440}
+
+.traveler-picks{border:0;margin:1rem 0;padding:0}
+.traveler-picks legend{font-weight:750;margin-bottom:.5rem}
+.traveler-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.traveler-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:.5rem;border:2px solid #cdb696;border-radius:12px;background:#fcf4e3;cursor:pointer}
+.traveler-card:has(input:checked){border-color:#874632;background:#f0d7b4}
+.traveler-card:has(input:focus-visible){outline:3px solid #754632;outline-offset:3px}
+.traveler-card input{position:absolute;left:.5rem;top:.5rem;margin:0;accent-color:#874632}
+.traveler-card canvas{width:88px;height:103px;pointer-events:none}
+.traveler-card span,.traveler-card small{line-height:1.3}
+.traveler-card small{font-size:.84rem;margin-top:.25rem}
+#pn{display:block;width:100%;padding:.55rem;font:inherit;border:1px solid #aa9274;border-radius:.5rem}
+#pq{font:inherit;padding:.45rem}
+@media(max-width:520px){.traveler-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 3.5</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><div id="actions"><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button><button id="resetCamera" aria-label="Kamera hinter der Figur ausrichten">Ansicht</button></div><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Figur / Grafik</button><button id="touchMode" aria-pressed="false">Steuerkreuz</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><script src="quellen.js?v=3.5"></script><script src="steinzeit.js?v=3.5"></script><script src="grafik.js?v=3.5"></script><script src="weimar.js?v=3.5"></script><script src="welten.js?v=3.5"></script><script src="landschaft.js?v=3.5"></script><script src="zeitreisende.js?v=3.5"></script><script src="spiel.js?v=3.5"></script></html>

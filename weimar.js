@@ -27,9 +27,10 @@ function worldTint(color,light) {
 function weimarGroundPlane() {
   const viewSquared=weimarView*weimarView;
   for(const tile of weimarGround) {
+    if(roman&&tile.z>=72) continue;
     if((tile.x-px)**2+(tile.z-pz)**2>viewSquared) continue;
-    surfaceMaterial=tile.material;
-    poly(tile.vertices,tile.color);
+    surfaceMaterial=roman&&tile.material===0?5:tile.material;
+    poly(tile.vertices,roman&&tile.material===0?"#879165":tile.color);
   }
   surfaceMaterial=0;
 }
@@ -40,6 +41,7 @@ function makeWeimarBlocks(stations) {
   const blocks=[];
   let index=0;
   function place(x,z,faceX,faceZ) {
+    if(Math.abs(x)<11&&Math.abs(z)<18) return;
     const seed=index++,w=5.1+((seed*5)%7)*.12+(seed%3)*.35,d=4.2;
     const hx=(faceX?d:w)/2,hz=(faceX?w:d)/2;
     if(weimarRoadXs.some(road=>Math.abs(x-road)<hx+4.3)||
@@ -52,10 +54,10 @@ function makeWeimarBlocks(stations) {
       wall:blockColors[seed%blockColors.length],roof:roofColors[(seed*3)%roofColors.length],seed});
   }
   for(const z of weimarRoadZs) for(const side of [-1,1]) {
-    for(let x=-65;x<=64;x+=7.5) place(x,z+side*7.1,0,-side);
+    for(let x=-62;x<=62;x+=12.5) place(x,z+side*7.1,0,-side);
   }
   for(const x of weimarRoadXs) for(const side of [-1,1]) {
-    for(let z=-61;z<=64;z+=7.5) place(x+side*7.1,z,-side,0);
+    for(let z=-56;z<=61;z+=13) place(x+side*7.1,z,-side,0);
   }
   return blocks;
 }
