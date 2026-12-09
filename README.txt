@@ -1,26 +1,30 @@
-CHRONOS 3.6 – Lernstationen und Höhlenkamera
+CHRONOS 3.7 – Mittelalter-Pilot
 
 GitHub-Test
-ZIP entpacken und alle Dateien ins Hauptverzeichnis von Chronostest hochladen.
-Gleichnamige Dateien ersetzen. Bilder und JavaScript gehören neben index.html.
-Nach Veröffentlichung: https://flummi78.github.io/Chronostest/?v=3.6
+ZIP entpacken und alle Dateien ins Hauptverzeichnis von Chronostest laden.
+Dateien gleichen Namens ersetzen. JavaScript und JPGs gehören neben index.html.
+Nach Veröffentlichung: https://flummi78.github.io/Chronostest/?v=3.7
+In der Halle der Zeit das Portal „Mittelalter“ betreten.
 
-Figuren
-Drei weibliche und drei männliche Zeitreisefiguren mit Vorschau.
-Das Modell und die Kleidung reisen in jede Welt mit. Im Menü „Figur / Grafik“
-kann die Figur neu gewählt werden. Das bestehende CHRONOS-JSON-Format
-speichert zusätzlich die Figuren-ID. Ältere Spielstände ohne diese ID erhalten
-eine 1920er-Figur passend zur bisherigen Auswahl.
-Vorlage für die Stilmerkmale der 1920er:
-https://fashionhistory.fitnyc.edu/1920-1929/
+Unterricht
+Die Modellwelt orientiert sich am niedersächsischen Kerncurriculum Geschichte
+für die Hauptschule, Jahrgänge 5/6, „Leben im Mittelalter“, S. 22:
+https://cuvo.nibis.de/index.php?p=download&upload=191#page=22
 
-Steinzeit und Rom
-Schnee, Hügel, Nadelwald, lichte Laubwälder und ein Gebirgszug bilden die
-Steinzeitlandschaft. „Das alltägliche Leben“ führt in die Bilderhöhle.
-Im Lernort „Neandertaler“ öffnet „Felsunterstand betreten“ den zweiten Innenraum.
-Beide haben eine geschlossene Raumhülle und Kamera-Begrenzungen.
-Am römischen Legionslager marschiert eine kleine Gruppe auf und ab.
+Acht Pflichtlernorte behandeln Stadtgründung, Markt, Zunft, Stadtrat,
+Grundherrschaft, Kirche und Klerus, Lehnswesen und die Folgen einer Belagerung.
+Quellen stammen aus unterschiedlichen Regionen und Jahrhunderten. Sie sind mit
+Herkunft und Datierung gekennzeichnet. Die begehbare Welt ist ein norddeutscher
+Modellraum um 1400. Die Texte und Modellantworten sind auf Deutsch.
 
-3.6 öffnet jedes Lernfenster oben. Die Tierdossiers haben eigene deutsche
-Sachquellen. Die Tiermodelle blockieren den Weg und halten bei Annäherung an.
-Beim Höhlenausgang bleibt die Kamera vor dem Fels.
+Route
+Die Erkundung beginnt in der Stadt. Durch das nördliche Stadttor und über die
+Brücke gelangt man zu Hof, Kloster und Burg. Der Burgsaal ist über „Burg betreten“
+erreichbar. Ein Lichtstrahl markiert einen abgeschlossenen Lernort.
+
+Abschluss und Spielstand
+An jedem Lernort die Wissensfrage lösen, den Schreibauftrag bearbeiten und die
+Antwort mit der Musterlösung vergleichen. Anschließend den Abschluss bestätigen.
+Nach allen acht Stationen wird der Prüfungspfad zugänglich. Jede richtige
+Antwort hebt ein Gitter. Hinter dem letzten Tor wartet der Mittelalter-Pokal.
+Das bisherige JSON-Spielstandformat unterstützt zusätzlich die neue Welt.
