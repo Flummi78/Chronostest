@@ -179,6 +179,45 @@ Object.assign(quellenDossiers,{
   }
 });
 
+Object.assign(quellenDossiers,{
+  Wisent:{
+    type:'Sachtext nach dem WWF-Artenlexikon',
+    title:'Ein Bison, den es heute noch gibt',
+    textUrl:'https://www.wwf.de/themen-projekte/artenlexikon/wisent-europaeisches-bison',
+    textLabel:'Wisent im WWF-Artenlexikon',
+    context:'Die vordere Körperhälfte wirkt durch die kräftigen Schultern und das lange Fell besonders mächtig. Arten derselben Tiergruppe können sich ähneln. Der europäische Wisent und der ausgestorbene Steppenwisent sind unterschiedliche Arten.',
+    task:'Nenne ein sichtbares Merkmal. Warum reicht ein einzelnes Merkmal oft nicht aus, um ein Tier sicher zu bestimmen?',
+    solution:'Das lange Fell am Vorderkörper ist sichtbar. Ähnliche Arten können dasselbe Merkmal haben. Darum vergleichen Fachleute mehrere Merkmale.'
+  },
+  Höhlenbär:{
+    type:'Sachtext nach dem Schleswig-Holsteinischen Eiszeitmuseum',
+    title:'Ein großer Bär, der vor allem Pflanzen fraß',
+    textUrl:'https://eiszeitmuseum.de/aktuelles/2021/ein-hoehlenbaer-ist-im-museum-eingezogen/',
+    textLabel:'Höhlenbär im Eiszeitmuseum Lütjenburg',
+    context:'Höhlenbären fraßen vor allem Pflanzen, darunter Gräser und Beeren. Sie zogen sich während der kalten Jahreszeit zur Winterruhe in Höhlen zurück.',
+    task:'Erkläre, weshalb ein Bär vor der Winterruhe genug fressen muss.',
+    solution:'Während der Winterruhe frisst der Bär kaum oder gar nicht. Zuvor baut er Reserven auf, von denen er im Winter zehren kann.'
+  },
+  Höhlenlöwe:{
+    type:'Sachtext nach dem Landesamt für Denkmalpflege und Archäologie Sachsen-Anhalt',
+    title:'Löwen ohne auffällige Mähne',
+    textUrl:'https://www.lda-lsa.de/archaeologie/fund-des-monats/2010/maerz-2010',
+    textLabel:'Höhlenlöwen aus Neumark-Nord',
+    context:'Altsteinzeitliche Bildwerke zeigen Höhlenlöwen ohne ausgeprägte Mähne. In Höhlen können Knochen besser erhalten bleiben als im Freien.',
+    task:'Nenne zwei verschiedene Arten von Funden, die uns etwas über den Höhlenlöwen verraten.',
+    solution:'Knochen und Zähne geben Hinweise auf Körperbau und Gebiss. Alte Tierbilder zeigen, welche Merkmale Menschen damals darstellten.'
+  },
+  Riesenhirsch:{
+    type:'Sachtext nach dem Museum für Naturkunde Magdeburg',
+    title:'Ein Geweihfund aus dem Boden',
+    textUrl:'https://www.naturkundemuseum-magdeburg.de/dauerausstellung/riesenhirsch/',
+    textLabel:'Riesenhirsch im Museum für Naturkunde Magdeburg',
+    context:'In Magdeburg wurden Bruchstücke von Riesenhirschgeweihen gefunden. Das Museum zeigt auch das Skelett eines Männchens. Es stammt aus einem Moor in Irland.',
+    task:'Erkläre, welche Fragen du mit einem vollständigen Skelett besser beantworten kannst als mit einem einzelnen Geweihstück.',
+    solution:'Das vollständige Skelett zeigt unter anderem die Körpergröße und die Länge der Beine. Ein einzelnes Geweihstück zeigt nur einen Teil des Tieres.'
+  }
+});
+
 quellenDossiers.Geldkiste = quellenDossiers.Bäckerei;
 quellenDossiers['Tierbilder an der Felswand'] = quellenDossiers['Das alltägliche Leben'];
 

@@ -194,7 +194,7 @@ function buildMedievalGround(){
   for(const {u,v,town,road,river,corners,flat,color} of medievalLandTiles){
     const dx=u-px,dz=v-pz,squared=dx*dx+dz*dz;
     if(squared>153**2||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-11) continue;
-    surfaceMaterial=river?0:town&&road?1:5;
+    surfaceMaterial=river?8:town&&road?1:5;
     if(flat)poly(corners,color,2);
     else {poly(corners.slice(0,3),color,2);poly([corners[0],corners[2],corners[3]],color,2);}
     if(town&&!road&&squared<23**2){

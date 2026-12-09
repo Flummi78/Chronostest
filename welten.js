@@ -93,8 +93,9 @@ function romanWalkers() {
   surfaceMaterial=0;
 }
 function tiber() {
-  surfaceMaterial=0;
+  surfaceMaterial=8;
   poly([[-180,-.04,72],[180,-.04,72],[180,-.04,96],[-180,-.04,96]],'#547f90');
+  surfaceMaterial=0;
   for(let i=0;i<32;i++){
     const x=-103+((i*6+sceneTime*.61)%204),z=73+(i*7%21);
     poly([[x,.01,z],[x+2.3,.01,z],[x+2.3,.01,z+.08],[x,.01,z+.08]],'#ccdfda70',1);
@@ -192,7 +193,23 @@ const iceAnimals=[
     task:'Beschreibe die Hufe im Modell. Erkläre, welchen Vorteil breite Hufe auf Schnee haben.'},
   {n:'Wollnashorn',kind:'animal',year:'Eiszeit',cx:21,cz:-31,rx:8,rz:6,speed:.085,phase:3,
     text:'Das Wollnashorn war ein kräftiger Pflanzenfresser mit dichtem Fell und zwei Hörnern. Es lebte auch in offenen, kalten Landschaften.',
-    task:'Vergleiche das Wollnashorn mit dem Wollhaarmammut. Nenne eine Gemeinsamkeit und einen Unterschied, die im Modell erkennbar sind.'}
+    task:'Vergleiche das Wollnashorn mit dem Wollhaarmammut. Nenne eine Gemeinsamkeit und einen Unterschied, die im Modell erkennbar sind.'},
+  {n:'Wisent',kind:'animal',year:'Altsteinzeit · Vergleich mit heute',height:2.9,cx:-17,cz:28,rx:4.7,rz:4.1,speed:.13,phase:1.75,
+    image:'wisent',
+    text:'Der Wisent ist ein europäischer Bison. Er frisst unter anderem Gras, Blätter und Zweige. Vertreter der Gattung Bison lebten schon in der Eiszeit. Der ausgestorbene Steppenwisent war ein Verwandter des heutigen Wisents.',
+    task:'Vergleiche den Vorderkörper mit dem Hinterkörper. Nenne zwei Merkmale, an denen du den Wisent erkennst.'},
+  {n:'Höhlenbär',kind:'animal',year:'Altsteinzeit',height:2.6,cx:-27,cz:-31,rx:4.6,rz:4.3,speed:.14,phase:1.35,
+    image:'hoehlenbaer',
+    text:'Der Höhlenbär war ein kräftiger Bär. Er fraß überwiegend Pflanzen und nutzte Höhlen unter anderem zur Winterruhe. In Höhlen haben sich viele seiner Knochen erhalten.',
+    task:'Beschreibe Rücken und Pfoten des Bären. Was verraten uns seine Knochen, und was erfährst du erst durch den Sachtext?'},
+  {n:'Höhlenlöwe',kind:'animal',year:'Altsteinzeit',height:2.4,cx:25,cz:-14,rx:5.7,rz:4.3,speed:.15,phase:2.35,
+    image:'hoehlenloewe',
+    text:'Der Höhlenlöwe war eine große Raubkatze. Er jagte andere Tiere. Auf altsteinzeitlichen Bildern ist keine ausgeprägte Mähne zu erkennen. Viele seiner Knochen wurden in Höhlen gefunden, doch er jagte im Freien.',
+    task:'Beobachte Beine und Schwanz. Erkläre mit einem Merkmal des Modells, woran du die Raubkatze erkennst.'},
+  {n:'Riesenhirsch',kind:'animal',year:'Altsteinzeit',height:4.2,cx:-10,cz:-16,rx:5.2,rz:4.4,speed:.13,phase:.92,
+    image:'riesenhirsch',
+    text:'Der Riesenhirsch war ein Pflanzenfresser. Männchen trugen ein breites, schaufelförmiges Geweih. Das Geweih konnte von Spitze zu Spitze mehr als drei Meter messen.',
+    task:'Vergleiche das Geweih mit dem des Rentiers. Beschreibe einen Unterschied und skizziere die Form auf deinem Arbeitsblatt.'}
 ];
 const mammothHerd=[
   {...iceAnimals[0],cx:63,cz:72,rx:9,rz:5,phase:0},
@@ -202,7 +219,11 @@ const mammothHerd=[
 const animalClearance={
   Wollhaarmammut:{width:1.04,back:2.22,front:3.26},
   Rentier:{width:.73,back:1.21,front:1.47},
-  Wollnashorn:{width:.88,back:1.56,front:1.92}
+  Wollnashorn:{width:.88,back:1.56,front:1.92},
+  Wisent:{width:.94,back:1.64,front:1.94},
+  Höhlenbär:{width:.85,back:1.45,front:1.89},
+  Höhlenlöwe:{width:.67,back:1.71,front:1.82},
+  Riesenhirsch:{width:.83,back:1.52,front:1.94}
 };
 function iceAnimalOccupies(animal,x,z,pose=animal){
   const {width,back,front}=animalClearance[animal.n];
@@ -230,16 +251,17 @@ updateIceAnimals();
 function iceAnimal(animal) {
   const {name=animal.n,x,z,fx,fz,step}=animal;
   const mammoth=name==='Wollhaarmammut',rhino=name==='Wollnashorn',bear=name==='Höhlenbär';
-  const k=mammoth?1.56:rhino?1.03:bear?.92:.74;
+  const bison=name==='Wisent',lion=name==='Höhlenlöwe',deer=name==='Riesenhirsch';
+  const k=mammoth?1.56:rhino?1.03:bear?1.08:bison?1.14:lion?1.05:deer?1.18:.74;
   const raw=localFrame(x,z,fx,fz), base=terrain(x,z);
   const p=(u,y,v)=>raw(u*k,base+y*k,v*k);
-  const fur=mammoth?'#594638':rhino?'#675548':bear?'#594438':'#8c7053';
+  const fur=mammoth?'#594638':rhino?'#675548':bear?'#594438':bison?'#624333':lion?'#ad8051':deer?'#795641':'#8c7053';
   const volume=(...a)=>horseVolume(p,...a);
-  const leg=mammoth?.20:rhino?.21:bear?.20:.094;
-  const hip=rhino?1.03:mammoth?1.51:bear?.82:1.04;
-  volume(0,hip+.28,-.20,.49,.53,bear?.81:1.04,fur);
-  volume(0,hip+.42,.46,.43,mammoth?.64:.43,.62,shade(fur,1.13));
-  const headY=mammoth?1.91:rhino?1.14:bear?1.19:1.59;
+  const leg=mammoth?.20:rhino?.21:bear?.20:bison?.132:lion?.118:.094;
+  const hip=rhino?1.03:mammoth?1.51:bear?.82:lion?.83:deer?1.35:1.04;
+  volume(0,hip+.28,-.20,lion?.35:deer?.37:bison?.43:.49,lion?.36:.53,bear?.81:1.04,fur);
+  volume(0,hip+(bison?.63:.42),.46,lion?.34:.43,mammoth||bison?.64:lion?.32:.43,.62,shade(fur,1.13));
+  const headY=mammoth?1.91:rhino?1.14:bear?1.19:bison?1.38:lion?1.28:deer?1.91:1.59;
   volume(0,headY,.97,mammoth?.38:.31,mammoth?.52:.28,.45,fur);
   volume(0,headY-.12,1.31,rhino?.24:.17,.16,.28,shade(fur,1.30));
   for(const side of [-1,1]){
@@ -247,7 +269,7 @@ function iceAnimal(animal) {
     volume(side*.22,headY+.02,1.26,.033,.036,.035,'#282523');
     for(const front of [-1,1]){
       const phase=step+side*Math.PI/2+(front===1?0:Math.PI);
-      const stride=bear?0:.19*Math.sin(phase),lift=bear?0:.115*Math.max(0,Math.cos(phase));
+      const stride=(bear?.14:.19)*Math.sin(phase),lift=(bear?.07:.115)*Math.max(0,Math.cos(phase));
       const u=side*.29,v=front*.60;
       horseLink(p,[u,hip,v],[u,hip*.53,v+stride*.50],leg*1.75,fur);
       horseLink(p,[u,hip*.53,v+stride*.50],[u,.12+lift,v+stride],leg*1.18,shade(fur,.88));
@@ -264,6 +286,24 @@ function iceAnimal(animal) {
   } else if(rhino) {
     line([[0,1.19,1.42],[0,1.47,1.50],[0,1.71,1.47]],.19,'#9b8a6a');
     line([[0,1.36,1.12],[0,1.60,1.08]],.13,'#9b8a6a');
+  } else if(bison){
+    volume(0,1.23,.72,.44,.55,.49,'#53382e');
+    volume(0,.96,1.12,.21,.34,.25,'#4e352c');
+    for(const s of [-1,1])line([[s*.22,1.51,.94],[s*.39,1.52,.90],[s*.46,1.66,.96],[s*.42,1.76,1.01]],.062,'#dcc4a1');
+  } else if(lion){
+    const sway=.23*Math.sin(step*.38);
+    line([[0,1.03,-1.05],[sway,.80,-1.49],[sway,.67,-1.88],[sway+.20,.84,-2.14]],.079,fur);
+    volume(sway+.19,.84,-2.13,.098,.10,.15,'#806043');
+  } else if(deer){
+    volume(0,1.72,.62,.27,.54,.35,fur);
+    for(const s of [-1,1]){
+      const a=[s*.13,2.13,.9], b=[s*.49,2.31,.76], c=[s*.91,2.52,.60];
+      line([a,b,c,[s*1.38,2.72,.52]],.087,'#c7aa83');
+      poly([p(...b),p(s*.72,2.69,.67),p(s*1.08,2.83,.56),p(s*1.44,2.64,.52),p(...c)],'#b89b72');
+      for(const [u,y,v,du] of [[.72,2.69,.67,.01],[.99,2.78,.61,.09],[1.20,2.76,.55,.13],[1.37,2.67,.53,.18]]){
+        line([[s*u,y,v],[s*(u+du),y+.30,v-.08]],.052,'#c7aa83');
+      }
+    }
   } else if(!bear){
     for(const s of [-1,1]){
       line([[s*.12,1.72,.80],[s*.30,2.0,.72],[s*.39,2.33,.67],[s*.54,2.5,.59]],.081,'#ac8f72');
@@ -277,6 +317,5 @@ function iceFauna() {
   for(const animal of [...iceAnimals,...mammothHerd]) {
     if(Math.hypot(animal.x-px,animal.z-pz)<110) iceAnimal(animal);
   }
-  if(Math.hypot(px+55,pz+55)<42) iceAnimal({n:'Höhlenbär',x:-55,z:-55,fx:.94,fz:.342,step:0});
   surfaceMaterial=0;
 }

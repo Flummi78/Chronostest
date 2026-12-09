@@ -7,7 +7,7 @@ const weimarGround = [];
 function groundTile(x,z,size,road,water) {
   const color=water?'#547c8b':road?'#9d8d79':'#748953';
   weimarGround.push({
-    x:x+size/2,z:z+size/2,material:water?0:road?1:5,
+    x:x+size/2,z:z+size/2,material:water?8:road?1:5,
     vertices:[[x,0,z],[x+size,0,z],[x+size,0,z+size],[x,0,z+size]],
     color:worldTint(color,.97+.06*Math.abs(Math.sin(x*9+z*3)))
   });
@@ -29,8 +29,8 @@ function weimarGroundPlane() {
   for(const tile of weimarGround) {
     if(roman&&tile.z>=72) continue;
     if((tile.x-px)**2+(tile.z-pz)**2>viewSquared) continue;
-    surfaceMaterial=roman&&tile.material===0?5:tile.material;
-    poly(tile.vertices,roman&&tile.material===0?"#879165":tile.color);
+    surfaceMaterial=roman&&tile.material===8?5:tile.material;
+    poly(tile.vertices,roman&&tile.material===8?"#879165":tile.color);
   }
   surfaceMaterial=0;
 }

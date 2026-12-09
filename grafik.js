@@ -1,13 +1,13 @@
 'use strict';
 
 const graphScenes = {
-  medieval:{sky:['#677b8e','#afbdbe','#e6ceaa'],floor:'#7f805f',fog:[.72,.74,.66],far:150},
-  castle:{sky:['#3b3736','#65564a','#877261'],floor:'#827462',fog:[.41,.36,.33],far:58},
-  hall: {sky:['#34313d','#58535b','#8b7864'], floor:'#6e6258', fog:[.39,.33,.31], far:76},
-  cave: {sky:['#1b1420','#382821','#69503b'], floor:'#3b2b25', fog:[.22,.15,.13], far:41},
-  stone: {sky:['#527eae','#9ec1ce','#f2d9a8'], floor:'#828261', fog:[.78,.80,.69], far:148},
-  roman: {sky:['#537ca4','#9bbcc8','#ffe6be'], floor:'#939a67', fog:[.82,.81,.68], far:165},
-  weimar: {sky:['#506e91','#a1b3c2','#f4cca0'], floor:'#8e8067', fog:[.77,.75,.70], far:137}
+  medieval:{sky:['#58768e','#9baeb7','#edcfaa'],sun:[1.07,1.00,.87],ridges:['#9da8a3','#748473'],floor:'#7f805f',fog:[.72,.74,.66],far:150},
+  castle:{sky:['#373039','#66564d','#957a5d'],sun:[1.02,.91,.77],floor:'#827462',fog:[.41,.36,.33],far:58},
+  hall: {sky:['#282532','#494452','#78685b'],sun:[.97,.91,.82], floor:'#6e6258', fog:[.39,.33,.31], far:76},
+  cave: {sky:['#151421','#342826','#69503b'],sun:[1.00,.91,.79], floor:'#3b2b25', fog:[.22,.15,.13], far:41},
+  stone: {sky:['#456990','#a2c3d3','#e9e3ca'],sun:[.97,1.02,1.11],ridges:['#b1bbc4','#8094a6'], floor:'#828261', fog:[.78,.80,.69], far:148},
+  roman: {sky:['#467ca6','#9ec1d2','#ffe8c6'],sun:[1.13,1.03,.86],ridges:['#bbbbb2','#96987c'], floor:'#939a67', fog:[.82,.81,.68], far:165},
+  weimar: {sky:['#58718d','#a9bcc8','#e6c6a9'],sun:[1.05,1.00,.93],ridges:['#abafb0','#8c958c'], floor:'#8e8067', fog:[.77,.75,.70], far:137}
 };
 
 function sceneGraphics() {
@@ -55,6 +55,8 @@ uniform float caveLight;
 uniform float detail;
 uniform float hallClock;
 uniform float hallLight;
+uniform vec3 sunTint;
+uniform float worldClock;
 float hash(vec2 p){
   vec3 p3=fract(vec3(p.xyx)*.1031);
   p3+=dot(p3,p3.yzx+33.33);
@@ -72,6 +74,14 @@ void main(){
     vec3 n=abs(surfaceNormal);
     vec2 uv=n.y>.58 ? worldPos.xz :
       (n.x>n.z ? vec2(worldPos.z,worldPos.y) : worldPos.xy);
+    if(surface>7.5){
+      float wave=sin(worldPos.x*.83+worldPos.z*2.15+worldClock*1.35);
+      float crossWave=sin(worldPos.x*2.71-worldPos.z*1.48-worldClock*.91);
+      float sheen=smoothstep(.78,1.70,wave*.76+crossWave);
+      lightColor=lightColor*(.89+.10*wave)+sheen*vec3(.16,.21,.23);
+      gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.25,farPlane,depth)*.90),1.);
+      return;
+    }
     if(surface>5.5){
       float t=hallClock;
       vec2 stream=vec2(uv.x*1.14,uv.y*.83-t*.52);
@@ -98,13 +108,14 @@ void main(){
         float edge=min(min(cell.x,1.-cell.x),min(cell.y,1.-cell.y));
         float joint=1.-smoothstep(.013,.052,edge+grain*.035);
         float block=hash(floor(mortarUv))-.5;
-        finish+=block*.18-joint*.25;
+        float lip=smoothstep(.024,.068,cell.y)*(1.-smoothstep(.068,.106,cell.y));
+        finish+=block*.23-joint*.31+lip*.13*(1.-joint);
       } else if(surface>2.5 && surface<3.5){
         finish+=.07*sin(uv.x*33.+noise(uv*2.7)*3.)+.11*mottling;
       } else if(surface>3.5 && surface<4.5){
         finish+=.10*sin(uv.y*13.+noise(uv*1.2)*5.)+.17*mottling;
       } else if(surface>4.5){
-        finish+=.17*(noise(uv*.52)-.5);
+        finish+=.26*(noise(uv*.49)-.5)+.14*(noise(uv*.15)-.5);
       }
       lightColor*=1.+finish*nearDetail;
     }
@@ -112,12 +123,19 @@ void main(){
       float torch=1.-smoothstep(.6,8.5,length(vec3(abs(worldPos.x)-8.3,worldPos.y-1.6,abs(worldPos.z)-10.7)));
       float flicker=.88+.08*sin(hallClock*7.+worldPos.x)+.04*sin(hallClock*11.);
       lightColor*=mix(vec3(.82,.83,.94),vec3(1.34,1.14,.91),torch*flicker);
-      lightColor+=torch*flicker*vec3(.075,.034,.010);
+      lightColor+=torch*flicker*vec3(.093,.048,.014);
+      vec2 portalLine=vec2(abs(worldPos.x),abs(worldPos.z));
+      float blue=1.-smoothstep(1.,8.5,distance(portalLine,vec2(17.,7.)));
+      float violet=1.-smoothstep(1.,7.5,distance(portalLine,vec2(5.,17.)));
+      float floorGlow=1.-smoothstep(.1,5.5,worldPos.y);
+      lightColor+=floorGlow*(blue*vec3(.018,.052,.075)+violet*vec3(.060,.024,.052));
     } else if(caveLight>0.){
       float glow=1.-smoothstep(.25,10.,distance(worldPos,vec3(4.,.9,3.)));
       lightColor*=vec3(.69,.63,.64)+glow*caveLight*vec3(.72,.40,.16);
     } else {
-      lightColor*=mix(vec3(.94,.97,1.04),vec3(1.08,1.04,.98),n.y);
+      float facing=abs(dot(surfaceNormal,vec3(-.62,.68,.39)));
+      float sunlight=.84+.26*facing;
+      lightColor*=mix(vec3(.89,.94,1.02),sunTint,.30+.56*facing)*sunlight;
     }
   }
   gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.28,farPlane,depth)*.90),color.a);
@@ -137,6 +155,22 @@ function paintSky() {
   aura.addColorStop(1,'#ffe0a600');
   g.fillStyle=aura;
   g.fillRect(0,0,W,H*.6);
+  // Wide, overlapping cloud patches retain a clear view of the horizon.
+  for(let i=0;i<5;i++){
+    const x=W*(.5+.57*Math.sin(i*2.39-yaw*.52));
+    const y=H*(.09+(i%3)*.068);
+    const radius=W*(.095+(i%2)*.047);
+    g.save();
+    g.translate(x,y);
+    g.scale(1,.24);
+    const cloud=g.createRadialGradient(0,0,0,0,0,radius);
+    cloud.addColorStop(0,'#fff6e064');
+    cloud.addColorStop(.52,'#fff7e33c');
+    cloud.addColorStop(1,'#fff7e300');
+    g.fillStyle=cloud;
+    g.fillRect(-radius,-radius,2*radius,2*radius);
+    g.restore();
+  }
   for (let bank=0;bank<2;bank++) {
     g.beginPath();
     g.moveTo(0,H*.49);
@@ -147,7 +181,7 @@ function paintSky() {
     }
     g.lineTo(W,H*.5);
     g.closePath();
-    g.fillStyle=bank?'#8f9885':'#adb1ac';
+    g.fillStyle=palette.ridges[bank];
     g.fill();
   }
   g.fillStyle=palette.floor;
