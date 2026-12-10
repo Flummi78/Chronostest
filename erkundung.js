@@ -4,7 +4,7 @@ let selectedMarker=null;
 let menuOrbit=false;
 
 function isInformation(site){
-  return site.kind==='stone-info'||site.kind==='world-info'||hall||site.kind?.includes('exit');
+  return site.kind==='world-return'||site.kind==='stone-info'||site.kind==='world-info'||hall||site.kind?.includes('exit');
 }
 
 function markerHeight(site){
@@ -20,7 +20,7 @@ function markerVisible(site){
 }
 
 function drawWorldMarkers(){
-  if(examMode||(introActive&&!hall))return;
+  if(hall||examMode||introActive||worldFinale)return;
   const phase=hallMotionReduced?0:sceneTime;
   for(const s of interactiveSites()){
     if(!markerVisible(s))continue;
@@ -50,7 +50,7 @@ function drawWorldMarkers(){
 }
 
 function registerWorldMarkers(){
-  if(introActive||examMode)return;
+  if(introActive||examMode||hall||worldFinale)return;
   for(const s of interactiveSites()){
     if(!markerVisible(s))continue;
     const [x,y,d]=project(s.x,markerHeight(s),s.z);
@@ -68,10 +68,50 @@ function registerWorldMarkers(){
   g.fillStyle='#fff0c8';g.fillText(s.n,center,y,w-12);
 }
 
-function completionChime(){
-  if(typeof Audio!=='function')return;
-  const sound=new Audio('assets/abschluss.mp3');
-  sound.play().catch(()=>{});
+function drawPortalPlaques(){
+  const visible=[];
+  for(const portal of portals){
+    const [x,y,depth]=project(portal.x,7.02,portal.z);
+    if(depth<2||y<-H*.30||y>H-38||x<0||x>W)continue;
+    const size=Math.max(12,Math.min(24,F*.78/depth));
+    visible.push({portal,x,y,depth,size});
+  }
+  visible.sort((a,b)=>a.depth-b.depth);
+  const placed=[];
+  g.save();
+  g.textAlign='center';
+  g.textBaseline='middle';
+  for(const {portal,x,y:anchorY,size} of visible){
+    g.font=`bold ${size}px Georgia, serif`;
+    const w=Math.min(W*.67,g.measureText(portal.n).width+size*2.7),h=size+15;
+    const cx=Math.max(w/2+7,Math.min(W-w/2-7,x));
+    const base=Math.max(h/2+8,anchorY);
+    const y=[base,base+h+5,base+2*(h+5)].find(candidate=>candidate<H-h/2-5&&
+      !placed.some(p=>Math.abs(p.x-cx)<(p.w+w)/2+4&&Math.abs(p.y-candidate)<(p.h+h)/2+3));
+    if(y===undefined)continue;
+    placed.push({x:cx,y,w,h});
+    const left=cx-w/2, right=cx+w/2, top=y-h/2, bottom=y+h/2;
+    const fill=g.createLinearGradient(0,top,0,bottom);
+    fill.addColorStop(0,'#53463a');
+    fill.addColorStop(.49,'#292d29');
+    fill.addColorStop(1,'#1d2523');
+    g.beginPath();
+    g.moveTo(left+7,top);g.lineTo(right-7,top);g.lineTo(right,y);
+    g.lineTo(right-7,bottom);g.lineTo(left+7,bottom);g.lineTo(left,y);g.closePath();
+    g.fillStyle=fill;g.fill();
+    g.lineWidth=1.6;g.strokeStyle='#c9a769';g.stroke();
+    g.strokeStyle='#ab8a557e';g.lineWidth=.8;
+    g.beginPath();g.moveTo(left+12,top+3);g.lineTo(right-12,top+3);
+    g.moveTo(left+12,bottom-3);g.lineTo(right-12,bottom-3);g.stroke();
+    for(const cx of [left+13,right-13]){
+      g.beginPath();g.moveTo(cx,y-4);g.lineTo(cx+4,y);g.lineTo(cx,y+4);g.lineTo(cx-4,y);g.closePath();
+      g.fillStyle=portal.color;g.fill();
+      g.strokeStyle='#e7ca88';g.stroke();
+    }
+    g.fillStyle='#ffedbe';g.fillText(portal.n,cx,y+1,w-size*1.8);
+    if(!introActive&&!menuOrbit)markers.push({s:portal,x:cx,y,w});
+  }
+  g.restore();
 }
 
 const biographies={

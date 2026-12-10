@@ -23,7 +23,7 @@ function hallRing(x,z,y,inner,outer,color,steps=32){
   }
 }
 function portalMist(portal,P){
-  const open=['Die Steinzeit','Römisches Reich','Mittelalter','Weimarer Republik'].includes(portal.n);
+  const open=portal.kind==='world-return'||['Die Steinzeit','Römisches Reich','Mittelalter','Weimarer Republik'].includes(portal.n);
   const c=open?portal.color:'#727a82';
   const base=shade(c,open?.49:.30);
   const half=y=>y<=4.4?1.67:Math.sqrt(Math.max(0,1.67**2-(y-4.4)**2));
@@ -220,7 +220,8 @@ function hallRewardDisplays(){
   return Object.entries(hallCollection).map(([key,item])=>{
     const portal=portals.find(p=>p.n===eraTitles[key]);
     const [x,z]=hallRewardPortalPosition(portal);
-    return {key,item,x,z,progress:progress[key],won:Boolean(awards[key])};
+    const claimed=hallRewardsClaimed.has(key);
+    return {key,item,x,z,progress:claimed?progress[key]:0,won:claimed};
   });
 }
 

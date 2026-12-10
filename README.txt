@@ -140,3 +140,21 @@ GitHub Pages
 index.html und die JavaScript-Dateien liegen im Hauptordner. Die Bilder
 und Audiodateien gehören in assets/. Bei einer Installation von 4.8
 sind in assets nur die sechs portraet-*.jpg und abschluss.mp3 neu.
+
+4.9.1 – Portalbeschriftung, Bedienfelder und Beacons
+Goldgerahmte Schilder benennen die sichtbaren Portale der Zeithalle.
+Der Beacon ist jetzt ein transparenter, hellgelber Strahl. Die
+Bodeneffekte und der dazugehörige Ton wurden entfernt.
+Die Steuerung folgt dem sichtbaren Bildbereich und ordnet ihre Tasten
+bei geringer Höhe in zwei Spalten an. Bei eingeschalteter Musik wird
+das mitgelieferte Rom-Thema direkt beim Betreten ausgewählt.
+
+4.9.2 – Abschlussportal
+Sobald alle festen Lernstationen einer Epoche vollständig bearbeitet sind,
+neigen sich ihre Lichtstrahlen zur Kartenmitte. Dort öffnet sich ein Portal
+im Stil der Zeithalle. Nach einem Abschluss im Innenraum beginnt die Szene
+beim Hinausgehen. Die Szene lässt sich überspringen, und bei reduzierter
+Bewegung erscheint das Portal direkt. Tiere und andere Entdeckungen bleiben
+freiwillig. Erst die Rückkehr durch dieses Portal schaltet die Belohnung in
+der Halle frei. Prüfungspfad und Urkunde bleiben eigenständig. Portal und
+Belohnung werden im Spielstand gespeichert.
