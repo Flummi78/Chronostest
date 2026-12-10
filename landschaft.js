@@ -189,17 +189,13 @@ function enlargedCave(){
 }
 
 function marchingLegion(){
-  const time=sceneTime*.86;
-  const phase=time%22;
-  const going=phase<11?1:-1;
-  const stride=phase<11?phase:22-phase;
-  const center=27+stride*.93;
-  const facing=going>0?1:-1;
-  if(Math.hypot(px-48,pz-center)>72) return;
+  const time=legionClock;
+  const poses=legionPoses();
+  if(Math.hypot(px-48,pz-poses[2].z)>72)return;
   surfaceMaterial=-1;
-  for(let i=0;i<6;i++) {
-    const x=48+(i%2===0?-.63:.63),z=center+(Math.floor(i/2)-1)*1.45;
-    const frame=localFrame(x,z,0,facing);
+  for(let i=0;i<poses.length;i++){
+    const {x,z,fx,fz}=poses[i];
+    const frame=localFrame(x,z,fx,fz);
     const b=(...a)=>localBox(frame,...a);
     const v=(...a)=>horseVolume(frame,...a);
     const gait=.23*Math.sin(time*7+(i%2)*.24);
@@ -215,8 +211,15 @@ function marchingLegion(){
     b(-.35,.93,.12,.17,.55,.18,'#a37b63');
     b(-.47,.65,.31,.36,.78,.13,'#7f4036');
     v(-.47,1.06,.40,.093,.083,.045,'#b9a47e');
-    v(0,1.64,.015,.19,.25,.19,'#b98e70');
+    npcFace(frame,1.47,.015,'#b98e70','#725853');
     v(0,1.80,0,.23,.17,.22,'#acaaa0');
+    b(0,1.78,.177,.40,.067,.14,'#c7a77e');
+    b(0,1.94,.014,.078,.115,.33,'#945148');
+    for(const k of [-1,1]){
+      b(k*.18,1.60,.073,.065,.22,.186,'#a5a39a');
+      b(-.47+k*.144,.91,.386,.034,.60,.031,'#ad8e60');
+    }
+    b(.21,.85,.22,.16,.17,.14,'#7f6449');
     b(0,1.76,-.156,.41,.068,.20,'#8f9189');
   }
   surfaceMaterial=0;

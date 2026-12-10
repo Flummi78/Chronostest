@@ -80,29 +80,61 @@ function promenade(distance) {
     return {x:x+fx*d,z:z+fz*d,fx,fz};
   }
 }
-function romanWalkers() {
-  surfaceMaterial=-1;
-  for(let i=0;i<5;i++){
-    const dist=sceneTime*(.88+i*.06)+i*19;
-    const {x,z,fx,fz}=promenade(dist);
-    if(Math.hypot(px-x,pz-z)>60) continue;
-    const frame=localFrame(x,z,fx,fz), swing=.20*Math.sin(dist*6);
-    const cloth=['#8c5450','#a28d63','#657971','#a06d4d','#786481'][i];
-    shadow(x,z,.6,.54);
-    for(const s of [-1,1]){
-      localBox(frame,s*.14,.06,s*swing,.21,.71,.24,'#ae8264');
-      localBox(frame,s*.37,.85,-s*swing,.16,.59,.19,cloth);
-    }
-    horseVolume(frame,0,1.02,0,.32,.40,.23,cloth);
-    localBox(frame,0,.93,.12,.56,.09,.28,'#695240');
-    npcFace(frame,1.43,0,['#b88e6b','#bb967a','#98745c','#c89a75','#ad8065'][i],'#5a4134');
-    horseLink(frame,[-.27,1.31,-.11],[.23,.85,.25],.13,shade(cloth,1.36));
-    for(const side of [-1,1]){
-      localBox(frame,side*.14,.06,side*swing+.07,.175,.057,.27,'#674d38');
-      localBox(frame,side*.14,.19,side*swing,.175,.032,.24,'#77604a');
-      localBox(frame,side*.37,.74,-side*swing,.112,.14,.14,'#b88e6b');
-    }
+const romanCivilianClocks=[0,19,38,57,76];
+let legionClock=0;
+function legionPoses(time=legionClock){
+  const phase=time%22,sign=phase<11?1:-1;
+  const center=27+(phase<11?phase:22-phase)*.93;
+  return Array.from({length:6},(_,i)=>({x:48+(i%2===0?-.63:.63),z:center+(Math.floor(i/2)-1)*1.45,fx:0,fz:sign}));
+}
+function borderMerchantPositions(){
+  const stride=hallMotionReduced?0:Math.sin(sceneTime*.85);
+  return [{x:46+.54*stride,z:-31},{x:49.8-.51*stride,z:-31}];
+}
+function romanPeople(){
+  return [...romanCivilianClocks.map(promenade),...legionPoses(),...borderMerchantPositions()];
+}
+function updateRomanPeople(dt){
+  romanCivilianClocks.forEach((value,i)=>{
+    const next=value+dt*(.88+i*.06),p=promenade(next);
+    if(Math.hypot(p.x-px,p.z-pz)>.67)romanCivilianClocks[i]=next;
+  });
+  const next=legionClock+.86*dt;
+  if(legionPoses(next).every(s=>Math.hypot(s.x-px,s.z-pz)>.67))legionClock=next;
+}
+function romanCitizen(frame,t,stride,cloth,skin,official){
+  const b=(...a)=>localBox(frame,...a);
+  const swing=stride*Math.sin(t*6);
+  for(const s of [-1,1]){
+    horseLink(frame,[s*.14,.83,0],[s*.14,.35,s*swing*.5],.17,skin);
+    horseLink(frame,[s*.14,.35,s*swing*.5],[s*.14,.10,s*swing],.12,skin);
+    b(s*.14,.042,s*swing+.07,.175,.064,.30,'#674d38');
+    b(s*.14,.173,s*swing,.175,.031,.24,'#77604a');
+    horseLink(frame,[s*.28,1.35,0],[s*.39,.91,-s*swing],.16,cloth);
+    b(s*.39,.81,-s*swing,.105,.15,.13,skin);
   }
+  horseVolume(frame,0,1.03,0,.32,.41,.23,cloth);
+  b(0,.84,.21,.56,.056,.055,'#684f3d');
+  for(let i=0;i<5;i++){
+    const u=-.23+i*.11;
+    horseLink(frame,[u,.72,.16],[u*.83,1.02,.224],.038,shade(cloth,1.14+i%2*.13));
+  }
+  npcFace(frame,1.43,0,skin,official?'#514133':'#67503c');
+  horseLink(frame,[-.27,1.34,.09],[.23,.86,.27],.11,shade(cloth,1.37));
+  b(-.26,1.24,.237,.086,.074,.037,'#b99b63');
+  if(official) b(.23,.66,.23,.18,.24,.14,'#846345');
+  else horseVolume(frame,0,1.53,.125,.129,.125,.10,'#695140');
+}
+function romanWalkers(){
+  surfaceMaterial=-1;
+  romanCivilianClocks.forEach((dist,i)=>{
+    const {x,z,fx,fz}=promenade(dist);
+    if(Math.hypot(px-x,pz-z)>60)return;
+    const frame=localFrame(x,z,fx,fz);
+    shadow(x,z,.6,.54);
+    romanCitizen(frame,dist,.19,['#8c5450','#a28d63','#657971','#a06d4d','#786481'][i],
+      ['#b88e6b','#bb967a','#98745c','#c89a75','#ad8065'][i],i%2===0);
+  });
   surfaceMaterial=0;
 }
 function tiber() {
@@ -289,13 +321,32 @@ function iceAnimal(animal, base=terrain(animal.x,animal.z), scale=1) {
       localBox(p,u,lift,v+stride,.25*(mammoth?1.25:1),.13,.27,shade(fur,.76));
     }
   }
-  const textures=mammoth||bison||bear?12:6;
+  const textures=mammoth||bison||bear?16:9;
   for(const side of [-1,1]){
     for(let i=0;i<textures;i++){
       const v=-.67+i*(1.16/(textures-1)),u=side*(lion?.30:.40),y=hip+.36+(i%3)*.12;
       poly([p(u,y,v),p(u+side*.07,y-.15,v+.06),p(u+side*.025,y-.31,v+.12)],shade(fur,.82+(i%4)*.089));
     }
     volume(side*.11,headY-.15,1.54,.035,.025,.025,shade(fur,.55));
+    localBox(p,side*.238,headY+.030,1.270,.025,.022,.028,'#d7b797');
+    if(lion||bear){
+      volume(side*.145,headY-.101,1.477,.121,.083,.101,shade(fur,1.36));
+      for(let j=0;j<3;j++){
+        const a=p(side*.151,headY-.12-j*.026,1.53);
+        const b=p(side*(.295+j*.018),headY-.104-j*.043,1.56);
+        poly([a,b,[b[0],b[1]-.010,b[2]]],shade(fur,1.50));
+      }
+    }
+    if(deer||(!mammoth&&!rhino&&!bear&&!lion&&!bison)){
+      volume(side*.30,headY+.15,.88,.166,.074,.099,shade(fur,1.22));
+      for(const foot of [-.62,.65])localBox(p,side*.29,.052,foot,.026,.057,.21,'#4b4037');
+    }
+    if(mammoth||bison||rhino){
+      for(let j=0;j<5;j++){
+        const u=side*(.29+j%2*.036),v=.22+j*.125,y=hip+.53-j*.052;
+        poly([p(u,y,v),p(u+side*.053,y-.18,v+.10),p(u+side*.083,y-.38,v+.057)],shade(fur,.79+j%3*.127));
+      }
+    }
   }
   function line(points,width,color) {
     for(let i=1;i<points.length;i++) horseLink(p,points[i-1],points[i],width*(1-.38*i/points.length),color);

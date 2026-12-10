@@ -122,12 +122,12 @@ function seedRomanPlants(stations){
   seedRomanGround(72,180,-72,72,12);
   seedRomanGround(-180,180,-180,-72,12);
   seedRomanGround(-180,180,96,180,12);
-  for(let i=0;i<230;i++){
+  for(let i=0;i<354;i++){
     const x=Math.sin(i*21.133+.7)*127,z=Math.cos(i*13.437+1.6)*119;
     if(z>69&&z<97||Math.abs(x)<4||weimarRoadXs.some(line=>Math.abs(x-line)<4.4)||
       weimarRoadZs.some(line=>Math.abs(z-line)<4.4)||
-      stations.some(site=>Math.hypot(site.x-x,site.z-z)<(site.n==='Gallisches Dorf'?15:9))||
-      Math.abs(z-23)<4&&x>-27&&x<8||Math.abs(z+25)<2&&x>-31&&x<23) continue;
+      stations.some(site=>Math.hypot(site.x-x,site.z-z)<(site.n==='Gallisches Dorf'||site.n==='Kolosseum'||site.n==='Circus Maximus'?20:9))||
+      Math.abs(z-23)<4&&x>-27&&x<8||Math.abs(x+55.5)<3&&z<-28||romanTown.some(([a,b,w,d])=>Math.abs(x-a)<w/2+2&&Math.abs(z-b)<d/2+2)) continue;
     const grove=Math.sin(x*.091+z*.077)+Math.cos(z*.083);
     if(Math.abs(x)<60&&Math.abs(z)<60&&grove<-.18) continue;
     romanPlants.push({x,z,style:i%5,scale:.76+(i%11)*.057});

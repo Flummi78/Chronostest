@@ -1,0 +1,84 @@
+'use strict';
+
+let selectedMarker=null;
+let menuOrbit=false;
+
+function isInformation(site){
+  return site.kind==='stone-info'||site.kind==='world-info'||hall||site.kind?.includes('exit');
+}
+
+function markerHeight(site){
+  const height=site.height??(hall?7.2:site.kind==='animal'?2.8:
+    site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
+  return height+(stone&&!cave&&!discoveryInside?terrain(site.x,site.z):0);
+}
+
+function markerVisible(site){
+  const range=hall?44:isInformation(site)?37:74;
+  return Math.hypot(site.x-px,site.z-pz)<range &&
+    (hall||isInformation(site)||!writing[era()+':'+site.n]?.finished);
+}
+
+function drawWorldMarkers(){
+  if(examMode||(introActive&&!hall))return;
+  const phase=hallMotionReduced?0:sceneTime;
+  for(const s of interactiveSites()){
+    if(!markerVisible(s))continue;
+    const h=markerHeight(s);
+    if(isInformation(s)){
+      jewel(s.x,h,s.z,.14,.15,.14,'#ffeaa6b8',phase*.45);
+      jewel(s.x,h,s.z,.085,.092,.085,'#fff4c399');
+      if(!hallMotionReduced&&Math.hypot(s.x-px,s.z-pz)<19){
+        for(let i=0;i<3;i++){
+          const a=phase*.8+i*2.39,t=(phase*.55+i*.23)%1;
+          jewel(s.x+Math.cos(a)*(.16+.27*t),h+.37*t,s.z+Math.sin(a)*(.16+.27*t),.025,.035,.025,'#fff0b299');
+        }
+      }
+    }else{
+      const y=h+.10*Math.sin(phase*1.35);
+      const ring=Array.from({length:4},(_,i)=>{
+        const a=phase*.50+i*Math.PI/2;
+        return [s.x+.24*Math.cos(a),y,s.z+.24*Math.sin(a)];
+      });
+      for(let i=0;i<4;i++){
+        const a=ring[i],b=ring[(i+1)%4];
+        poly([a,b,[s.x,y+.38,s.z]],['#faf0a4','#b9df88','#7eb467','#d3e599'][i]);
+        poly([b,a,[s.x,y-.38,s.z]],['#90c275','#578650','#95bf73','#b4d582'][i]);
+      }
+    }
+  }
+}
+
+function registerWorldMarkers(){
+  if(introActive||examMode)return;
+  for(const s of interactiveSites()){
+    if(!markerVisible(s))continue;
+    const [x,y,d]=project(s.x,markerHeight(s),s.z);
+    if(d>1&&x>0&&x<W&&y>0&&y<H)markers.push({s,x,y,w:Math.max(28,F*.8/d)});
+  }
+  if(!selectedMarker||selectedMarker.until<sceneTime)return;
+  const s=interactiveSites().find(site=>site.n===selectedMarker.name);
+  if(!s)return;
+  const [x,y,d]=project(s.x,markerHeight(s)+.55,s.z);
+  if(d<1||x<0||x>W||y<0||y>H)return;
+  g.font='bold 22px system-ui';g.textAlign='center';
+  const w=Math.min(W-15,g.measureText(s.n).width+24);
+  const center=Math.max(w/2+6,Math.min(W-w/2-6,x));
+  g.fillStyle='#213129ef';g.fillRect(center-w/2,y-25,w,36);
+  g.fillStyle='#fff0c8';g.fillText(s.n,center,y,w-12);
+}
+
+function completionChime(){
+  if(typeof Audio!=='function')return;
+  const sound=new Audio('assets/abschluss.mp3');
+  sound.play().catch(()=>{});
+}
+
+const biographies={
+  mira:'Mira wohnt in Georgsmarienhütte. Im Geschichtsunterricht fragt sie sich, warum manche Funde in einer Vitrine liegen und andere im Boden bleiben. Bei einem Ausflug nach Kalkriese fotografiert sie die Spuren genauer. Als das Team jemanden sucht, der gute Fragen stellt, meldet sie sich.',
+  sam:'Sam fährt oft mit dem Bus nach Osnabrück und dreht kurze Videos mit dem Handy. Auf dem Schulweg entdeckt er am Bucksturm einen Eingang, den er vorher nie bemerkt hat. Er will herausfinden, wie die Stadt früher aussah, und übernimmt die Aufgabe, Beobachtungen für das Team festzuhalten.',
+  clara:'Clara restauriert alte Stoffe. Unter dem Futter eines Kleides aus den 1920er-Jahren findet sie einen handschriftlichen Zettel. Seitdem interessiert sie, was Alltagsgegenstände erzählen. Auf der Mission schaut sie besonders auf Dinge, die andere übersehen.',
+  emil:'Emil ist Vermessungstechniker. Er zeichnet alte Wege nach und vergleicht sie mit heutigen Karten. Beim Ordnen seiner Pläne entdeckt er ein Zeichen, das auch auf den Portalen zu sehen ist. Das Team nimmt ihn mit, weil er sich in unbekanntem Gelände gut zurechtfindet.',
+  helene:'Helene hat viele Jahre in einem Archiv gearbeitet und sammelt Erinnerungen aus Familien. Sie kennt das Gefühl, wenn zwei Menschen dasselbe Ereignis unterschiedlich erzählen. Auf der Mission prüft sie, welche Spuren eine Geschichte stützen.',
+  otto:'Otto hat in einer Werkstatt gearbeitet und repariert noch immer gern Dinge. Als das Team vor der stillstehenden Zeitmaschine steht, entdeckt er einen verkeilten Hebel. Jetzt will er unterwegs vergleichen, wie Menschen früher Werkzeuge und Maschinen bauten.'
+};

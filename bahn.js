@@ -1,0 +1,85 @@
+'use strict';
+
+const railZ=54;
+let trainTime=0;
+function updateWeimarTrain(dt){trainTime=(trainTime+dt)%46;}
+function trainX(t=trainTime){
+  if(t<10)return -113+7.2*t;
+  if(t<17)return -41;
+  if(t<38)return -41+7.7*(t-17);
+  return 150;
+}
+const trainCoachInfo={n:'Personenwagen · Heimkehr 1918',height:3.85,kind:'world-info',z:railZ,
+  text:'Nach dem Waffenstillstand 1918 kehrten viele Soldaten zurück. Die Eisenbahn brachte Menschen in ihre Heimatregionen. Für viele begann dort eine schwierige Suche nach Arbeit und Wohnung. Dieser Zug ist ein Modell eines Personenzugs um 1920.'};
+const trainEngineInfo={n:'Dampflokomotive · Zusatzwissen',height:4.65,kind:'world-info',z:railZ,
+  text:'Kohle erhitzte Wasser im Kessel. Der entstehende Dampf bewegte Kolben. Treibstangen übertrugen diese Bewegung auf die Räder. Kohle und Wasser führte der Tender hinter der Lok mit.'};
+
+function weimarTrainSites(){
+  const x=trainX();
+  trainCoachInfo.x=x-9.4;
+  trainEngineInfo.x=x;
+  return [trainCoachInfo,trainEngineInfo].filter(site=>Math.abs(site.x)<79);
+}
+
+function weimarTrainPass(x,z){
+  return Math.abs(z-railZ)>1.24||x>trainX()+3.6||x<trainX()-33;
+}
+
+function drawWeimarRailway(){
+  surfaceMaterial=3;
+  box(0,.026,railZ,268,.13,2.95,'#716662');
+  for(let x=Math.max(-130,Math.floor(px-112));x<Math.min(131,px+112);x+=.82){
+    box(x,.15,railZ,.25,.08,2.34,'#70513c');
+  }
+  for(const z of [railZ-.77,railZ+.77])box(0,.22,z,268,.07,.08,'#a5a1a0');
+  box(-48,.00,railZ-3.1,14,.32,2.05,'#ad9c84');
+  for(const u of [-5,0,5]){
+    box(-48+u,.32,railZ-3.85,.13,2.71,.13,'#685341');
+    box(-48+u,.32,railZ-2.37,.13,2.71,.13,'#685341');
+  }
+  box(-48,3.01,railZ-3.09,14,.13,2.36,'#65766b');
+  surfaceMaterial=-1;
+  const x=trainX();
+  if(Math.abs(x-px)>137){surfaceMaterial=0;return;}
+  const loco=localFrame(x,railZ,1,0);
+  const b=(...args)=>localBox(loco,...args);
+  b(0,.73,0,1.88,.32,6.1,'#343c39');
+  horseVolume(loco,0,1.62,.65,.79,.80,2.72,'#354845');
+  b(0,1.10,-1.91,1.87,1.89,1.74,'#39554f');
+  b(0,2.98,-1.87,2.03,.15,1.98,'#292f2f');
+  b(0,1.03,3.10,1.98,.24,.21,'#8e4438');
+  b(0,2.22,1.96,.38,.80,.41,'#333634');
+  b(0,3.00,1.96,.53,.17,.48,'#323934');
+  for(const side of [-1,1]){
+    b(side*.945,2.23,-1.89,.045,.51,.55,'#789b9a');
+    for(const axle of [-1.45,-.04,1.40,2.46]){
+      wagonWheel(loco,side*.88,axle,x,0);
+    }
+    const lift=.12*Math.sin(x/.48);
+    b(side*1.03,.49+lift,.18,.09,.10,3.02,'#a58c77');
+  }
+  for(let i=0;i<5;i++){
+    const t=(sceneTime*.53+i*.18)%1,r=.14+t*.49;
+    jewel(x+2.01-t*2.6,3.18+t*2.35,railZ+t*.39,r,r*.79,r,'#c4bfafb0');
+  }
+  b(0,.64,-4.55,1.88,.78,2.54,'#3f4941');
+  b(0,1.42,-4.55,1.70,.29,2.22,'#363534');
+  for(let i=0;i<3;i++){
+    const wx=x-9.4-i*8.15,w=localFrame(wx,railZ,1,0);
+    const color=i%2?'#735443':'#545f49';
+    localBox(w,0,.66,0,2.00,1.91,7.85,color);
+    localBox(w,0,2.55,0,2.10,.19,7.95,'#5e5a50');
+    for(const side of [-1,1]){
+      localBox(w,side*1.02,1.04,0,.026,.072,7.48,'#b69c6b');
+      for(let j=0;j<7;j++){
+        const vz=(j-3)*.95;
+        localBox(w,side*1.014,1.71,vz,.049,.52,.65,'#c0ab82');
+        localBox(w,side*1.043,1.77,vz,.028,.40,.52,'#829897');
+      }
+      for(const axle of [-2.64,-1.84,1.84,2.64])wagonWheel(w,side*.83,axle,x,0);
+      localBox(w,side*.88,.71,-3.65,.23,.17,.72,'#6d6354');
+    }
+    localBox(w,0,.71,4.0,.22,.21,.56,'#493f35');
+  }
+  surfaceMaterial=0;
+}

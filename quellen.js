@@ -85,7 +85,6 @@ const quellenDossiers = {
     title: 'Livius erzählt die Gründungssage',
     quote: '[Remus sei] über die neuen Mauern gesprungen.',
     textLabel: 'Lateinischer Originaltext zum Nachweis',
-    textUrl: 'https://www.thelatinlibrary.com/livy/liv.1.shtml',
     context: 'Der Ausschnitt ist hier auf Deutsch wiedergegeben. Livius gibt eine Erzählung wieder, die lange vor seiner Lebenszeit spielt.',
     task: 'Gib die Handlung in einem Satz wieder. Welche Art von Befund könnte frühe Besiedlung des Palatins belegen?',
     solution: 'Remus soll über die neuen Mauern gesprungen sein. Datierbare Hüttenreste, Pfostenlöcher oder Keramik können frühe Besiedlung belegen.'
@@ -285,8 +284,8 @@ function animalReadingPanel(site){
 quellenDossiers['Circus Maximus']={
   type:'Sachtext nach der Stadt Rom und Digital Augustan Rome',
   title:'Start, Gerade und Kurve',
-  textUrl:'https://www.digitalaugustanrome.org/records/circus-maximus/',
-  textLabel:'Digital Augustan Rome · Forschungsbeitrag auf Englisch',
+  textUrl:'https://www.turismoroma.it/de/node/1047',
+  textLabel:'Stadt Rom · Circus Maximus',
   context:'Der Circus Maximus lag im Tal zwischen Palatin und Aventin. In der späten Republik ließ Cäsar ihn ausbauen. Startboxen, Zuschauerplätze und die lange Rennbahn hatten jeweils eine eigene Aufgabe. Am Ende der Mittelwand standen Wendemarken.',
   task:'Ordne Startbox, Wendemarke und Zuschauerplatz drei Aufgaben zu.',
   solution:'An den Startboxen begann das Rennen. An den Wendemarken bogen die Wagen ab. Auf den Plätzen verfolgte das Publikum das Rennen.'
@@ -315,3 +314,22 @@ function quellenAtelier(site) {
     <details><summary>Lösungshinweis aufklappen</summary><p>${esc(dossier.solution)}</p></details>`}
   </section>`;
 }
+
+quellenDossiers.Therme={
+  type:'Badekultur · Römerthermen Zülpich',
+  title:'Eine römische Heizung im Boden',
+  textUrl:'https://www.viabelgica.nl/de/plek/romerthermen-zulpich-museum-der-badekultur/',
+  textLabel:'Römerthermen Zülpich auf Deutsch',
+  context:'In Zülpich sind Teile einer römischen Fußboden- und Wandheizung erhalten.',
+  task:'Erkläre die Aufgabe des Hohlraums unter dem Fußboden.',
+  solution:'Durch den Hohlraum konnte warme Luft strömen.'
+};
+quellenDossiers.Kolosseum={
+  type:'Amphitheater · Arena und Untergeschoss',
+  title:'Ein Blick unter die Arena',
+  textUrl:'https://www.il-colosseo.it/de/arena-sotterranei.php?id=19',
+  textLabel:'Untergeschoss des Kolosseums auf Deutsch',
+  context:'Unter der Oberfläche lagen Gänge und Aufzüge. Die Zuschauer sahen das Geschehen von den Rängen.',
+  task:'Erkläre, wozu ein Aufzug unter der Arena diente.',
+  solution:'Ein Aufzug konnte Ausrüstung, Kulissen oder Tiere aus dem Untergeschoss in die Arena bringen.'
+};

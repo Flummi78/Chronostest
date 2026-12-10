@@ -101,6 +101,10 @@ for(const side of [-1,1]){
     medievalHouses.push([side*5.7,z,4.5,4.7,4.2+(i%4)*.51]);
   }
 }
+for(const side of [-1,1])for(const z of [-32,-19,-10,2,12,20]){
+  const i=medievalHouses.length;
+  medievalHouses.push([side*39.5,z,4.7+i%3*.55,4.45,3.8+i%4*.53]);
+}
 medievalHouses.push([-48,12,6.6,4.2,3.8],[47,-13,7.3,4.9,3.5],[47,42,6.4,4.0,3.7],[-55,66,8.0,5.0,3.6]);
 const medievalStalls=[-7,-4.5,4.5,7,9.5];
 const castleBounds={x:10,z0:-12,z1:12,ceiling:7.8};
@@ -113,7 +117,8 @@ function leaveMedievalCastle(){
   resetCamera();cameraDistance=4.5;closePanel();
 }
 function medievalPass(x,z){
-  if(castleInside) return Math.abs(x)<9.15&&z>-11&&z<11;
+  if(castleInside) return Math.abs(x)<9.15&&z>-11&&z<11&&
+    ![-1,1].some(side=>Math.abs(x-side*5.9)<1.0&&Math.abs(z+2)<2.06);
   if(z>24&&z<32&&Math.abs(x)>2.7) return false;
   const {halfWidth,south,north}=medievalWallsAt;
   if(Math.abs(Math.abs(x)-halfWidth)<.75&&z>south-.8&&z<north+.8&&Math.abs(z+5)>2.15) return false;
@@ -121,7 +126,7 @@ function medievalPass(x,z){
   if(z>50.6&&z<63.2&&Math.abs(x)<9.05) return false;
   if(Math.hypot(x-14,z-54)<2.05) return false;
   if(Math.abs(z-5.6)<.9&&medievalStalls.some(stall=>Math.abs(x-stall)<1.02)) return false;
-  return !medievalHouses.some(([a,b,w,d])=>Math.abs(x-a)<w/2+.24&&Math.abs(z-b)<d/2+.24);
+  return pasturePass(x,z)&&!medievalHouses.some(([a,b,w,d])=>Math.abs(x-a)<w/2+.24&&Math.abs(z-b)<d/2+.24);
 }
 function medievalArch(x,z,w,h,color){
   surfaceMaterial=1;
@@ -270,16 +275,62 @@ function medievalPerson(x,z,cloth,role){
     localBox(frame,0,1.30,.22,.20,.06,.04,'#bdac8f');
   }
 }
+const farmPasture={west:-39,east:-19,south:33.25,north:44.75,gate:39};
+const farmHerd=[[-35.8,37.7,0],[-31.4,41,1],[-28.05,35.65,2],[-24.8,41.75,3]];
+function cowPose(x,z,i){
+  const t=(hallMotionReduced?0:sceneTime)*.49+i*1.72;
+  const r=1.13+(i%2)*.22;
+  return {x:x+Math.cos(t)*r,z:z+Math.sin(t)*r*.78,fx:-Math.sin(t),fz:Math.cos(t),t};
+}
+function pasturePass(x,z){
+  const f=farmPasture,gap=Math.abs(z-f.gate)<1.50;
+  if(x>f.west-.19&&x<f.east+.19&&(Math.abs(z-f.south)<.29||Math.abs(z-f.north)<.29))return false;
+  if(z>f.south-.19&&z<f.north+.19&&(Math.abs(x-f.west)<.29||(Math.abs(x-f.east)<.29&&!gap)))return false;
+  return !farmHerd.some(seed=>{
+    const c=cowPose(...seed);
+    return Math.hypot((x-c.x)*.76,z-c.z)<.83&&Math.hypot((px-c.x)*.76,pz-c.z)>=.83;
+  });
+}
 function pastureCow(x,z,i){
-  const a=sceneTime*.52+i,p=localFrame(x+Math.sin(a*.5)*.8,z+Math.cos(a*.5)*.65,0,1);
-  const c=i%2?'#947557':'#b99a73';
-  horseVolume(p,0,.88,-.15,.36,.38,.86,c);
-  horseVolume(p,0,.92,.78,.28,.24,.32,'#967758');
+  const pose=cowPose(x,z,i);
+  const p=localFrame(pose.x,pose.z,pose.fx,pose.fz);
+  const c=['#947557','#b99a73','#765a44','#9b774f'][i%4];
+  const phase=pose.t*5.7,grazing=Math.max(0,Math.sin(pose.t*.62+.4))**5;
+  horseVolume(p,0,.99,-.17,.43,.43,.92,c);
+  horseVolume(p,0,1.08,.44,.34,.36,.48,shade(c,1.09));
+  horseVolume(p,0,.79-grazing*.29,.83,.245,.31,.38,c);
+  horseVolume(p,0,.87-grazing*.35,1.17,.233,.22,.33,shade(c,1.08));
+  horseVolume(p,0,.76-grazing*.35,1.43,.197,.101,.14,'#5e4d44');
   for(const k of [-1,1]){
-    for(const d of [-.59,.48])localBox(p,k*.23,0,d,.12,.63,.13,c);
-    localBox(p,k*.22,1.12,.78,.09,.12,.095,'#d5c7a6');
+    for(const d of [-.67,.50]){
+      const a=phase+k*Math.PI*.5+(d>0?0:Math.PI),s=.16*Math.sin(a),l=.086*Math.max(0,Math.cos(a));
+      const u=k*.245;
+      horseLink(p,[u,.81,d],[u,.39,d+s*.6],.175,c);
+      horseLink(p,[u,.39,d+s*.6],[u,.11+l,d+s],.112,shade(c,.84));
+      localBox(p,u,l,d+s+.038,.147,.10,.176,'#504034');
+    }
+    horseVolume(p,k*.25,1.04-grazing*.35,1.13,.14,.071,.104,c);
+    horseLink(p,[k*.17,1.035-grazing*.35,1.07],[k*.30,1.175-grazing*.35,1.034],.062,'#d7c8aa');
+    localBox(p,k*.212,.94-grazing*.35,1.29,.032,.031,.044,'#3f312a');
+  }
+  horseLink(p,[0,1.17,-.99],[.12*Math.sin(phase*.48),.62,-1.23],.058,shade(c,.75));
+  horseVolume(p,.12*Math.sin(phase*.48),.59,-1.23,.066,.094,.069,'#544334');
+}
+function pastureFence(){
+  const f=farmPasture;
+  for(const z of [f.south,f.north]){
+    box((f.west+f.east)/2,.48,z,f.east-f.west,.12,.13,'#7c6347');
+    box((f.west+f.east)/2,.82,z,f.east-f.west,.10,.13,'#987450');
+    for(let x=f.west;x<=f.east;x+=2)box(x,0,z,.17,1.02,.16,'#755c40');
+  }
+  for(const [x,a,b] of [[f.west,f.south,f.north],[f.east,f.south,f.gate-1.6],[f.east,f.gate+1.6,f.north]]){
+    box(x,.48,(a+b)/2,.13,.12,b-a,'#7c6347');
+    box(x,.82,(a+b)/2,.13,.10,b-a,'#987450');
+    for(let z=a;z<=b;z+=1.9)box(x,0,z,.16,1.02,.17,'#755c40');
+    box(x,0,b,.16,1.02,.17,'#755c40');
   }
 }
+
 function medievalCountry(){
   for(const side of [-1,1])for(let i=0;i<23;i++){
     const x=side*(38+(i*7%21)),z=5+(i*11%56);
@@ -291,11 +342,10 @@ function medievalCountry(){
     poly([[x-.16,0,z],[x+.18,0,z],[x+.08,h,z+.095]],'#b59d57');
     poly([[x,0,z-.2],[x,0,z+.19],[x+.07,h,z]],'#a8904e');
   }
-  for(const x of [-33,-18])for(let z=33;z<=38;z+=2.3)box(x,0,z,.12,.9,.13,'#755c40');
-  for(const z of [33,38])for(let x=-32.7;x<=-18;x+=2.6)box(x,0,z,.12,.90,.13,'#755c40');
-  for(const z of [33,38])box(-25.5,.57,z,15,.10,.10,'#7c6347');
-  for(const x of [-33,-18])box(x,.57,35.5,.10,.10,5,'#7c6347');
-  for(let i=0;i<3;i++)pastureCow(-30+i*3.3,35.3,i);
+  pastureFence();
+  for(const seed of farmHerd)pastureCow(...seed);
+  box(-36.3,.03,43.3,1.7,.48,.54,'#816445');
+  box(-36.3,.45,43.3,1.43,.055,.34,'#679194');
   medievalPerson(-20,40,'#8a6c45','farmer');
   medievalPerson(21.3,39.2,'#514745','clergy');
   box(23,0,45,2.7,8.2,2.65,'#a0917c');
@@ -363,6 +413,10 @@ function medievalOutside(){
   castleExterior();
   siegeExhibit();
 }
+const castleFinds=[
+  {n:'Wandteppich im Burggemach',x:7.15,z:6.7,height:2.8,kind:'world-info',
+   text:'Gewebte Wandbehänge schmückten Räume und konnten Zugluft mindern. Aufwendige Stoffe zeigten außerdem, wer sich teure Handarbeit leisten konnte.'}
+];
 function medievalInterior(){
   const {x,z0,z1,ceiling}=castleBounds;
   surfaceMaterial=1;
@@ -388,6 +442,21 @@ function medievalInterior(){
     box(side*4.1,5.7,11.79,.66,.29,.022,'#c7a576');
     for(const z of [-5,0,5])fire(side*8.15,z);
   }
+  for(const side of [-1,1]){
+    const x=side*5.9;
+    box(x,.68,-2,1.25,.16,3.9,'#876144');
+    for(const z of [-3.61,-.39])box(x,.0,z,.79,.69,.36,'#6d5140');
+    for(const z of [-3,-2,-1]){
+      box(x,.84,z,.47,.043,.45,'#baab8e');
+      jewel(x+.30,1.00,z,.125,.18,.12,'#8e6643');
+    }
+    box(side*9.67,1.76,6.65,.16,3.75,2.38,side>0?'#8f5a51':'#536e67');
+    for(let y=1.9;y<5.4;y+=.57)box(side*9.55,y,6.65,.055,.12,2.28,'#b89764');
+    for(const z of [3.3,4.6])box(side*8.46,0,z,.78,.70,.64,'#795d42');
+  }
+  const rug=[[-2.2,.018,-8],[2.2,.018,-8],[2.2,.018,8],[-2.2,.018,8]];
+  poly(rug,'#815651',1);
+  for(const side of [-1,1])box(side*1.95,.018,0,.08,.008,16,'#ba925f');
   medievalPerson(0,9.87,'#87585a','king');
   medievalPerson(-2.70,8.0,'#5d6e65','noble');
   medievalPerson(2.82,7.60,'#514745','clergy');

@@ -120,3 +120,23 @@ Geschichtsmappe erledigt. Ötzis Ausrüstung ist in einem großen Schaubild zu s
 Forscherfragen sind mündliche Denkaufgaben. Die Epochenmusik der Steinzeit ist
 leiser und weicher abgemischt. Abschlusslichter und das kurze Bodenfeuerwerk
 gelten für alle Welten. Bei reduzierter Bewegung bleiben sie statisch bzw. aus.
+
+4.9 – Erkundungsmarker und ausgebaute Welten
+Die Eingangshalle dreht nach der Kamerafahrt und hinter der Figurenwahl
+langsam weiter. Für sechs Reisende gibt es Porträts und Vorgeschichten.
+Aufgabenorte nutzen grüne Kristalle. Über Fundstücken, dem Zug und
+anderen reinen Info-Orten schweben kleine gelbe Lichtkugeln.
+Abgeschlossene Aufgabenorte haben einen dauerhaften Beacon. Nach
+Rückkehr in die Welt läuft die rund zehnsekündige Feier am Boden.
+Reduzierte Bewegung wird bei Kameradrehung und Partikeleffekten beachtet.
+In Weimar hält der Dampfzug am Bahnhof und fährt dann über die Karte.
+In Rom gibt es am Stadtrand einen Aquädukt mit Verteilerbecken, eine
+Therme und ein begehbares Modell des Kolosseums mit einer inszenierten
+Schau. Wagenrennen bleiben im Circus Maximus. Die Weide am mittelalterlichen
+Bauernhof hat ein offenes Tor und feste Zäune. Lerninhalte, Türen und
+Begegnungen werden über „Untersuchen“ geöffnet.
+
+GitHub Pages
+index.html und die JavaScript-Dateien liegen im Hauptordner. Die Bilder
+und Audiodateien gehören in assets/. Bei einer Installation von 4.8
+sind in assets nur die sechs portraet-*.jpg und abschluss.mp3 neu.

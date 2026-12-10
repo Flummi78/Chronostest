@@ -121,9 +121,12 @@ function startStonePreview(panel,site){
       else stoneStationModel({x:0,z:0},stoneSites.findIndex(s=>s.n===site.n));
     }finally{previewFaces=null;}
     const points=model.flatMap(face=>face.vertices);
-    const height=Math.max(...points.map(p=>p[1]));
-    scale=Math.min(218/(height+.6),280/Math.max(...points.map(([x,y,z])=>Math.hypot(x,z))));
-    centerY=height*.52;
+    if(!points.length){paint();return;}
+    const low=Math.min(...points.map(p=>p[1])),high=Math.max(...points.map(p=>p[1]));
+    const radius=Math.max(...points.map(([x,y,z])=>Math.hypot(x,z)));
+    const height=high-low;
+    scale=Math.min(184/(height+radius*.48),202/Math.max(.5,radius));
+    centerY=(high+low)*.5;
     if(title){
       title.textContent=name;
       canvas.setAttribute('aria-label','Drehbares 3D-Modell: '+name);

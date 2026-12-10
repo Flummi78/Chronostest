@@ -47,7 +47,7 @@ function makeWeimarBlocks(stations) {
     if(weimarRoadXs.some(road=>Math.abs(x-road)<hx+4.3)||
        weimarRoadZs.some(road=>Math.abs(z-road)<hz+4.3)||
        Math.abs(x-32)<hx+6||
-       (Math.abs(x+55.8)<hx+2 && Math.abs(z-48)<hz+12)||
+       Math.abs(z-railZ)<hz+3.1||
        stations.some(site=>Math.abs(site.x-x)<hx+(site.n==='Rathaus'?7:4.7)&&Math.abs(site.z-z)<hz+4.7)||
        blocks.some(other=>Math.abs(other.x-x)<other.hx+hx+.28&&Math.abs(other.z-z)<other.hz+hz+.28)) return;
     blocks.push({x,z,faceX,faceZ,w,d,hx,hz,h:4.1+(seed%4)*.8,
