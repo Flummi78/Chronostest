@@ -14,7 +14,7 @@ function markerHeight(site){
 }
 
 function markerVisible(site){
-  const range=hall?44:isInformation(site)?37:74;
+  const range=hall?44:isInformation(site)?48:84;
   return Math.hypot(site.x-px,site.z-pz)<range &&
     (hall||isInformation(site)||!writing[era()+':'+site.n]?.finished);
 }
@@ -25,25 +25,28 @@ function drawWorldMarkers(){
   for(const s of interactiveSites()){
     if(!markerVisible(s))continue;
     const h=markerHeight(s);
+    const distance=Math.hypot(s.x-px,s.z-pz);
+    const scale=1+Math.min(.65,distance/85);
     if(isInformation(s)){
-      jewel(s.x,h,s.z,.14,.15,.14,'#ffeaa6b8',phase*.45);
-      jewel(s.x,h,s.z,.085,.092,.085,'#fff4c399');
-      if(!hallMotionReduced&&Math.hypot(s.x-px,s.z-pz)<19){
+      jewel(s.x,h,s.z,.31*scale,.34*scale,.31*scale,'#ffd47242',phase*.45);
+      jewel(s.x,h,s.z,.21*scale,.23*scale,.21*scale,'#ffec9ce8',phase*.45);
+      jewel(s.x,h,s.z,.12*scale,.134*scale,.12*scale,'#fff8d5');
+      if(!hallMotionReduced&&distance<25){
         for(let i=0;i<3;i++){
           const a=phase*.8+i*2.39,t=(phase*.55+i*.23)%1;
-          jewel(s.x+Math.cos(a)*(.16+.27*t),h+.37*t,s.z+Math.sin(a)*(.16+.27*t),.025,.035,.025,'#fff0b299');
+          jewel(s.x+Math.cos(a)*(.22+.29*t),h+.43*t,s.z+Math.sin(a)*(.22+.29*t),.034,.049,.034,'#fff0b2b0');
         }
       }
     }else{
-      const y=h+.10*Math.sin(phase*1.35);
+      const y=h+.13*Math.sin(phase*1.35);
       const ring=Array.from({length:4},(_,i)=>{
         const a=phase*.50+i*Math.PI/2;
-        return [s.x+.24*Math.cos(a),y,s.z+.24*Math.sin(a)];
+        return [s.x+.36*scale*Math.cos(a),y,s.z+.36*scale*Math.sin(a)];
       });
       for(let i=0;i<4;i++){
         const a=ring[i],b=ring[(i+1)%4];
-        poly([a,b,[s.x,y+.38,s.z]],['#faf0a4','#b9df88','#7eb467','#d3e599'][i]);
-        poly([b,a,[s.x,y-.38,s.z]],['#90c275','#578650','#95bf73','#b4d582'][i]);
+        poly([a,b,[s.x,y+.56*scale,s.z]],['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
+        poly([b,a,[s.x,y-.56*scale,s.z]],['#5cae44','#285a32','#7bc447','#418543'][i]);
       }
     }
   }
@@ -59,7 +62,7 @@ function registerWorldMarkers(){
   if(!selectedMarker||selectedMarker.until<sceneTime)return;
   const s=interactiveSites().find(site=>site.n===selectedMarker.name);
   if(!s)return;
-  const [x,y,d]=project(s.x,markerHeight(s)+.55,s.z);
+  const [x,y,d]=project(s.x,markerHeight(s)+1.03,s.z);
   if(d<1||x<0||x>W||y<0||y>H)return;
   g.font='bold 22px system-ui';g.textAlign='center';
   const w=Math.min(W-15,g.measureText(s.n).width+24);

@@ -158,3 +158,10 @@ Bewegung erscheint das Portal direkt. Tiere und andere Entdeckungen bleiben
 freiwillig. Erst die Rückkehr durch dieses Portal schaltet die Belohnung in
 der Halle frei. Prüfungspfad und Urkunde bleiben eigenständig. Portal und
 Belohnung werden im Spielstand gespeichert.
+
+4.9.3 – Musik, Touch-Bedienung und Marker
+Der Musikschalter startet nach einem Tipp auch dann, wenn der Browser
+Web Audio blockiert oder verzögert. Die Musikauswahl bleibt nach
+erneutem Öffnen gespeichert. Nach einem Doppeltipp bleibt die Ansicht in
+der normalen Größe. Aufgabenmarker sind größer und kontrastreicher,
+Entdeckungen haben hellere und früher sichtbare Lichtkugeln.

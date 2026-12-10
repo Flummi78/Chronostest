@@ -101,10 +101,13 @@ function createChronosMusic(button){
   const player=document.querySelector('#musicPlayer');
   const Audio=window.AudioContext||window.webkitAudioContext;
   const cache=new Map();
-  let context, active, controller, enabled=false, nativeOnly=!Audio, attempt=0;
+  let context, active, controller, enabled=false, attempt=0;
+  const preference='chronos-music-enabled';
+  try{enabled=localStorage.getItem(preference)==='true';}catch{}
   let world='hall', file=chronosTracks.hall[''], playingFile=null, loading=false;
 
   function label(text){
+    button.dataset.audioState=text==='Musik erneut starten'||text==='Musik mit Tipp starten'?'retry':'';
     button.textContent=text;
     button.setAttribute('aria-pressed',String(enabled));
   }
@@ -147,24 +150,40 @@ function createChronosMusic(button){
     return loop;
   }
 
-  async function play(){
+  function play(){
     const id=++attempt;
     controller?.abort();
     const chosen=file;
-    const url=chosen===chronosTracks.rome['']?romeEntranceAudio:'assets/'+chosen+'?v=4.8';
+    const url=chosen===chronosTracks.rome['']?romeEntranceAudio:'assets/'+chosen+'?v=4.9.3';
     const key=world;
     loading=true;
+    if(!active&&player.paused)label('Musik startet …');
+
+    // Start the reusable media element during the enabling tap. A suspended
+    // audio context or a slow download must not hold up native playback.
+    function nativePlayback(){
+      return Promise.resolve(useNative(url)).then(()=>{
+        if(id===attempt){
+          playingFile=chosen;
+          loading=false;
+          label('Musik an');
+        }
+      },()=>{
+        if(id===attempt&&!active){
+          loading=false;
+          label('Musik erneut starten');
+        }
+      });
+    }
+    const nativeStart=active ? null : nativePlayback();
+    if(!Audio)return;
     try{
-      if(nativeOnly){
-        await useNative(url);
-      }else{
-        context??=new Audio();
-        // Resume before the first await so the tap grants audio permission.
-        const resumed=context.resume();
-        controller=new AbortController();
-        const [,{buffer,start,end}]=await Promise.all([resumed,getLoop(url,key,controller.signal)]);
-        if(id!==attempt)return;
-        if(context.state!=='running')throw new Error('Audio context paused');
+      context??=new Audio();
+      controller=new AbortController();
+      const resumed=context.resume();
+      const decoded=getLoop(url,key,controller.signal);
+      Promise.all([resumed,decoded]).then(([,{buffer,start,end}])=>{
+        if(id!==attempt||context.state!=='running')return;
         const source=context.createBufferSource(), gain=context.createGain();
         const at=context.currentTime;
         source.buffer=buffer;
@@ -176,35 +195,33 @@ function createChronosMusic(button){
         source.connect(gain);
         gain.connect(context.destination);
         source.onended=()=>{source.disconnect();gain.disconnect();};
-        source.start(at,start);
+        const offset=player.paused?0:Math.max(0,player.currentTime-start)%(end-start);
+        source.start(at,start+offset);
         fadeOut();
         active={source,gain};
-      }
-      if(id===attempt){playingFile=chosen;label('Musik an');}
-    }catch(error){
-      if(id!==attempt)return;
-      fadeOut();
-      if(!nativeOnly){
-        nativeOnly=true;
-        try{
-          await useNative(url);
-          if(id===attempt){playingFile=chosen;label('Musik an');}
-          return;
-        }catch(error){
-          if(id!==attempt)return;
+        player.pause();
+        playingFile=chosen;
+        loading=false;
+        label('Musik an');
+      }).catch(()=>{
+        if(id===attempt&&!nativeStart){
+          fadeOut();
+          nativePlayback();
         }
+      });
+    }catch{
+      if(!nativeStart){
+        fadeOut();
+        nativePlayback();
       }
-      playingFile=null;
-      label('Musik erneut starten');
-    }finally{
-      if(id===attempt)loading=false;
     }
   }
 
   button.addEventListener('click',()=>{
-    enabled=!enabled||(enabled&&!loading&&playingFile===null);
+    const failed=button.dataset.audioState==='retry';
+    enabled=!enabled||failed;
+    try{localStorage.setItem(preference,String(enabled));}catch{}
     if(enabled){
-      label('Musik startet …');
       play();
     }else{
       attempt++;
@@ -213,7 +230,7 @@ function createChronosMusic(button){
       controller?.abort();
       fadeOut();
       player.pause();
-      label('Musik aus');
+      label('Musik einschalten');
     }
   });
 
@@ -227,11 +244,20 @@ function createChronosMusic(button){
   }
   selectMusic.resume=()=>{
     if(!enabled)return;
-    if(!loading&&(playingFile!==file||(nativeOnly&&player.paused))){
+    if(active&&context?.state!=='running'){
+      // Try both playback paths from the next trusted tap after an interruption.
+      fadeOut();
       play();
-    }else if(!nativeOnly&&context?.state!=='running'){
-      context?.resume().catch(()=>{});
+    }else if(!loading&&(playingFile!==file||(!active&&player.paused))){
+      play();
     }
   };
+  document.addEventListener('click',event=>{
+    if(event.target!==button)selectMusic.resume();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden)selectMusic.resume();
+  });
+  label(enabled?'Musik mit Tipp starten':'Musik einschalten');
   return selectMusic;
 }
