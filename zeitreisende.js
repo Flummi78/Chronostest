@@ -14,13 +14,13 @@ function savedTraveler(player){
     ?player.traveler:player.female?'clara':'emil';
 }
 
-function travelerModel(person,phase,amount,emit) {
+function travelerModel(person,phase,amount,emit,mud=false) {
   const teen=person.body==='teen',older=person.body==='older';
   const h=teen?.91:older?.95:1;
   const slim=person.female?.89:1.04;
   const widthScale=person.female?.90:1,depthScale=person.female?.94:1;
   const sway=Math.sin(phase)*amount;
-  const bob=.025*amount*(1-Math.cos(phase*2));
+  const bob=(mud?.048:.025)*amount*(1-Math.cos(phase*2));
   function face(points,color) {emit(points.map(([x,y,z])=>[x*widthScale,y*h,z*depthScale]),color);}
   function shells(rings,color,segments=8){
     const corner=([x,y,z,rx,rz],i)=>[x+rx*Math.cos(i*2*Math.PI/segments),y,z+rz*Math.sin(i*2*Math.PI/segments)];
@@ -45,8 +45,8 @@ function travelerModel(person,phase,amount,emit) {
   const skirtDepth=longSkirt?.247:.259;
   for(const side of [-1,1]){
     const t=phase+(side===1?Math.PI:0);
-    const z=(longSkirt?.145:wearsSkirt?.235:.31)*Math.sin(t)*amount;
-    const lift=(longSkirt?.076:wearsSkirt?.105:.13)*Math.max(0,Math.cos(t))*amount;
+    const z=(longSkirt?.145:wearsSkirt?.235:.31)*Math.sin(t)*amount*(mud?.73:1);
+    const lift=(longSkirt?.076:wearsSkirt?.105:.13)*Math.max(0,Math.cos(t))*amount*(mud?2.45:1);
     const x=side*(wearsSkirt?.126:.15),ankle=.13+lift;
     const width=baggy?.145:person.female?.088:.108;
     if(wearsSkirt){
@@ -151,11 +151,12 @@ function travelerModel(person,phase,amount,emit) {
   }
 }
 function drawTraveler() {
-  const y=examMode?0:terrain(px,pz)-(stone&&!cave&&!discoveryInside&&swamp(px,pz)?.22:0);
+  const mud=inMarsh();
+  const y=examMode?0:terrain(px,pz)-(mud?.14:0);
   const position=localFrame(px,pz,Math.sin(heading),Math.cos(heading));
   travelerModel(travelers[travelerId],walk,gait,(vertices,color)=>{
-    poly(vertices.map(([x,height,z])=>position(x,height+y,z)),color);
-  });
+    poly(vertices.map(([x,height,z])=>position(x+(mud?Math.sin(walk)*gait*.08*height:0),height+y,z+(mud?gait*.14*height:0))),color);
+  },mud);
 }
 function travelerPortrait(canvas,profile) {
   const ctx=canvas.getContext('2d');

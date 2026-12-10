@@ -97,7 +97,7 @@ const quellenDossiers = {
     textUrl: 'https://archeologie.culture.gouv.fr/lascaux/de/der-aufbau-der-panneaus',
     textLabel: 'Fachkommentar des französischen Kulturministeriums',
     context: 'An einigen Stellen überdecken Figuren andere Figuren. Solche Überlagerungen helfen, die Reihenfolge der Malereien zu untersuchen.',
-    task: 'Beschreibe zwei sichtbare Merkmale der Malerei. Formuliere eine Frage nach ihrer Bedeutung, die das Bild offenlässt.',
+    task: 'Beschreibe, was du auf dem Bild siehst!',
     solution: 'Beobachtbar sind zum Beispiel unterschiedliche Tiergrößen, Umrisse und Farben. Welche Bedeutung die Tiere für die Menschen hatten, bleibt offen.'
   },
   'Ötzi – der Mann aus dem Eis': {
@@ -115,8 +115,8 @@ const quellenDossiers = {
     textUrl: 'https://www.iceman.it/de/ausruestung/',
     textLabel: 'Fundinformationen des Südtiroler Archäologiemuseums',
     context: 'Das Museum unterscheidet erhaltene Fundstücke und die aus ihnen abgeleitete Rekonstruktion. Werkzeuge und Materialreste helfen, technische Fähigkeiten zu erschließen.',
-    task: 'Wähle ein Ausrüstungsstück. Erkläre, was ein erhaltener Originalfund über die Herstellung verraten kann und warum das Foto allein dafür nicht ausreicht.',
-    solution: 'Am Original können Fachleute Material, Herstellungs- und Gebrauchsspuren untersuchen. Die Rekonstruktion zeigt eine Deutung dieser Befunde.'
+    task: 'Betrachte das Museumsfoto. Nenne ein Kleidungsstück oder einen Gegenstand, den du erkennst. Beschreibe seine Form oder wo du ihn im Bild siehst.',
+    solution: 'Beispiel: Ich sehe ein Fellstück am Körper. Es bedeckt einen großen Teil des Oberkörpers.'
   }
 };
 
@@ -156,7 +156,7 @@ Object.assign(quellenDossiers,{
     textUrl:'https://museum.naturkundemuseum-chemnitz.de/de/Mammut.html',
     textLabel:'Wollhaarmammut beim Museum für Naturkunde Chemnitz',
     context:'Wollhaarmammuts lebten vor allem in offenen Landschaften. Dort fanden sie Gräser und niedrige Sträucher als Nahrung. Das dichte Fell half gegen die Kälte.',
-    task:'Nenne zwei Dinge, die das Wollhaarmammut in seiner Umgebung finden konnte. Suche am Modell ein Merkmal, das es vor Kälte schützte.',
+    task:'Nenne zwei Pflanzenarten oder Pflanzengruppen, die das Wollhaarmammut in seiner Umgebung als Nahrung finden konnte.',
     solution:'Es fraß unter anderem Gräser und kleine Sträucher. Am Modell kann man das dichte Fell am Rumpf beschreiben.'
   },
   Rentier:{
@@ -165,8 +165,8 @@ Object.assign(quellenDossiers,{
     textUrl:'https://www.zoo-hannover.de/api/media/file/themenheft-tiere-in-der-kaelte-zooschule-2021.pdf#page=30',
     textLabel:'Themenheft zum Rentier und Karibu',
     context:'Karibus sind nordamerikanische Rentiere. Ihre breiten Hufe verteilen das Gewicht auf eine größere Fläche. Im Winter finden die Tiere unter anderem Flechten als Nahrung.',
-    task:'Erkläre die Wirkung breiter Hufe. Was passiert, wenn dasselbe Gewicht auf einer kleineren Fläche lastet?',
-    solution:'Breite Hufe verteilen das Gewicht. Auf einer kleineren Fläche drückt es stärker, weshalb die Hufe tiefer in lockeren Schnee einsinken können.'
+    task:'Nenne die Nahrung, die Rentiere laut dem Sachtext im Winter finden können.',
+    solution:'Im Winter können Flechten wichtige Nahrung sein.'
   },
   Wollnashorn:{
     type:'Sachquelle · Naturhistorisches Museum Mainz',
@@ -228,14 +228,14 @@ const animalReading={
     time:'In Mitteleuropa ist das Wollhaarmammut beispielsweise schon vor rund 100.000 Jahren belegt. Kleine Inselgruppen lebten noch bis vor rund 4.000 Jahren.',
     people:'Menschen jagten Mammuts und nutzten ihr Fleisch, aber auch Knochen und Elfenbein. In der Altsteinzeit schnitzten Menschen kleine Kunstwerke aus Mammutelfenbein.',
     explanation:'Unter dem langen Deckhaar lag eine dichte Schicht kürzerer Haare. Die kleinen Ohren gaben weniger Wärme ab als große. Damit war das Mammut gut an kalte offene Landschaften angepasst.',
-    imagined:'Stell dir vor, du erzählst deiner Gruppe am Abend von einem Mammut, das du aus sicherer Entfernung gesehen hast. Beschreibe zwei Merkmale und erkläre, wie eines davon gegen Kälte half.'
+    imagined:'Stell dir vor, du findest weit vom Lager einen großen Knochen. Nenne eine Frage, die du klären möchtest, bevor du ihn einem Mammut zuordnest.'
   },
   Rentier:{
     size:'Ein erwachsenes Rentier ist an der Schulter ungefähr 1 bis 1,4 Meter hoch. Je nach Unterart sind die Tiere unterschiedlich groß.',
     time:'Rentiere lebten schon während der letzten Eiszeit. Heute leben sie weiterhin in kalten Regionen der Nordhalbkugel.',
     people:'In der Altsteinzeit jagten Menschen Rentiere. Sie nutzten Fleisch als Nahrung, Häute für Kleidung sowie Knochen und Geweih unter anderem für Werkzeuge.',
     explanation:'Die Hufe können das Gewicht auf eine größere Fläche verteilen. So sinkt ein Rentier auf weichem Untergrund weniger tief ein. Es kann mit den Hufen Schnee beiseitescharren, um an Nahrung zu gelangen.',
-    imagined:'Stell dir vor, du siehst auf einer Schneefläche ein Rentier. Erkläre deiner Gruppe, woran du es erkennst und wie seine Hufe ihm im Winter helfen.'
+    imagined:'Stell dir vor, du siehst ein Rentier im Winter mit seinem Huf im Schnee scharren. Beschreibe, was es damit erreichen könnte.'
   },
   Wollnashorn:{
     size:'Das Wollnashorn konnte an der Schulter ungefähr 2 Meter hoch werden.',
@@ -309,9 +309,9 @@ function quellenAtelier(site) {
     ${dossier.quote ? `<blockquote>${esc(dossier.quote)}</blockquote>` : ''}
     <p>${esc(dossier.context)}</p>
     ${dossier.textUrl ? `<details><summary>Quelle zum Weiterlesen</summary><p><a href="${dossier.textUrl}" target="_blank" rel="noopener">${dossier.textLabel || 'Text im Originalkontext öffnen'}</a></p></details>` : ''}
-    <label for="quellen-antwort"><strong>Quellenauftrag zur Vertiefung</strong><br>${esc(dossier.task)}</label>
+    ${site.kind==='art'?'':`<label for="quellen-antwort"><strong>Quellenauftrag zur Vertiefung</strong><br>${esc(dossier.task)}</label>
     ${dossier.help ? `<p><strong>Worthilfe</strong> ${esc(dossier.help)}</p>` : ''}
     <textarea id="quellen-antwort" maxlength="3000" rows="3" placeholder="Deine Antwort in Stichpunkten oder ganzen Sätzen"></textarea>
-    <details><summary>Lösungshinweis aufklappen</summary><p>${esc(dossier.solution)}</p></details>
+    <details><summary>Lösungshinweis aufklappen</summary><p>${esc(dossier.solution)}</p></details>`}
   </section>`;
 }

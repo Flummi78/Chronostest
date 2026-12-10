@@ -222,7 +222,7 @@ const iceAnimals=[
   {n:'Riesenhirsch',kind:'animal',year:'Altsteinzeit',height:4.2,cx:-10,cz:-16,rx:5.2,rz:4.4,speed:.13,phase:.92,
     image:'riesenhirsch',
     text:'Der Riesenhirsch war ein Pflanzenfresser. Männchen trugen ein breites, schaufelförmiges Geweih. Das Geweih konnte von Spitze zu Spitze mehr als drei Meter messen.',
-    task:'Vergleiche das Geweih mit dem des Rentiers. Beschreibe einen Unterschied und skizziere die Form auf deinem Arbeitsblatt.'}
+    task:'Vergleiche das Geweih mit dem des Rentiers. Beschreibe einen Unterschied in Form oder Breite.'}
 ];
 const mammothHerd=[
   {...iceAnimals[0],cx:63,cz:72,rx:9,rz:5,phase:0},
@@ -261,12 +261,12 @@ function updateIceAnimals(dt=0){
   }
 }
 updateIceAnimals();
-function iceAnimal(animal) {
+function iceAnimal(animal, base=terrain(animal.x,animal.z), scale=1) {
   const {name=animal.n,x,z,fx,fz,step}=animal;
   const mammoth=name==='Wollhaarmammut',rhino=name==='Wollnashorn',bear=name==='Höhlenbär';
   const bison=name==='Wisent',lion=name==='Höhlenlöwe',deer=name==='Riesenhirsch';
-  const k=mammoth?1.56:rhino?1.03:bear?1.08:bison?1.14:lion?1.05:deer?1.18:.74;
-  const raw=localFrame(x,z,fx,fz), base=terrain(x,z);
+  const k=(mammoth?1.56:rhino?1.03:bear?1.08:bison?1.14:lion?1.05:deer?1.18:.74)*scale;
+  const raw=localFrame(x,z,fx,fz);
   const p=(u,y,v)=>raw(u*k,base+y*k,v*k);
   const fur=mammoth?'#594638':rhino?'#675548':bear?'#594438':bison?'#624333':lion?'#ad8051':deer?'#795641':'#8c7053';
   const volume=(...a)=>horseVolume(p,...a);
@@ -288,6 +288,14 @@ function iceAnimal(animal) {
       horseLink(p,[u,hip*.53,v+stride*.50],[u,.12+lift,v+stride],leg*1.18,shade(fur,.88));
       localBox(p,u,lift,v+stride,.25*(mammoth?1.25:1),.13,.27,shade(fur,.76));
     }
+  }
+  const textures=mammoth||bison||bear?12:6;
+  for(const side of [-1,1]){
+    for(let i=0;i<textures;i++){
+      const v=-.67+i*(1.16/(textures-1)),u=side*(lion?.30:.40),y=hip+.36+(i%3)*.12;
+      poly([p(u,y,v),p(u+side*.07,y-.15,v+.06),p(u+side*.025,y-.31,v+.12)],shade(fur,.82+(i%4)*.089));
+    }
+    volume(side*.11,headY-.15,1.54,.035,.025,.025,shade(fur,.55));
   }
   function line(points,width,color) {
     for(let i=1;i<points.length;i++) horseLink(p,points[i-1],points[i],width*(1-.38*i/points.length),color);
@@ -317,7 +325,12 @@ function iceAnimal(animal) {
         line([[s*u,y,v],[s*(u+du),y+.30,v-.08]],.052,'#c7aa83');
       }
     }
-  } else if(!bear){
+  } else if(bear){
+    for(const side of [-1,1])for(let i=0;i<3;i++){
+      const px=side*.29+(i-1)*.059;
+      localBox(p,px,.062,.77,.038,.04,.074,'#c2af8d');
+    }
+  } else {
     for(const s of [-1,1]){
       line([[s*.12,1.72,.80],[s*.30,2.0,.72],[s*.39,2.33,.67],[s*.54,2.5,.59]],.081,'#ac8f72');
       line([[s*.28,1.98,.73],[s*.55,2.12,.64],[s*.62,2.28,.63]],.066,'#ac8f72');

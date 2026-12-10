@@ -94,8 +94,20 @@ function icePlants(){
     if(zone==='pine'&&i%3!==0) pine(x,y,z,k,snowField(x,z,y));
     else if(zone==='birch'&&i%3!==0) leafTree(x,y,z,k);
     else if(zone==='marsh'){
-      poly([[x-1,y+.04,z-1],[x+1,y+.04,z-1],[x+1,y+.04,z+1],[x-1,y+.04,z+1]],'#4e6651');
-      for(let j=0;j<3;j++) box(x+j*.18,y,z,.048,.55+j*.14,.06,'#ada26a');
+      const ry=.52+(i%4)*.11, rx=.70+(i%5)*.11;
+      const pool=Array.from({length:12},(_,j)=>{
+        const a=j*Math.PI/6, k=1+.14*Math.sin(i+j*4);
+        const aX=x+rx*Math.cos(a)*k,aZ=z+ry*Math.sin(a)*k;
+        return [aX,terrain(aX,aZ)+.045,aZ];
+      });
+      poly(pool,'#5d6e55');
+      poly(pool.map(([a,b,c])=>[x+(a-x)*.78,b+.018,z+(c-z)*.70]),'#394d46');
+      for(let j=0;j<4;j++){
+        const a=x-.59+j*.22,b=z+.36+.14*Math.sin(j),h=.44+(j%3)*.22,ground=terrain(a,b);
+        box(a,ground,b,.038,h,.041,'#7a824d');
+        box(a,ground+h,b,.090,.15,.075,'#584737');
+        poly([[a,ground+.13,b],[a+.17,ground+h*.70,b+.12],[a+.04,ground+h*.50,b]],'#a1a46b');
+      }
     } else if(i%3===0) jewel(x,y+.31,z,.81,.45,.67,snowField(x,z,y)?'#acaeab':'#777c68');
     else if(distance<37) jewel(x,y+.22,z,.51,.37,.52,'#7f885a');
   }
@@ -163,17 +175,7 @@ function enlargedCave(){
     }
     fire(4,3);
     const {x,z}=caveDailyLife;
-    poly([[x-1.42,.041,z-.91],[x-.66,.045,z-1.00],[x+1.25,.04,z-.74],
-          [x+1.23,.04,z+.63],[x+.49,.04,z+.89],[x-.94,.04,z+.74],[x-1.48,.04,z+.30]],'#bd966b',1);
-    for(const [u,v] of [[-.83,-.25],[-.62,.11],[-.15,.42]]){
-      jewel(x+u,.16,z+v,.24,.14,.16,'#a2aab0',.7);
-    }
-    const basket=localFrame(x+.72,z-.17,0,1);
-    horseVolume(basket,0,.33,0,.44,.33,.41,'#a87544');
-    hallRing(x+.72,z-.17,.66,.30,.45,'#d1ac69',12);
-    hallRing(x+.72,z-.17,.28,.36,.41,'#c69451',12);
-    for(let i=0;i<4;i++)localBox(basket,-.23+i*.15,.38,0,.055,.34,.085,'#69533c');
-    jewel(x+.72,.48,z-.17,.30,.17,.27,'#63442c');
+    stoneCaveWorkbench(x,z);
   } else {
     fire(4,3);
     for(let i=0;i<6;i++) jewel(-4+i*.44,.43,8+(i%2)*.31,.27,.15,.23,'#b1a58f');

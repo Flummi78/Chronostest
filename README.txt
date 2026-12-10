@@ -1,10 +1,11 @@
-CHRONOS 4.1 – Halle der Zeit
+CHRONOS 4.8 – Steinzeit
 
 GitHub-Test
-ZIP entpacken und alle Dateien ins Hauptverzeichnis von Chronostest laden.
-Dateien gleichen Namens ersetzen. JavaScript und JPGs gehören neben index.html.
-Nach Veröffentlichung: https://flummi78.github.io/Chronostest/?v=4.2
-In der Halle der Zeit das Portal „Mittelalter“ betreten.
+ZIP entpacken. Die HTML- und JavaScript-Dateien sowie den Ordner assets/
+mit derselben Ordnerstruktur in den Projektordner übernehmen.
+Nach Veröffentlichung den Projektlink in Safari öffnen, beispielsweise
+https://flummi78.github.io/Chronostest/?v=4.8
+In der Halle der Zeit das Portal „Steinzeit“ betreten.
 
 Unterricht
 Die Modellwelt orientiert sich am niedersächsischen Kerncurriculum Geschichte
@@ -103,3 +104,19 @@ Die römische Rennbahn hat eine Mittelmauer und zwei bewegte Pferdegespanne.
 Nahe dem Forum steht Gaius Julius Cäsar als ansprechbare Figur.
 Die Minikarte erscheint vergrößert oben links. Musik läuft über MP3-Dateien
 in assets/, sobald der Schalter betätigt wird. Das Paket enthält sie bereits.
+
+4.7 – Längere Musikschleifen
+Die vier Epochen haben 40 bis 60 Sekunden lange Stücke mit mehreren
+Abschnitten. Das Hallenthema behält sein Arrangement. Im Web-Audio-Modus
+liegen die Wiederholungsmarken innerhalb der Audiodatei. Beim Wechsel der
+Station werden die Stücke sanft überblendet.
+
+4.8 – Steinzeit überarbeitet
+Steinzeit: neue Stationsmodelle, unterscheidbare Höhlenobjekte, vier freiwillige
+Kurzfunde und anstrengenderes Gehen im Sumpf. Die Tierstationen nutzen dasselbe
+3D-Modell wie die Welt, mit Anhalten, Drehen und gegebenenfalls Tierwechsel.
+Faustkeil und Abschlag sind beschriftet. Der Zeichenauftrag wird in der
+Geschichtsmappe erledigt. Ötzis Ausrüstung ist in einem großen Schaubild zu sehen.
+Forscherfragen sind mündliche Denkaufgaben. Die Epochenmusik der Steinzeit ist
+leiser und weicher abgemischt. Abschlusslichter und das kurze Bodenfeuerwerk
+gelten für alle Welten. Bei reduzierter Bewegung bleiben sie statisch bzw. aus.

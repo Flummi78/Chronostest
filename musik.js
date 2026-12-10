@@ -67,25 +67,126 @@ const chronosTracks={
   }
 };
 
+const musicLoopStart=.32;
+const musicPeriods={
+  "hall": 13.291333333333334,
+  "stone": 60.0,
+  "rome": 45.71429166666667,
+  "medieval": 46.82925,
+  "weimar": 40.0
+};
+
+function sealMusicLoop(buffer,start,duration){
+  const first=Math.round(start*buffer.sampleRate);
+  const last=first+Math.round(duration*buffer.sampleRate);
+  const blend=Math.min(Math.round(.018*buffer.sampleRate),buffer.length-last);
+  if(blend<2)throw new Error('Incomplete music loop');
+  for(let c=0;c<buffer.numberOfChannels;c++){
+    const pcm=buffer.getChannelData(c);
+    // The following samples contain the same phrase. Use them at the seam
+    // to absorb small differences introduced by the compressed encoding.
+    for(let i=0;i<blend;i++){
+      const weight=i/(blend-1);
+      pcm[first+i]=pcm[last+i]*(1-weight)+pcm[first+i]*weight;
+    }
+  }
+  return {buffer,start:first/buffer.sampleRate,end:last/buffer.sampleRate};
+}
+
 function createChronosMusic(button){
   const player=document.querySelector('#musicPlayer');
-  let file=chronosTracks.hall[''], enabled=false, attempt=0;
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  const cache=new Map();
+  let context, active, controller, enabled=false, nativeOnly=!Audio, attempt=0;
+  let world='hall', file=chronosTracks.hall[''];
+
   function label(text){
     button.textContent=text;
     button.setAttribute('aria-pressed',String(enabled));
   }
-  function play(){
-    const id=++attempt;
-    if(player.getAttribute('src')!==('assets/'+file)) player.src='assets/'+file;
+
+  function fadeOut(){
+    if(!active)return;
+    const at=context.currentTime;
+    active.gain.gain.cancelScheduledValues(at);
+    active.gain.gain.setTargetAtTime(0,at,.043);
+    active.source.stop(at+.25);
+    active=null;
+  }
+
+  function useNative(url){
+    if(player.getAttribute('src')!==url)player.src=url;
     player.muted=false;
-    player.play().then(()=>{
+    return player.play();
+  }
+
+  async function getLoop(url,key,signal){
+    if(cache.has(url)){
+      const hit=cache.get(url);
+      cache.delete(url);
+      cache.set(url,hit);
+      return hit;
+    }
+    const response=await fetch(url,{signal});
+    if(!response.ok)throw new Error('Music file unavailable');
+    const bytes=await response.arrayBuffer();
+    const decoded=await new Promise((resolve,reject)=>context.decodeAudioData(bytes,resolve,reject));
+    const loop=sealMusicLoop(decoded,musicLoopStart,musicPeriods[key]);
+    cache.set(url,loop);
+    if(cache.size>4)cache.delete(cache.keys().next().value);
+    return loop;
+  }
+
+  async function play(){
+    const id=++attempt;
+    controller?.abort();
+    const url='assets/'+file+'?v=4.8';
+    const key=world;
+    try{
+      if(nativeOnly){
+        await useNative(url);
+      }else{
+        context??=new Audio();
+        // Resume before the first await so the tap grants audio permission.
+        const resumed=context.resume();
+        controller=new AbortController();
+        const [,{buffer,start,end}]=await Promise.all([resumed,getLoop(url,key,controller.signal)]);
+        if(id!==attempt)return;
+        if(context.state!=='running')throw new Error('Audio context paused');
+        const source=context.createBufferSource(), gain=context.createGain();
+        const at=context.currentTime;
+        source.buffer=buffer;
+        source.loop=true;
+        source.loopStart=start;
+        source.loopEnd=end;
+        gain.gain.setValueAtTime(0,at);
+        gain.gain.linearRampToValueAtTime(1,at+.19);
+        source.connect(gain);
+        gain.connect(context.destination);
+        source.onended=()=>{source.disconnect();gain.disconnect();};
+        source.start(at,start);
+        fadeOut();
+        active={source,gain};
+      }
       if(id===attempt)label('Musik an');
-    }).catch(()=>{
+    }catch(error){
       if(id!==attempt)return;
+      fadeOut();
+      if(!nativeOnly){
+        nativeOnly=true;
+        try{
+          await useNative(url);
+          if(id===attempt)label('Musik an');
+          return;
+        }catch(error){
+          if(id!==attempt)return;
+        }
+      }
       enabled=false;
       label('Musik erneut starten');
-    });
+    }
   }
+
   button.addEventListener('click',()=>{
     enabled=!enabled;
     if(enabled){
@@ -93,14 +194,18 @@ function createChronosMusic(button){
       play();
     }else{
       attempt++;
+      controller?.abort();
+      fadeOut();
       player.pause();
       label('Musik aus');
     }
   });
-  return function selectMusic(world,station=''){
-    const tracks=chronosTracks[world];
+
+  return function selectMusic(nextWorld,station=''){
+    const tracks=chronosTracks[nextWorld];
     const next=tracks[station]||(station&&tracks.Forscherecke)||tracks[''];
     if(file===next)return;
+    world=nextWorld;
     file=next;
     if(enabled)play();
   };

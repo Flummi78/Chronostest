@@ -173,6 +173,7 @@ function openDiscovery(){
       status.textContent='Beantworte die Wissensfrage richtig und schreibe zu beiden Aufträgen eine Antwort.';
       return;
     }
+    if(!result.finished)queueCompletionEffect();
     result.finished=true;
     reveal();
     status.textContent='Vertiefungsort abgeschlossen.';
