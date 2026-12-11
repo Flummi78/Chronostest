@@ -75,9 +75,10 @@ function stonePanelVisual(site){
   }
   return `<figure class="learn-art animal-turntable">
     <canvas width="640" height="340" role="img" aria-label="Drehbares 3D-Tiermodell"></canvas>
-    <figcaption>Didaktisches 3D-Modell · Drehe es mit den Pfeiltasten im Bild oder halte es zum Beobachten an.</figcaption>
+    <figcaption>Didaktisches 3D-Modell · Ziehe mit einem Finger, um das Tier von allen Seiten zu sehen. Ziehe zwei Finger auseinander oder zusammen, um zu zoomen. Neben dem Bild kannst du scrollen.</figcaption>
     <div><button type="button" class="turn-left" aria-label="Nach links drehen">←</button>
     <button type="button" class="turn-right" aria-label="Nach rechts drehen">→</button>
+    <button type="button" class="turn-reset">Ansicht zurücksetzen</button>
     <button type="button" class="turn-pause">Drehung anhalten</button>
     ${species.length>1?`<label>Tier wählen <select>${species.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label>`:''}</div>
     <span class="animal-name">${esc(species[0])}</span>
@@ -92,19 +93,26 @@ function startStonePreview(panel,site){
   const staticModel=figure.hasAttribute('data-static-model');
   const pause=figure.querySelector('.turn-pause'), title=figure.querySelector('.animal-name');
   let angle=.98, previous=0, paused=motion.matches, frame=0, model=[], scale=1, centerY=0;
+  let pitch=.14, zoom=1, centerX=0, centerZ=0;
   function paint(){
     const c=Math.cos(angle),s=Math.sin(angle);
+    const cp=Math.cos(pitch),sp=Math.sin(pitch);
     const rotated=model.map(({vertices,color})=>{
-      const points=vertices.map(([x,y,z])=>[x*c+z*s,y,z*c-x*s]);
-      return {points,color,depth:points.reduce((sum,p)=>sum+p[2]-.36*p[1],0)/points.length};
+      const points=vertices.map(([x,y,z])=>{
+        if(staticModel)return [x*c+z*s,y,z*c-x*s];
+        x-=centerX;y-=centerY;z-=centerZ;
+        const depth=z*c-x*s;
+        return [x*c+z*s,y*cp-depth*sp,depth*cp+y*sp];
+      });
+      return {points,color,depth:points.reduce((sum,p)=>sum+p[2]-(staticModel ? .36*p[1] : 0),0)/points.length};
     });
     ctx.fillStyle='#e6dcc0';ctx.fillRect(0,0,640,340);
-    ctx.fillStyle='#b8aa85';ctx.beginPath();ctx.ellipse(320,278,167,20,0,0,Math.PI*2);ctx.fill();
+    if(staticModel){ctx.fillStyle='#b8aa85';ctx.beginPath();ctx.ellipse(320,278,167,20,0,0,Math.PI*2);ctx.fill();}
     rotated.sort((a,b)=>a.depth-b.depth);
     for(const {points,color} of rotated){
       ctx.beginPath();
       points.forEach(([x,y,z],i)=>{
-        const u=320+x*scale,v=158+(-y+centerY-z*.24)*scale;
+        const u=320+x*scale*zoom,v=staticModel?158+(-y+centerY-z*.24)*scale:170-y*scale*zoom;
         if(i)ctx.lineTo(u,v);else ctx.moveTo(u,v);
       });
       ctx.closePath();ctx.fillStyle=color;ctx.fill();
@@ -127,6 +135,13 @@ function startStonePreview(panel,site){
     const height=high-low;
     scale=Math.min(184/(height+radius*.48),202/Math.max(.5,radius));
     centerY=(high+low)*.5;
+    if(!staticModel){
+      const midpoint=axis=>(Math.min(...points.map(p=>p[axis]))+Math.max(...points.map(p=>p[axis])))/2;
+      centerX=midpoint(0);centerZ=midpoint(2);
+      const extent=Math.max(...points.map(([x,y,z])=>Math.hypot(x-centerX,y-centerY,z-centerZ)));
+      scale=151/Math.max(.1,extent);
+      angle=1.30;pitch=.14;zoom=1;
+    }
     if(title){
       title.textContent=name;
       canvas.setAttribute('aria-label','Drehbares 3D-Modell: '+name);
@@ -151,6 +166,35 @@ function startStonePreview(panel,site){
   for(const [selector,delta] of [['.turn-left',-.38],['.turn-right',.38]]){
     figure.querySelector(selector).onclick=()=>{angle+=delta;paint();};
   }
+  const touches=new Map();
+  const spacing=()=>{
+    const [a,b]=touches.values();
+    return Math.hypot(a.x-b.x,a.y-b.y);
+  };
+  canvas.addEventListener('pointerdown',event=>{
+    if(event.button!==0||touches.size>=2)return;
+    canvas.setPointerCapture(event.pointerId);
+    touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    toggle(true);
+  });
+  canvas.addEventListener('pointermove',event=>{
+    const point=touches.get(event.pointerId);
+    if(!point)return;
+    const dx=event.clientX-point.x,dy=event.clientY-point.y;
+    const pinch=touches.size===2, before=pinch?spacing():0;
+    point.x=event.clientX;point.y=event.clientY;
+    if(pinch){
+      if(before>2)zoom=Math.max(.5,Math.min(3,zoom*spacing()/before));
+    }else{
+      angle+=dx*.014;
+      pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+dy*.014));
+    }
+    paint();
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+    canvas.addEventListener(type,event=>touches.delete(event.pointerId));
+  }
+  figure.querySelector('.turn-reset').onclick=()=>{angle=1.30;pitch=.14;zoom=1;paint();};
   pause.onclick=()=>toggle(!paused);
   const select=figure.querySelector('select');
   if(select)select.onchange=()=>prepare(select.value);

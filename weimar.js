@@ -128,10 +128,37 @@ for(const tile of weimarGround){
   if(channel||corners.some(point=>point[1]!==0))
     tile.relief=[[corners[0],corners[1],corners[2]],[corners[0],corners[2],corners[3]]];
 }
+// Beyond the city the coarse ground grid leaves a strip for the winding river.
+function distantRiverCenter(z){
+  const progress=(Math.abs(z)-72)/19;
+  return 32+Math.sign(z)*2.8*(1-Math.cos(progress));
+}
+const distantRiverStrips=[];
+function riverCrossSection(z){
+  const center=distantRiverCenter(z);
+  const shore=side=>center+side*4;
+  const toe=side=>shore(side)-side*(.48+.17*Math.sin(z*.51+side));
+  return [[16,0,z],[shore(-1),0,z],[toe(-1),-.43,z],[toe(-1),-.42,z],
+    [toe(1),-.42,z],[toe(1),-.43,z],[shore(1),0,z],[48,0,z]];
+}
+for(const side of [-1,1]){
+  for(let distance=72;distance<208;distance+=8){
+    const a=riverCrossSection(side*distance),b=riverCrossSection(side*(distance+8));
+    for(const [left,right,material,color,ground] of [
+      [0,1,5,'#7c9857',2],[1,2,5,'#867c59',1],[3,4,8,'#498592',2],
+      [5,6,5,'#867c59',1],[6,7,5,'#7c9857',2]
+    ]){
+      const vertices=[a[left],a[right],b[right],b[left]];
+      if(side<0)vertices.reverse();
+      distantRiverStrips.push({vertices,z:side*(distance+4),x:(a[left][0]+b[right][0])/2,material,color,ground});
+    }
+  }
+}
 function weimarGroundPlane() {
   const viewSquared=weimarView*weimarView;
   for(const tile of weimarGround) {
     if(roman&&tile.z>=72) continue;
+    if(!roman&&Math.abs(tile.z)>72&&tile.x>16&&tile.x<48)continue;
     if((tile.x-px)**2+(tile.z-pz)**2>viewSquared) continue;
     surfaceMaterial=roman&&tile.material===8?5:tile.material;
     if(!roman&&tile.relief){
@@ -140,6 +167,13 @@ function weimarGroundPlane() {
       continue;
     }
     poly(tile.vertices,roman&&tile.material===8?"#879165":tile.color);
+  }
+  if(!roman){
+    for(const strip of distantRiverStrips){
+      if((strip.x-px)**2+(strip.z-pz)**2>(weimarView+8)**2)continue;
+      surfaceMaterial=strip.material;
+      poly(strip.vertices,strip.color,strip.ground);
+    }
   }
   surfaceMaterial=0;
 }
@@ -288,7 +322,38 @@ function wagonPosition(distance) {
     if(remaining>segment.length){remaining-=segment.length;continue;}
     if(segment.dx!==undefined) return {x:segment.x+remaining*segment.dx,z:segment.z+remaining*segment.dz,fx:segment.dx,fz:segment.dz};
     const a=segment.start+remaining/turnRadius;
-    return {x:segment.x+turnRadius*Math.cos(a),z:segment.z+turnRadius*Math.sin(a),fx:-Math.sin(a),fz:Math.cos(a)};
+    return {x:segment.x+turnRadius*Math.cos(a),z:segment.z+turnRadius*Math.sin(a),fx:-Math.sin(a),fz:Math.cos(a),turning:true};
+  }
+}
+// Follow the same rounded street corners as the carriages, in two walking lanes.
+const weimarWalkers=[
+  {distance:10,lane:1.75,direction:1,pace:1.22,cloth:'#68594b',pauseAt:32},
+  {distance:68,lane:2.70,direction:-1,pace:1.08,cloth:'#53645c',pauseAt:46}
+].map(w=>({...w,speed:0,walked:0,wait:0}));
+
+function walkingPose(w){
+  const p=wagonPosition(w.distance);
+  return {x:p.x+p.fz*w.lane,z:p.z-p.fx*w.lane,fx:p.fx*w.direction,fz:p.fz*w.direction};
+}
+function updateWeimarWalkers(dt){
+  for(const w of weimarWalkers){
+    const pose=walkingPose(w);
+    const dx=px-pose.x,dz=pz-pose.z;
+    const ahead=dx*pose.fx+dz*pose.fz;
+    const blocked=ahead>0&&ahead<1.6&&Math.abs(dx*pose.fz-dz*pose.fx)<.7;
+    const remaining=w.pauseAt-w.walked;
+    const target=blocked||w.wait>0?0:Math.min(w.pace,Math.sqrt(2*1.6*Math.max(0,remaining)));
+    w.speed+=Math.max(-1.6*dt,Math.min(1.05*dt,target-w.speed));
+    const step=Math.min(remaining,w.speed*dt);
+    const segment=wagonPosition(w.distance+w.direction*.0001);
+    w.distance+=w.direction*step*(segment.turning?turnRadius/(turnRadius+w.lane):1);
+    w.walked+=step;
+    if(w.wait>0){
+      w.wait-=dt;
+      if(w.wait<=0)w.pauseAt+=37+w.pace*5;
+    }else if(w.pauseAt-w.walked<.002){
+      w.speed=0;w.wait=w.direction>0?2.8:1.9;
+    }
   }
 }
 function wagonWheel(point,x,z,travel,frontTurn) {
@@ -423,7 +488,7 @@ for(const side of [-1,1]){
   for(const band of [80,102,124]) for(let i=0;i<18;i++){
     const u=-105+i*12.3+(band%3)*1.20;
     const z=side*band;
-    if(!weimarRoadXs.some(road=>Math.abs(u-road)<6)&&Math.abs(u-32)>8) distantWeimarBlocks.push({x:u,z,id:i+band});
+    if(!weimarRoadXs.some(road=>Math.abs(u-road)<6)&&Math.abs(u-distantRiverCenter(z))>9) distantWeimarBlocks.push({x:u,z,id:i+band});
     if(!weimarRoadZs.some(road=>Math.abs(u-road)<6)&&Math.abs(u)<84) distantWeimarBlocks.push({x:side*(band+3),z:u,id:i+band+2});
   }
 }
