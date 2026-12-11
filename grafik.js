@@ -7,7 +7,7 @@ const graphScenes = {
   cave: {sky:['#151421','#342826','#69503b'],sun:[1.00,.91,.79], floor:'#3b2b25', fog:[.22,.15,.13], far:41},
   stone: {sky:['#456990','#a2c3d3','#e9e3ca'],sun:[.97,1.02,1.11],ridges:['#b1bbc4','#8094a6'], floor:'#828261', fog:[.78,.80,.69], far:148},
   roman: {sky:['#467ca6','#9ec1d2','#ffe8c6'],sun:[1.13,1.03,.86],ridges:['#bbbbb2','#96987c'], floor:'#939a67', fog:[.82,.81,.68], far:165},
-  weimar: {sky:['#58718d','#a9bcc8','#e6c6a9'],sun:[1.05,1.00,.93],ridges:['#abafb0','#8c958c'], floor:'#8e8067', fog:[.77,.75,.70], far:137}
+  weimar: {sky:['#476f99','#a1bdcc','#efd0a9'],sun:[1.10,1.02,.92],ridges:['#a6b0b0','#829389'], floor:'#908569', fog:[.73,.76,.72], far:137}
 };
 
 function sceneGraphics() {
@@ -100,7 +100,7 @@ void main(){
     if(surface>.5 && nearDetail>.025){
       float grain=noise(uv*8.)-.5;
       float mottling=noise(uv*1.7)-.5;
-      float finish=grain*.21+mottling*.21;
+      float finish=grain*.13+mottling*.27;
       if(surface>.5 && surface<2.5){
         vec2 mortarUv=uv*mix(vec2(1.16,1.56),vec2(2.15,3.8),step(1.5,surface));
         mortarUv.x+=mod(floor(mortarUv.y),2.)*.5;
@@ -109,7 +109,7 @@ void main(){
         float joint=1.-smoothstep(.013,.052,edge+grain*.035);
         float block=hash(floor(mortarUv))-.5;
         float lip=smoothstep(.024,.068,cell.y)*(1.-smoothstep(.068,.106,cell.y));
-        finish+=block*.23-joint*.31+lip*.13*(1.-joint);
+        finish+=block*.25-joint*.25+lip*.14*(1.-joint);
       } else if(surface>2.5 && surface<3.5){
         finish+=.07*sin(uv.x*33.+noise(uv*2.7)*3.)+.11*mottling;
       } else if(surface>3.5 && surface<4.5){
@@ -135,7 +135,9 @@ void main(){
     } else {
       float facing=abs(dot(surfaceNormal,vec3(-.62,.68,.39)));
       float sunlight=.84+.26*facing;
-      lightColor*=mix(vec3(.89,.94,1.02),sunTint,.30+.56*facing)*sunlight;
+      lightColor*=mix(vec3(.86,.95,1.05),sunTint,.28+.60*facing)*sunlight;
+      float luminance=dot(lightColor,vec3(.2126,.7152,.0722));
+      lightColor=clamp(mix(vec3(luminance),lightColor,1.14),0.,1.);
     }
   }
   gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.28,farPlane,depth)*.90),color.a);

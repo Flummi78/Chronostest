@@ -165,3 +165,19 @@ Web Audio blockiert oder verzögert. Die Musikauswahl bleibt nach
 erneutem Öffnen gespeichert. Nach einem Doppeltipp bleibt die Ansicht in
 der normalen Größe. Aufgabenmarker sind größer und kontrastreicher,
 Entdeckungen haben hellere und früher sichtbare Lichtkugeln.
+
+4.9.4 – Weimarer Republik
+Die Minikarte ist 20 Prozent größer. Ein weißer Pfeil zeigt, in welche
+Richtung die Spielfigur schaut. Die Aufgabenkristalle in Weimar sitzen
+über den Dachspitzen beziehungsweise dem Rathausturm.
+Die Hallenmusik startet beim ersten Tipp. Abgewählte Musik bleibt aus.
+Die neue Farbgebung und Fassadendetails sind bereits im Paket enthalten.
+Der Zug fährt sanft an und ist in der Spitze 40 Prozent langsamer.
+Die fünf Hauptstationen und die freiwilligen Fundaufträge sind geprüft
+und überarbeitet. Bei mehreren Geräten hat jeder Browser sein eigenes Spiel.
+
+4.9.5 – Unterrichtszugang Weimar
+weimar.html öffnet die Weimar-Unterrichtsrunde. Nach der Figurenwahl
+beginnt die Reise direkt in Weimar. Die Halle bleibt erreichbar und alle
+übrigen Portale sind dort gesperrt. index.html ohne Weltparameter
+öffnet die reguläre Fassung.

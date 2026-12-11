@@ -1,13 +1,31 @@
 'use strict';
 
 const railZ=54;
+const trainStart=-145, stationStop=-41, trainEnd=170;
+const approachSpeed=7.2*.60, topSpeed=7.7*.60;
+const brakeTime=4, dwellTime=7, accelerationTime=8;
+const brakeStart=stationStop-approachSpeed*brakeTime/2;
+const cruiseTime=(brakeStart-trainStart)/approachSpeed;
+const brakeEnd=cruiseTime+brakeTime;
+const departure=brakeEnd+dwellTime;
+const accelerationEnd=departure+accelerationTime;
+const accelerationDistance=topSpeed*accelerationTime/2;
+const trainTripEnd=accelerationEnd+(trainEnd-stationStop-accelerationDistance)/topSpeed;
+const trainCycle=trainTripEnd+5;
 let trainTime=0;
-function updateWeimarTrain(dt){trainTime=(trainTime+dt)%46;}
+
+function updateWeimarTrain(dt){trainTime=(trainTime+dt)%trainCycle;}
 function trainX(t=trainTime){
-  if(t<10)return -113+7.2*t;
-  if(t<17)return -41;
-  if(t<38)return -41+7.7*(t-17);
-  return 150;
+  // Integral of smoothstep: speed joins smoothly to cruise or a full stop.
+  const rampDistance=fraction=>fraction**3*(1-fraction/2);
+  if(t<cruiseTime)return trainStart+approachSpeed*t;
+  if(t<brakeEnd){
+    const u=(t-cruiseTime)/brakeTime;
+    return brakeStart+approachSpeed*brakeTime*(u-rampDistance(u));
+  }
+  if(t<departure)return stationStop;
+  if(t<accelerationEnd)return stationStop+topSpeed*accelerationTime*rampDistance((t-departure)/accelerationTime);
+  return Math.min(trainEnd,stationStop+accelerationDistance+topSpeed*(t-accelerationEnd));
 }
 const trainCoachInfo={n:'Personenwagen · Heimkehr 1918',height:3.85,kind:'world-info',z:railZ,
   text:'Nach dem Waffenstillstand 1918 kehrten viele Soldaten zurück. Die Eisenbahn brachte Menschen in ihre Heimatregionen. Für viele begann dort eine schwierige Suche nach Arbeit und Wohnung. Dieser Zug ist ein Modell eines Personenzugs um 1920.'};

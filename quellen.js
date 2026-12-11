@@ -25,9 +25,9 @@ const quellenDossiers = {
     quote: 'Das Deutsche Reich ist eine Republik. Die Staatsgewalt geht vom Volke aus.',
     textUrl: verfassung + '#Artikel_1',
     context: 'Der Verfassungstext legt fest, woher die politische Macht kommen soll. Ob demokratische Regeln im Alltag eingehalten wurden, lässt sich an weiteren Quellen untersuchen.',
-    task: 'Unterstreiche im Heft den Satz zur Staatsgewalt. Erkläre mit ihm den Unterschied zwischen Kaiserreich und Republik.',
+    task: 'Welche Staatsform nennt Artikel 1? Schreibe ein Wort aus der Quelle ab, das deine Antwort belegt.',
     help: 'Staatsgewalt meint die Befugnis, verbindliche Entscheidungen für den Staat zu treffen.',
-    solution: 'Die Verfassung nennt das Volk als Ursprung der Staatsgewalt. Das Amt des Kaisers war erblich.'
+    solution: 'Die Staatsform ist die Republik. Das Wort „Republik“ steht im ersten Satz.'
   },
   Litfaßsäule: {
     type: 'Schriftquelle · Reichsgesetzblatt, 1919',
@@ -44,8 +44,8 @@ const quellenDossiers = {
     quote: 'nicht mehr als einhunderttausend Mann, einschließlich der Offiziere und der Depots',
     textUrl: 'https://www.deutscher-reichsanzeiger.de/friedensvertrag-von-versailles-vom-28-juni-1919/',
     context: 'Der Ausschnitt legt die Höchststärke des deutschen Heeres fest. Die zuerst genannte Frist im Artikel ist der 31. März 1920.',
-    task: 'Schreibe die Obergrenze als Zahl. Erkläre, wie diese Vertragsbedingung Deutschlands militärische Möglichkeiten einschränkte.',
-    solution: 'Das Heer sollte höchstens 100.000 Mann umfassen. So wurde die Zahl der Soldaten und Offiziere begrenzt.'
+    task: 'Schreibe die Obergrenze als Zahl. Welche Personengruppe nennt der Ausschnitt ausdrücklich?',
+    solution: 'Die Obergrenze lag bei 100.000 Mann. Offiziere sind im Ausschnitt ausdrücklich genannt.'
   },
   Versammlungshaus: {
     type: 'Schriftquelle · Reichsgesetzblatt, 1919',
@@ -61,8 +61,8 @@ const quellenDossiers = {
     title: 'Eine Milliarde Mark auf einem Geldschein',
     image: geldschein,
     context: 'Der aufgedruckte Wert zeigt, welche hohen Nennbeträge die Reichsbank 1923 ausgab. Für Aussagen über Kaufkraft braucht man zusätzlich Preise und Löhne.',
-    task: 'Lies Datum und Nennwert vom Geldschein ab. Welche weitere Quelle würdest du brauchen, um herauszufinden, wie viel Brot man dafür kaufen konnte?',
-    solution: 'Der Schein ist auf den 5. September 1923 datiert und lautet auf eine Milliarde Mark. Ein Preiszettel oder eine Rechnung vom selben Ort und Zeitraum könnte den Brotpreis zeigen.'
+    task: 'Lies das Datum vom Geldschein ab. Erkläre, was die große Zahl auf dem Schein verrät.',
+    solution: 'Der Schein ist auf den 5. September 1923 datiert. Seine Zahl nennt den Wert in Mark. Was man dafür kaufen konnte, bleibt offen.'
   },
   'Forum Romanum': {
     type: 'Archäologischer Befund · Heutiges Foto',
@@ -308,7 +308,7 @@ function quellenAtelier(site) {
     ${dossier.quote ? `<blockquote>${esc(dossier.quote)}</blockquote>` : ''}
     <p>${esc(dossier.context)}</p>
     ${dossier.textUrl ? `<details><summary>Quelle zum Weiterlesen</summary><p><a href="${dossier.textUrl}" target="_blank" rel="noopener">${dossier.textLabel || 'Text im Originalkontext öffnen'}</a></p></details>` : ''}
-    ${site.kind==='art'?'':`<label for="quellen-antwort"><strong>Quellenauftrag zur Vertiefung</strong><br>${esc(dossier.task)}</label>
+    ${site.kind==='art'?'':`<label for="quellen-antwort"><strong>Freiwilliger Quellenauftrag</strong><br>${esc(dossier.task)}</label>
     ${dossier.help ? `<p><strong>Worthilfe</strong> ${esc(dossier.help)}</p>` : ''}
     <textarea id="quellen-antwort" maxlength="3000" rows="3" placeholder="Deine Antwort in Stichpunkten oder ganzen Sätzen"></textarea>
     <details><summary>Lösungshinweis aufklappen</summary><p>${esc(dossier.solution)}</p></details>`}

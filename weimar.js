@@ -1,11 +1,88 @@
 'use strict';
 
+const townHallSpire={height:10.05,forward:1.61,buildingOffsetZ:.62};
+const townHallMarker=[0,townHallSpire.buildingOffsetZ-townHallSpire.forward,townHallSpire.height+1.22];
+const houseMarker=[1.8,.5,7.44];
+
+const weimarSites = [
+  {
+    n:'Rathaus', marker:townHallMarker, color:'#d5b48a', year:'November 1918 bis August 1919',
+    text:'Am 9. November 1918 wurde das Ende der Kaiserherrschaft bekannt gegeben. Philipp Scheidemann rief die Republik aus. Am 19. Januar 1919 wurde die Nationalversammlung gewählt. Frauen durften bei dieser reichsweiten Wahl erstmals wählen und gewählt werden.',
+    material:'<strong>Merkwörter</strong> Eine Verfassung enthält die Grundregeln eines Staates. Die Nationalversammlung arbeitete die neue Verfassung aus.',
+    q:'Welche Aussage passt zur neuen Republik?',
+    a:['Die Staatsgewalt geht vom Volk aus.','Das Amt des Staatsoberhaupts wird in der Kaiserfamilie vererbt.','Bei der Wahl im Januar 1919 durften ausschließlich Männer abstimmen.'], correct:0,
+    extra:['Im Kaiserreich wurde das Amt des Kaisers vererbt. Auch damals gab es schon einen gewählten Reichstag, den Frauen aber nicht mitwählen durften. In der Republik wurden der Reichstag und der Reichspräsident gewählt. Die Verfassung galt ab August 1919.',
+      '',[
+        'Vergleiche Kaiserreich und Republik. Wie kam der Kaiser an sein Amt und wie der Reichspräsident?',
+        'Erkläre in ein bis zwei Sätzen, warum das Frauenwahlrecht mehr Menschen Mitsprache gab.',
+        'Schau in Artikel 1 im Quellenfenster. Erkläre in eigenen Worten, was „Die Staatsgewalt geht vom Volke aus“ bedeutet. Gib Wahlen als Beispiel an.'
+      ]],
+    sample:['Der Kaiser erbte sein Amt. Der Reichspräsident wurde gewählt.','Frauen konnten nun mit ihrer Stimme mitentscheiden und selbst gewählt werden.','Das Volk entscheidet beispielsweise bei Wahlen, wer es politisch vertritt.']
+  },
+  {
+    n:'Bahnhof', marker:houseMarker, color:'#bfae93', year:'November 1918 bis Juni 1919',
+    text:'Am 11. November 1918 trat der Waffenstillstand in Kraft. Soldaten kehrten zurück. Viele waren verletzt oder mussten eine neue Arbeitsstelle finden. Manche Familien hatten zu wenig zu essen oder trauerten um Angehörige.',
+    material:'<strong>Merkwörter</strong> Ein Waffenstillstand beendet die Kämpfe. Ein Friedensvertrag legt die Bedingungen für den Frieden fest.',
+    q:'Was beendete im November 1918 die Kämpfe?',
+    a:['Die Unterzeichnung des Versailler Vertrags','Der Waffenstillstand','Die Wahl zur Nationalversammlung'], correct:1,
+    extra:['Die deutsche Militärführung drängte 1918 auf einen Waffenstillstand. Sie sah, dass der Krieg militärisch nicht mehr zu gewinnen war. Später behaupteten Gegner der Republik fälschlich, die Bevölkerung in der Heimat habe das Heer verraten. Diese falsche Behauptung heißt Dolchstoßlegende.',
+      '',[
+        'Nenne zwei konkrete Schwierigkeiten, die Heimkehrer oder ihre Familien hatten.',
+        'Erkläre den Unterschied zwischen dem Waffenstillstand von 1918 und dem Friedensvertrag von 1919.',
+        'Was behauptete die Dolchstoßlegende? Erkläre mithilfe des Hintergrundtexts, warum die Behauptung falsch war.'
+      ]],
+    sample:['Zum Beispiel Verletzungen, Hunger, Verlust von Angehörigen oder die Suche nach Arbeit.','Der Waffenstillstand stoppte die Kämpfe. Der Vertrag regelte später die Friedensbedingungen.','Die Legende beschuldigte Menschen in der Heimat. Die deutsche Militärführung selbst hatte wegen der militärischen Lage auf den Waffenstillstand gedrängt.']
+  },
+  {
+    n:'Zeitungskiosk', marker:houseMarker, color:'#8fa388', year:'28. Juni 1919',
+    text:'Die Siegermächte legten die Friedensbedingungen weitgehend fest. Deutschland unterzeichnete den Versailler Vertrag am 28. Juni 1919. Viele Menschen waren über die Bedingungen empört. Gegner der Republik gaben der neuen Regierung die Schuld, um Stimmung gegen sie zu machen.',
+    material:'<strong>Merkwort</strong> Reparationen sind Entschädigungen für Kriegsschäden, zum Beispiel Geldzahlungen oder Warenlieferungen.',
+    q:'Welche Bedingung stand im Versailler Vertrag?',
+    a:['Deutschland durfte sein Heer beliebig vergrößern.','Deutschland erhielt neue Kolonien.','Das deutsche Heer durfte höchstens 100.000 Mann umfassen.'], correct:2,
+    extra:['Deutschland musste unter anderem Elsass-Lothringen abgeben, verlor seine Kolonien und musste Reparationen leisten. Frankreich hatte schwere Kriegsschäden erlitten und wollte sich vor einem neuen Angriff schützen.',
+      '',[
+        'Nenne drei Bedingungen aus dem Vertrag. Nutze den Hintergrundtext und Artikel 160 im Quellenfenster.',
+        'Erkläre, warum ein kleineres deutsches Heer aus französischer Sicht mehr Sicherheit bringen sollte.',
+        'Erkläre, wie Gegner der Republik die Wut über den Vertrag nutzten. Verwende den Satzanfang „Sie gaben … die Schuld, um …“.'
+      ]],
+    sample:['Deutschland gab Gebiete ab, verlor seine Kolonien, musste Reparationen leisten und das Heer begrenzen. Drei davon genügen.','Ein kleineres Heer erschwerte aus französischer Sicht einen neuen deutschen Angriff.','Sie gaben der neuen Regierung die Schuld, um das Vertrauen in die Republik zu schwächen.']
+  },
+  {
+    n:'Versammlungshaus', marker:houseMarker, color:'#bc896f', year:'1920 bis 1923',
+    text:'Im März 1920 versuchten Kapp und Lüttwitz, die gewählte Regierung zu stürzen. Viele Arbeiterinnen, Arbeiter und Angestellte legten die Arbeit nieder. Der Streik trug dazu bei, dass der Umsturzversuch nach wenigen Tagen scheiterte.',
+    material:'<strong>Merkwörter</strong> Ein Putsch ist der Versuch, die Regierung gewaltsam zu stürzen. Ein Generalstreik ist ein gemeinsamer Streik vieler Berufsgruppen.',
+    q:'Welche Handlung ist ein Beispiel für einen Putschversuch?',
+    a:['Eine Partei wirbt vor einer Wahl um Stimmen.','Eine Gruppe versucht mit Gewalt, die Regierung zu stürzen.','Beschäftigte stimmen über einen Streik ab.'], correct:1,
+    extra:['Bei einem Generalstreik können unter anderem Verkehr und Versorgung ausfallen. Dadurch wurde es für die Putschisten schwerer, das Land zu regieren. Weitere Krisen und Gewalttaten folgten, wie die Zeitleiste zeigt.',
+      '',[
+        'Wähle zwei verschiedene Ereignisse aus der Zeitleiste. Nenne jeweils Jahr, Ereignis und was geschah.',
+        'Erkläre, wie der Generalstreik die Putschisten schwächte. Nutze Verkehr oder Versorgung als Beispiel.',
+        'Vergleiche eine Wahl und einen Putsch. Wer bestimmt jeweils, wer regiert?'
+      ]],
+    sample:['Zum Beispiel 1920 der gescheiterte Kapp-Lüttwitz-Putsch und 1922 der Mord an Außenminister Walther Rathenau.','Wenn Züge stehen und die Versorgung stockt, können die Putschisten ihre Entscheidungen schwerer durchsetzen.','Bei einer Wahl entscheiden die Wahlberechtigten. Bei einem Putsch versucht eine Gruppe, die Macht mit Gewalt an sich zu reißen.']
+  },
+  {
+    n:'Bäckerei', marker:houseMarker, color:'#d1a96f', year:'1923',
+    text:'1923 stiegen die Preise in Deutschland sehr schnell. Für denselben Lohn konnte man immer weniger kaufen. Im November wurde die Rentenmark eingeführt und die Währung stabilisierte sich.',
+    material:'<strong>Merkwort</strong> Kaufkraft bedeutet, wie viel man für einen bestimmten Geldbetrag kaufen kann.',
+    q:'Woran erkennt man sinkende Kaufkraft?',
+    a:['Für denselben Lohn kann man weniger kaufen.','Die Preise bleiben gleich und der Lohn steigt.','Für denselben Lohn kann man mehr kaufen.'], correct:0,
+    extra:['Der Staat hatte hohe Schulden. Die Ruhrbesetzung und die Unterstützung der Menschen, die dort aus Protest die Arbeit niederlegten, verschärften 1923 die Finanzkrise. Preise stiegen rasant. Besonders hart traf das Menschen, die Geld gespart hatten.',
+      '',[
+        'Du hast morgens und abends je 4 Millionen Mark. Berechne mit der Tabelle, wie viele Brote du zu beiden Zeiten kaufen kannst. Schreibe beide Rechnungen auf.',
+        'Erkläre am Brotbeispiel, was sinkende Kaufkraft für eine Familie mit gleichbleibendem Lohn bedeutet.',
+        'Lies den Wert auf dem abgebildeten Geldschein ab. Welche Information brauchst du zusätzlich, um zu wissen, wie viele Brote man dafür kaufen konnte?'
+      ]],
+    sample:['Morgens 4 Mio. ÷ 1 Mio. = 4 Brote. Abends 4 Mio. ÷ 2 Mio. = 2 Brote.','Für den gleichen Lohn bekommt die Familie weniger Brot, weil der Brotpreis steigt.','Auf dem Schein steht eine Milliarde Mark. Man braucht zusätzlich den damaligen Brotpreis am selben Ort.']
+  }
+];
+
 const weimarRoadXs = [-48,-14,0,48];
 const weimarRoadZs = [-35,12,42];
 const weimarView = 131;
 const weimarGround = [];
 function groundTile(x,z,size,road,water) {
-  const color=water?'#547c8b':road?'#9d8d79':'#748953';
+  const color=water?'#4c8695':road?'#ac967d':'#7c9857';
   weimarGround.push({
     x:x+size/2,z:z+size/2,material:water?8:road?1:5,
     vertices:[[x,0,z],[x+size,0,z],[x+size,0,z+size],[x,0,z+size]],
@@ -35,8 +112,8 @@ function weimarGroundPlane() {
   surfaceMaterial=0;
 }
 
-const blockColors=['#bba389','#c5b398','#aa8978','#ac9b7e','#b9ac9c'];
-const roofColors=['#654d48','#6f5551','#53565a','#7f5044'];
+const blockColors=['#c2a27d','#d5ba95','#ba8972','#a3a384','#c3af98','#b5a476'];
+const roofColors=['#795447','#8a584d','#565e65','#995a45'];
 function makeWeimarBlocks(stations) {
   const blocks=[];
   let index=0;
@@ -93,13 +170,19 @@ function weimarBuilding(block) {
   if(distance<64) {
     B(0,h-.19,0,w+.12,.18,d+.12,'#c4b197');
     B(w*.25,h+.6,-.6,.33,1.15,.42,'#81675a');
-    B(0,.1,front,.85,1.88,.085,'#655748');
+    B(0,.09,front,.99,1.96,.14,'#c7af91');
+    B(0,.13,front+.075,.79,1.82,.11,seed%2?'#475752':'#694d3d');
     const floors=h>5.3?3:2;
     for(let row=0;row<floors;row++) for(const k of [-1,0,1]) {
       if(k===0&&row===0) continue;
       const wy=.92+row*1.68, wx=k*w*.29;
       B(wx,wy,front,.84,.83,.08,'#49555a');
       if(distance<32){
+        const trim=seed%2?'#ead4ad':'#d7c3a5';
+        B(wx,wy+.77,front+.055,1.02,.08,.08,trim);
+        B(wx,wy+.42,front+.062,.84,.04,.05,trim);
+        if((seed+row)%3===0)for(const edge of [-1,1])
+          B(wx+edge*.60,wy+.04,front+.02,.25,.72,.07,seed%2?'#577365':'#627983');
         B(wx,wy-.1,front+.10,1.02,.1,.20,'#d7c4a6');
         B(wx,wy,front+.05,.06,.83,.04,'#bba98e');
       }
@@ -108,7 +191,7 @@ function weimarBuilding(block) {
 }
 
 function weimarTownHall(site) {
-  const point=localFrame(site.x,site.z+.62,0,-1);
+  const point=localFrame(site.x,site.z+townHallSpire.buildingOffsetZ,0,-1);
   const B=(...args)=>localBox(point,...args);
   surfaceMaterial=5;
   B(0,0,0,9.3,4.7,4.5,'#c8af88');
@@ -138,13 +221,17 @@ function weimarTownHall(site) {
   B(0,8.36,1.65,2.34,.14,1.62,'#ac9475');
   for(const x of [-.88,.88]) for(const v of [1.01,2.28]) B(x,8.41,v,.24,.45,.22,'#bea47c');
   B(0,8.40,1.61,1.03,1.05,.95,'#b6a183');
-  const peak=point(0,10.05,1.61);
+  const peak=point(0,townHallSpire.height,townHallSpire.forward);
   const roof=[[-.62,9.39,1.04],[.62,9.39,1.04],[.62,9.39,2.19],[-.62,9.39,2.19]];
   roof.forEach((v,i)=>poly([point(...v),point(...roof[(i+1)%4]),peak],i%2?'#4c5151':'#626666'));
   const clock=(radius,i,depth)=>point(Math.cos(i*Math.PI/12)*radius,6.45+Math.sin(i*Math.PI/12)*radius,depth);
   for(let i=0;i<24;i++) {
     poly([point(0,6.45,2.333),clock(.62,i,2.333),clock(.62,i+1,2.333)],'#856749');
     poly([point(0,6.45,2.345),clock(.55,i,2.345),clock(.55,i+1,2.345)],'#eee0bf');
+  }
+  for(let i=0;i<12;i++){
+    const angle=i*Math.PI/6, x=Math.cos(angle)*.45,y=6.45+Math.sin(angle)*.45;
+    B(x,y,2.37,.042,.042,.022,'#5e4d3a');
   }
   B(0,6.45,2.36,.055,.35,.025,'#363637');
   poly([point(-.025,6.47,2.369),point(.025,6.42,2.369),point(.31,6.29,2.369)],'#363637');

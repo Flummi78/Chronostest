@@ -7,10 +7,12 @@ function isInformation(site){
   return site.kind==='world-return'||site.kind==='stone-info'||site.kind==='world-info'||hall||site.kind?.includes('exit');
 }
 
-function markerHeight(site){
-  const height=site.height??(hall?7.2:site.kind==='animal'?2.8:
+function markerPosition(site){
+  const [offsetX,offsetZ,anchorHeight]=site.marker??[0,0,undefined];
+  const height=anchorHeight??site.height??(hall?7.2:site.kind==='animal'?2.8:
     site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
-  return height+(stone&&!cave&&!discoveryInside?terrain(site.x,site.z):0);
+  const x=site.x+offsetX,z=site.z+offsetZ;
+  return [x,height+(stone&&!cave&&!discoveryInside?terrain(x,z):0),z];
 }
 
 function markerVisible(site){
@@ -24,29 +26,29 @@ function drawWorldMarkers(){
   const phase=hallMotionReduced?0:sceneTime;
   for(const s of interactiveSites()){
     if(!markerVisible(s))continue;
-    const h=markerHeight(s);
-    const distance=Math.hypot(s.x-px,s.z-pz);
+    const [x,h,z]=markerPosition(s);
+    const distance=Math.hypot(x-px,z-pz);
     const scale=1+Math.min(.65,distance/85);
     if(isInformation(s)){
-      jewel(s.x,h,s.z,.31*scale,.34*scale,.31*scale,'#ffd47242',phase*.45);
-      jewel(s.x,h,s.z,.21*scale,.23*scale,.21*scale,'#ffec9ce8',phase*.45);
-      jewel(s.x,h,s.z,.12*scale,.134*scale,.12*scale,'#fff8d5');
+      jewel(x,h,z,.31*scale,.34*scale,.31*scale,'#ffd47242',phase*.45);
+      jewel(x,h,z,.21*scale,.23*scale,.21*scale,'#ffec9ce8',phase*.45);
+      jewel(x,h,z,.12*scale,.134*scale,.12*scale,'#fff8d5');
       if(!hallMotionReduced&&distance<25){
         for(let i=0;i<3;i++){
           const a=phase*.8+i*2.39,t=(phase*.55+i*.23)%1;
-          jewel(s.x+Math.cos(a)*(.22+.29*t),h+.43*t,s.z+Math.sin(a)*(.22+.29*t),.034,.049,.034,'#fff0b2b0');
+          jewel(x+Math.cos(a)*(.22+.29*t),h+.43*t,z+Math.sin(a)*(.22+.29*t),.034,.049,.034,'#fff0b2b0');
         }
       }
     }else{
       const y=h+.13*Math.sin(phase*1.35);
       const ring=Array.from({length:4},(_,i)=>{
         const a=phase*.50+i*Math.PI/2;
-        return [s.x+.36*scale*Math.cos(a),y,s.z+.36*scale*Math.sin(a)];
+        return [x+.36*scale*Math.cos(a),y,z+.36*scale*Math.sin(a)];
       });
       for(let i=0;i<4;i++){
         const a=ring[i],b=ring[(i+1)%4];
-        poly([a,b,[s.x,y+.56*scale,s.z]],['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
-        poly([b,a,[s.x,y-.56*scale,s.z]],['#5cae44','#285a32','#7bc447','#418543'][i]);
+        poly([a,b,[x,y+.56*scale,z]],['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
+        poly([b,a,[x,y-.56*scale,z]],['#5cae44','#285a32','#7bc447','#418543'][i]);
       }
     }
   }
@@ -56,13 +58,14 @@ function registerWorldMarkers(){
   if(introActive||examMode||hall||worldFinale)return;
   for(const s of interactiveSites()){
     if(!markerVisible(s))continue;
-    const [x,y,d]=project(s.x,markerHeight(s),s.z);
+    const [x,y,d]=project(...markerPosition(s));
     if(d>1&&x>0&&x<W&&y>0&&y<H)markers.push({s,x,y,w:Math.max(28,F*.8/d)});
   }
   if(!selectedMarker||selectedMarker.until<sceneTime)return;
   const s=interactiveSites().find(site=>site.n===selectedMarker.name);
   if(!s)return;
-  const [x,y,d]=project(s.x,markerHeight(s)+1.03,s.z);
+  const [anchorX,h,anchorZ]=markerPosition(s);
+  const [x,y,d]=project(anchorX,h+1.03,anchorZ);
   if(d<1||x<0||x>W||y<0||y>H)return;
   g.font='bold 22px system-ui';g.textAlign='center';
   const w=Math.min(W-15,g.measureText(s.n).width+24);
@@ -85,8 +88,9 @@ function drawPortalPlaques(){
   g.textAlign='center';
   g.textBaseline='middle';
   for(const {portal,x,y:anchorY,size} of visible){
+    const label=weimarClassMode&&!portalIsOpen(portal)?portal.n+' · Gesperrt':portal.n;
     g.font=`bold ${size}px Georgia, serif`;
-    const w=Math.min(W*.67,g.measureText(portal.n).width+size*2.7),h=size+15;
+    const w=Math.min(W*.67,g.measureText(label).width+size*2.7),h=size+15;
     const cx=Math.max(w/2+7,Math.min(W-w/2-7,x));
     const base=Math.max(h/2+8,anchorY);
     const y=[base,base+h+5,base+2*(h+5)].find(candidate=>candidate<H-h/2-5&&
@@ -111,7 +115,7 @@ function drawPortalPlaques(){
       g.fillStyle=portal.color;g.fill();
       g.strokeStyle='#e7ca88';g.stroke();
     }
-    g.fillStyle='#ffedbe';g.fillText(portal.n,cx,y+1,w-size*1.8);
+    g.fillStyle='#ffedbe';g.fillText(label,cx,y+1,w-size*1.8);
     if(!introActive&&!menuOrbit)markers.push({s:portal,x:cx,y,w});
   }
   g.restore();
