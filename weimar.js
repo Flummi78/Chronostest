@@ -81,6 +81,26 @@ const weimarRoadXs = [-48,-14,0,48];
 const weimarRoadZs = [-35,12,42];
 const weimarView = 131;
 const weimarGround = [];
+// Open meadow plots between the street grid and the railway.
+const meadowPlots=[
+  [-32,-12,10,12,.92],[-31,-53,13,9,-.67],[14,-52,10,10,.78],
+  [58,-13,7,12,-.54],[-34,28,8,7,.60]
+];
+function meadowHeight(x,z){
+  let h=0;
+  for(const [cx,cz,rx,rz,rise] of meadowPlots){
+    const t=Math.max(0,1-((x-cx)/rx)**2-((z-cz)/rz)**2);
+    h+=rise*t*t;
+  }
+  return h;
+}
+// Match the two ground triangles so feet and shadows follow the surface.
+function weimarElevation(x,z){
+  const a=Math.floor(x/4)*4,b=Math.floor(z/4)*4,u=(x-a)/4,v=(z-b)/4;
+  const h0=meadowHeight(a,b),h2=meadowHeight(a+4,b+4);
+  return u>=v?(1-u)*h0+(u-v)*meadowHeight(a+4,b)+v*h2:
+    (1-v)*h0+(v-u)*meadowHeight(a,b+4)+u*h2;
+}
 function groundTile(x,z,size,road,water) {
   const color=water?'#4c8695':road?'#ac967d':'#7c9857';
   weimarGround.push({
@@ -101,12 +121,24 @@ for(let x=-184;x<184;x+=8) for(let z=-184;z<184;z+=8) {
 function worldTint(color,light) {
   return '#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(color.slice(i,i+2),16)*light)).toString(16).padStart(2,'0')).join('');
 }
+for(const tile of weimarGround){
+  const channel=tile.x>=28&&tile.x<36&&Math.abs(tile.z)<72;
+  tile.channel=channel;
+  const corners=tile.vertices.map(([x,y,z])=>[x,channel?-.42:meadowHeight(x,z),z]);
+  if(channel||corners.some(point=>point[1]!==0))
+    tile.relief=[[corners[0],corners[1],corners[2]],[corners[0],corners[2],corners[3]]];
+}
 function weimarGroundPlane() {
   const viewSquared=weimarView*weimarView;
   for(const tile of weimarGround) {
     if(roman&&tile.z>=72) continue;
     if((tile.x-px)**2+(tile.z-pz)**2>viewSquared) continue;
     surfaceMaterial=roman&&tile.material===8?5:tile.material;
+    if(!roman&&tile.relief){
+      if(tile.channel)surfaceMaterial=8;
+      for(const tri of tile.relief)poly(tri,tile.channel?'#498592':tile.color,2);
+      continue;
+    }
     poly(tile.vertices,roman&&tile.material===8?"#879165":tile.color);
   }
   surfaceMaterial=0;
@@ -416,4 +448,54 @@ function drawWeimarHorizon(){
     gable(-1);gable(1);
     if(id%7===0)localBox(p,.7,h+.45,0,1.7,3.8,1.7,'#a39081');
   }
+}
+
+function drawWeimarBanks(){
+  for(const side of [-1,1]){
+    const x=32+side*4;
+    for(let z=-72;z<72;z+=4){
+      if(Math.abs(z-pz)>90)continue;
+      const toe=t=>x-side*(.48+.17*Math.sin(t*.51+side));
+      surfaceMaterial=5;
+      poly([[x,0,z],[x,0,z+4],[toe(z+4),-.43,z+4],[toe(z),-.43,z]],'#867c59',1);
+      surfaceMaterial=0;
+      if(Math.hypot(x-px,z-pz)>38||weimarRoadZs.some(center=>Math.abs(center-z)<5)||Math.abs(z-railZ)<4)continue;
+      if((z/4+side)%3===0){
+        jewel(toe(z),-.29,z,.37,.22,.52,'#909181',z);
+      }else{
+        for(let i=0;i<5;i++){
+          const base=x+side*.08,offset=z+i*.19,h=.38+.25*Math.sin(i+z);
+          poly([[base,-.04,offset],[base+.065,-.04,offset+.08],[base+side*.16,h,offset+.12]],i%2?'#748948':'#909754');
+        }
+      }
+    }
+  }
+  for(const [cx,cz,rx,rz] of meadowPlots){
+    if(Math.hypot(cx-px,cz-pz)>48)continue;
+    for(let i=0;i<11;i++){
+      const x=cx+Math.sin(i*2.4)*rx*.62,z=cz+Math.cos(i*1.7)*rz*.63;
+      const h=weimarElevation(x,z);
+      if(i%4===0)jewel(x,h+.22,z,.75,.41,.61,'#65834e',i);
+      else for(let j=0;j<3;j++)
+        poly([[x+j*.13,h,z],[x+.11+j*.13,h,z+.05],[x+.09+j*.14,h+.25+j*.055,z+.08]],j%2?'#9ca858':'#698749');
+    }
+  }
+}
+function drawRiverBridge(z){
+  surfaceMaterial=2;
+  for(const x of [28,36])box(x,-.45,z,.68,.59,6,'#938a77');
+  surfaceMaterial=3;
+  box(32,.01,z,8.5,.12,5.8,'#976e4b');
+  for(const side of [-1,1]){
+    const edge=z+side*2.85;
+    box(32,-.24,edge,8.5,.30,.21,'#624c39');
+    for(let i=0;i<=8;i++){
+      const x=28+i;
+      box(x,.13,edge,.12,.87,.12,'#765b42');
+      if(i%2===0)box(x,1.0,edge,.20,.09,.20,'#b19b79');
+    }
+    for(const y of [.48,.91])box(32,y,edge,8.25,.085,.12,'#846747');
+  }
+  surfaceMaterial=0;
+  for(let i=0;i<=16;i++)box(28+i*.5,.13,z,.018,.009,5.65,'#806242');
 }
