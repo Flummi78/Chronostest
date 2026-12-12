@@ -1,7 +1,7 @@
 'use strict';
 
 const railZ=54;
-const trainStart=-145, stationStop=-41, trainEnd=170;
+const trainStart=-145, stationStop=-49, trainEnd=315;
 const approachSpeed=7.2*.60, topSpeed=7.7*.60;
 const brakeTime=4, dwellTime=7, accelerationTime=8;
 const brakeStart=stationStop-approachSpeed*brakeTime/2;
@@ -49,17 +49,17 @@ function weimarTrainPass(x,z,front=trainX()){
 function drawWeimarRailway(){
   steelBridge();
   surfaceMaterial=3;
-  box(0,.026,railZ,268,.13,2.95,'#716662');
-  for(let x=Math.max(-130,Math.floor(px-112));x<Math.min(131,px+112);x+=.82){
+  for(let k=-120;k<=280;k+=40)box(k,.026,railZ,40,.13,2.95,'#716662');
+  for(let x=Math.max(-130,Math.floor(px-112));x<Math.min(300,px+112);x+=.82){
     box(x,.15,railZ,.25,.08,2.34,'#70513c');
   }
-  for(const z of [railZ-.77,railZ+.77])box(0,.22,z,268,.07,.08,'#a5a1a0');
-  box(-48,.00,railZ-3.1,14,.32,2.05,'#ad9c84');
+  for(const z of [railZ-.77,railZ+.77])for(let k=-120;k<=280;k+=40)box(k,.22,z,40,.07,.08,'#a5a1a0');
+  box(-56,.00,railZ-1.95,14,.32,1.35,'#ad9c84');
   for(const u of [-5,0,5]){
-    box(-48+u,.32,railZ-3.85,.13,2.71,.13,'#685341');
-    box(-48+u,.32,railZ-2.37,.13,2.71,.13,'#685341');
+    box(-56+u,.32,railZ-2.45,.13,2.71,.13,'#685341');
+    box(-56+u,.32,railZ-1.58,.13,2.71,.13,'#685341');
   }
-  box(-48,3.01,railZ-3.09,14,.13,2.36,'#65766b');
+  box(-56,3.01,railZ-2,14,.13,1.48,'#65766b');
   surfaceMaterial=-1;
   const x=trainX();
   if(Math.abs(x-px)>137){surfaceMaterial=0;return;}

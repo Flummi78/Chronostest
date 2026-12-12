@@ -114,7 +114,7 @@ for(let x=-72;x<72;x+=4) for(let z=-72;z<72;z+=4) {
   const road=bridge||weimarRoadXs.some(center=>Math.abs(x+2-center)<4);
   groundTile(x,z,4,road,(x===28||x===32)&&!bridge);
 }
-for(let x=-184;x<184;x+=8) for(let z=-184;z<184;z+=8) {
+for(let x=-184;x<304;x+=8) for(let z=-184;z<184;z+=8) {
   if(x>=-72&&x<72&&z>=-72&&z<72) continue;
   groundTile(x,z,8,false,false);
 }
@@ -495,7 +495,7 @@ for(const side of [-1,1]){
     const u=-105+i*12.3+(band%3)*1.20;
     const z=side*band;
     if(!weimarRoadXs.some(road=>Math.abs(u-road)<6)&&Math.abs(u-distantRiverCenter(z))>9) distantWeimarBlocks.push({x:u,z,id:i+band});
-    if(!(side===1&&u>-22&&u<52)&&!weimarRoadZs.some(road=>Math.abs(u-road)<6)&&Math.abs(u)<84) distantWeimarBlocks.push({x:side*(band+3),z:u,id:i+band+2});
+    if(!(side===1)&&!weimarRoadZs.some(road=>Math.abs(u-road)<6)&&Math.abs(u)<84) distantWeimarBlocks.push({x:side*(band+3),z:u,id:i+band+2});
   }
 }
 function drawWeimarHorizon(){
@@ -504,7 +504,7 @@ function drawWeimarHorizon(){
     const a=sign*n,b=sign*(n+10);
     for(const x of weimarRoadXs)if(Math.hypot(x-px,(a+b)/2-pz)<weimarView-6)
       poly([[x-2.7,.011,a],[x+2.7,.011,a],[x+2.7,.011,b],[x-2.7,.011,b]],'#938573',1);
-    for(const z of weimarRoadZs)if(Math.hypot((a+b)/2-px,z-pz)<weimarView-6)
+    if(sign<0)for(const z of weimarRoadZs)if(Math.hypot((a+b)/2-px,z-pz)<weimarView-6)
       poly([[a,.011,z-2.5],[b,.011,z-2.5],[b,.011,z+2.5],[a,.011,z+2.5]],'#938573',1);
   }
   surfaceMaterial=0;

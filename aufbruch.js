@@ -21,7 +21,7 @@ const fieldReport={
   source:'https://www.dhm.de/lemo/biografie/adolf-hitler'
 };
 const goldenSites=[
-  {n:'Bank · Geld für den Aufschwung',sign:'BANK',x:78,z:20,color:'#f2cb85',year:'1924',
+  {n:'Bank · Geld für den Aufschwung',sign:'BANK',x:88,z:22,color:'#f2cb85',year:'1924',
    text:'Eine Druckerei braucht eine neue Maschine. Ihre Bank leiht ihr Geld. Das ist ein Kredit. Die Druckerei kann mehr Aufträge annehmen und stellt zwei Menschen ein. Aus ihren Einnahmen zahlt sie den Kredit mit Zinsen zurück. Viele Betriebe und Städte nutzten in den Zwanzigerjahren Kredite aus dem Ausland, besonders aus den USA.',
    context:'Der Dawes-Plan regelte 1924 die deutschen Reparationszahlungen neu. Sie sollten anfangs niedriger sein und später steigen. Eine internationale Anleihe half beim Neustart. Das Vertrauen wuchs. Doch manche Kredite liefen nur kurze Zeit. Eine Fabrik brauchte dagegen Jahre, bis sich eine Maschine bezahlt machte. Wenn die Bank das Geld früh zurückforderte, konnte sogar ein Betrieb mit vielen Aufträgen in Schwierigkeiten geraten.',
    tasks:['Erkläre mit der Druckerei, wie ein Kredit Arbeitsplätze schaffen kann.','Was passiert, wenn der Kredit schon vor dem Verkauf der gedruckten Bücher zurückgezahlt werden muss?'],
@@ -29,14 +29,14 @@ const goldenSites=[
    q:'Was regelte der Dawes-Plan neu?',a:['Die Arbeitszeit im Kino','Die deutschen Reparationszahlungen','Die Wahl des Reichspräsidenten'],correct:1,
    takeaway:'Kredite ermöglichten Investitionen und machten Teile der Wirtschaft abhängig von ausländischem Geld.',
    source:'https://www.dhm.de/lemo/kapitel/weimarer-republik/aussenpolitik/dawesplan'},
-  {n:'Postamt · Annäherung in Europa',sign:'POST',x:100,z:20,color:'#9ecdc1',year:'1925–1926',
+  {n:'Postamt · Annäherung in Europa',sign:'POST',x:136,z:22,color:'#9ecdc1',year:'1925–1926',
    text:'Stell dir vor, du liest einen Brief aus Frankreich. Der Absender erinnert sich an die Zerstörungen des Krieges und hat Angst vor einem neuen Angriff. In Deutschland empfinden gleichzeitig viele Menschen den Versailler Vertrag als ungerecht. Wie können die Regierungen trotz dieser Gegensätze wieder miteinander sprechen?',
    context:'Die Außenminister Gustav Stresemann aus Deutschland und Aristide Briand aus Frankreich verhandelten mit weiteren Staaten. In den Verträgen von Locarno erkannte Deutschland 1925 seine Westgrenzen zu Frankreich und Belgien an. Für die Grenzen im Osten gab es keine gleichartige Garantie. 1926 trat Deutschland dem Völkerbund bei. Dort sollten Staaten Streit durch Gespräche lösen. Stresemann und Briand erhielten im selben Jahr den Friedensnobelpreis.',
    tasks:['Welche Sorge konnte die Anerkennung der Westgrenzen in Frankreich verringern?','Schreibe eine Postkarte aus dem Jahr 1926. Nenne einen Grund für Hoffnung und eine offene Frage.'],
    sample:['Die Anerkennung sollte Frankreich mehr Sicherheit vor einem Angriff geben.','Liebe Ada, Deutschland kann im Völkerbund wieder mitreden. Werden sich die Staaten auch über die Grenzen im Osten einigen?'],
    q:'Was änderte sich 1926?',a:['Deutschland trat dem Völkerbund bei.','Der Krieg begann.','Die Monarchie kehrte zurück.'],correct:0,
    takeaway:'Verhandlungen halfen, nach dem Krieg Vertrauen aufzubauen. Konflikte blieben bestehen.'},
-  {n:'Lichtspielhaus · Freizeit für alle?',sign:'KINO',x:80,z:4,color:'#eb9985',year:'1927',
+  {n:'Lichtspielhaus · Freizeit für alle?',sign:'KINO',x:88,z:2,color:'#eb9985',year:'1927',
    text:'Der Saal wird dunkel. Auf der Leinwand bewegt sich eine riesige Maschine. Im Kinosaal begleitet ein Musiker den Stummfilm. 1927 kommt der Film „Metropolis“ ins Kino. Er zeigt eine erfundene Zukunftsstadt, in der die einen im Luxus leben und andere unter der Erde hart arbeiten. Was könnte diese Geschichte über die Sorgen der damaligen Menschen verraten?',
    context:'Viele Großstädte boten Kinos, Tanzlokale und Sportveranstaltungen. Jazz aus den USA prägte auch deutsche Tanzmusik. Das Radio brachte Nachrichten und Musik in Wohnungen. Karten, Geräte und Gebühren kosteten aber Geld. Auf dem Land waren die Wege zum nächsten Kino oft weit. Wer wenig verdiente oder nach der Arbeit die Familie versorgte, hatte weniger Möglichkeiten. Der Ausdruck „golden“ passt daher zu bestimmten Erfahrungen besser als zu anderen.',
    tasks:['Nenne zwei Freizeitangebote und erkläre, für wen der Zugang schwierig war.','Zeigt „Metropolis“ den Alltag von 1927? Unterscheide eine Erfindung und eine mögliche Sorge.'],
@@ -44,7 +44,7 @@ const goldenSites=[
    q:'Warum waren die Zwanziger nicht für alle golden?',a:['Es gab keine Filme.','Wer wenig Geld hatte, konnte sich vieles kaum leisten.','Musik war verboten.'],correct:1,
    takeaway:'Neue Medien veränderten die Freizeit. Einkommen und Wohnort bestimmten mit, wer teilnehmen konnte.',
    source:'https://www.dhm.de/lemo/kapitel/weimarer-republik/alltagsleben'},
-  {n:'Café · Das Ende des Aufschwungs',sign:'CAFÉ',x:103,z:4,color:'#f4d28a',year:'1929',
+  {n:'Café · Das Ende des Aufschwungs',sign:'CAFÉ',x:136,z:-5,color:'#f4d28a',year:'1929',
    text:'Am Tisch liegt eine Zeitung vom Herbst 1929. In New York sind die Kurse vieler Aktien stark gefallen. Eine Aktie ist ein Anteil an einer Firma. Weshalb macht sich eine Bedienung in einem deutschen Café über Nachrichten aus den USA Gedanken?',
    context:'Amerikanische Geldgeber vergaben weniger neue Kredite und forderten Geld zurück. Deutsche Unternehmen konnten schwerer neue Maschinen kaufen oder Löhne zahlen. Firmen entließen Beschäftigte. Viele Familien sparten deshalb bei Kinokarten und Cafébesuchen. Dadurch fehlte auch dort Geld. Die Krise verschärfte sich in den folgenden Jahren. Die NSDAP nutzte die Angst und bot einfache Feindbilder an. Ihr Wahlerfolg war keine zwangsläufige Folge der Krise. Menschen und Parteien trafen politische Entscheidungen.',
    tasks:['Beschreibe in drei Schritten, wie die Krise bis zum Café gelangen konnte.','Vergleiche die Hoffnungen von 1924 mit den Risiken von 1929. Nutze das Beispiel der Bank.'],
@@ -60,25 +60,87 @@ for(const site of goldenSites){
 const bonusSites=[
   ['Die vergessene Fahrkarte',-38,46,'Am Bahnhof liegt eine Fahrkarte von 1918. Ein Soldat kehrt zurück, doch seine alte Arbeitsstelle gibt es nicht mehr. Viele Betriebe stellten nach Kriegsende von Rüstung auf zivile Waren um.','Schreibe dem Heimkehrer einen Rat. Welche Fähigkeit könnte er in einem neuen Beruf einsetzen?','Wer in einer Werkstatt gearbeitet hat, könnte Fahrräder reparieren.'],
   ['Lohnumschlag am Markt',-7,8,'Ein Lohnumschlag trägt zwei Auszahlungszeiten. Während der Inflation 1923 sank der Wert des Geldes so schnell, dass manche Betriebe mehrmals am Tag zahlten.','Warum eilte ein Familienmitglied mit dem Lohn zum Markt?','Wenige Stunden später konnte dieselbe Summe weniger wert sein.'],
-  ['Das Radio im Park',92,29,'Mehrere Nachbarn sitzen 1926 um ein Radio. Der regelmäßige deutsche Rundfunk begann 1923 in Berlin. Empfangsgeräte und Gebühren waren teuer. Also hörten manche Menschen gemeinsam.','Erfinde eine Einladung zum gemeinsamen Radioabend. Erkläre darin den Vorteil.','Kommt heute zum Konzert aus dem Radio. Ein Gerät reicht für uns alle.']
+  ['Das Radio im Park',92,30,'Mehrere Nachbarn sitzen 1926 um ein Radio. Der regelmäßige deutsche Rundfunk begann 1923 in Berlin. Empfangsgeräte und Gebühren waren teuer. Also hörten manche Menschen gemeinsam.','Erfinde eine Einladung zum gemeinsamen Radioabend. Erkläre darin den Vorteil.','Kommt heute zum Konzert aus dem Radio. Ein Gerät reicht für uns alle.']
 ].map(([n,x,z,text,task,answer])=>({n,x,z,kind:'bonus',height:2.1,text,task,sample:[answer],takeaway:answer}));
 const additions=[fieldReport,...goldenSites,...bonusSites];
 const signs=[
- [2,9,'Rathaus ←   |   Osten →'],[25,15,'Über die Brücke →'],[40,9,'1924–29 →   |   ↑ Versammlung'],[61,15,'Goldene Zwanziger →'],
- [72,9,'← Weimar   |   Kino →'],[91,15,'← Bank   |   Post →'],[-45,38,'Bahnhof ↑'],[3,17,'← Rathaus   |   Zeitung →']
+ [6,6,'Rathaus ←   |   Osten →'],[25,18,'Zur Brücke →'],[40,6,'1924–29 →'],[61,18,'Goldene Zwanziger →'],
+ [82,6,'← Weimar   |   Kino →'],[105,18,'← Bank   |   Post →'],[-42,36,'Bahnhof ←'],[-7,18,'← Rathaus   |   Zeitung →'],
+ [119,6,'← Kino   |   Café →'],[105,36,'← Radiopark'],[145,18,'← Postamt'],[82,-29,'← Weimar']
 ];
+const avenues=[76,112,152],crossStreets=[-35,12,42];
 const districtBlocks=[];
-for(const x of [70,80,90,100,110]){
-  for(const z of [-8,39])districtBlocks.push({x,z});
+for(const [z,front,row] of [
+ [-53,1,[87,99,124,138,163]],[-44,1,[88,126,139]],[-25,-1,[86,99,124,136,163]],
+ [-12,1,[99,123,138]],[2,1,[100,124,163]],[22,-1,[100,124,163]],
+ [33,1,[125,138,163]],[65,-1,[76,90,104,121,136,152,166]]
+]){
+  for(const x of row)districtBlocks.push({x,z,front});
 }
+for(const x of [180,195,211])for(const z of [-55,-43,-24,-12,1,23,33,65])districtBlocks.push({x,z,front:1});
 function inWeimar(){return !hall&&!stone&&!roman&&!medieval&&!examMode;}
-function inExtension(x,z){return x>=66&&x<116&&z> -14&&z<44;}
+function inExtension(x,z){return x>=66&&x<168&&z> -60&&z<50;}
+const boulevardTrees=[];
+for(const x of [70,82,106,118,146,158]){
+  for(const z of [-54,-46,-26,-16,-6,2,22,32])if(!signs.some(([u,v])=>Math.hypot(u-x,v-z)<5))boulevardTrees.push([x,z]);
+}
+for(const x of [85,91,97,102])for(const z of [27,36])boulevardTrees.push([x,z]);
+const terrace=[126,132,138];
+const textMeshes=new Map();
+// Ink is built once in the plane of the panel so the depth buffer also hides it behind walls.
+function ink(x,y,z,label,width,height,side,range){
+  if(Math.hypot(x-px,z-pz)>range)return;
+  const eye=pz-projectedCamera.d*projectedCamera.cy;
+  if((eye-z)*side<=0)return;
+  const key=[x,y,z,label,side].join('/');
+  if(!textMeshes.has(key)){
+    const c=document.createElement('canvas');
+    c.width=420;c.height=26;
+    const ctx=c.getContext('2d');ctx.font='bold 20px sans-serif';ctx.fillText(label,1,20);
+    const w=Math.min(420,Math.ceil(ctx.measureText(label).width)+3),data=ctx.getImageData(0,0,w,26).data;
+    const unit=Math.min(width/w,height/26),runs=[];
+    const pt=(i,j)=>[x-side*(i-w/2)*unit,y+(13-j)*unit,z];
+    for(let j=0;j<26;j++){
+      let i=0;
+      while(i<w){
+        if(data[4*(j*w+i)+3]<106){i++;continue;}
+        const a=i++;
+        while(i<w&&data[4*(j*w+i)+3]>=106)i++;
+        runs.push([pt(a,j),pt(i,j),pt(i,j+1),pt(a,j+1)]);
+      }
+    }
+    textMeshes.set(key,runs);
+  }
+  const depth=project(x,y,z)[2]-.12;
+  for(const run of textMeshes.get(key))poly(run,'#fff6ca',0,depth);
+}
+function boulevardPaving(){
+  function strip(x,z,w,d,color,level){
+    poly([[x,level,z],[x+w,level,z],[x+w,level,z+d],[x,level,z+d]],color,1);
+  }
+  surfaceMaterial=1;
+  for(let x=72;x<280;x+=8)for(const z of crossStreets){
+    if(Math.hypot(x-px,z-pz)>128)continue;
+    strip(x,z-4,8,8,'#b8a186',.028);
+    for(const k of [-1,1])strip(x,z+k*5-1,8,2,'#d7c7ae',.019);
+  }
+  for(const x of avenues)for(let z=-112;z<48;z+=8){
+    if(Math.hypot(x-px,z-pz)>128)continue;
+    strip(x-4,z,8,8,'#b8a186',.032);
+    for(const k of [-1,1])strip(x+k*5-1,z,2,8,'#d7c7ae',.021);
+  }
+  for(const s of goldenSites)strip(s.x-6,s.z<12?s.z+2:s.z-7,12,5,'#e3ceac',.024);
+  strip(120,-2,23,10,'#d6b590',.022);
+  strip(82,29,24,2,'#d9b685',.021);
+  strip(92,26,2,12,'#d9b685',.023);
+  surfaceMaterial=0;
+}
 function districtClear(x,z){
   return !districtBlocks.some(p=>Math.abs(p.x-x)<4.4&&Math.abs(p.z-z)<3.7)
     && !goldenSites.some(p=>Math.abs(p.x-x)<4.3&&Math.abs(p.z-z)<3.4);
 }
 function safeTree(x,z){
-  return !(x>63&&Math.abs(z-15)<33)&&Math.abs(z-railZ)>4&&Math.abs(x-32)>6&&
+  return !signs.some(([u,v])=>Math.hypot(u-x,v-z)<4)&&!districtBlocks.some(p=>Math.abs(p.x-x)<5.6&&Math.abs(p.z-z)<4.8)&&Math.abs(z-railZ)>4&&Math.abs(x-32)>6&&
     !weimarBlocks.some(b=>Math.abs(x-b.x)<b.hx+2.6&&Math.abs(z-b.z)<b.hz+2.6)&&
     !sites.some(s=>Math.abs(x-s.x)<(s.kind?3:7.6)&&Math.abs(z-s.z)<6);
 }
@@ -103,17 +165,18 @@ function steelBridge(){
 }
 function drawBoulevard(){
   if(px>38){
-    for(const [x,z,cloth] of [[96,5,'#863d36'],[110,5,'#31535d']]){
+    for(const [x,z,cloth] of [[94,4,'#863d36'],[142,4,'#31535d']]){
       citizen(x,z,cloth);
     }
-    for(const z of [1,26]){
-      bench(87,z);bench(96,z);
-    }
   }
-  for(const [x,z] of signs){
-    box(x,0,z,.12,2.77,.12,'#334640');
-    box(x,2.35,z,2.6,.47,.12,'#225570');
-    for(const y of [2.4,2.77])box(x,y,z,2.58,.04,.14,'#fff2cb');
+  for(const [x,z,label] of signs){
+    if(Math.hypot(x-px,z-pz)>70)continue;
+    box(x,0,z,.14,3.04,.14,'#334640');
+    box(x,2.24,z,4.35,.76,.18,'#194968');
+    for(const y of [2.26,2.94])box(x,y,z,4.31,.04,.20,'#fff2cb');
+    const back=label.replace(/[←→]/g,a=>a==='←'?'→':'←');
+    ink(x,2.62,z-.105,label,4.08,.61,-1,26);
+    ink(x,2.62,z+.105,back,4.08,.61,1,26);
   }
   for(const site of [fieldReport,...bonusSites]){
     const {x,z}=site;
@@ -133,20 +196,36 @@ function drawBoulevard(){
       }
     }
   }
-  if(px< -42)return;
-  surfaceMaterial=1;
-  for(let x=64;x<120;x+=8)for(let z=-12;z<44;z+=8){
-    if(z===12||x===88||z===28)poly([[x,.032,z-4],[x+8,.032,z-4],[x+8,.032,z+4],[x,.032,z+4]],'#d7bc91',1);
-  }
-  surfaceMaterial=0;
+  if(px< -64)return;
+  boulevardPaving();
   for(const [i,site] of [...goldenSites,...districtBlocks].entries()){
     const {x,z,sign}=site;
-    const front=z===20||z===39?-1:1;
+    const front=site.front??(z>12?-1:1);
+    const dist=Math.hypot(x-px,z-pz);
+    if(dist>123||(x-px)*projectedCamera.sy+(z-pz)*projectedCamera.cy < -projectedCamera.d-7)continue;
+    if(!sign&&i%3===0){
+      weimarBuilding({x,z,faceX:0,faceZ:front,w:7.8,d:5.9,h:5.6,wall:blockColors[i%blockColors.length],roof:roofColors[i%roofColors.length],seed:i});
+      continue;
+    }
     const p=localFrame(x,z,0,front);
     const b=(...args)=>localBox(p,...args);
     const paint=site.color||['#a8c9bc','#f4bd97','#f0dfab','#e9b3a5'][i%4];
     const h=sign?6.6:5+i%4;
+    surfaceMaterial=5;
     b(0,0,0,7.8,h,5.9,paint);
+    surfaceMaterial=0;
+    b(0,0,0,7.96,.29,6.03,'#95897b');
+    b(0,h-.28,0,7.96,.15,6.06,'#fff2d6');
+    b(2.4,h+.29,-1.7,.67,1.05,.68,'#9b6150');
+    if(dist<45){
+      for(const side of [-1,1])for(let row=1;row<h-1;row+=2){
+        for(const offset of [-1.6,0,1.6]){
+          b(side*3.92,row,offset,.09,1.25,1,'#476479');
+          b(side*3.98,row,offset,.13,.09,1.16,'#fff0cf');
+        }
+        for(const dx of [1,2.8])b(side*dx,row,-2.98,1.16,1.25,.1,'#49647a');
+      }
+    }
     b(0,h,0,8.1,.3,6.1,'#fff2d6');
     if(Math.hypot(x-px,z-pz)>60)continue;
     b(0,.01,2.97,1.46,2.38,.15,'#395562');
@@ -158,10 +237,28 @@ function drawBoulevard(){
       b(dx,row,2.98,1.32,1.18,.1,'#577682');
       b(dx,row,3.05,1.5,.1,.22,'#fff3d4');
     }
+    if(dist<36){
+      b(0,2.35,3.1,1.87,.13,.42,'#fff3d4');
+      b(.47,1.12,3.08,.08,.28,.09,'#f1bd61');
+      for(const dx of [-2.57,2.57]){
+        b(dx,1.72,3.04,2.38,.085,.12,'#ffecce');
+        b(dx,.29,3.08,2.54,.12,.32,'#eee0cc');
+      }
+      for(let row=3.63;row<h-1;row+=1.84)for(const dx of [-2.7,-.9,.9,2.7]){
+        b(dx,row,3.05,.065,1.2,.09,'#f5e1bc');
+        b(dx,row+.78,3.05,1.36,.055,.09,'#f5e1bc');
+      }
+    }
     if(!sign)continue;
+    ink(x,2.83,z+front*3.365,sign,4,.54,front,38);
+    if(sign==='POST'){
+      b(2.5,0,4,.82,1.46,.65,'#efaf35');
+      b(2.5,1.04,4.34,.58,.11,.08,'#49362d');
+      b(2.5,1.04,3.66,.58,.11,.08,'#49362d');
+    }
     b(0,2.52,3.08,7.94,.75,.53,'#274352');
     for(let j=0;j<15;j++){
-      b((j-7)*.51,2.36,3.40,.51,.19,1,j%2?'#fff0c1':'#c94c43');
+      b((j-7)*.51,2.36,3.40,.51,.19,1,j%2?'#fff0c1':sign==='BANK'?'#286963':sign==='POST'?'#c0882a':'#c94c43');
       b((j-7)*.5,3.13,3.37,.11,.11,.07,'#ffde84');
     }
     if(sign==='KINO'){
@@ -170,31 +267,43 @@ function drawBoulevard(){
     }
     if(sign==='BANK')for(const dx of [-3.6,-1.1,1.1,3.6])b(dx,0,3.14,.28,2.5,.29,'#fff2d5');
   }
-  for(const x of [72,87,96,109]){
-    for(const z of [23,34])tree(x,z);
-    if(Math.abs(x-px)>38)continue;
-    for(const z of [8,16]){
-      lamp(x,z);box(x,2.4,z,.065,3.3,.065,'#424e46');
-    }
-    box(x,5.51,12,.045,.045,8,'#303a3e');
-    for(const z of [7,11,15]){
-      const y=5.52;
-      poly([[x,y,z],[x,y,z+1.5],[x,y-.88,z+.75]],z===11?'#efae39':'#278e90');
+  for(const [x,z] of boulevardTrees)tree(x,z);
+  for(const x of [84,96,104,120,128,144,160]){
+    if(Math.abs(x-px)>52)continue;
+    for(const z of [7,17,-30,37])lamp(x,z);
+    for(const z of [7,17])box(x,3.5,z,.07,1.1,.07,"#403734");
+    box(x,4.55,12,.04,.04,10,'#403734');
+    for(let i=0;i<9;i++){
+      const z=7.2+i*1.1;
+      poly([[x,4.55,z],[x,4.55,z+.9],[x,3.97,z+.45]],['#efae39','#278e90','#ca5046'][i%3]);
     }
   }
-  for(let i=0;i<8;i++){
-    const x=123+i%2*4,z=-9+i*7;
-    box(x,0,z,7,5+i%4,6,i%2?'#c1987b':'#e5cda9');
-    box(x,5+i%4,z,7.3,.44,6.35,'#9b6b56');
-    for(let k=0;k<3;k++)box(x-3.54,2,z-1.6+k*1.6,.12,1.58,.86,'#527380');
+  for(const x of [86,99,128,138]){
+    const z=x<110?33:-19;
+    if(Math.hypot(x-px,z-pz)>38)continue;
+    bench(x,z);
+    for(const off of [-2,2]){
+      box(x+off,0,z,.86,.46,.86,'#ab6242');
+      box(x+off,.46,z,.96,.16,.96,'#ce8663');
+      for(let j=0;j<6;j++){
+        const u=x+off+.3*Math.cos(j),v=z+.3*Math.sin(j);
+        box(u,.62,v,.22,.21,.23,'#53834b');
+        box(u,.82,v,.17,.13,.17,j%2?'#fff0c1':'#e15454');
+      }
+    }
   }
-  for(const x of [97,109]){
-    box(x,.03,5,.16,.9,.16,'#65432e');box(x,.92,5,1.4,.11,1.4,'#fff0c8');
-    for(const side of [-1,1])box(x+side*1.1,.04,5,.61,.53,.62,'#9b4537');
-    box(x,1,5,.085,1.8,.085,'#675538');
-    for(let j=0;j<10;j++){
-      const edge=a=>[x+1.73*Math.sin(a),2.42,5+1.73*Math.cos(a)];
-      poly([[x,2.9,5],edge(j*Math.PI/5),edge((j+1)*Math.PI/5)],j%2?'#fdf1d0':'#e26f51');
+  for(const x of terrace){
+    if(Math.hypot(x-px,4-pz)>52)continue;
+    box(x,.03,4,.16,.9,.16,'#65432e');box(x,.92,4,1.4,.11,1.4,'#fff0c8');
+    for(const side of [-1,1]){
+      box(x+side*1.1,.04,4,.61,.53,.62,'#9b4537');
+      box(x+side*1.4,.55,4,.08,.56,.63,'#753e28');
+      box(x+side*.4,1.03,4,.18,.18,.18,'#fff8dd');
+    }
+    box(x,1,4,.085,1.8,.085,'#675538');
+    for(let j=0;j<12;j++){
+      const edge=a=>[x+1.85*Math.sin(a),2.42,4+1.85*Math.cos(a)];
+      poly([[x,2.9,4],edge(j*Math.PI/6),edge((j+1)*Math.PI/6)],j%2?'#fdf1d0':'#e26f51');
     }
   }
 }
@@ -209,7 +318,7 @@ const directions=[
 streetVoices.push(['1927 · Im Kino spielt heute eine Pianistin!','Für den Tanzabend habe ich lange gespart.'],['1929 · Seit der Krise kommen weniger Gäste.','Mein Bruder findet keine Arbeit mehr.']);
 directions.push(['Beim Kino kannst du über die Freizeit schreiben.','Hinter der Bank steht im Park ein Radio.'],['Das Postamt liegt auf der anderen Straßenseite.','Nach Westen über die Brücke geht es zurück.']);
 const speakers=weimarWalkers.map((walker,i)=>({n:['Grete','Paul'][i],kind:'talk',i,walker}));
-speakers.push({n:'Rosa',x:96,z:5,i:2,kind:'talk'},{n:'Max',x:110,z:5,i:3,kind:'talk'});
+speakers.push({n:'Rosa',x:94,z:4,i:2,kind:'talk'},{n:'Max',x:142,z:4,i:3,kind:'talk'});
 let conversation=null;
 function nearbySpeakers(){
   for(const speaker of speakers)if(speaker.walker)Object.assign(speaker,walkingPose(speaker.walker));
@@ -245,8 +354,6 @@ function streetLabel(x,y,z,text,limit,chat=false){
   g.restore();
 }
 function streetOverlay(){
-  for(const [x,z,label] of signs)streetLabel(x,2.61,z,label,19);
-  for(const s of goldenSites)streetLabel(s.x,3.15,s.z+(s.z===4?3.5:-3.5),s.sign,24);
   for(const speaker of nearbySpeakers()){
     const {x,z,i}=speaker;
     if(conversation?.speaker===speaker&&conversation.until>sceneTime)
@@ -257,20 +364,22 @@ function streetOverlay(){
 }
 function streetMap(x,y){
   const rect=(a,b,w,h,color)=>{g.fillStyle=color;g.fillRect(x(a),y(b+h),x(a+w)-x(a),y(b)-y(b+h));};
-  rect(66,-14,50,58,'#567553');
+  rect(66,-60,102,110,'#567553');
   for(const u of weimarRoadXs)rect(u-2,-66,4,132,'#897964');
-  for(const v of weimarRoadZs)rect(-66,v-2,v===12?182:132,4,'#897964');
-  rect(90,-10,4,50,'#c7a86f');rect(66,26,50,4,'#c7a86f');
+  for(const v of weimarRoadZs)rect(-66,v-2,234,4,'#897964');
+  for(const u of avenues)rect(u-3,-60,6,108,'#c7a86f');
+  for(const v of crossStreets)rect(66,v-3,102,6,'#c7a86f');
   for(const b of [...weimarBlocks,...districtBlocks])rect(b.x-2,b.z-2,4,4,'#b8a186');
   rect(28,-66,8,132,'#5aa5c5');
   for(const v of weimarRoadZs)rect(27,v-2,10,4,'#e1c19d');
-  rect(-66,53,182,2,'#adb5b3');rect(trainX()-30,52,33,4,'#131d25');
+  rect(-66,53,234,2,'#adb5b3');rect(trainX()-30,52,33,4,'#131d25');
   for(const w of weimarWagons){const p=wagonPosition(w.distance);rect(p.x-2,p.z-2,4,4,'#efa27d');}
 }
 function roadBlocked(x,z){
   if(Math.abs(x-32)<4.34&&!weimarRoadZs.some(v=>Math.abs(z-v)<2.47))return true;
   if(!districtClear(x,z))return true;
-  if(Math.hypot(x-96,z-5)<.84||Math.hypot(x-110,z-5)<.84)return true;
+  if(x>65&&(terrace.some(u=>Math.abs(u-x)<1.9&&Math.abs(z-4)<.95)||boulevardTrees.some(([u,v])=>Math.hypot(u-x,v-z)<.55)))return true;
+  if(Math.hypot(x-94,z-4)<.84||Math.hypot(x-142,z-4)<.84)return true;
   if(weimarWalkers.some(w=>{const p=walkingPose(w);return Math.hypot(p.x-x,p.z-z)<.83;}))return true;
   return weimarWagons.some(w=>cartTouches(w.distance,x,z));
 }
@@ -356,3 +465,20 @@ const readingContexts={
   'Das alltägliche Leben':'Zu einem Lager gehörten viele kleine Arbeiten. Kleidung musste ausgebessert und Material gesammelt, sortiert und aufbewahrt werden. Wer sich um Kinder kümmerte, konnte ihnen dabei zeigen, wie diese Arbeiten gelangen. Welche Person welche Aufgabe übernahm, ist aus einem einzelnen Fund schwer zu erkennen.',
   'Ötzi – der Mann aus dem Eis':'Im Eis haben sich auch Materialien erhalten, die im Boden häufig vergehen. Darum können wir heute viel über die Kleidung dieses Menschen erfahren. Trotzdem ist sein Fund nur ein einzelner Fall. Andere Menschen seiner Zeit konnten je nach Wohnort und Tätigkeit anders gekleidet sein.'
 };
+
+function streetCamera(distance){
+  const u=-Math.sin(yaw),v=-Math.cos(yaw);
+  function wall(x,z,w,h){
+    const dx=x-px,dz=z-pz;w+=.28;h+=.28;
+    if(Math.abs(dx)>distance+w||Math.abs(dz)>distance+h)return;
+    const a=dx/(u||1e-8),b=dz/(v||1e-8);
+    const r=w/Math.abs(u||1e-8),t=h/Math.abs(v||1e-8);
+    const first=Math.max(a-r,b-t),last=Math.min(a+r,b+t);
+    if(first>-.3&&last>0&&first<last)distance=Math.min(distance,first-.46);
+  }
+  for(const s of weimarSites)if(!s.kind) s===townHall?wall(s.x,s.z+.62,4.7,2.35):wall(s.x,s.z,3.1,2.6);
+  for(const s of weimarBlocks)wall(s.x,s.z,s.hx,s.hz);
+  for(const s of districtBlocks)wall(s.x,s.z,3.96,3);
+  for(const s of goldenSites)wall(s.x,s.z,3.96,3);
+  return Math.max(.65,distance);
+}
