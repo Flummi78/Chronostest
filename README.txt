@@ -1,5 +1,6 @@
-CHRONOS 5.0.0 – Weimar und die Goldenen Zwanziger
+CHRONOS 5.0.1 – Weimar und die Goldenen Zwanziger
 
+Neu in 5.0.1 sind die Porträts und überarbeiteten Spielfiguren von Neele und Farid.
 Das ZIP entpacken. HTML- und JS-Dateien ins Hauptverzeichnis, Bilder und Musik in assets/ hochladen.
 Der Unterrichtszugang weimar.html öffnet die Weimarer Republik einschließlich des neuen Viertels.
 Vom Zeitungskiosk führt die mittlere Brücke nach Osten. Die Karte zeigt Norden oben.
