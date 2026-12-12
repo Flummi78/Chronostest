@@ -14,7 +14,10 @@ const trainTripEnd=accelerationEnd+(trainEnd-stationStop-accelerationDistance)/t
 const trainCycle=trainTripEnd+5;
 let trainTime=0;
 
-function updateWeimarTrain(dt){trainTime=(trainTime+dt)%trainCycle;}
+function updateWeimarTrain(dt){
+  const next=(trainTime+dt)%trainCycle;
+  if(weimarTrainPass(px,pz,trainX(next)))trainTime=next;
+}
 function trainX(t=trainTime){
   // Integral of smoothstep: speed joins smoothly to cruise or a full stop.
   const rampDistance=fraction=>fraction**3*(1-fraction/2);
@@ -39,11 +42,12 @@ function weimarTrainSites(){
   return [trainCoachInfo,trainEngineInfo].filter(site=>Math.abs(site.x)<79);
 }
 
-function weimarTrainPass(x,z){
-  return Math.abs(z-railZ)>1.24||x>trainX()+3.6||x<trainX()-33;
+function weimarTrainPass(x,z,front=trainX()){
+  return Math.abs(z-railZ)>1.48||x>front+3.68||x<front-30.2;
 }
 
 function drawWeimarRailway(){
+  steelBridge();
   surfaceMaterial=3;
   box(0,.026,railZ,268,.13,2.95,'#716662');
   for(let x=Math.max(-130,Math.floor(px-112));x<Math.min(131,px+112);x+=.82){

@@ -340,13 +340,17 @@ function updateWeimarWalkers(dt){
     const pose=walkingPose(w);
     const dx=px-pose.x,dz=pz-pose.z;
     const ahead=dx*pose.fx+dz*pose.fz;
-    const blocked=ahead>0&&ahead<1.6&&Math.abs(dx*pose.fz-dz*pose.fx)<.7;
+    const blocked=(ahead>0&&ahead<1.6&&Math.abs(dx*pose.fz-dz*pose.fx)<.88)||
+      (conversation?.speaker.walker===w&&conversation.until>sceneTime);
     const remaining=w.pauseAt-w.walked;
     const target=blocked||w.wait>0?0:Math.min(w.pace,Math.sqrt(2*1.6*Math.max(0,remaining)));
     w.speed+=Math.max(-1.6*dt,Math.min(1.05*dt,target-w.speed));
     const step=Math.min(remaining,w.speed*dt);
     const segment=wagonPosition(w.distance+w.direction*.0001);
-    w.distance+=w.direction*step*(segment.turning?turnRadius/(turnRadius+w.lane):1);
+    const next=w.distance+w.direction*step*(segment.turning?turnRadius/(turnRadius+w.lane):1);
+    const future=walkingPose({...w,distance:next});
+    if(Math.hypot(future.x-px,future.z-pz)<.83){w.speed=0;continue;}
+    w.distance=next;
     w.walked+=step;
     if(w.wait>0){
       w.wait-=dt;
@@ -432,7 +436,9 @@ function updateWagon(dt){
     const gap=((before[1-i]-before[i])%wagonLap+wagonLap)%wagonLap;
     const target=1.65*Math.max(0,Math.min(1,(clearance-1.10)/1.20,(gap-8)/4));
     wagon.speed+=Math.max(-dt*3.4,Math.min(dt*1.35,target-wagon.speed));
-    wagon.distance+=wagon.speed*dt;
+    const next=wagon.distance+wagon.speed*dt;
+    if(cartTouches(next,px,pz))wagon.speed=0;
+    else wagon.distance=next;
   });
 }
 function drawWagon(){
@@ -489,7 +495,7 @@ for(const side of [-1,1]){
     const u=-105+i*12.3+(band%3)*1.20;
     const z=side*band;
     if(!weimarRoadXs.some(road=>Math.abs(u-road)<6)&&Math.abs(u-distantRiverCenter(z))>9) distantWeimarBlocks.push({x:u,z,id:i+band});
-    if(!weimarRoadZs.some(road=>Math.abs(u-road)<6)&&Math.abs(u)<84) distantWeimarBlocks.push({x:side*(band+3),z:u,id:i+band+2});
+    if(!(side===1&&u>-22&&u<52)&&!weimarRoadZs.some(road=>Math.abs(u-road)<6)&&Math.abs(u)<84) distantWeimarBlocks.push({x:side*(band+3),z:u,id:i+band+2});
   }
 }
 function drawWeimarHorizon(){

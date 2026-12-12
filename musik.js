@@ -53,7 +53,7 @@ const chronosTracks={
     "Forscherecke": "ton-medieval-09.mp3"
   },
   "weimar": {
-    "": "ton-weimar-00.mp3",
+    "": "salon.mp3", "Boulevard":"boulevard.mp3",
     "Rathaus": "ton-weimar-01.mp3",
     "Bahnhof": "ton-weimar-02.mp3",
     "Zeitungskiosk": "ton-weimar-03.mp3",

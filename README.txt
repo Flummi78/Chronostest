@@ -1,12 +1,23 @@
-CHRONOS 4.8 – Steinzeit
+CHRONOS 5.0.0 – Weimar und die Goldenen Zwanziger
 
-GitHub-Test
-ZIP entpacken. Die HTML- und JavaScript-Dateien sowie den Ordner assets/
-mit derselben Ordnerstruktur in den Projektordner übernehmen.
-Nach Veröffentlichung den Projektlink in Safari öffnen, beispielsweise
-https://flummi78.github.io/Chronostest/?v=4.8
-In der Halle der Zeit das Portal „Steinzeit“ betreten.
+Das ZIP entpacken. HTML- und JS-Dateien ins Hauptverzeichnis, Bilder und Musik in assets/ hochladen.
+Der Unterrichtszugang weimar.html öffnet die Weimarer Republik einschließlich des neuen Viertels.
+Vom Zeitungskiosk führt die mittlere Brücke nach Osten. Die Karte zeigt Norden oben.
+Die fünf bisherigen Pflichtorte zählen für das Abschlussportal. Das Tagebuch führt vier zusätzliche
+Lernorte und drei Nebenaufträge sowie eine Meldung über den Hitlerputsch auf.
+Straßengespräche, Briefe und Alltagsszenen sind didaktisch erfunden. Die Karte ist ein Zeitmodell.
+Beide neuen Musikstücke sind eigene, synthetisch eingespielte Kompositionen.
+Gustav Stresemann, Bundesarchiv, Bild 146-1989-040-27, CC BY-SA 3.0 DE
+https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1989-040-27,_Gustav_Stresemann.jpg?uselang=de
+https://creativecommons.org/licenses/by-sa/3.0/de/deed.de
+Weitere Nachweise
+https://www.historisches-lexikon-bayerns.de/Lexikon/Feldherrnhalle
+https://www.dhm.de/lemo/biografie/adolf-hitler
+https://www.dhm.de/lemo/kapitel/weimarer-republik/aussenpolitik/dawesplan
+https://www.dhm.de/lemo/kapitel/weimarer-republik/alltagsleben
+https://www.dhm.de/lemo/kapitel/weimarer-republik/industrie-und-wirtschaft/weltwirtschaftskrise
 
+Hinweise früherer Versionen
 Unterricht
 Die Modellwelt orientiert sich am niedersächsischen Kerncurriculum Geschichte
 für die Hauptschule, Jahrgänge 5/6, „Leben im Mittelalter“, S. 22:

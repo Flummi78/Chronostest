@@ -16,6 +16,7 @@ function markerPosition(site){
 }
 
 function markerVisible(site){
+  if(site.kind==="talk")return false;
   const range=hall?44:isInformation(site)?48:84;
   return Math.hypot(site.x-px,site.z-pz)<range &&
     (hall||isInformation(site)||!writing[era()+':'+site.n]?.finished);
@@ -122,6 +123,8 @@ function drawPortalPlaques(){
 }
 
 const biographies={
+  neele:'Neele fotografiert auf dem Schulweg in Georgsmarienhütte alte Schilder. Auf einem Foto sieht sie plötzlich eine Straße voller Menschen in Hüten. Als das Bild am nächsten Tag verschwunden ist, sucht sie im Stadtarchiv nach der Straße. Dort trifft sie Helene und wird zur Fotografin des Teams.',
+  farid:'Farid spielt Klavier. Bei einer Probe in Osnabrück findet er in einem alten Notenheft ein Lied mit dem Datum 1927. Als er die letzten Takte spielt, antwortet eine Melodie aus der Halle. Er reist mit, um herauszufinden, wer das Lied geschrieben hat.',
   mira:'Mira wohnt in Georgsmarienhütte. Im Geschichtsunterricht fragt sie sich, warum manche Funde in einer Vitrine liegen und andere im Boden bleiben. Bei einem Ausflug nach Kalkriese fotografiert sie die Spuren genauer. Als das Team jemanden sucht, der gute Fragen stellt, meldet sie sich.',
   sam:'Sam fährt oft mit dem Bus nach Osnabrück und dreht kurze Videos mit dem Handy. Auf dem Schulweg entdeckt er am Bucksturm einen Eingang, den er vorher nie bemerkt hat. Er will herausfinden, wie die Stadt früher aussah, und übernimmt die Aufgabe, Beobachtungen für das Team festzuhalten.',
   clara:'Clara restauriert alte Stoffe. Unter dem Futter eines Kleides aus den 1920er-Jahren findet sie einen handschriftlichen Zettel. Seitdem interessiert sie, was Alltagsgegenstände erzählen. Auf der Mission schaut sie besonders auf Dinge, die andere übersehen.',

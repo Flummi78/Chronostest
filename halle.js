@@ -8,7 +8,7 @@ function hallTime(){
   return hallMotionReduced?0:sceneTime%3600;
 }
 function hallPass(x,z){
-  return Math.hypot(x,z)>3.05&&
+  return Math.hypot(x-1.45,z+2.83)>.88&&Math.hypot(x,z)>3.05&&
     !hallBraziers.some(([u,v])=>Math.hypot(x-u,z-v)<1.02)&&
     !hallPlanters.some(([u,v])=>Math.hypot(x-u,z-v)<1.02)&&
     !hallRewardDisplays().some(({x:u,z:v,progress,won,item})=>
@@ -192,6 +192,7 @@ function hallCenterpiece(){
 function drawPortalHall(){
   hallArchitecture();
   hallCenterpiece();
+  sewingBear();
   hallBraziers.forEach(([x,z],i)=>hallBrazier(x,z,i*1.6));
   hallPlanters.forEach(([x,z],i)=>hallGreenery(x,z,i*.67));
   drawHallRewards();

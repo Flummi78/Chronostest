@@ -167,9 +167,10 @@ function openDiscovery(){
   });
   function reveal(){
     document.querySelector('#discoverySolution').textContent=room.answer;
+    document.querySelector('#discoverySolution').scrollIntoView({block:'center'});
   }
   document.querySelector('#discoveryCheck').onclick=()=>{
-    if(!result.quiz||room.tasks.some((_,i)=>(result.answers[i]||'').trim().length<8)){
+    if(!result.quiz||room.tasks.some((_,i)=>(result.answers[i]||'').trim().length===0)){
       status.textContent='Beantworte die Wissensfrage richtig und schreibe zu beiden Aufträgen eine Antwort.';
       return;
     }

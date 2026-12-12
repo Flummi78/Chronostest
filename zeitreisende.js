@@ -8,6 +8,8 @@ const travelers={
   helene:{name:'Helene',age:'Ältere Zeitreisende',style:'Knopfbluse, langer brauner Rock und Gehstock',female:true,body:'older',look:'long-skirt',skin:'#b98975',hair:'#a19b96',coat:'#a68076',accent:'#b99a86',legs:'#6b5142'},
   otto:{name:'Otto',age:'Älterer Zeitreisender',style:'Tweedjacke, Mütze und Gehstock',body:'older',look:'tweed',skin:'#bd997d',hair:'#aaa196',coat:'#68735a',accent:'#b69165',legs:'#554f49'}
 };
+travelers.neele={...travelers.mira,name:'Neele',style:'Petroljacke und Kamera',coat:'#157373',accent:'#eab459',hair:'#ab6236',camera:true};
+travelers.farid={...travelers.emil,name:'Farid',style:'Musiker mit Fliege und weinrotem Anzug',coat:'#862d47',accent:'#efc15a',skin:'#976349',hair:'#211d1c',bow:true};
 let travelerId='mira';
 function savedTraveler(player){
   return typeof player.traveler==='string'&&Object.hasOwn(travelers,player.traveler)
@@ -103,6 +105,11 @@ function travelerModel(person,phase,amount,emit,mud=false) {
     for(let i=0;i<4;i++)oval(.003,1.10+bob+i*.095,.198,.016,.017,.011,'#e1cbb0');
     for(const side of [-1,1])face([[side*.035,1.49+bob,.188],[side*.111,1.565+bob,.157],[side*.159,1.49+bob,.176],[side*.091,1.40+bob,.187]],'#c5a798');
   }
+  if(person.camera){
+    band(0,1.14+bob,.23,.17,.19,.09,'#252828');
+    oval(0,1.23+bob,.32,.073,.073,.05,'#89b7bc');
+  }
+  if(person.bow)for(const side of [-1,1])oval(side*.064,1.48+bob,.23,.074,.042,.03,person.accent);
   if(suit){
     face([[-.17,1.51+bob,.177],[.17,1.51+bob,.177],[.105,1.09+bob,.179],[-.105,1.09+bob,.179]],'#d6c6b3');
     for(const side of [-1,1]) face([[side*.167,1.50+bob,.191],[side*.105,1.34+bob,.19],[0,1.12+bob,.191],[side*.064,1.48+bob,.191]],'#57616c');
