@@ -1,3 +1,9 @@
+CHRONOS 5.0.5 – Dorf und Kupferbergwerk
+Update ab 5.0.4 entpacken. Dateien im Hauptverzeichnis ersetzen. Die fünf neuen Bilder dem vorhandenen Ordner assets hinzufügen. Vorher Spielstand sichern. Das Bergwerk ist jetzt die 17. Pflichtstation. Die vier Tierstationen und alle Lichtkugeln bleiben freiwillig. Im Osten führt der Hauptweg direkt in den Berg. Helle Pfeile zeigen zum Ausgang.
+
+CHRONOS 5.0.4 – Waldrand, Feuer und Bärenecke
+Update ab 5.0.3 vollständig entpacken und die Dateien im Hauptverzeichnis ersetzen. Der bestehende assets-Ordner bleibt unverändert.
+
 CHRONOS 5.0.3 – Zeitweg durch die Vorgeschichte
 
 Einstieg über index.html und das Steinzeitportal. Nach Osten gehen. Unterrichtshinweise und Bildnachweise in Quellen-Zeitweg.txt.

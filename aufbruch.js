@@ -88,10 +88,10 @@ for(const x of [85,91,97,102])for(const z of [27,36])boulevardTrees.push([x,z]);
 const terrace=[126,132,138];
 const textMeshes=new Map();
 // Ink is built once in the plane of the panel so the depth buffer also hides it behind walls.
-function ink(x,y,z,label,width,height,side,range){
+function ink(x,y,z,label,width,height,side,range,west=false){
   if(Math.hypot(x-px,z-pz)>range)return;
-  const eye=pz-projectedCamera.d*projectedCamera.cy;
-  if((eye-z)*side<=0)return;
+  const eye=west?x-(px-projectedCamera.d*projectedCamera.sy):pz-projectedCamera.d*projectedCamera.cy;
+  if((eye-(west?0:z))*side<=0)return;
   const key=[x,y,z,label,side].join('/');
   if(!textMeshes.has(key)){
     const c=document.createElement('canvas');
@@ -99,7 +99,7 @@ function ink(x,y,z,label,width,height,side,range){
     const ctx=c.getContext('2d');ctx.font='bold 20px sans-serif';ctx.fillText(label,1,20);
     const w=Math.min(420,Math.ceil(ctx.measureText(label).width)+3),data=ctx.getImageData(0,0,w,26).data;
     const unit=Math.min(width/w,height/26),runs=[];
-    const pt=(i,j)=>[x-side*(i-w/2)*unit,y+(13-j)*unit,z];
+    const pt=(i,j)=>west?[x,y+(13-j)*unit,z-(i-w/2)*unit]:[x-side*(i-w/2)*unit,y+(13-j)*unit,z];
     for(let j=0;j<26;j++){
       let i=0;
       while(i<w){
@@ -391,7 +391,8 @@ function cartTouches(distance,x,z){
   return false;
 }
 function sewingBear(){
-  const p=localFrame(1.45,-2.83,0,-1);
+  const {x,z,k}=bearCorner,frame=localFrame(x,z,.6,-.8);
+  const p=(u,y,v)=>frame(u*k,y*k,v*k);
   const ball=(...args)=>horseVolume(p,...args);
   const honey='#efb73b',cream='#ffe2a3',dark='#462e25',paw=.09*Math.sin(hallTime()*3);
   ball(0,.51,0,.46,.52,.34,honey);

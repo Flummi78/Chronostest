@@ -1,5 +1,6 @@
 'use strict';
 
+const bearCorner={x:-18.5,z:19.2,k:.75};
 const hallCeilingHeight=11.9;
 const hallBraziers=[[-8.3,-10.7],[8.3,-10.7],[-8.3,10.7],[8.3,10.7]];
 const hallPlanters=[[-5.7,-9.6],[5.7,-9.6],[-5.7,9.6],[5.7,9.6],[-13.2,0],[13.2,0]];
@@ -8,7 +9,7 @@ function hallTime(){
   return hallMotionReduced?0:sceneTime%3600;
 }
 function hallPass(x,z){
-  return Math.hypot(x-1.45,z+2.83)>.88&&Math.hypot(x,z)>3.05&&
+  return Math.hypot(x-bearCorner.x,z-bearCorner.z)>.72&&Math.hypot(x,z)>3.05&&
     !hallBraziers.some(([u,v])=>Math.hypot(x-u,z-v)<1.02)&&
     !hallPlanters.some(([u,v])=>Math.hypot(x-u,z-v)<1.02)&&
     !hallRewardDisplays().some(({x:u,z:v,progress,won,item})=>
@@ -129,19 +130,7 @@ function hallBrazier(x,z,seed){
     poly([[x,1.51,z],p(a,1.55,.55),p(b,1.55,.55)],'#422d2b');
   }
   hallRing(x,z,1.56,.48,.60,'#bea17a',14);
-  for(let i=0;i<5;i++){
-    const a=i*2.399+seed;
-    const u=x+Math.sin(a)*.24,v=z+Math.cos(a)*.24;
-    const height=.65+.23*Math.sin(t*7.9+i*1.7+seed);
-    const sway=.13*Math.sin(t*6.8+i*2.6);
-    jewel(u,1.59+height*.31,v,.17,height*.63,.17,i%2?'#ffb466':'#e87540');
-    poly([[u-.13,1.57,v],[u+.11,1.58,v],[u+sway,1.57+height,v+.045]],'#ffda89');
-  }
-  for(let i=0;i<9;i++){
-    const phase=(i*.222+t*.7)%2,r=.22+phase*.10;
-    const u=x+Math.sin(i*2.42+t)*r,v=z+Math.cos(i*2.42+t*.81)*r;
-    poly([[u-.023,1.68+phase,v],[u+.024,1.68+phase,v],[u,1.74+phase,v]],'#ffc479b0');
-  }
+  hearthFlames(x,1.56,z,1.08,seed,t);
   for(let j=0;j<3;j++){
     const a=Math.round((21-j*5)*wax).toString(16).padStart(2,'0');
     hallRing(x,z,.031,.10+j*.53,.73+j*.54,'#ffc075'+a,16);

@@ -59,6 +59,7 @@ function iceTerrain(){
   const view=127**2;
   surfaceMaterial=5;
   for(const tile of stoneTiles){
+    if(tile.x>=308&&Math.abs(tile.z)<28)continue;
     const dx=tile.x-px,dz=tile.z-pz;
     if(dx*dx+dz*dz>view||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-5) continue;
     poly(tile.vertices,tile.color,2);
