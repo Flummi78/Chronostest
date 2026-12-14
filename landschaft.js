@@ -16,6 +16,7 @@ function outdoorCameraDistance(distance,target,pitch){
   return distance;
 }
 function stoneLandRaw(x,z){
+  if(x>=64)return Math.max(0,Math.min(1,(Math.abs(z)-46)/16))*(2.5+1.6*Math.sin(x*.17)+1.2*Math.cos(z*.27));
   const hills=1.15*Math.sin(x*.107)+.96*Math.sin(z*.11+x*.033)+.93*Math.sin((x-z)*.076);
   const ridge=-49+10*Math.sin(x*.072)+3*Math.cos(x*.15);
   const south=Math.max(0,Math.min(1,(ridge-z)/31));
@@ -27,7 +28,7 @@ function stoneLandRaw(x,z){
     const blend=Math.max(0,1-Math.hypot((x-entry.x)*.83,z-entry.z)/8);
     y=y*(1-blend)+(.42+Math.max(0,entry.z-z)*.62)*blend;
   }
-  return y;
+  return y*Math.min(1,(64-x)/10);
 }
 function stoneElevation(x,z){
   const u=Math.floor(x/4)*4,v=Math.floor(z/4)*4,a=(x-u)/4,b=(z-v)/4;
@@ -42,14 +43,14 @@ function snowField(x,z,y){
   return y>6.1+pattern*.82||(pocket&&pattern>-.57)||(banks&&pattern>.40);
 }
 const stoneTiles=[];
-for(let x=-144;x<144;x+=4) for(let z=-144;z<144;z+=4){
+for(let x=-144;x<464;x+=4) for(let z=-144;z<144;z+=4){
   const a=[x,stoneLandRaw(x,z),z],b=[x+4,stoneLandRaw(x+4,z),z];
   const c=[x+4,stoneLandRaw(x+4,z+4),z+4],d=[x,stoneLandRaw(x,z+4),z+4];
   for(const vertices of [[a,b,c],[a,c,d]]){
     const y=vertices.reduce((sum,p)=>sum+p[1],0)/3;
     const tx=vertices.reduce((sum,p)=>sum+p[0],0)/3,tz=vertices.reduce((sum,p)=>sum+p[2],0)/3;
     const steep=Math.max(...vertices.map(p=>p[1]))-Math.min(...vertices.map(p=>p[1]));
-    const color=snowField(tx,tz,y)&&(steep<2.8||y>10)?'#d8e1df':
+    const color=tx>=64?(Math.abs(tz)<3?"#c5a263":Math.abs(tz)>44?"#749641":"#97ad50"):snowField(tx,tz,y)&&(steep<2.8||y>10)?'#d8e1df':
       steep>1.8||y>5.7?'#888176':swamp(tx,tz)?'#526b4c':tx>22?'#a29a68':'#75845d';
     stoneTiles.push({x:tx,z:tz,vertices,color:worldTint(color,.93+.11*Math.abs(Math.sin(tx*.78+tz*.6)))});
   }

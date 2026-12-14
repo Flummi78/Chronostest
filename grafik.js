@@ -5,13 +5,14 @@ const graphScenes = {
   castle:{sky:['#373039','#66564d','#957a5d'],sun:[1.02,.91,.77],floor:'#827462',fog:[.41,.36,.33],far:58},
   hall: {sky:['#282532','#494452','#78685b'],sun:[.97,.91,.82], floor:'#6e6258', fog:[.39,.33,.31], far:76},
   cave: {sky:['#151421','#342826','#69503b'],sun:[1.00,.91,.79], floor:'#3b2b25', fog:[.22,.15,.13], far:41},
+  summer:{sky:['#438ac7','#a2d8ec','#ffe8b1'],sun:[1.1,1.05,.92],ridges:['#a4bb8e','#839953'],floor:'#96aa53',fog:[.85,.86,.64],far:150},
   stone: {sky:['#456990','#a2c3d3','#e9e3ca'],sun:[.97,1.02,1.11],ridges:['#b1bbc4','#8094a6'], floor:'#828261', fog:[.78,.80,.69], far:148},
   roman: {sky:['#467ca6','#9ec1d2','#ffe8c6'],sun:[1.13,1.03,.86],ridges:['#bbbbb2','#96987c'], floor:'#939a67', fog:[.82,.81,.68], far:165},
   weimar: {sky:['#476f99','#a1bdcc','#efd0a9'],sun:[1.10,1.02,.92],ridges:['#a6b0b0','#829389'], floor:'#908569', fog:[.73,.76,.72], far:137}
 };
 
 function sceneGraphics() {
-  return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? graphScenes.stone :
+  return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? (px>=66?graphScenes.summer:graphScenes.stone) :
     roman ? graphScenes.roman : graphScenes.weimar;
 }
 

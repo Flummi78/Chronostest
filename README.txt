@@ -1,3 +1,7 @@
+CHRONOS 5.0.3 – Zeitweg durch die Vorgeschichte
+
+Einstieg über index.html und das Steinzeitportal. Nach Osten gehen. Unterrichtshinweise und Bildnachweise in Quellen-Zeitweg.txt.
+
 CHRONOS 5.0.2 – Weimar und die Goldenen Zwanziger
 
 Neu in 5.0.2 sind feste Schilder, freie Straßen, der erweiterte Boulevard und eine angepasste Kamera.
