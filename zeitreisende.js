@@ -13,6 +13,26 @@ travelers.farid={...travelers.sam,name:'Farid',look:'student',style:'Runde Brill
 travelers.hussein={...travelers.sam,name:'Hussein',style:'Schwarzer Pullover, Baggyhose und Kette',skin:'#915337',hair:'#241c1c',legs:'#23252b',coat:'#25272b',accent:'#cfaa6a',twists:true};
 travelers.murat={...travelers.sam,name:'Murat',style:'Trainingsjacke und graue Jeans',skin:'#cd9269',hair:'#2c211e',legs:'#585759',coat:'#202328',accent:'#aeb4bb',look:'track'};
 travelers.antonia={name:'Antonia',age:'Teenagerin',style:'Strickmütze, New York und schwarze Chucks',female:true,body:'teen',look:'beanie',skin:'#daa482',hair:'#483127',coat:'#74747c',accent:'#080808',legs:'#212129'};
+// Local face dimensions in thousandths. Width, jaw, chin length, eye spacing,
+// eye height, tilt, brow thickness, nose width, projection, mouth width, smile.
+const likeness={
+ Mira:   [207,147,219,82,20,5,10,26,34,71,18,'#533328','#37251e','#cb9173'],
+ Sam:    [199,155,241,78,16,2,14,39,35,78,19,'#43281c','#241b19','#935d40'],
+ Clara:  [195,138,237,80,17,7,9,24,44,74,16,'#534537','#41271f','#d39879'],
+ Emil:   [193,161,256,75,14,1,16,32,55,72,15,'#503828','#40332b','#bf8666'],
+ Helene: [210,162,222,77,13,3,9,31,43,79,22,'#615a46','#d5d0c8','#d69f82'],
+ Otto:   [207,170,237,78,12,2,15,37,48,81,18,'#576261','#ded8ca','#c69070'],
+ Neele:  [194,131,222,81,16,6,9,25,36,81,24,'#647052','#b25a2e','#e0a37b'],
+ Farid:  [192,137,242,76,19,3,14,30,46,72,16,'#482a1d','#2d201d','#b57c58'],
+ Hussein:[202,145,246,79,18,4,12,41,37,76,16,'#40251d','#251c1b','#925837'],
+ Murat:  [193,148,243,72,17,2,16,30,44,68,8,'#41281b','#241d1c','#d19a77'],
+ Antonia:[196,134,239,79,18,4,11,26,45,68,11,'#746036','#4b3124','#dda282']
+};
+for(const p of Object.values(travelers)){
+ const vals=likeness[p.name];
+ p.features=vals.slice(0,11).map(v=>v/1000);
+ [p.iris,p.hair,p.skin]=vals.slice(11);
+}
 let runBlend=0,neckTurn=0;
 let travelerId='mira';
 function savedTraveler(player){
@@ -346,16 +366,66 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   const head=1.80+bob, hz=older?.075:0;
   band(0,1.55+bob,hz,.10,.14,.106,person.skin);
   headPart=true;
-  oval(0,head,hz,.207,.255,.188,person.skin);
-  for(const side of [-1,1]){
-    oval(side*.194,head-.013,hz,.045,.070,.055,person.skin);
-    oval(side*.079,head+.031,hz+.173,.038,.023,.026,'#e1d3c4');
-    oval(side*.082,head+.031,hz+.194,.016,.018,.014,'#34302c');
-    oval(side*.080,head+.071,hz+.170,.046,.012,.021,person.hair);
+  const [fw,jaw,chin,spacing,eyeH,slant,brow,nw,projection,mw,smile]=person.features;
+  const skin=person.skin,hair=person.hair,shade=worldTint(skin,.77);
+  // Raised cheekbones, narrower temples, curved jaw and projecting chin.
+  shells([[0,head-chin,hz+.066,0,0],[0,head-chin+.028,hz+.05,jaw*.61,.104],
+    [0,head-.138,hz+.017,jaw,.161],[0,head-.055,hz,fw*.98,.194],
+    [0,head+.038,hz,fw,.19],[0,head+.134,hz-.009,fw*.93,.168],
+    [0,head+.225,hz-.021,fw*.61,.107],[0,head+.264,hz,0,0]],skin,16);
+  const mark=(pts,color)=>face(pts.map(([x,y,d=0])=>[x,head+y,hz+.197-2.6*x*x+d]),color);
+  function patch(x,y,w,h,d,c){
+    mark(Array.from({length:8},(_,i)=>[x+w*Math.cos(i*Math.PI/4),y+h*Math.sin(i*Math.PI/4),d]),c);
   }
-  oval(0,head-.012,hz+.187,.032,.054,.047,person.skin);
-  oval(0,head-.097,hz+.174,.061,.012,.017,'#774e45');
-  oval(0,head+.156,hz-.029,.212,.142,.192,person.hair);
+  const blink=1-.94*Math.max(0,1-Math.abs((clock+seed)%4.7-2)/.124)*idle;
+  for(const s of [-1,1]){
+    oval(s*fw,head-.018,hz-.002,.032,.057,.032,skin);
+    const eye=(pts,c)=>mark(pts.map(([u,v,z])=>[s*(spacing+u),.023+v*blink+slant*u/.045,z]),c);
+    eye([[-.046,0,0],[-.016,eyeH,0],[.015,eyeH,0],[.046,0,0],[.01,-eyeH*.84,0],[-.019,-eyeH*.65,0]],'#f7e6d6');
+    const x=s*spacing;
+    patch(x,.023,.016,eyeH*blink,.005,person.iris);
+    patch(x,.023,.009,.73*eyeH*blink,.009,'#251c1a');
+    patch(x-.005,.023+.005*blink,.004,.004*blink,.012,'#fffae9');
+    const ink=older?'#726055':worldTint(hair,.66);
+    eye([[-.045,0,.013],[-.014,eyeH+.006,.013],[.017,eyeH+.006,.013],[.05,0,.013],[.013,eyeH-.002,.013],[-.014,eyeH-.002,.013]],ink);
+    const arch=.071+slant+(dress?.008:0);
+    mark([[s*.027,.06],[s*.036,.06+brow],[s*.092,arch+brow],[s*.142,arch-.012],[s*.095,arch-.002]],ink);
+    if(older||suit){
+      mark([[s*.127,.016],[s*.161,.023],[s*.135,.011]],shade);
+      mark([[s*.051,-.063],[s*.085,-.097],[s*.091,-.117],[s*.081,-.1]],shade);
+    }
+    if(neele||anti)for(let k=0;k<4;k++)patch(s*(.055+k*.021),-.031+.007*Math.sin(k*4),.003,.003,0,shade);
+    mark([[0,.046,0],[s*nw,-.046,.003],[0,-.038,projection]],worldTint(skin,s===1?.92:1.04));
+    mark([[s*nw,-.046,.003],[0,-.038,projection],[0,-.062,.003]],shade);
+  }
+  const lip=dress?'#92363a':hus?'#673327':worldTint(skin,.61);
+  const my=-chin*.49;
+  for(const s of [-1,1]){
+    mark([[0,my+.007],[s*.023,my+.012],[s*mw,my+smile],[s*mw*.63,my-.005],[0,my-(hus?.018:.012)]],lip);
+    if(smile>.017)mark([[0,my+.005,.006],[s*mw*.77,my+smile*.65,.006],[s*.027,my-.004,.006],[0,my-.005,.006]],'#fff0d9');
+  }
+  // Hairline, temples and nape stay on the rotating head.
+  oval(0,head+.173,hz-.024,fw+.023,.14,.218,hair);
+  oval(0,head+.046,hz-.109,fw+.008,.197,.12,hair);
+  for(const s of [-1,1]){
+    oval(s*(fw-.018),head+.079,hz-.002,.039,.096,.109,hair);
+    if(dress||mira)oval(s*.188,head-.015,hz-.041,.063,.193,.133,hair);
+    if(helene||neele)for(let k=0;k<4;k++)
+      oval(s*(.145+.056*Math.sin(k*.91)),head+.191-.056*k,hz+.092-.036*k,.06,.073,.085,k%2?hair:worldTint(hair,.88));
+    if(otto){
+      oval(s*.105,head-.157,hz+.084,.079,.12,.079,hair);
+      oval(s*.047,head-.087,hz+.181,.061,.024,.021,'#eae2d3');
+    }
+  }
+  if(!anti&&!suit&&!dress&&!otto)band(0,head+.139,hz-.009,fw+.012,.088,.202,hair);
+  if(otto)oval(0,head-.207,hz+.092,.135,.102,.095,hair);
+  if(helene)oval(0,head+.022,hz-.213,.133,.137,.109,hair);
+  if(mira||sam||neele||helene)for(let j=-3;j<=3;j++){
+    const x=j*.052;
+    oval(x,head+(mira?.16:sam?.21:.218)+.017*Math.sin(j*2.7),hz+.132-x*x*2,
+      .056,mira?.071:.057,.061,worldTint(hair,1+.11*Math.cos(3*j)));
+  }
+  if(sam)for(let j=0;j<10;j++)oval(.16*Math.sin(.628*j),head+.235,.133*Math.cos(.628*j)-.02,.067,.064,.076,j%2?hair:'#38241c');
   if(anti){
     // Spirals fall from the edge of the beanie. One strand follows the right hand.
     for(const s of [-1,1])for(let j=0;j<4;j++){
@@ -387,23 +457,24 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     }
   }
   if(hus)for(let i=0;i<16;i++){
-    const a=i*Math.PI/8+.17,r=.225;
+    const a=i*Math.PI/8+.17,r=.238;if(Math.sin(a)>.85)continue;
     const tip=[r*Math.cos(a)+.022*sway,head-.117+.102*Math.sin(a)-.022*Math.cos(i*4),r*Math.sin(a)-.008];
-    const mid=[.221*Math.cos(a),head+.115,.213*Math.sin(a)];
+    const mid=[.226*Math.cos(a),head+.115,.224*Math.sin(a)];
     link([.07*Math.cos(a),head+.28,.069*Math.sin(a)],mid,.029,.03,person.hair);
     link(mid,tip,.031,.023,i%2?person.hair:'#332723');
   }
   if(mur){
-    for(let i=-2;i<=2;i++)oval(.067*i,head+.154+.018*Math.sin(i*3),.115,.083,.073,.08,person.hair);
-    oval(0,head-.068,.181,.074,.009,.012,'#684432');
+    for(let i=-2;i<=2;i++)oval(.067*i,head+.174+.013*Math.sin(i*3),.122,.087,.079,.094,person.hair);
+    for(const s of [-1,1])mark([[0,-.074,.003],[s*.052,-.077,.003],[s*.081,-.091,.003],[s*.018,-.085,.003]],'#664430');
   }
-  if(person.look==='skirt') oval(-.116,head-.060,hz-.174,.116,.27,.11,person.hair);
+  if(person.look==='skirt') oval(0,head-.011,hz-.146,.222,.217,.132,person.hair);
   if(suit||dress||person.look==='tweed'){
     const hat=dress?person.coat:suit?'#574d40':'#766655';
+    if(dress)for(let i=0;i<5;i++)oval(-.199+.036*Math.cos(i*1.257),head+.185+.035*Math.sin(i*1.257),.143,.031,.029,.024,'#c38b54');
     const hatLift=.035*hatMove;
     band(0,head+.119+hatLift,hz+.008,dress?.238:.266,.044,dress?.22:.233,hat);
-    oval(0,head+.193+hatLift,hz-.025,dress?.209:.226,dress?.153:.108,.193,hat);
-    band(0,head+.163+hatLift,hz-.023,.215,.039,.192,person.accent);
+    oval(0,head+.216+hatLift,hz-.019,dress?.224:.237,dress?.158:suit?.17:.119,.213,hat);
+    band(0,head+.163+hatLift,hz-.019,.231,.046,.219,person.accent);
   }
   if(person.camera){
     oval(0,head+.21,-.19,.10,.10,.105,person.hair);
@@ -413,9 +484,10 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     const a=i*Math.PI/4;
     oval(.165*Math.cos(a),head+.179+.033*Math.sin(i*2),.135*Math.sin(a),.089,.099,.085,person.hair);
   }
-  if(older||person.glasses){
+  if(otto||person.glasses){
+    for(const s of [-1,1])face([[s*.137,head+.034,hz+.215],[s*.204,head+.024,hz],[s*.204,head+.011,hz],[s*.137,head+.023,hz+.215]],'#514338');
     for(const side of [-1,1]){
-      const x=side*.078,z=hz+.208,y=head+.034+.015*(reach-hatMove)*(otto?1:0);
+      const x=side*spacing,z=hz+.215,y=head+.034+.015*(reach-hatMove)*(otto?1:0);
       for(let i=0;i<8;i++){
         const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
         const p=(angle,r)=>[x+Math.cos(angle)*r,y+Math.sin(angle)*r*.75,z];
