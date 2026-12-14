@@ -1,3 +1,9 @@
+CHRONOS 5.0.7 – Bewegungen im Stand
+Update ab 5.0.6 entpacken und im Hauptverzeichnis ersetzen. Zum Testen die Spielfigur 16 Sekunden stehen lassen.
+
+CHRONOS 5.0.6 – Bewegung und neue Zeitreisende
+Update ab 5.0.5 entpacken. Dateien im Hauptverzeichnis ersetzen. Die beiden neuen Bilder in assets hinzufügen. Vorher Spielstand sichern. Gehen und Laufen mit der Lauftaste wechseln. Auf dem iPad bitte beide Gangarten testen.
+
 CHRONOS 5.0.5 – Dorf und Kupferbergwerk
 Update ab 5.0.4 entpacken. Dateien im Hauptverzeichnis ersetzen. Die fünf neuen Bilder dem vorhandenen Ordner assets hinzufügen. Vorher Spielstand sichern. Das Bergwerk ist jetzt die 17. Pflichtstation. Die vier Tierstationen und alle Lichtkugeln bleiben freiwillig. Im Osten führt der Hauptweg direkt in den Berg. Helle Pfeile zeigen zum Ausgang.
 
