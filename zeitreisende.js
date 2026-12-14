@@ -12,6 +12,7 @@ travelers.neele={...travelers.mira,name:'Neele',look:'sport',style:'Trainingsanz
 travelers.farid={...travelers.sam,name:'Farid',look:'student',style:'Runde Brille, Strickpullover und Aktentasche',legs:'#202a3a',coat:'#701e30',accent:'#efc15a',skin:'#976349',hair:'#211d1c',glasses:true,briefcase:true};
 travelers.hussein={...travelers.sam,name:'Hussein',style:'Schwarzer Pullover, Baggyhose und Kette',skin:'#915337',hair:'#241c1c',legs:'#23252b',coat:'#25272b',accent:'#cfaa6a',twists:true};
 travelers.murat={...travelers.sam,name:'Murat',style:'Trainingsjacke und graue Jeans',skin:'#cd9269',hair:'#2c211e',legs:'#585759',coat:'#202328',accent:'#aeb4bb',look:'track'};
+travelers.antonia={name:'Antonia',age:'Teenagerin',style:'Strickmütze, New York und schwarze Chucks',female:true,body:'teen',look:'beanie',skin:'#daa482',hair:'#483127',coat:'#74747c',accent:'#080808',legs:'#212129'};
 let runBlend=0,neckTurn=0;
 let travelerId='mira';
 function savedTraveler(player){
@@ -19,13 +20,27 @@ function savedTraveler(player){
     ?player.traveler:player.female?'clara':'emil';
 }
 
+// Proportions and movement are keyed to the outfit shared by all eras.
+const motionProfiles={
+ // height, width, depth, shoulder, cadence, stride, lift, swing, lean
+ beanie:     [.925,.895,.93,.87,1.045,.965,.98,.95,.018],
+ skirt:      [.893,.815,.87,.82,1.08,.94,1.06,.92,.01],
+ baggy:      [.952,1.04,1.03,1.06,.96,1.04,1,.95,.033],
+ dress:      [.995,.93,.97,.92,1.02,.92,.86,.75,-.018],
+ suit:       [1.035,1.06,1.03,1.09,.92,1.10,.88,.84,.005],
+ 'long-skirt':[.89,.98,1.05,.94,1.12,.84,.69,.52,.155],
+ tweed:      [.953,1.04,1.1,1.07,1.04,.78,.62,.62,.196],
+ sport:      [.947,.89,.92,.89,1.11,.98,1.16,1.13,.052],
+ student:    [.966,.945,.95,.98,1.06,.92,.95,.78,.063],
+ track:      [1.014,.96,.94,1.02,.91,1.1,.89,.88,.026],
+ hussein:    [.97,1.10,1.07,1.04,1,1,1,1,0]
+};
+function movementFor(person){return motionProfiles[person.twists?'hussein':person.look]}
 let restTime=0;
 function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,seconds=0) {
   const teen=person.body==='teen',older=person.body==='older';
   const hus=!!person.twists,mur=person.look==='track';
-  const h=mur?1.014:hus?.97:teen?.91:older?.95:1;
-  const slim=person.female?.89:1.04;
-  const widthScale=hus?1.1:mur?.96:person.female?.90:1,depthScale=hus?1.07:person.female?.94:1;
+  const [h,widthScale,depthScale,slim,,stepScale,liftScale,armScale,posture]=movementFor(person);
   const run=mud?0:running*(older?.48:1),casual=hus?(1-run*.8)*amount:0;
   // Ease gestures out as the first step takes over. Portraits use seconds=0.
   const seed=person.name.charCodeAt(0)*.37+person.name.length;
@@ -37,19 +52,40 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   };
   const dir=Math.sin(seed)>0?1:-1;
   const scan=dir*(pulse(1,3.8,14)-.85*pulse(6,3,14));
-  const stretch=pulse(12,3.6,29),loosen=pulse(4.5,2.1,12);
-  const tap=mud?0:pulse(8.9,1.6,18)*(.5-.5*Math.cos(8*clock));
+  // Each performance has a smooth entry, a held action and a release.
+  const cycle=clock%17, ease=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u)};
+  const windowAt=(a,b,c,d)=>idle*ease((cycle-a)/(b-a))*ease((d-cycle)/(d-c));
+  const anti=person.look==='beanie';
+  const ears=anti?windowAt(3.2,3.8,13.7,14.4):0;
+  const adjust=anti?windowAt(2.1,3.25,4,5)+windowAt(12.9,13.7,14.3,15.2):0;
+  const tail=anti?windowAt(5.5,6.2,11.9,12.5):0;
+  const clip=anti?windowAt(4.6,5.55,6.25,7)+windowAt(11.25,11.9,12.45,13):0;
+  const curl=anti?windowAt(7.1,8.2,10.45,11.25):0;
+  const act=windowAt(4,5.25,8.35,9.5),beat=Math.sin(8*clock);
+  const mira=person.look==='skirt',sam=!hus&&person.look==='baggy',otto=person.look==='tweed';
+  const neele=person.camera,farid=person.briefcase,helene=person.look==='long-skirt';
+  const watch=person.look==='suit',clara=person.look==='dress';
+  const reach=otto?windowAt(4,5,7.8,8.9):act;
+  const hatMove=otto?windowAt(5.65,6.6,7.4,8.35):0;
+  const lean=(sam||neele)?act*Math.sin((cycle-5.22)*1.99):0;
+  const hopTime=clock%12-4.25;
+  const u=(hopTime%1.03-.23)/.53;
+  const jumping=mira&&!mud&&hopTime>=0&&hopTime<2.06;
+  const hop=jumping&&u>0&&u<1?idle*4*u*(1-u):0;
+  const crouch=jumping?idle*Math.max(0,(hopTime%1.03)<.32?Math.sin(Math.PI*(hopTime%1.03)/.32):0,Math.sin(Math.PI*((hopTime%1.03)-.72)/.31)):0;
+  
+  const tap=mud||mur?0:(1-act)*pulse(8.9,1.6,18)*(.5-.5*Math.cos(8*clock));
   const breath=idle*Math.sin(clock*1.8+seed);
   const balance=idle*Math.sin(clock*1.07+seed)*(older?.014:hus?.05:.031);
   const rhythm=phase+.13*casual*Math.sin(phase);
   const sway=Math.sin(rhythm)*amount;
-  const bob=.008*breath+.012*stretch+(mud?.032:.019+.035*run)*amount*(-Math.cos(2*rhythm))-.029*casual*(1+Math.sin(rhythm));
-  const tilt=-.041*stretch+amount*(.034+.145*run)+(older?.04:0);
-  const shift=balance-.027*dir*tap+Math.cos(rhythm)*(.025*amount+.037*casual);
-  const twist=.105*scan+-sway*(.09+.075*run);
-  const roll=-.44*balance+.061*casual*Math.cos(rhythm+.45);
-  const nod=.022*breath-.14*stretch+.11*loosen+.033*amount*Math.sin(2*rhythm-.58)-tilt*.46;
-  const turn=.59*scan+look-twist*.65+.028*sway;
+  const bob=.008*breath-.069*crouch+.03*hop+(hus?.027*beat*act:0)+(mud?.032:.019+.035*run)*amount*(-Math.cos(2*rhythm))-.029*casual*(1+Math.sin(rhythm));
+  const tilt=posture+.11*crouch+(farid?.126*act:0)+amount*(.034+.145*run);
+  const shift=-.109*curl+balance-.027*dir*tap+Math.cos(rhythm)*(.025*amount+.037*casual);
+  const twist=.105*scan-sway*(.09+.075*run);
+  const roll=.082*curl+.23*lean+(hus?.057*act*Math.cos(4*clock):0)-.44*balance+.061*casual*Math.cos(rhythm+.45);
+  const nod=.022*breath+(watch||farid||clara?.29*act:hus?.09*act*beat:0)+.033*amount*Math.sin(2*rhythm-.58)-tilt*.46;
+  const turn=(.59*scan+look)*(1-.83*(curl+adjust))*(1-.9*act)+(watch||farid?.32*act:0)-twist*.65+.028*sway;
   let upper=false,headPart=false;
   function face(points,color) {emit(points.map(([x,y,z])=>{
     if(headPart){
@@ -63,7 +99,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       [x,z]=[x*Math.cos(twist)+z*Math.sin(twist)+roll*v,z*Math.cos(twist)-x*Math.sin(twist)+tilt*v];
       y-=x*roll;
     }
-    return [(x+shift*Math.min(1,Math.max(0,y)))*widthScale,y*h,z*depthScale];
+    return [(x+shift*Math.min(1,Math.max(0,y)))*widthScale,(y+.195*hop)*h,z*depthScale];
   }),color);}
   function link(a,b,r,q,color){
     const dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dy,dz)||1;
@@ -86,7 +122,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   function band(x,y,z,w,t,d,color) {
     shells([[x,y,z,0,0],[x,y,z,w,d],[x,y+t,z,w,d],[x,y+t,z,0,0]],color);
   }
-  const dress=person.look==='dress',skirt=person.look==='skirt',suit=person.look==='suit',baggy=person.look==='baggy';
+  const dress=person.look==='dress',skirt=person.look==='skirt',suit=person.look==='suit',baggy=anti||person.look==='baggy';
   const longSkirt=person.look==='long-skirt', wearsSkirt=skirt||dress||longSkirt;
   const waist=1.05+bob,hem=(longSkirt?.285:skirt?.58:.45)+bob;
   const flare=skirt?.375:longSkirt?.318:.295;
@@ -95,13 +131,13 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     upper=false;
     const t=rhythm+(side===1?Math.PI:0),swing=Math.max(0,Math.cos(t));
     const stride=(longSkirt?.138:wearsSkirt?.218:.295)+(wearsSkirt?.055:.13)*run;
-    const z=(side===dir?.066*tap:0)+stride*Math.sin(t)*amount*(mud?.73:1)*(1+side*.095*casual);
-    const lift=(side===dir?.044*tap:0)+((longSkirt?.065:wearsSkirt?.095:.126)+(wearsSkirt?.052:.177)*run)*swing*amount*(mud?1.5:1)*(1+side*.21*casual);
-    const x=side*(wearsSkirt?.126:.15),ankle=.13+lift;
+    const z=(side===dir?.066*tap:0)+stepScale*stride*Math.sin(t)*amount*(mud?.73:1)*(1+side*.095*casual);
+    const lift=(side===dir?.044*tap:0)+((longSkirt?.065:wearsSkirt?.095:.126)+(wearsSkirt?.052:.177)*run)*liftScale*swing*amount*(mud?1.5:1)*(1+side*.21*casual);
+    const x=side*((wearsSkirt?.126:.15)+(mur?.135*idle:0)),ankle=.13+lift;
     const width=baggy?.145:person.female?.088:.108;
     const leg=.85+bob-lift,d=Math.hypot(leg,z);
     const bend=Math.sqrt(Math.max(.002,.438**2-d*d/4));
-    const knee=[x,ankle+leg/2+bend*z/d,z/2+bend*leg/d],foot=[x,ankle,z],hip=[x,.98+bob,0];
+    const knee=[x,ankle+leg/2+bend*z/d,z/2+bend*leg/d],foot=[x,ankle,z],hip=[mur?side*.15:x,.98+bob,0];
     if(wearsSkirt){
       const top=hem+.025,offset=z*(longSkirt?.36:.26);
       const rings=[[x,ankle,z,width*.72,.082]];
@@ -119,9 +155,14 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
         }
       }
     }
-    const sole=mur?'#191a1d':teen?'#e1ddc9':'#403632',upperShoe=mur?'#25272c':hus?'#faf8ed':teen?(skirt?'#ece2d4':'#485e64'):'#563f34';
+    const sole=mur?'#191a1d':teen?'#e1ddc9':'#403632',upperShoe=anti?'#17171b':mur?'#25272c':hus?'#faf8ed':teen?(skirt?'#ece2d4':'#485e64'):'#563f34';
     band(x,lift+.018,z+.08,.113,.047,.205,sole);
     oval(x,lift+.092,z+.088,.106,.07,.191,upperShoe);
+    if(anti){
+      band(x,lift+.07,z,.113,.132,.122,'#19191e');
+      oval(x,lift+.081,z+.228,.099,.048,.069,'#f3f1e8');
+      oval(x+side*.112,lift+.136,z,.01,.036,.034,'#f5f2e7');
+    }
     if(teen) for(let i=0;i<3;i++) {
       const zz=z+.085+i*.033;
       face([[x-.062,lift+.145-i*.004,zz],[x+.062,lift+.145-i*.004,zz],[x+.058,lift+.144-i*.004,zz+.012],[x-.058,lift+.144-i*.004,zz+.012]],mur?'#414247':'#e4e0ce');
@@ -130,16 +171,69 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     upper=true;
     const occupied=isCane||person.briefcase&&side===1;
     const free=occupied?0:1;
-    const arm=free*((older?.69:1.55)*stretch+.13*loosen+.036*breath)+side*sway*(occupied?.17:.38+.34*run)+roll-.13-run*.37;
-    const flex=isCane?.88:occupied?.24:.26+.64*loosen+.16*stretch+run*amount*1.02+.075*side*sway;
+    const arm=free*(.036*breath)+armScale*side*sway*(occupied?.17:.38+.34*run)+roll-.13-run*.37;
+    const flex=isCane?.88:occupied?.24:.26+run*amount*1.02+.075*side*sway;
     const joint=[shoulder,1.47+bob,0];
     const elbow=[side*.394*slim,joint[1]-.304*Math.cos(arm),.304*Math.sin(arm)];
-    const wrist=arm+flex,hx=isCane?.43:side*.408*slim;
-    const hy=elbow[1]-.302*Math.cos(wrist),hz=elbow[2]+.302*Math.sin(wrist);
-    const hand=[hx,hy,hz],angle=wrist+free*(.37*loosen*Math.sin(clock*6)-.28*stretch)-.18*amount*Math.cos(t-.42);
+    const wrist=arm+flex;let hx=isCane?.43:side*.408*slim;
+    let hy=elbow[1]-.302*Math.cos(wrist),hz=elbow[2]+.302*Math.sin(wrist);
+    const hand=[hx,hy,hz];
+    // Blend in body space. The outer arc keeps wrists clear of the torso.
+    const pose=(e,w,f=act)=>{
+      const arc=4*f*(1-f);
+      for(let j=0;j<3;j++){
+        elbow[j]+=(e[j]+(j===1?bob:0)-elbow[j])*f;
+        hand[j]+=(w[j]+(j===1?bob:0)-hand[j])*f;
+      }
+      elbow[0]+=side*.095*arc;
+      if(sam||neele||anti)hand[0]+=side*.36*arc;
+      else hand[2]+=.16*arc;
+    };
+    const s=side;
+    if(anti){
+      if(adjust)pose([s*.476,1.71,.078],[s*.24,1.998,.054],adjust);
+      if(s===1&&clip)pose([.38,1.214,-.18],[.102,1.006,-.212],clip);
+      if(s===1&&curl)pose([.49,1.237,.121],[.29+.032*Math.sin(6*clock),1.455+.042*Math.cos(6*clock),.173],curl);
+    }
+    if(sam)pose([s*.47,1.755,-.07],[s*.075,1.76,-.22]);
+    if(neele)pose([s*.27,1.79,.02],[s*.065,2.095,.035]);
+    if(mira)pose([s*.51,1.27,-.06],[s*.63,1.06,.12],.62*hop+.25*crouch);
+    if(clara){
+      const tug=.5+.5*Math.sin(4*clock+s*.4);
+      pose([s*.40,1.18,.105],[s*(.12+.064*tug),1.31-.23*tug,.224]);
+    }
+    if(watch&&s===1)pose([.43,1.205,.18],[.19,1.41,.365]);
+    if(otto&&s===-1)pose([-.458,1.54+.14*hatMove,.248],[-.16,1.80+.174*hatMove,.29],reach);
+    if(helene&&isCane)pose([.568,1.275,.032],[.68,1.436,.29]);
+    if(farid){
+      if(s===1)pose([.415,1.24,.19],[.156,1.29,.43]);
+      else pose([-.22,1.202,.214],[.077,1.178+.077*Math.sin(clock*6),.398+.09*Math.sin(clock*3)]);
+    }
+    if(hus){
+      if(s===-1)pose([-.34,1.23,.20],[-.077,1.65+.018*beat,.286]);
+      else pose([.49,1.265,.164],[.39+.114*Math.cos(4*clock),1.368+.159*beat,.4]);
+    }
+    if(mur)pose([s*.54,1.234,.015],[s*.605,.95,.126],.93*idle);
+    [hx,hy,hz]=hand;
+    if(watch&&s===1&&act>.005){
+      const r=.086*act;
+      oval(hx,hy+.112,hz,r,r,.025*act,'#ddaa44');
+      oval(hx,hy+.112,hz+.024*act,.82*r,.82*r,.01*act,'#fff3cd');
+      for(const [a,b] of [[.55,.23],[-.27,.68]])link([hx,hy+.112,hz+.036*act],[hx+r*a,hy+.112+b*r,hz+.036*act],r*.07,r*.06,'#342719');
+      for(let i=0;i<10;i++){const f=i/10;oval(.12+(hx-.12)*f,1.15+bob+(hy-1.15-bob)*f-.145*Math.sin(Math.PI*f),.196+(hz-.196)*f,.012*act,.013*act,.012*act,'#dab45c')}
+    }
+    if(anti){
+      const cuff=joint.map((v,i)=>v+.59*(elbow[i]-v));
+      link(joint,cuff,.11,.099,person.coat);
+      link(cuff,elbow,.086,.079,person.skin);
+      oval(...elbow,.08,.08,.08,person.skin);
+      link(elbow,hand,.079,.059,person.skin);
+    }else{
     link(joint,elbow,.109,.089,person.coat);oval(...elbow,.09,.09,.09,person.coat);
     link(elbow,hand,.089,.073,person.coat);
-    oval(hx,hy-.055*Math.cos(angle),hz+.055*Math.sin(angle),.072,.081,.072,person.skin);
+    }
+    const flick=.016*amount*Math.cos(t-.42)+(hus?.025*beat*act:0);
+    oval(hx+(hand[0]-elbow[0])*.13,hy+(hy-elbow[1])*.145,hz+(hz-elbow[2])*.145+flick,.072,.081,.072,person.skin);
     if(person.look==='sport'||mur)for(const [a,b,r,q] of [[joint,elbow,.111,.092],[elbow,hand,.092,.075]]){
       const pt=(p,w,d)=>[p[0]+side*w,p[1],p[2]+d];
       face([pt(a,r,-.015),pt(a,r,.015),pt(b,q,.015),pt(b,q,-.015)],mur?'#51535a':'#f6e8cb');
@@ -150,7 +244,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
         for(const f of [[0,2,3,1],[4,5,7,6],[0,1,5,4],[2,6,7,3],[0,4,6,2],[1,3,7,5]])face(f.map(i=>pts[i]),color);
       }
       leather(.04,-.39,0,.086,.20,.305,'#753c21');
-      leather(.13,-.29,0,.012,.102,.3,'#9b542b');
+      leather(.13+.12*act,-.29+.065*act,0,.012,.102,.3,'#9b542b');
       leather(.016,-.078,0,.023,.02,.12,'#60341c');
       for(const sign of [-1,1]){
         leather(.016,-.14,sign*.105,.018,.065,.016,'#60341c');
@@ -159,15 +253,28 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       }
     }
     if(isCane){
-      const planted=hz+.10+sway*.13;
-      upper=false;
-      const gripZ=hz*Math.cos(twist)-hx*Math.sin(twist)+tilt*(hy-.96-bob);
-      shells([[hx+.054,.025,planted,.029,.03],[hx+.013,hy-.08,gripZ+.03,.031,.03]],'#71513a',6);
-      oval(hx+.01,hy-.069,gripZ+.065,.04,.031,.102,'#594332');
-      band(hx+.054,.011,planted,.035,.045,.033,'#3b3736');
+      const spin=helene?ease((cycle-5.3)/2.95)*4*Math.PI:0;
+      const arc=helene?act:0;
+      const toss=arc*.135*Math.sin(spin/2)**2;
+      const gy=hy-.049+toss,gz=hz+.034;
+      const angle=arc<.001?0:Math.atan2(Math.sin(spin),Math.cos(spin))*ease(arc*1.6);
+      const length=Math.min(gy-.025,(gy-.025)*(1-arc)+arc*.85);
+      const tip=[hx+.045,gy-length*Math.cos(angle),gz+.055*(1-arc)+length*Math.sin(angle)];
+      const grip=[hx,gy,gz];
+      link(grip,tip,.031,.026,'#71513a');
+      oval(...grip,.046,.039,.096,'#594332');
+      oval(...tip,.034,.036,.034,'#3b3736');
     }
   }
   upper=false;
+  if(tail>.003){
+    const fur=[];
+    for(let k=0;k<=12;k++){
+      const f=k/12,r=tail*(.052+.094*Math.sin(f*Math.PI)-.048*f);
+      fur.push([tail*f*(.32+.15*Math.sin(clock*2.7-2*f)),.997+bob-tail*.68*f,-.165-tail*(.45*Math.sin(f*1.81)+.098*f),r,r]);
+    }
+    shells(fur.slice(0,5),'#4c4542');shells(fur.slice(4,10),'#8e837a');shells(fur.slice(9),'#ede1ce');
+  }
   if(wearsSkirt){
     const color=longSkirt?'#795644':skirt?person.accent:person.coat;
     const mid=hem+(waist-hem)*.59;
@@ -217,6 +324,20 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   } else if(mur){
     band(0,.94+bob,.183,.009,.59,.009,'#878988');
     for(const k of [-1,1])face([[.129,1.4+bob,.18],[.129+.048*k,1.43+bob,.18],[.129+.048*k,1.38+bob,.18]],'#eeeeeb');
+  } else if(anti){
+    // Two rows of solid lettering that turn with the shirt.
+    const letters={N:[17,25,21,19,17],E:[31,16,30,16,31],W:[17,17,21,21,10],Y:[17,10,4,4,4],O:[14,17,17,17,14],R:[30,17,30,20,18],K:[18,20,24,20,18]};
+    for(const [row,word] of ['NEW','YORK'].entries())for(let j=0;j<word.length;j++){
+      letters[word[j]].forEach((bits,k)=>{
+        const y=1.439+bob-row*.127-k*.022;
+        for(let l=0;l<5;l++)if(bits&(16>>l)){
+          const x=(6*j+l-word.length*3+.4)*.016+.004*(2-k);
+          face([[x,y,.192],[x+.017,y,.192],[x+.013,y-.023,.192],[x-.004,y-.023,.192]],'#080808');
+        }
+      });
+    }
+    face([[-.17,1.14+bob,.19],[.18,1.185+bob,.19],[.12,1.148+bob,.19]],'#080808');
+    for(let j=0;j<=12;j++){const f=j/12;oval(.085+.21*f,.94+bob-.145*Math.sin(Math.PI*f),.197-.091*f,.014,.021,.014,j%2?'#eeeef4':'#9aa7ad')}
   } else if(teen){
     oval(0,1.435+bob,-.14,.20,.15,.14,worldTint(person.coat,.83));
     for(const side of [-1,1]) face([[side*.14,1.53+bob,.165],[side*.21,1.49+bob,.171],
@@ -235,6 +356,36 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   oval(0,head-.012,hz+.187,.032,.054,.047,person.skin);
   oval(0,head-.097,hz+.174,.061,.012,.017,'#774e45');
   oval(0,head+.156,hz-.029,.212,.142,.192,person.hair);
+  if(anti){
+    // Spirals fall from the edge of the beanie. One strand follows the right hand.
+    for(const s of [-1,1])for(let j=0;j<4;j++){
+      const locks=[];
+      for(let k=0;k<=13;k++){
+        const f=k/13,a=k*1.27+j*2+.16*sway;
+        const tug=j===0&&s===1?curl*Math.sin(f*Math.PI):0;
+        locks.push([s*(.193+.098*f-.024*j+.026*Math.cos(a)+tug*(.04+.024*Math.sin(6*clock))),
+          head+.117-f*(.61+.032*j)+.032*tug*Math.sin(6*clock),
+          .075-.098*j+.033*Math.sin(a)+f*(j===0?.12:-.085)+.04*tug,
+          .068-.027*f,.075-.026*f]);
+      }
+      shells(locks,j%2?'#593829':'#422b21',5);
+    }
+    oval(0,head+.205,-.038,.251,.201,.244,'#1b1b20');
+    band(0,head+.1,-.025,.263,.116,.249,'#26262b');
+    for(let i=0;i<24;i++){
+      const a=i*Math.PI/12;
+      const rib=(u,y)=>[.265*Math.sin(u),head+y,.251*Math.cos(u)-.025];
+      face([rib(a,.104),rib(a+.055,.104),rib(a+.055,.21),rib(a,.21)],'#35353a');
+    }
+    if(ears>.002)for(const s of [-1,1]){
+      const root=head+.287;
+      const A=[s*.056,root,.087],B=[s*.264,root-.06,.064],C=[s*.254,root+.246*ears,.007],D=[s*.14,root,-.145];
+      if(ears>.18){
+        face([A,B,C],'#817971');face([A,D,C],'#bdb5ab');face([B,D,C],'#494849');
+        face([[s*.111,root+.014,.102],[s*.23,root-.005,.092],[s*.235,root+.172*ears,.049]],'#edd6bd');
+      }
+    }
+  }
   if(hus)for(let i=0;i<16;i++){
     const a=i*Math.PI/8+.17,r=.225;
     const tip=[r*Math.cos(a)+.022*sway,head-.117+.102*Math.sin(a)-.022*Math.cos(i*4),r*Math.sin(a)-.008];
@@ -249,9 +400,10 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   if(person.look==='skirt') oval(-.116,head-.060,hz-.174,.116,.27,.11,person.hair);
   if(suit||dress||person.look==='tweed'){
     const hat=dress?person.coat:suit?'#574d40':'#766655';
-    band(0,head+.119,hz+.008,dress?.238:.266,.044,dress?.22:.233,hat);
-    oval(0,head+.193,hz-.025,dress?.209:.226,dress?.153:.108,.193,hat);
-    band(0,head+.163,hz-.023,.215,.039,.192,person.accent);
+    const hatLift=.035*hatMove;
+    band(0,head+.119+hatLift,hz+.008,dress?.238:.266,.044,dress?.22:.233,hat);
+    oval(0,head+.193+hatLift,hz-.025,dress?.209:.226,dress?.153:.108,.193,hat);
+    band(0,head+.163+hatLift,hz-.023,.215,.039,.192,person.accent);
   }
   if(person.camera){
     oval(0,head+.21,-.19,.10,.10,.105,person.hair);
@@ -263,7 +415,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   }
   if(older||person.glasses){
     for(const side of [-1,1]){
-      const x=side*.078,z=hz+.208,y=head+.034;
+      const x=side*.078,z=hz+.208,y=head+.034+.015*(reach-hatMove)*(otto?1:0);
       for(let i=0;i<8;i++){
         const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
         const p=(angle,r)=>[x+Math.cos(angle)*r,y+Math.sin(angle)*r*.75,z];

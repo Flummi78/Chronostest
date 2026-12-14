@@ -134,7 +134,7 @@ function takeReturnPortal(){
   switchWorld(true);
   if(firstArrival)show(`<h2>Erinnerungsstück freigeschaltet</h2>
     <p>In der Zeithalle findest du jetzt dein Erinnerungsstück <strong>${esc(hallCollection[key].name)}</strong> und den Pokal für ${esc(eraTitles[key])}.</p>
-    <button onclick="closePanel()">Belohnung ansehen</button><button onclick="saveFile()">Spielstand speichern</button>`);
+    <button onclick="closePanel()">Belohnung ansehen</button>${schoolSaveCard()}`);
   return true;
 }
 
