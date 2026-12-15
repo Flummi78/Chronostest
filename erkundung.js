@@ -8,6 +8,8 @@ function isInformation(site){
 }
 
 function markerPosition(site){
+  if(stone&&!cave&&(site===stoneSites[6]||site===stoneSites[7]))
+    return [site.x,terrain(site.x,site.z)+4.55,site.z+3.45];
   const [offsetX,offsetZ,anchorHeight]=site.marker??[0,0,undefined];
   const height=anchorHeight??site.height??(hall?7.2:site.kind==='animal'?2.8:
     site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
@@ -19,7 +21,7 @@ function markerVisible(site){
   if(site.kind==="talk")return false;
   const range=hall?44:isInformation(site)?48:84;
   return Math.hypot(site.x-px,site.z-pz)<range &&
-    (hall||isInformation(site)||!writing[era()+':'+site.n]?.finished);
+    (hall||isInformation(site)||!stationFinished(site));
 }
 
 function drawWorldMarkers(){

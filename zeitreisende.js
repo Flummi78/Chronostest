@@ -107,7 +107,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   const nod=.022*breath+(watch||farid||clara?.29*act:hus?.09*act*beat:0)+.033*amount*Math.sin(2*rhythm-.58)-tilt*.46;
   const turn=(.59*scan+look)*(1-.83*(curl+adjust))*(1-.9*act)+(watch||farid?.32*act:0)-twist*.65+.028*sway;
   let upper=false,headPart=false;
-  function face(points,color) {emit(points.map(([x,y,z])=>{
+  function bodyPoint([x,y,z]){
     if(headPart){
       let v=y-1.56-bob;
       [v,z]=[v*Math.cos(nod)-z*Math.sin(nod),z*Math.cos(nod)+v*Math.sin(nod)];
@@ -120,7 +120,8 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       y-=x*roll;
     }
     return [(x+shift*Math.min(1,Math.max(0,y)))*widthScale,(y+.195*hop)*h,z*depthScale];
-  }),color);}
+  }
+  function face(points,color){emit(points.map(bodyPoint),color)}
   function link(a,b,r,q,color){
     const dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dy,dz)||1;
     const ring=(p,w,i)=>{const t=i*Math.PI/4,f=w*Math.sin(t);return [p[0]+w*Math.cos(t),p[1]-dz*f/len,p[2]+dy*f/len]};
@@ -240,6 +241,20 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       else pose([.49,1.265,.164],[.39+.114*Math.cos(4*clock),1.368+.159*beat,.4]);
     }
     if(mur)pose([s*.54,1.234,.015],[s*.605,.95,.126],.93*idle);
+    if(!portrait&&worldFinale&&!hall&&side===-1){
+      const t=worldFinale.clock,reach=ease(t/.45),aim=ease((t-.45)/.62),release=1-ease((t-1.65)/.54);
+      const press=Math.exp(-((t-1.22)**2)/.005);
+      pose([-.42,1.18+.15*aim,.02+.24*aim],[-.31,.91+.34*aim-.045*press,.10+.45*aim],reach*release);
+      const k=ease((t-.39)/.18)*(1-ease((t-1.79)/.29));
+      if(k>.001){
+        const T=(x,y,z)=>[hand[0]+x*k,hand[1]+(.06+y-.25*z)*k,hand[2]+(.083+z)*k];
+        worldFinale.tip=bodyPoint(T(0,0,.17));
+        const part=(a,b,r,c)=>link(T(0,0,a),T(0,0,b),r*k,r*k,c);
+        part(-.13,.14,.077,'#223542');part(-.11,-.08,.081,'#dcac56');
+        part(.08,.14,.083,'#efc477');part(.14,.17,.061,t>1.17?'#afffff':'#3e727e');
+        oval(...T(0,.084-.018*press,0),.044*k,.029*k,.044*k,t>1.17?'#72ffff':'#e79544');
+      }
+    }
     [hx,hy,hz]=hand;
     if(watch&&s===1&&act>.005){
       const r=.086*act;
@@ -517,7 +532,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
 }
 function drawTraveler() {
   const mud=inMarsh();
-  const y=examMode?0:terrain(px,pz)-(mud?.14:0);
+  const y=hall&&worldFinale?.gate?.n ? .38*(1-travelEase((Math.hypot(px-worldFinale.gate.x,pz-worldFinale.gate.z)-.8)/.55)) : examMode?0:terrain(px,pz)-(mud?.14:0);
   const position=localFrame(px,pz,Math.sin(heading),Math.cos(heading));
   travelerModel(travelers[travelerId],walk,gait,(vertices,color)=>{
     poly(vertices.map(([x,height,z])=>position(x+(mud?Math.sin(walk)*gait*.08*height:0),height+y,z+(mud?gait*.14*height:0))),color);

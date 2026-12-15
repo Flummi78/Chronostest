@@ -433,7 +433,7 @@ function districtJournal(){
   return `<section class="district-list"><h3>Goldene Zwanziger</h3>
     <p>Gehe vom Zeitungskiosk über die mittlere Brücke nach Osten. Folge der Straße bis zu den bunten Häusern. Auf der Karte sind diese Lernorte hellblau, Nebenaufträge rosa und fertige Stationen grün.</p>
     <ul>${list(goldenSites)}</ul><h3>Zeitungsmeldung und Nebenaufträge</h3><ul>${list([fieldReport,...bonusSites])}</ul>
-    <p>Die fünf ursprünglichen Hauptstationen öffnen das Abschlussportal. Alle weiteren Aufträge sind freiwillig. Die Gespräche auf der Straße sind erfunden.</p></section>`;
+    <p>Die fünf ursprünglichen Hauptstationen schalten den Prüfungspfad frei. Alle weiteren Aufträge sind freiwillig. Die Gespräche auf der Straße sind erfunden.</p></section>`;
 }
 
 const readingContexts={
