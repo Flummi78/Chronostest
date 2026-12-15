@@ -77,15 +77,36 @@ const timber='#75492c',straw='#ca9949',earth='#d7ad75';
 function epochSigns(){
  for(const [x,z,i] of timeSigns){
   if(Math.hypot(x-px,z-pz)>90)continue;
-  const y=terrain(x,z);
-  for(const a of [-4,4])box(x+a,y-1.6,z,.37,6.6,.37,timber);
-  box(x,y+1.6,z,10.5,3.35,.24,'#233e39');
-  for(const h of [1.6,4.87])box(x,y+h,z,10.65,.14,.31,'#d7ad66');
+  const y=terrain(x,z), metal='#c48848',dark='#503621';
+  for(const d of [-1,1]){
+   const u=x+d*4.04;
+   box(u,y-.8,z,.21,4.92,.22,i===0?'#65412b':timber);
+   if(i===2)box(u,y+3.83,z,.28,.36,.29,metal);
+   for(const h of [1.32,3.69]){
+    for(let n=0;n<3;n++)box(u,y+h+n*.062,z,.28,.044,.27,i===2?metal:'#d6ae77');
+    box(x+d*3.86,y+h+.05,z,.46,.075,.09,i===2?metal:'#dfc19a');
+   }
+  }
+  if(i===0){
+   // The hide is tensioned at the four corners, with an uneven hem.
+   for(let j=0;j<20;j++){
+    const hem=k=>[x-3.77+k*.377,y+1.12+.09*Math.sin(2.1*k)+.21*Math.pow(k/10-1,4),z];
+    const top=k=>[x-3.77+k*.377,y+3.87+.13*Math.pow(k/10-1,2),z];
+    poly([hem(j),hem(j+1),top(j+1),top(j)],'#77472d');
+    for(const d of [-1,1])box(x-3.58+j*.377,y+3.74,z+d*.022,.18,.033,.03,'#e1ba86');
+   }
+  }else{
+   for(let j=0;j<3;j++)box(x,y+1.14+j*.92,z,7.53,.909,.17,i===2?'#314943':[dark,'#604027','#5b3821'][j]);
+   for(const d of [-1,1]){
+    if(i===2)box(x,y+(d>0?3.85:1.13),z,7.69,.105,.23,metal);
+    for(const h of [1.45,2.5,3.6])jewel(x+d*3.6,y+h,z,.085,.085,.142,i===2?'#f0b765':'#ad7748');
+   }
+  }
   for(const side of [-1,1]){
-   const line=(h,t,size)=>ink(x,y+h,z+side*.15,t,9.95,size,side,39);
-   line(4.16,timeChapters[i].toUpperCase(),1.1);
-   line(3.2,timeDates[i],.93);
-   line(2.26,['Weltweit · danach Mittelsteinzeit','Ötzi · um 3300 v. Chr.','Nebra · um 1600 v. Chr.'][i],.63);
+   const line=(h,t,size)=>ink(x,y+h,z+side*.13,t,6.87,size,side,39);
+   line(3.35,timeChapters[i].toUpperCase(),.76);
+   line(2.51,timeDates[i],.77);
+   line(1.63,['Danach folgt die Mittelsteinzeit','Ötzi · um 3300 v. Chr.','Nebra · um 1600 v. Chr.'][i],.52);
   }
  }
 }
@@ -106,7 +127,7 @@ function timeMap(x,y){
 }
 const shedList=[[78,-13],[73,-27],[101,-25],[120,36],[123,-19],[143,17],[143,31],[155,36],[169,39],[143,-35],[159,-35],[170,-17],[180,10],[183,-8]];
 function summerPass(x,z){
- if(timeSigns.some(([a,b])=>Math.abs(a-x)<5.5&&Math.abs(z-b)<.5))return false;
+ if(timeSigns.some(([a,b])=>Math.abs(a-x)<4.46&&Math.abs(z-b)<.5))return false;
  if(x<66)return true;
  if(!tunnel(x,z,1.42)||x>252.7||([242,250].some(u=>Math.abs(x-u)<.65)&&Math.abs(Math.abs(z)-7)<.65))return false;
  if(farmPets.some(a=>Math.hypot(x-a.x,z-a.z)<.87&&Math.hypot(px-a.x,pz-a.z)>Math.hypot(x-a.x,z-a.z)))return false;
@@ -672,16 +693,23 @@ function earlyCow(a){
   horseLink(p,[0,1.17,-.99],[.12*Math.sin(phase*.48),.62,-1.23],.058,shade(c,.75));
   horseVolume(p,.12*Math.sin(phase*.48),.59,-1.23,.066,.094,.069,'#544334');
 }
-function earlyWorker(x,z,angle,job,tone='#8a5836'){
+function earlyWorker(x,z,angle,job,tone='#8a5836',phase=0){
  const base=terrain(x,z),frame=localFrame(x,z,Math.sin(angle),Math.cos(angle));
  const p=(u,y,v)=>frame(u,y+base,v),b=(...a)=>horseVolume(p,...a),line=(a,c,r,col)=>horseLink(p,a,c,r,col);
  const smith=job==='smith',hunter=job==='hunter',pick=job==='berries',low=!smith&&!hunter;
  const t=sceneTime,beat=smith?(1-Math.cos(t*5))*.5:Math.sin(t*3+x);
- const skin='#bf8056',hair='#45302a',h=low?.63:.99,bend=low?.28+.065*beat:smith?.13-.04*beat:.05;
+ const skin='#bf8056',hair='#45302a',h=low?.63:hunter?.959+.029*Math.cos(2*phase):.99,bend=low?.28+.065*beat:smith?.13-.04*beat:.05;
  for(const d of [-1,1]){
   const hip=[d*.145,h,0],knee=[d*.18,low?.19:.54,low?.39:.065],foot=[d*.17,.12,low?-.19:-.04];
+  if(hunter){
+   const f=d*Math.sin(phase),lift=Math.max(0,d*Math.cos(phase));
+   foot[2]=.34*f;const at=frame(foot[0],0,foot[2]);
+   foot[1]=.12+.174*lift+terrain(at[0],at[2])-base;
+   knee[1]=(foot[1]+h)*.5+.036*lift;
+   knee[2]=.17*f+.082+.14*lift;
+  }
   line(hip,knee,.215,tone);line(knee,foot,.17,'#614534');
-  b(foot[0],.09,foot[2],.122,.094,.19,'#483429');
+  b(foot[0],foot[1]-.03,foot[2],.122,.094,.19,'#483429');
  }
  b(0,h+.19,bend*.48,.316,.436,.222,tone);b(0,h+.38,bend,.36,.19,.205,tone);
  b(0,h+.03,.045,.324,.078,.232,'#533629');
@@ -689,7 +717,7 @@ function earlyWorker(x,z,angle,job,tone='#8a5836'){
  b(0,h+.608,bend+.24,.048,.052,.065,skin);
  for(const d of [-1,1]){
   b(.079*d,h+.68,bend+.244,.02,.026,.018,'#322c22');
-  const shoulder=[d*.29,h+.4,bend],hand=smith?[.15*d,d>0?1.47+.4*beat:1.37,.59]:hunter?[d*.32,1.05,.17]:[d*.19,.39+.115*beat+(pick?.29:0),.78+.18*beat*d];
+  const shoulder=[d*.29,h+.4,bend],hand=smith?[.15*d,d>0?1.47+.4*beat:1.37,.59]:hunter?[d*.32,1.05,d<0?.12+.255*Math.sin(phase):.17]:[d*.19,.39+.115*beat+(pick?.29:0),.78+.18*beat*d];
   const elbow=[d*.399,(hand[1]+h+.4)/2-.115,(hand[2]+bend)*.44];
   line(shoulder,elbow,.187,tone);line(elbow,hand,.137,skin);b(...hand,.082,.084,.085,skin);
   if(smith&&d===1){
@@ -751,7 +779,7 @@ function campScenes(){
  }
  if(near(45,-20))for(let i=0;i<2;i++){
   const t=sceneTime*.47+i*.49;
-  earlyWorker(43+i*3+3.4*Math.sin(t),-15+i*2+2*Math.cos(t),Math.atan2(3.4*Math.cos(t),-2*Math.sin(t)),'hunter',i?'#816044':'#a7865b');
+  earlyWorker(43+i*3+3.4*Math.sin(t),-15+i*2+2*Math.cos(t),Math.atan2(3.4*Math.cos(t),-2*Math.sin(t)),'hunter',i?'#816044':'#a7865b',12*t+.8*Math.sin(2*t)+i*1.6);
  }
  if(near(-40,35)){
   const y=terrain(-35,36);

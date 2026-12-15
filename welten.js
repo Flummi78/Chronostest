@@ -299,7 +299,11 @@ function iceAnimal(animal, base=terrain(animal.x,animal.z), scale=1) {
   const bison=name==='Wisent',lion=name==='Höhlenlöwe',deer=name==='Riesenhirsch';
   const k=(mammoth?1.56:rhino?1.03:bear?1.08:bison?1.14:lion?1.05:deer?1.18:.74)*scale;
   const raw=localFrame(x,z,fx,fz);
-  const p=animal.fallen?(u,y,v)=>raw((y-1.43)*k,base+(.52+u)*k,v*k):(u,y,v)=>raw(u*k,base+y*k,v*k);
+  const p=animal.fallen?(u,y,v)=>{
+    const [wx,,wz]=raw((y-1.43)*k,0,v*k);
+    const drop=Math.max(0,1.42-y)*.122+Math.max(0,v-.64)*.08;
+    return [wx,terrain(wx,wz)+Math.max(-.025,.405+u-drop)*k,wz];
+  }:(u,y,v)=>raw(u*k,base+y*k,v*k);
   const fur=mammoth?'#594638':rhino?'#675548':bear?'#594438':bison?'#624333':lion?'#ad8051':deer?'#795641':'#8c7053';
   const volume=(...a)=>horseVolume(p,...a);
   const leg=mammoth?.20:rhino?.21:bear?.20:bison?.132:lion?.118:.094;
@@ -314,7 +318,7 @@ function iceAnimal(animal, base=terrain(animal.x,animal.z), scale=1) {
     volume(side*.22,headY+.02,1.26,.033,.036,.035,'#282523');
     for(const front of [-1,1]){
       const phase=step+side*Math.PI/2+(front===1?0:Math.PI);
-      const stride=(bear?.14:.19)*Math.sin(phase),lift=(bear?.07:.115)*Math.max(0,Math.cos(phase));
+      const stride=animal.fallen?side*.085:(bear?.14:.19)*Math.sin(phase),lift=animal.fallen?0:(bear?.07:.115)*Math.max(0,Math.cos(phase));
       const u=side*.29,v=front*.60;
       horseLink(p,[u,hip,v],[u,hip*.53,v+stride*.50],leg*1.75,fur);
       horseLink(p,[u,hip*.53,v+stride*.50],[u,.12+lift,v+stride],leg*1.18,shade(fur,.88));
@@ -352,8 +356,11 @@ function iceAnimal(animal, base=terrain(animal.x,animal.z), scale=1) {
     for(let i=1;i<points.length;i++) horseLink(p,points[i-1],points[i],width*(1-.38*i/points.length),color);
   }
   if(mammoth){
+    if(animal.fallen){
+      line([[0,1.77,1.28],[-.15,1.35,1.58],[-.22,.86,1.74],[-.20,.64,1.93],[-.16,.72,2.09]],.26,fur);
+    }
     const sway=.13*Math.sin(step*.5);
-    line([[0,1.77,1.28],[.03,1.35,1.58],[sway,.86,1.74],[sway,.64,1.93],[sway+.09,.72,2.09]],.26,fur);
+    if(!animal.fallen)line([[0,1.77,1.28],[.03,1.35,1.58],[sway,.86,1.74],[sway,.64,1.93],[sway+.09,.72,2.09]],.26,fur);
     for(const s of [-1,1]) line([[s*.22,1.64,1.25],[s*.31,1.43,1.67],[s*.41,1.47,2.00],[s*.44,1.69,2.28]],.115,'#dfd0a6');
   } else if(rhino) {
     line([[0,1.19,1.42],[0,1.47,1.50],[0,1.71,1.47]],.19,'#9b8a6a');
