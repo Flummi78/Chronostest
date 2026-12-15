@@ -57,7 +57,7 @@ const motionProfiles={
 };
 function movementFor(person){return motionProfiles[person.twists?'hussein':person.look]}
 let restTime=0;
-function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,seconds=0,gear=null) {
+function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,seconds=0,gear=null,portrait=false) {
   const teen=person.body==='teen',older=person.body==='older';
   const hus=!!person.twists,mur=person.look==='track';
   const [h,widthScale,depthScale,slim,,stepScale,liftScale,armScale,posture]=movementFor(person);
@@ -358,7 +358,9 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
         const y=1.439+bob-row*.127-k*.022;
         for(let l=0;l<5;l++)if(bits&(16>>l)){
           const x=(6*j+l-word.length*3+.4)*.016+.004*(2-k);
-          face([[x,y,.192],[x+.017,y,.192],[x+.013,y-.023,.192],[x-.004,y-.023,.192]],'#080808');
+          // The camera sees local +X on the left when facing the traveler.
+          const cell=[[x,y,.192],[x+.017,y,.192],[x+.013,y-.023,.192],[x-.004,y-.023,.192]];
+          face(portrait?cell:cell.reverse().map(([u,v,w])=>[-u,v,w]),'#080808');
         }
       });
     }
@@ -529,7 +531,7 @@ function travelerPortrait(canvas,profile) {
   travelerModel(profile,0,0,(vertices,color)=>{
     const points=vertices.map(point);
     faces.push({points,color,depth:points.reduce((sum,p)=>sum+p[2],0)/points.length});
-  });
+  },false,0,0,0,null,true);
   faces.sort((a,b)=>a.depth-b.depth);
   ctx.clearRect(0,0,width,height);
   for(const {points,color} of faces){

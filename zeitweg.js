@@ -589,7 +589,7 @@ function bronzeHearth(){
 const campGear={boots:false,cloak:false};
 const campFinds=[
  {n:'Warme Fellstiefel',gear:'boots',x:-18,z:12,text:'Fell hält Luft zwischen den Haaren fest. Diese Luftschicht schützt die Füße vor Kälte.'},
- {n:'Ein Fell für die Schultern',gear:'cloak',x:13,z:30,text:'Ein Umhang aus Fell schützt vor Wind. Eine Schnur hält ihn an den Schultern zusammen.'},
+ {n:'Ein Fell für die Schultern',gear:'cloak',x:-21.4,z:12,text:'Ein Umhang aus Fell schützt vor Wind. Eine Schnur hält ihn an den Schultern zusammen.'},
  {n:'Wie wächst ein Lager?',x:28,z:33,text:'Schau dir das halb gedeckte Zelt an. In manchen eiszeitlichen Lagern verwendeten Menschen große Knochen und Stoßzähne. Häute konnten vor Wind schützen. Die genaue Form des Dachs kennen wir nicht. Dieses Modell zeigt eine Möglichkeit.',question:'Was könnte man bei einer Ausgrabung nach vielen Jahrtausenden noch finden?',hint:'Knochen und Steine bleiben oft länger erhalten als Häute oder Schnüre.'},
  {n:'Ein Dorf verändert sich',x:149,z:29,text:'Vergleiche das Langhaus mit den Häusergruppen hier. Im Modell liegen Vorräte, Wohnhäuser und Werkstätten an eigenen Höfen. Familien konnten sich auf einzelne Arbeiten spezialisieren. Nicht alle Dörfer sahen so aus.',question:'Wer versorgte die Menschen im Bergwerk mit Nahrung?',hint:'Bäuerliche Haushalte konnten Getreide oder Vieh gegen andere Güter tauschen.'},
  {n:'Vom Erz zum Metall',x:166,z:12,text:'Das grüne Gestein kommt aus dem Bergwerk. Beim Verhütten wird aus dem Erz Metall gewonnen. In der Werkstatt konnten Menschen Kupfer mit Zinn zu Bronze verbinden, sie gießen und Werkstücke durch Hämmern formen.'}
