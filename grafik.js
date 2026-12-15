@@ -12,6 +12,7 @@ const graphScenes = {
 };
 
 function sceneGraphics() {
+  if(examMode)return duskScenes[trailEra()];
   return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? (px>=66?graphScenes.summer:graphScenes.stone) :
     roman ? graphScenes.roman : graphScenes.weimar;
 }
@@ -151,6 +152,7 @@ function paintSky() {
   g.fillStyle=sky;
   g.fillRect(0,0,W,H);
   if(hall||cave||castleInside||discoveryInside) return;
+  if(examMode){trailSky();return}
   const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
   const aura=g.createRadialGradient(sunX,sunY,2,sunX,sunY,Math.max(14,W*.26));
   aura.addColorStop(0,'#fff2c9b0');

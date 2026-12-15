@@ -284,5 +284,6 @@ function createChronosMusic(button){
       o.start(t);o.stop(t+duration+.01);
     }
   };
+  selectMusic.effectsContext=()=>Audio?(context??=new Audio()):null;
   return selectMusic;
 }
