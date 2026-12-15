@@ -89,13 +89,14 @@ function legionPoses(time=legionClock){
 }
 function borderMerchantPositions(){
   const stride=hallMotionReduced?0:Math.sin(sceneTime*.85);
-  return [{x:46+.54*stride,z:-31},{x:49.8-.51*stride,z:-31}];
+  return [{x:45+.54*stride,z:-47.6},{x:51-.51*stride,z:-47.6}];
 }
 function romanPeople(){
   return [...romanCivilianClocks.map(promenade),...legionPoses(),...borderMerchantPositions()];
 }
 function updateRomanPeople(dt){
   romanCivilianClocks.forEach((value,i)=>{
+    if(conversation?.speaker===romanGuides[i]&&conversation.until>sceneTime)return;
     const next=value+dt*(.88+i*.06),p=promenade(next);
     if(Math.hypot(p.x-px,p.z-pz)>.67)romanCivilianClocks[i]=next;
   });

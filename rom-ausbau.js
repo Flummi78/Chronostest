@@ -29,7 +29,7 @@ const romanFinds=[
   {n:'Wasserverteiler am Aquädukt',kind:'world-info',x:-54,z:-24,height:2.1,text:'In einem Verteilerbecken sammelte sich das Wasser. Von hier führten Leitungen zu Brunnen, Bädern und weiteren Abnehmern. Diese Anlage veranschaulicht das Prinzip.'},
   {n:'Amphoren am Straßenrand',kind:'world-info',x:-9,z:33,height:1.75,text:'Amphoren waren hohe Tongefäße mit zwei Henkeln. Darin transportierte man etwa Olivenöl oder Wein.'},
   {n:'Römischer Meilenstein',kind:'world-info',x:5,z:36,height:2.35,text:'Meilensteine zeigten Entfernungen an. Manchmal nannten Inschriften auch den Kaiser, unter dem eine Straße gebaut oder ausgebessert wurde.'},
-  {n:'Waren am Limes',kind:'world-info',x:47,z:-29.4,height:1.75,text:'Am Limes gingen Menschen und Waren über die Grenze. An kontrollierten Übergängen konnten Händler zum Beispiel Keramik, Glas, Metallwaren, Felle oder Vieh tauschen oder verkaufen.'}
+  {n:'Waren am Limes',kind:'world-info',x:54,z:-45.4,height:1.75,text:'Am Limes gingen Menschen und Waren über die Grenze. An kontrollierten Übergängen konnten Händler zum Beispiel Keramik, Glas, Metallwaren, Felle oder Vieh tauschen oder verkaufen.'}
 ];
 
 const colosseumStarted=()=>sceneTime-showEntranceTime;
@@ -48,18 +48,20 @@ function colosseumInteriorPass(x,z){
 }
 
 const romanTown=[
-  [-34,10,5.1,4.7,4.9],[-33,23,4.9,4.4,6.2],[-30,32,5.6,5.0,6.7],[-34,54,6.6,5.3,5.3],
-  [-32,60,5.6,4.6,4.7],[-10,52,5.7,4.9,6.0],[-10,64,5.5,4.7,5.3],
-  [5,60,5.0,5.2,5.5],[24,56,5.5,4.7,5.4],[32,56,6.3,5.2,4.8],
-  [37,6,6.4,4.9,5.8],[36,-3,4.8,4.9,5.0],[-43,-16,5.9,4.6,5.8],
-  [-26,-15,6.2,4.9,4.9],[-20,-15,5.2,4.6,5.3],[-38,-19,4.8,4.6,5.5]];
+  [-34,10,5.1,4.7,4.9],[-33,23,4.9,4.4,6.2],[-30,32,5.6,5.0,6.7],[-39,52,6.6,5.3,5.3],
+  [-29,60,5.6,4.6,4.7],[-10,52,5.7,4.9,6.0],[-10,64,5.5,4.7,5.3],
+  [-4,62,5.0,5.2,5.5],[24,56,5.5,4.7,5.4],[32,56,6.3,5.2,4.8],
+  [40,4,6.4,4.9,5.8],[34,-4,4.8,4.9,5.0],[-43,-16,5.9,4.6,5.8],
+  [-26,-15,6.2,4.9,4.9],[-19,-23,5.2,4.6,5.3],[-35,-26,4.8,4.6,5.5]];
 function romanExpansionPass(x,z){
   const u=x-colosseum.x,v=z-colosseum.z;
   if((u/13.6)**2+(v/10.9)**2<1)return false;
   if(x>4.6&&x<21.4&&z>48&&z<57)return false;
   if(x>-59.2&&x<-53.2&&z>-30.45&&z<-25.15)return false;
-  if(z<-26.7&&z>-42&&Math.abs(x-48)<.85&&Math.abs(z+35)>2.35)return false;
-  if(Math.abs(z+39.4)<.67&&x>31&&x<64&&Math.abs(x-48)>2.75)return false;
+  if(Math.abs(z+54)<.69&&x>30.6&&x<64.45&&Math.abs(x-48)>2.35)return false;
+  if(Math.abs(z+55.6)<1.76&&(Math.abs(x-36)<1.81||Math.abs(x-60)<1.81))return false;
+  if(Math.abs(z+45.7)<1.32&&Math.abs(x-54)<1.46)return false;
+  if(romePosts.some(([a,b])=>Math.hypot(x-a,z-b)<.46))return false;
   if(romanPeople().some(person=>Math.hypot(person.x-x,person.z-z)<.63&&
        Math.hypot(person.x-px,person.z-pz)>=.63))return false;
   return !romanTown.some(([a,b,w,d])=>Math.abs(x-a)<w/2+.24&&Math.abs(z-b)<d/2+.24);
@@ -221,15 +223,21 @@ function drawLimes49(){
   for(let x=31;x<=64;x+=.64){
     if(Math.abs(x-48)<2.78)continue;
     const h=1.67+.12*Math.sin(x*5);
-    box(x,0,-39.4,.46,h,.39,'#836345');
-    jewel(x,h,-39.4,.25,.30,.23,'#a5845a');
+    box(x,0,-54,.46,h,.39,'#836345');
+    jewel(x,h,-54,.25,.30,.23,'#a5845a');
   }
   for(const x of [36,60]){
-    for(const k of [-1,1])box(x+k*1.15,0,-41,.34,4.42,.37,'#816445');
-    box(x,3.8,-41,2.87,.26,2.67,'#a7875d');
-    box(x,4.05,-41,2.48,1.16,2.24,'#ad9270');
-    box(x,5.14,-41,2.91,.37,2.66,'#815b44');
+    for(const k of [-1,1])box(x+k*1.15,0,-55.6,.34,4.42,.37,'#816445');
+    box(x,3.8,-55.6,2.87,.26,2.67,'#a7875d');
+    box(x,4.05,-55.6,2.48,1.16,2.24,'#ad9270');
+    box(x,5.14,-55.6,2.91,.37,2.66,'#815b44');
   }
+  for(const x of [45.25,50.75]){
+   box(x,0,-54,.49,4.45,.64,'#795337');
+   box(x,0,-54,.79,.69,.89,'#aaa293');
+  }
+  box(48,4.23,-54,6.3,.51,.74,'#814a2b');
+  box(48,4.79,-54,6.7,.21,1.3,'#a15738');
   surfaceMaterial=0;
   const t=hallMotionReduced?0:sceneTime;
   const [first,second]=borderMerchantPositions();
@@ -237,10 +245,11 @@ function drawLimes49(){
   romanCitizen(a,t,.1,'#9c5145','#ae8568',true);
   romanCitizen(b,t+.3,.1,'#698071','#bc9978',false);
   for(let i=0;i<3;i++){
-    const x=46.8+i*.77;
-    horseVolume(localFrame(x,-30.37,0,1),0,.41,0,.23,.39,.24,i===0?'#ab7754':'#c79570');
+    const x=53.22+i*.77;
+    horseVolume(localFrame(x,-44.97,0,1),0,.41,0,.23,.39,.24,i===0?'#ab7754':'#c79570');
   }
-  box(48,.01,-31.86,1.77,.53,.73,'#946d49');
+  box(54,.01,-46.46,1.77,.53,.73,'#946d49');
+  for(let i=0;i<3;i++)jewel(42,.16+i*.18,-46.46,1.05,.17,.59,i%2?'#a58056':'#75462c');
 }
 
 function romanExpansion(){

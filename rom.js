@@ -67,7 +67,7 @@ function romanMaterial(site){
   const drawing=(animated)=>`<svg class="rom-diagram${animated?' rom-animated'+effect:''}" viewBox="0 0 440 250" role="img" aria-label="${esc(scene.title)}">
     <rect width="440" height="250" rx="10" fill="#e8dcc5"/><g font-family="system-ui,sans-serif" font-size="16" fill="#3c372f">${scene.art}</g></svg>`;
   return `<section class="study-material rom-material"><h4>${esc(scene.title)}</h4><figure>${drawing(false)}<figcaption>${esc(scene.caption)}</figcaption></figure>
-  <details><summary>Animation ansehen</summary>${drawing(true)}</details><p><strong>Bildauftrag</strong><br>${esc(scene.task)}</p>
+  ${romPhotos[site.n]?'':'<details><summary>Animation ansehen</summary>'+drawing(true)+'</details>'}<p><strong>Bildauftrag</strong><br>${esc(scene.task)}</p>
   <details><summary>Lösungshinweis aufklappen</summary><p>${esc(scene.answer)}</p></details></section>`;
 }
 quellenDossiers.Palatin.image={
@@ -124,7 +124,7 @@ function seedRomanPlants(stations){
   seedRomanGround(-180,180,96,180,12);
   for(let i=0;i<354;i++){
     const x=Math.sin(i*21.133+.7)*127,z=Math.cos(i*13.437+1.6)*119;
-    if(z>69&&z<97||Math.abs(x)<4||weimarRoadXs.some(line=>Math.abs(x-line)<4.4)||
+    if((x>27&&x<65&&z<-31&&z>-59)||z>69&&z<97||Math.abs(x)<4||weimarRoadXs.some(line=>Math.abs(x-line)<4.4)||
       weimarRoadZs.some(line=>Math.abs(z-line)<4.4)||
       stations.some(site=>Math.hypot(site.x-x,site.z-z)<(site.n==='Gallisches Dorf'||site.n==='Kolosseum'||site.n==='Circus Maximus'?20:9))||
       Math.abs(z-23)<4&&x>-27&&x<8||Math.abs(x+55.5)<3&&z<-28||romanTown.some(([a,b,w,d])=>Math.abs(x-a)<w/2+2&&Math.abs(z-b)<d/2+2)) continue;
@@ -132,7 +132,7 @@ function seedRomanPlants(stations){
     if(Math.abs(x)<60&&Math.abs(z)<60&&grove<-.18) continue;
     romanPlants.push({x,z,style:i%5,scale:.76+(i%11)*.057});
   }
-  for(const [x,z,style] of [[-8,6,2],[8,7,0],[12,17,1],[9,27,2],[-8,20,1],[-20,18,0],[-7,34,2],[-7,47,1],[9,36,0],[24,34,2],[-37,-31,2],
+  for(const [x,z,style] of [[-8,6,2],[8,7,0],[39,17,1],[5,30,2],[-10,27,1],[-20,18,0],[-7,34,2],[-7,47,1],[9,36,0],[24,34,2],[-37,-31,2],
       [-32,-49,2],[-25,-53,2],[-30,-57,2],[39,65,0],[-53,61,1],[55,60,1]]){
     romanPlants.push({x,z,style,scale:1.04});
   }
@@ -243,4 +243,85 @@ function romanDailyLife(){
     poly([[x-.09,0,z],[x+.065,0,z],[x+sway,.56+(col%3)*.14,z+.13]],'#aa9254');
     poly([[x,0,z-.11],[x,0,z+.10],[x-sway*.6,.66,z]],'#b2a065');
   }
+}
+
+const romanGuides=[
+ ['Livia','Auf dem Forum wird heute verhandelt.','Am Forum findest du den Zeitstrahl. Suche westlich der großen Nordstraße.','Hinter dem Forum wartet Cäsar. Er erzählt aus seiner Sicht.'],
+ ['Titus','Hörst du den Jubel von der Rennbahn?','Der Circus liegt südöstlich vom Startplatz. Untersuche den Eingang auf der Nordseite.','Zum Limes geht es östlich am Circus vorbei und dann nach Süden.'],
+ ['Marcia','Nach der Arbeit gehe ich ins Bad.','Folge der Nordstraße bis zur Querstraße. Östlich liegt die Therme.','Schau unter den Boden des Bads. Zwischen den Pfeilern strömte heiße Luft.'],
+ ['Felix','Die Ränge im Kolosseum sind heute voll.','Der Eingang zum Kolosseum liegt auf der Südseite. Betritt es und untersuche die Arena.','Im Circus fahren Wagen. Im Kolosseum sitzt das Publikum rund um die Arena.'],
+ ['Daria','Heute kommt Getreide vom Land.','Die Villa rustica liegt im Südwesten. Dort kannst du den Weg des Getreides verfolgen.','Im gallischen Dorf führt das Tor im Norden zum Stein in der Mitte.'],
+ ['Aurelia','Ist das die Lieferung mit den Krügen?','Am Grenztor südlich von mir findest du den großen Marker für den Limes.','Die kleine Lichtkugel bei den Gefäßen gibt dir Beispiele für Handelswaren.'],
+ ['Bero','Ich möchte Felle gegen Keramik tauschen.','Gehe zum Durchgang zwischen den Türmen. Am Tor kannst du die Hauptaufgabe öffnen.','Die hellen Kugeln sind freiwillig. Die großen Marker zählen für den Abschluss.']
+].map(([n,voice,...tips])=>({n,voice,tips,kind:'talk'}));
+function romeSpeakers(){
+ const traders=borderMerchantPositions();
+ return romanGuides.map((s,i)=>Object.assign(s,i<5?promenade(romanCivilianClocks[i]):traders[i-5]));
+}
+function romanChat(){
+ let spoken=false;
+ for(const s of romeSpeakers()){
+  if(conversation?.speaker===s&&conversation.until>sceneTime){streetLabel(s.x,2.52,s.z,s.tips[s.tip],15,true);return}
+ }
+ for(const [i,s] of romanGuides.entries())if(!spoken&&Math.hypot(s.x-px,s.z-pz)<11&&(sceneTime+i*5)%18<5){
+  streetLabel(s.x,2.52,s.z,s.voice,12,true);spoken=true;
+ }
+}
+const romePosts=[
+ [4,5,'← Forum','Kolosseum →'],[4,-5,'← Villa rustica','Circus →'],
+ [-10,8,'← Cäsar','← Forum'],[-19,38,'← Palatin','Therme →'],
+ [4,38,'Therme →','Legionslager →'],[32,9,'← Kolosseum','Übungsplatz →'],
+ [26,-32,'← Gallisches Dorf','Limes →'],[43,-38,'← Dorf','Grenzweg →'],
+ [40,-50,'Limes →','Handel →'],[-18,-31,'← Villa rustica','Dorf →'],[-28,-5,'← Stadtviertel','Circus →']
+];
+function romanSigns(){
+ for(const [x,z,...labels] of romePosts){
+  if(Math.hypot(x-px,z-pz)>55)continue;
+  box(x,0,z,.21,3.54,.21,'#674833');
+  box(x,0,z,.64,.56,.58,'#b49570');
+  for(const [j,label] of labels.entries()){
+   const h=3-j*.87;
+   box(x,h-.38,z,5.1,.76,.26,'#742f22');
+   for(const y of [h-.35,h+.35])box(x,y,z,5.13,.052,.29,'#e4b460');
+   ink(x,h,z-.17,label,4.78,.65,-1,25);
+   ink(x,h,z+.17,label.replace(/[←→]/g,a=>a==='←'?'→':'←'),4.78,.65,1,25);
+  }
+ }
+}
+function romeMap(x,y){
+ g.fillStyle='#867557';
+ for(const u of weimarRoadXs)g.fillRect(x(u)-1.5,y(65),3,y(-65)-y(65));
+ for(const v of weimarRoadZs)g.fillRect(x(-65),y(v)-1.5,x(65)-x(-65),3);
+ g.strokeStyle='#e3ba84';g.lineWidth=1.5;
+ for(const [a,b,w,h] of [[29,-20,21,10],[22,24,13,10]]){
+  g.beginPath();g.ellipse(x(a),y(b),x(a+w)-x(a),y(b)-y(b+h),0,0,Math.PI*2);g.stroke();
+ }
+ g.fillStyle='#e3ba84';g.fillRect(x(31),y(-54),x(64)-x(31),2);
+}
+const romPhotos={
+ 'Circus Maximus':['Circus Maximus Rome.jpg','Die Rennbahn heute','Woran erkennst du noch die lang gestreckte Form?'],
+ 'Kolosseum':['Rome - Colosseum, interior overview.jpg','Blick ins Kolosseum','Vergleiche die Ränge mit der Spielwelt. Welche Teile fehlen heute?'],
+ 'Therme':['202610071203a Roemervilla Keller Hypokaustum.jpg','Bodenheizung einer römischen Villa als Vergleich','Wo konnte die warme Luft entlangströmen?'],
+ 'Gaius Julius Cäsar':['César (13667960455).jpg','Darstellung Cäsars','Was zeigt dir ein Porträt über das Aussehen? Was sagt es über die Macht der Person aus?']
+};
+function romePhoto(s){
+ const photo=romPhotos[s.n],local=quellenDossiers[s.n]?.image;
+ if(local)return '<figure class="learn-art"><img style="width:100%;max-height:300px;object-fit:contain" src="assets/'+local.file+'" alt="'+esc(local.alt)+'"><figcaption>'+esc(local.title)+' · '+esc(local.credit)+' · '+esc(local.license)+' · Nachweis im Quellenauftrag</figcaption></figure>';
+ if(!photo)return '';
+ const [file,label,task]=photo;
+ return '<section class="study-material"><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file.replaceAll(" ","_"))+'?uselang=de">Foto ansehen · '+label+'</a><p><b>Schau genau hin</b> '+task+'</p></section>';
+}
+function initializeRome(list){
+ const byName=n=>list.find(s=>s.n===n);
+ for(const [n,h] of Object.entries({'Legionslager':6,'Forum Romanum':7,'Stadtviertel':9,'Villa rustica':6,'Palatin':6,'Gallisches Dorf':5,'Übungsplatz':3.7}))byName(n).height=h;
+ const forum=byName('Forum Romanum');
+ forum.extra[2][0]='Ordne die Ereignisse vom ältesten zum jüngsten. Beginne mit der höchsten Jahreszahl vor Christus. Trajan (117 n. Chr.), Beginn der Republik nach der Überlieferung (509 v. Chr.), Augustus (27 v. Chr.), Zerstörung Karthagos (146 v. Chr.).';
+ byName('Limes').sample=['Von einem Turm aus konnten Menschen das Grenzgebiet überblicken und Reisende bemerken.','Keramik und Felle konnten den Besitzer wechseln. Am Übergang kamen Händler zusammen, obwohl der Verkehr kontrolliert wurde.'];
+ byName('Limes').extra[1]='<p>Am Tor treffen sich zwei Händler. Auf der einen Seite liegen Felle, auf der anderen stehen Tonkrüge. Der Grenzort im Spiel steht stellvertretend für einen Ort fern der Stadt Rom.</p>';
+ const oval=(cx,cy,rx,ry,c)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'"/>';
+ const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+ const text=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle">'+t+'</text>';
+ romanScenes['Circus Maximus']={title:'Eine Runde im Circus',caption:'Schematischer Blick von oben auf die Rennbahn.',art:'<rect x="17" y="24" width="406" height="191" rx="95" fill="#946041"/><rect x="35" y="43" width="370" height="153" rx="76" fill="#f3ce8c"/><rect x="94" y="106" width="252" height="25" rx="12" fill="#bc8857"/><path d="M95 77H340Q387 119 340 162H95Q46 119 95 77" stroke="#923726" stroke-width="4" fill="none"/><path d="M240 67l20 10-20 10M200 152l-20 10 20 10" fill="#923726"/>'+oval(98,119,10,10,'#792e23')+oval(341,119,10,10,'#792e23')+text(220,124,'Mittelmauer')+text(220,238,'An den roten Punkten wenden die Wagen.'),task:'Fahre die Runde mit dem Finger nach.',answer:'Die Wagen fahren auf der anderen Seite der Mauer zurück.'};
+ romanScenes.Kolosseum={title:'Ein Oval voller Zuschauer',caption:'Vereinfachter Grundriss des Amphitheaters.',art:[0,1,2,3,4,5].map(i=>oval(220,118,200-i*20,104-i*10,['#9e6544','#be875a','#deb077','#efc790','#c98e5d','#f7dda4'][i])).join('')+text(220,123,'Arena')+text(220,68,'Ränge')+text(220,242,'Zuschauer saßen rings um die Arena.'),task:'Vergleiche die Arena mit der Rennbahn.',answer:'Hier fehlt die lange Mittelmauer. Alle blicken zur Mitte.'};
+ romanScenes.Therme={title:'Wärme unter den Füßen',caption:'Modell einer römischen Fußbodenheizung im Schnitt.',art:rect(25,94,390,19,'#9b5836')+rect(25,205,390,12,'#8e694e')+[0,1,2,3,4].map(i=>rect(71+i*73,113,19,92,'#b3714c')).join('')+text(220,66,'Beheizter Fußboden')+text(220,240,'Warme Luft zwischen den Pfeilern')+'<path d="M23 174H390l-14 -10m14 10-14 10" stroke="#b84219" stroke-width="5" fill="none"/>',task:'Was trägt den Boden und wo ist Platz für Luft?',answer:'Die Pfeiler halten den Boden. Die Luft fließt durch die Zwischenräume.'};
 }

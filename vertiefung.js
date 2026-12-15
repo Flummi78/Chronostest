@@ -14,7 +14,7 @@ const discoveryRooms={
     images:['lascaux.jpg','schoeningen.jpg']
   },
   rome:{
-    x:26,z:-48,name:'Roms Spurenschatz – für Entdecker',accent:'#a35c49',title:'Quellenlabor des Römischen Reichs',
+    x:27,z:-60,name:'Roms Spurenschatz – für Entdecker',accent:'#a35c49',title:'Quellenlabor des Römischen Reichs',
     text:'Das Forum Romanum war ein öffentlicher Ort. Eine Ruine und eine Rekonstruktion können beide beim Lernen helfen, aber ihre Aussagekraft ist unterschiedlich.',
     material:'Material A: Das moderne Foto zeigt Ruinen am Forum Romanum. Material B: Auf der Saalburg wurde ein Teil eines römischen Kastells wieder aufgebaut. Das Foto zeigt den modernen Wiederaufbau.',
     tasks:['Beschreibe für beide Fotos ein sichtbares Merkmal. Erkläre, was jeweils erhalten und was rekonstruiert ist.',

@@ -326,7 +326,7 @@ function nearbySpeakers(){
 }
 function talkTo(speaker){
   const w=speaker;
-  w.tip=((w.tip??-1)+1)%directions[speaker.i].length;
+  w.tip=((w.tip??-1)+1)%(speaker.tips||directions[speaker.i]).length;
   conversation={speaker,until:sceneTime+6};
   resetMovement();
 }
