@@ -57,7 +57,7 @@ const motionProfiles={
 };
 function movementFor(person){return motionProfiles[person.twists?'hussein':person.look]}
 let restTime=0;
-function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,seconds=0) {
+function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,seconds=0,gear=null) {
   const teen=person.body==='teen',older=person.body==='older';
   const hus=!!person.twists,mur=person.look==='track';
   const [h,widthScale,depthScale,slim,,stepScale,liftScale,armScale,posture]=movementFor(person);
@@ -186,6 +186,12 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     if(teen) for(let i=0;i<3;i++) {
       const zz=z+.085+i*.033;
       face([[x-.062,lift+.145-i*.004,zz],[x+.062,lift+.145-i*.004,zz],[x+.058,lift+.144-i*.004,zz+.012],[x-.058,lift+.144-i*.004,zz+.012]],mur?'#414247':'#e4e0ce');
+    }
+    if(gear?.boots){
+      oval(x,lift+.116,z+.074,.139,.111,.24,'#79523b');
+      const top=Math.max(.083,Math.min(.24,hem-ankle-.043));
+      band(x,ankle,z,.155,top,.157,'#865739');
+      band(x,ankle+top-.054,z,.174,.075,.174,'#ecd3a5');
     }
     const shoulder=side*.34*slim,isCane=older&&side===1;
     upper=true;
@@ -363,6 +369,16 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     for(const side of [-1,1]) face([[side*.14,1.53+bob,.165],[side*.21,1.49+bob,.171],
       [side*.18,1.02+bob,.187],[side*.13,1.02+bob,.19]],person.accent);
   }
+  if(gear?.cloak){
+    shells([[0,1.406+bob,0,.443,.243],[0,1.506+bob,0,.43,.239],[0,1.591+bob,0,.19,.175]],'#a4744b',12);
+    for(let i=-5;i<=5;i++){
+      const x=i*.068,y=.81+bob+.012*i*i+.034*Math.sin(i*7+phase)*amount;
+      const back=-.292-.09*amount-.018*Math.sin(i+seconds*3);
+      face([[x-.036,1.5+bob,-.225],[x+.036,1.5+bob,-.225],[x+.036,y,back],[x,y-.082,back],[x-.036,y,back]],i%2?'#845638':'#9d6d49');
+      oval(x,1.435+bob,-.218,.06,.076,.056,'#dbbd8c');
+    }
+    oval(0,1.476+bob,.25,.053,.055,.026,'#e1c697');
+  }
   const head=1.80+bob, hz=older?.075:0;
   band(0,1.55+bob,hz,.10,.14,.106,person.skin);
   headPart=true;
@@ -503,7 +519,7 @@ function drawTraveler() {
   const position=localFrame(px,pz,Math.sin(heading),Math.cos(heading));
   travelerModel(travelers[travelerId],walk,gait,(vertices,color)=>{
     poly(vertices.map(([x,height,z])=>position(x+(mud?Math.sin(walk)*gait*.08*height:0),height+y,z+(mud?gait*.14*height:0))),color);
-  },mud,runBlend*gait,neckTurn,restTime);
+  },mud,runBlend*gait,neckTurn,restTime,stone&&!hall?campGear:null);
 }
 function travelerPortrait(canvas,profile) {
   const ctx=canvas.getContext('2d');

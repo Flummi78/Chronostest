@@ -299,7 +299,7 @@ function iceAnimal(animal, base=terrain(animal.x,animal.z), scale=1) {
   const bison=name==='Wisent',lion=name==='Höhlenlöwe',deer=name==='Riesenhirsch';
   const k=(mammoth?1.56:rhino?1.03:bear?1.08:bison?1.14:lion?1.05:deer?1.18:.74)*scale;
   const raw=localFrame(x,z,fx,fz);
-  const p=(u,y,v)=>raw(u*k,base+y*k,v*k);
+  const p=animal.fallen?(u,y,v)=>raw((y-1.43)*k,base+(.52+u)*k,v*k):(u,y,v)=>raw(u*k,base+y*k,v*k);
   const fur=mammoth?'#594638':rhino?'#675548':bear?'#594438':bison?'#624333':lion?'#ad8051':deer?'#795641':'#8c7053';
   const volume=(...a)=>horseVolume(p,...a);
   const leg=mammoth?.20:rhino?.21:bear?.20:bison?.132:lion?.118:.094;

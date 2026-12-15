@@ -272,5 +272,17 @@ function createChronosMusic(button){
     if(!document.hidden&&attempt>0)selectMusic.resume();
   });
   label(enabled?'Musik mit Tipp starten':'Musik einschalten');
+  selectMusic.forgeHit=volume=>{
+    if(!enabled||!volume||context?.state!=='running'||document.hidden)return;
+    const t=context.currentTime;
+    for(const [hz,duration,loud] of [[255,.08,.11],[825,.25,.056],[1421,.41,.026],[2472,.14,.012]]){
+      const o=context.createOscillator(),v=context.createGain();
+      o.frequency.value=hz;o.type=hz===255?'triangle':'sine';
+      v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(volume*loud,t+.004);
+      v.gain.exponentialRampToValueAtTime(.00001,t+duration);
+      o.connect(v);v.connect(context.destination);o.onended=()=>{o.disconnect();v.disconnect()};
+      o.start(t);o.stop(t+duration+.01);
+    }
+  };
   return selectMusic;
 }

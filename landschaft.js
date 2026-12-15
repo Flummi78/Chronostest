@@ -43,14 +43,14 @@ function snowField(x,z,y){
   return y>6.1+pattern*.82||(pocket&&pattern>-.57)||(banks&&pattern>.40);
 }
 const stoneTiles=[];
-for(let x=-144;x<464;x+=4) for(let z=-144;z<144;z+=4){
+for(let x=-144;x<352;x+=4) for(let z=-144;z<144;z+=4){
   const a=[x,stoneLandRaw(x,z),z],b=[x+4,stoneLandRaw(x+4,z),z];
   const c=[x+4,stoneLandRaw(x+4,z+4),z+4],d=[x,stoneLandRaw(x,z+4),z+4];
   for(const vertices of [[a,b,c],[a,c,d]]){
     const y=vertices.reduce((sum,p)=>sum+p[1],0)/3;
     const tx=vertices.reduce((sum,p)=>sum+p[0],0)/3,tz=vertices.reduce((sum,p)=>sum+p[2],0)/3;
     const steep=Math.max(...vertices.map(p=>p[1]))-Math.min(...vertices.map(p=>p[1]));
-    const color=tx>=64?(Math.abs(tz)<3?"#c5a263":Math.abs(tz)>44?"#749641":"#97ad50"):snowField(tx,tz,y)&&(steep<2.8||y>10)?'#d8e1df':
+    const color=tx>=64?(Math.abs(tz)<3&&(tx<70||tx>190)?"#c5a263":Math.abs(tz)>44?"#749641":"#97ad50"):snowField(tx,tz,y)&&(steep<2.8||y>10)?'#d8e1df':
       steep>1.8||y>5.7?'#888176':swamp(tx,tz)?'#526b4c':tx>22?'#a29a68':'#75845d';
     stoneTiles.push({x:tx,z:tz,vertices,color:worldTint(color,.93+.11*Math.abs(Math.sin(tx*.78+tz*.6)))});
   }
@@ -59,7 +59,7 @@ function iceTerrain(){
   const view=127**2;
   surfaceMaterial=5;
   for(const tile of stoneTiles){
-    if(tile.x>=308&&Math.abs(tile.z)<28)continue;
+    if(tile.x>=196&&Math.abs(tile.z)<28)continue;
     const dx=tile.x-px,dz=tile.z-pz;
     if(dx*dx+dz*dz>view||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-5) continue;
     poly(tile.vertices,tile.color,2);
@@ -178,6 +178,8 @@ function enlargedCave(){
     fire(4,3);
     const {x,z}=caveDailyLife;
     stoneCaveWorkbench(x,z);
+    earlyWorker(x-1,z-1.08,.32,'sew');
+    earlyWorker(2.4,2.1,1.3,'basket','#a77746');
   } else {
     fire(4,3);
     for(let i=0;i<6;i++) jewel(-4+i*.44,.43,8+(i%2)*.31,.27,.15,.23,'#b1a58f');
