@@ -19,7 +19,7 @@ const iceGames=(()=>{
     if(!allowed())return;
     show(`<section class="iceMenu"><small>★ STEINZEITPOKAL</small><h2>Bei der Jägergruppe</h2>
       <p>Wähle dein Abenteuer. Jedes Spiel hat fünf Level und drei Herzen. Speichere danach deinen Spielstand, um deine Rekorde mitzunehmen.</p>
-      ${names.map((name,i)=>`<button data-game="${i}"><strong>${name}</strong><br>${i?'Springe über Felsen und Baumstämme. Sammle Bernstein.':'Tippe auf die Tiere. Schaffe das Ziel vor Ablauf der Zeit.'}<br>Highscore · ${best[i]}</button>`).join('')}
+      ${names.map((name,i)=>`<button data-game="${i}"><strong>${name}</strong><br>${i?'Springe, rutsche und sammle Bernstein auf fünf Strecken.':'Tippe auf die Tiere. Schaffe das Ziel vor Ablauf der Zeit.'}<br>Highscore · ${best[i]}</button>`).join('')}
       <button onclick="closePanel()">Weiter erkunden</button></section>`);
     P.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>play(+b.dataset.game));
   }
@@ -68,7 +68,7 @@ const iceGames=(()=>{
       <header><strong>${names[mode]}</strong><span id="iceStats"></span></header>
       <div class="iceStage"><canvas width="1440" height="675" aria-label="${names[mode]}"></canvas>
       <div class="iceCard"><h2></h2><p></p><button class="next"></button></div></div>
-      <footer>${mode?'<button class="jump">↑ Springen</button>':tools.map((label,i)=>`<button data-tool="${i}" aria-pressed="${i===0}">${label}</button>`).join('')}
+      <footer>${mode?'<button class="jump">↑ Springen</button><button class="duck">↓ Rutschen</button>':tools.map((label,i)=>`<button data-tool="${i}" aria-pressed="${i===0}">${label}</button>`).join('')}
       <button class="sound"></button><button class="pause">Pause</button><button class="leave">Zur Gruppe</button></footer></section>`);
     const root=P.querySelector('.iceArcade'),find=s=>root.querySelector(s);
     const canvas=find('canvas'),c=canvas.getContext('2d'),card=find('.iceCard');
@@ -76,8 +76,9 @@ const iceGames=(()=>{
     const tau=Math.PI*2;
     let level=1,score=0,hearts=3,state='ready',time=0,last=0,tool=0,spawn=0,hits=0;
     let targets=[],items=[],sparks=[],shots=[],cooldown=0,dist=0,heroY=0,velocity=0,grace=0,streak=0;
-    let record=false,animation,celebrate=0;
-    const goal=()=>4+level,finish=()=>2600+level*550;
+    let record=false,animation,wave=0;
+    const huntDuration=36;
+    const goal=()=>8+2*level,finish=()=>trailLength||1;
     const controller=new AbortController();
     function ellipse(x,y,w,h,col,angle=0){
       c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,angle,0,tau);c.fill();
@@ -126,6 +127,41 @@ const iceGames=(()=>{
         for(let j=-1;j<26;j++)ellipse(j*44-dist%44,370,31,9,'#f8f2dc');
       }
     }
+    function approach(a){
+      const {id,x,y,size}=a, p=a.depth*36, s=Math.sin(p), stag=id===4;
+      const fur=['#92512d','#cc7c34','#663e2a','#81746e','#ab6534'][id],dark=['#562f24','#74411e','#392824','#493e42','#573524'][id],bone='#fff1ca';
+      c.save();c.translate(x,y);c.scale(size,size);
+      ellipse(0,0,42,6,'#24454245');
+      for(const d of [-1,1]){
+        const lift=Math.max(0,d*s)*14;
+        line([[d*24,-45],[d*26,-20],[d*24,-6-lift]],dark,stag?7:13);
+        line([[d*13,-44],[d*14,-22-lift],[d*13,-19+lift]],fur,stag?8:16);
+        ellipse(d*13,-19+lift,stag?5:9,5,dark);
+      }
+      c.translate(s*2,-54-Math.abs(s)*5);
+      ellipse(0,-3,stag?25:36,38,dark);ellipse(0,-9,stag?22:34,34,fur);
+      if(stag)c.translate(0,-24);
+      for(const d of [-1,1]){
+        c.save();c.scale(d,1);
+        ellipse(24,-23,id===0?14:8,id===0?21:12,dark,.8);
+        if(stag){
+          line([[9,-30],[23,-48],[46,-55],[57,-73]],bone,5);
+          for(let k=0;k<3;k++)line([[24+k*10,-49-k*3],[21+k*10,-63-k*4]],bone,4);
+        }
+        if(id===2)line([[16,-22],[34,-25],[43,-41]],bone,6);
+        c.restore();
+      }
+      ellipse(0,-10,stag?18:24,27,fur);ellipse(0,4,stag?12:18,13,dark);
+      for(const d of [-1,1]){
+        ellipse(d*11,-14,6,7,'#fff9e8');ellipse(d*10,-13,3,4,'#291923');
+        ellipse(d*6,2,2,3,'#211b1b');
+        if(!id)line([[d*11,7],[d*24,16],[d*36,10],[d*40,-2]],bone,5);
+      }
+      if(!id)line([[0,1],[0,20],[s*10,36],[s*14+4,33]],fur,11);
+      if(id===3)shape([[-7,1],[1,-28],[7,1]],bone);
+      if(id===1)ellipse(0,0,8,5,'#301e21');
+      c.restore();
+    }
     function beast(id,x,y,scale,dir,phase,fall=-1){
       const wool=id===0,bull=id===2,stag=id===4,lion=id===1;
       const fur=['#92512d','#cc7c34','#663e2a','#81746e','#ab6534'][id],dark=['#562f24','#74411e','#392824','#493e42','#573524'][id];
@@ -173,7 +209,7 @@ const iceGames=(()=>{
       }
       if(down){ellipse(15,16,7,6,'#361e2b');ellipse(17,21,5,7,'#fa8a84');}
       c.restore();
-      if(down)for(let i=0;i<3;i++)label('★',x+Math.sin(fall*5+i*2.1)*39*scale,y-85*scale+6*Math.cos(i+fall*4),22*scale,'#c78118');
+      if(down&&fall<1.6)for(let i=0;i<3;i++)label('★',x+Math.sin(fall*5+i*2.1)*39*scale,y-85*scale+6*Math.cos(i+fall*4),22*scale,'#c78118');
     }
     function points(n,x,y){
       score+=n;
@@ -181,7 +217,7 @@ const iceGames=(()=>{
       sparks.push({x,y,n,age:0});
     }
     function stats(){
-      const progress=mode?Math.min(100,Math.floor(dist/finish()*100))+' %':hits+'/'+goal()+' · '+Math.ceil(Math.max(0,23-time))+' s';
+      const progress=mode?Math.min(100,Math.floor(dist/finish()*100))+' %':hits+'/'+goal()+' · '+Math.ceil(Math.max(0,huntDuration-time))+' s';
       const text='Level '+level+'/5   ·   '+'♥'.repeat(hearts)+'   ·   '+progress+'   ·   '+score+' P.   ·   Rekord '+best[mode];
       if(find('#iceStats').textContent!==text)find('#iceStats').textContent=text;
     }
@@ -201,13 +237,9 @@ const iceGames=(()=>{
       state='paused';message('Verschnaufpause','Level '+level+' · '+score+' Punkte','Weiter',resume);
     }
     function startLevel(){
-      time=dist=velocity=heroY=grace=hits=cooldown=streak=celebrate=0;
-      targets=[];items=[];sparks=[];shots=[];spawn=.1;
-      if(mode){
-        for(let x=650;x<finish()-160;x+=395+Math.random()*160){
-          items.push({x,high:Math.random()<.5,coin:true,hit:false});
-        }
-      }
+      time=dist=velocity=heroY=grace=hits=cooldown=streak=0;
+      targets=[];items=[];sparks=[];shots=[];spawn=.1;wave=0;
+      if(mode)buildTrail();
       resume();
     }
     function endLevel(success){
@@ -220,31 +252,41 @@ const iceGames=(()=>{
       if(level<5){
         state='between';
         [392,494,587].forEach((f,i)=>cue(f,f,.32,'triangle',.14,i*.11));
-        message('Level '+level+' geschafft!',score+' Punkte · Jetzt wird es schneller.','Level '+(level+1),()=>{level++;startLevel();});
+        message('Level '+level+' geschafft!',mode?trails[level][0]+' · '+trails[level][1]:score+' Punkte · Jetzt wird es schneller.','Level '+(level+1),()=>{level++;startLevel();});
       }else{
         state='won';time=0;
         [392,494,587,784,659,784,988,1175].forEach((f,i)=>cue(f,f,.53,'triangle',.15,i*.145));
         message('★ Sieg im Eiszeittal ★','Alle fünf Level geschafft! '+score+' Punkte · '+(record?'Neuer Highscore!':'Highscore '+best[mode]),'Noch einmal',restart);
       }
     }
-    function restart(){hearts=3;level=1;score=0;record=false;startLevel();}
+    function restart(){hearts=3;level=1;score=0;record=false;amber=0;shield=false;startLevel();}
     function hunt(dt){
       spawn-=dt;cooldown=Math.max(0,cooldown-dt);
       if(spawn<=0){
         const id=Math.floor(Math.random()*5),dir=Math.random()<.5?-1:1;
         const lane=Math.floor(Math.random()*3),size=[1.11,.79,.95,.94,.84][id]*(.83+lane*.115);
-        targets.push({id,x:dir>0?-95:1055,y:253+lane*84,dir,size,speed:(98+level*37+Math.random()*50)/size,fall:-1});
-        targets.sort((a,b)=>a.y-b.y);spawn=1.48-level*.14+Math.random()*.32;
+        if(++wave%4===2){
+          const offset=(Math.random()-.5)*660;
+          targets.push({id,x:480+offset*.36,y:195,dir:offset>0?1:-1,offset,depth:0,
+            scale:size,size:size*.41,fall:-1});
+        }else targets.push({id,x:dir>0?-95:1055,y:253+lane*84,dir,size,speed:(98+level*37+Math.random()*50)/size,fall:-1});
+        spawn=1.48-level*.14+Math.random()*.32;
       }
       for(const a of targets){
-        if(a.fall>=0)a.fall+=dt;
-        else a.x+=a.speed*a.dir*dt;
+        if(a.fall>=0)a.fall=Math.min(2,a.fall+dt);
+        else if(a.depth!==undefined){
+          a.depth+=dt/(5.2-level*.42);
+          const z=a.depth/(2.4-1.4*a.depth);
+          a.x=480+a.offset*(.36+.64*z)+Math.sin(a.depth*18)*9*z;
+          a.y=195+232*z;
+          a.size=a.scale*(.41+1.16*z);
+        }else a.x+=a.speed*a.dir*dt;
       }
-      targets=targets.filter(a=>a.x>-105&&a.x<1065&&a.fall<2.8);
+      targets=targets.filter(a=>a.fall>=0||((a.depth===undefined||a.depth<1)&&a.x>-105&&a.x<1065)).sort((a,b)=>a.y-b.y);
       for(const s of shots)s.age+=dt;
       shots=shots.filter(s=>s.age<.2);
-      if(hits>=goal()){celebrate+=dt;if(celebrate>=1.15)endLevel(true);return;}
-      if(time>=23&&hits<goal()){
+      if(time>=huntDuration&&hits>=goal()){endLevel(true);return;}
+      if(time>=huntDuration&&hits<goal()){
         hearts--;if(!hearts){endLevel(false);return;}
         state='retry';message('Fast geschafft!',hits+' von '+goal()+' Treffern. Probiere das Level noch einmal.','Level wiederholen',startLevel);
       }
@@ -252,59 +294,196 @@ const iceGames=(()=>{
     function action(x,y){
       if(state!=='playing')return;
       if(mode){
-        if(heroY===0){velocity=705;cue(190,620,.21,'triangle',.13);}
+        if(jumps<2){
+          slide=0;
+          velocity=jumps===0?705:575;
+          jumps++;
+          cue(190*jumps,620*jumps,.21,'triangle',.13);
+        }
         return;
       }
-      if(cooldown>0||hits>=goal())return;
+      if(cooldown>0)return;
       cooldown=[.58,.35,.19][tool];
       shots.push({x,y,age:0,tool});
       cue([370,620,890][tool],90,.13,'triangle',.09);
       const margin=[20,10,3][tool];
-      const a=targets.slice().reverse().find(a=>a.fall<0&&
+      const a=targets.slice().reverse().find(a=>a.fall<0&&(a.depth!==undefined?
+        Math.hypot((x-a.x)/(34*a.size+margin),(y-a.y+(a.id===4?58:49)*a.size)/((a.id===4?55:46)*a.size+margin))<1:
         (Math.hypot((x-a.x)/(62*a.size+margin),(y-a.y+46*a.size)/(46*a.size+margin))<1||
-        Math.hypot(x-a.x-a.dir*48*a.size,y-a.y+(a.id===4?89:60)*a.size)<32*a.size+margin));
+        Math.hypot(x-a.x-a.dir*48*a.size,y-a.y+(a.id===4?89:60)*a.size)<32*a.size+margin)));
       if(a){
-        a.fall=0;hits++;streak++;call(a.id);
+        a.fall=0;
+        a.x=Math.max(60,Math.min(900,a.x));
+        hits++;streak++;call(a.id);
         points(80+20*tool+Math.min(5,streak)*10,x,y);
       }else streak=0;
     }
+    const trails=[
+      ['Mammutsteppe','Tippe ins Bild zum Springen. Sammle Bernstein über Stämmen und Felsen. Fünf Stück geben dir einen Schutzschild.','lrllrlr'],
+      ['Wald der Riesen','Tippe kurz vor tiefen Ästen auf „Rutschen“. Folge dem Bernstein am Boden.','blbrlblbr'],
+      ['Am Schmelzwasser','Springe über die Strömung. Tippe in der Luft ein zweites Mal für einen Doppelsprung über breite Flussarme.','wlwWrlWwlw'],
+      ['Kristallhöhle','Rutsche unter Fledermäusen hindurch. Überspringe die violetten Kristalle und sammle die hohen Sterne per Doppelsprung.','ckclkbckllc'],
+      ['Pass der Nordlichter','Der letzte Anstieg! Achte auf die Pfeile und wechsle zwischen Sprung, Doppelsprung und Rutschen.','bWlckwrbcWklw']
+    ];
+    let slide=0,jumps=0,shield=false,amber=0,trailLength=0;
+    function buildTrail(){
+      slide=jumps=0;
+      const route=trails[level-1][2];
+      let x=620;
+      for(const type of route){
+        const low=type==='b'||type==='c';
+        const wide=type==='W';
+        const width=wide?326:type==='w'?136:68;
+        items.push({type,x,low,width,coin:true,hit:false,bonus:wide||type==='k'});
+        x+=Math.max(420,(235+38*level)*(wide?1.62:1.16))+Math.random()*124;
+      }
+      trailLength=x+140;
+      find('header strong').textContent=trails[level-1][0];
+    }
+    function duck(){
+      if(state!=='playing'||heroY>0||slide>0)return;
+      slide=.74;
+      cue(225,82,.2,'triangle');
+    }
     function chase(dt){
-      const speed=235+level*38;
-      dist+=speed*dt;
+      dist+=(235+level*38)*dt;
+      heroY=Math.max(0,heroY+velocity*dt-875*dt*dt);
       velocity-=1750*dt;
-      heroY=Math.max(0,heroY+velocity*dt);
+      if(heroY<=0){velocity=0;jumps=0;}
+      slide=Math.max(0,slide-dt);
       grace=Math.max(0,grace-dt);
       for(const item of items){
         const delta=item.x-dist;
-        if(item.coin&&Math.abs(delta)<36&&heroY>66){
-          item.coin=false;points(75,215,223);cue(780,1120,.22);
+        if(Math.abs(delta)>200)continue;
+        const height=item.low?28:item.bonus?240:139;
+        const reaches=item.low?slide>0:heroY+98>=height-12&&heroY<=height+24;
+        if(item.coin&&Math.abs(delta)<35&&reaches){
+          item.coin=false;
+          points(item.bonus?150:75,215,365-height);
+          cue(780,1120,.22);
+          if(!shield&&++amber===5){
+            shield=true;amber=0;
+            cue(930,1530,.44,'triangle',.13,.14);
+          }
         }
-        if(!item.hit&&Math.abs(delta)<35&&heroY<(item.high?53:34)&&grace<=0){
-          item.hit=true;hearts--;grace=1.2;call(1);
+        const danger=item.low?slide<=0:heroY<({l:36,r:57,k:84,w:8,W:8}[item.type]);
+        if(!item.hit&&Math.abs(delta)<item.width/2+6&&danger&&grace<=0){
+          item.hit=true;grace=1.2;
+          if(shield){shield=false;cue(1100,210,.48);}
+          else{hearts--;call(1);}
           if(!hearts){endLevel(false);return;}
         }
       }
       if(dist>=finish()){points(hearts*50,480,140);endLevel(true);}
     }
-    function runner(){
-      beast(1,hearts?68+(3-hearts)*28:156,368,1.05,1,time*14);
-      for(const item of items){
-        const x=215+item.x-dist;
-        if(x< -60||x>1020)continue;
-        if(item.high){
-          shape([[x-38,367],[x-24,328],[x+7,307],[x+32,336],[x+39,367]],'#525566');
-          shape([[x-25,329],[x+7,307],[x+16,319],[x-6,347]],'#9aa5ae');
-        }else{
-          line([[x-33,349],[x+33,349]],'#714127',37);
-          ellipse(x+29,349,12,17,'#e1ae6d');ellipse(x+29,349,6,9,'#a36836');
+    function surroundings(){
+      if(level===1){
+        for(let i=0;i<3;i++)beast(0,910-i*122-dist*.13,222+i*6,.42-i*.06,-1,time*3+i);
+      }
+      if(level===2){
+        c.fillStyle='#38784c66';c.fillRect(0,0,960,360);
+        for(let i=0;i<9;i++){
+          const x=i*149-(dist*.58)%149;
+          line([[x,353],[x-11,126],[x+10,0]],'#503b32',37);
+          line([[x,295],[x-10,134],[x+9,4]],'#846248',9);
+          for(let j=0;j<3;j++)ellipse(x+j*35-35,40+29*Math.sin(i+j),80,72,'#23483b');
         }
-        if(item.coin){
-          ellipse(x,228,15,19,'#bd6a16');ellipse(x,225,12,15,'#ffc34a');ellipse(x-4,219,3,5,'#fffada');
+        for(let i=0;i<50;i++)ellipse((i*91+dist*.2)%975,(time*34+i*29)%355,4,2,'#f3bb5c',i+time);
+      }
+      if(level===3){
+        c.fillStyle='#348898';c.fillRect(0,254,960,106);
+        for(let j=0;j<40;j++)ellipse((j*103+time*68)%970,258+j*41%99,23,2,'#cef7ed');
+        for(let i=0;i<7;i++){
+          const x=i*185-dist*.39%185;
+          shape([[x-38,301],[x-14,260],[x+39,279],[x+49,301]],'#b2e2ed');
+          shape([[x-14,260],[x+29,266],[x+39,279]],'#fff9ed');
         }
       }
+      if(level===4){
+        const bg=c.createRadialGradient(510,170,15,510,170,540);
+        bg.addColorStop(0,'#506885');bg.addColorStop(1,'#18112d');
+        c.fillStyle=bg;c.fillRect(0,0,960,361);
+        for(let i=0;i<18;i++){
+          const x=i*69-dist*.4%69,h=64+46*Math.cos(i*7);
+          shape([[x-51,0],[x,h],[x+68,0]],'#292238');
+          shape([[x-40,365],[x+12,335-h],[x+38,365]],'#675589');
+          shape([[x+12,335-h],[x+38,365],[x+10,365]],'#4d3d74');
+        }
+        for(let i=0;i<44;i++)ellipse(i*149%960,50+i*33%266,2,2+Math.sin(time*4+i),'#a6f6fb');
+      }
+      if(level===5){
+        c.fillStyle='#0c204c96';c.fillRect(0,0,960,362);
+        for(let i=0;i<120;i++){
+          const y=43+22*Math.sin(i*.08+time)+14*Math.cos(i*.17);
+          const glow=c.createLinearGradient(0,y-42,0,y+54);
+          glow.addColorStop(0,'#7cfbc000');glow.addColorStop(.76,'#61ffd688');glow.addColorStop(1,'#8effc400');
+          c.fillStyle=glow;c.fillRect(i*8,y-42,8,96);
+        }
+        for(let i=0;i<68;i++)ellipse((i*67+time*29)%960,(i*97+time*48)%362,2,2,'#fff9ec');
+      }
+      c.fillStyle='#183139ed';c.fillRect(16,14,203,39);
+      label(shield?'◆ Schutz aktiv':'Bernstein   '+amber+' / 5',117,40,19);
+      const end=215+finish()-dist;
+      if(end<1020){
+        line([[end,360],[end,162]],'#5b3621',11);
+        shape([[end,156],[end+94,186],[end,218]],'#c44933');label('★',end+30,196,26);
+      }
+    }
+    function obstacle(item){
+      const x=215+item.x-dist;
+      if(x< -180||x>1140)return;
+      const y=365;
+      if(item.type==='b'){
+        line([[x-50,274],[x+14,275],[x+57,242]],'#4a3025',23);
+        line([[x-41,270],[x+14,271],[x+57,238]],'#a07143',6);
+        for(let j=0;j<5;j++)ellipse(x+34+j*7,246+12*Math.sin(j),21,9,'#689345',j);
+      }else if(item.type==='c'){
+        const flap=21*Math.sin(time*15);
+        for(const d of [-1,1]){
+          shape([[x,273],[x+d*25,251+flap],[x+d*59,259+flap],[x+d*42,272+flap],[x+d*22,281],[x,289]],'#21172d');
+          shape([[x+d*4,264],[x+d*14,243],[x+d*16,271]],'#302039');
+        }
+        ellipse(x,273,17,18,'#382547');
+        for(const d of [-1,1])ellipse(x+d*7,268,4,4,'#ffec82');
+      }else if(item.type==='w'||item.type==='W'){
+        const left=x-item.width/2;
+        c.fillStyle='#166b8e';c.fillRect(left,360,item.width,90);
+        for(let i=0;i<item.width-14;i+=13)ellipse(left+i+7,364+4*Math.sin(i+time*7),10,5,'#9bede8');
+        for(let j=0;j<16;j++)ellipse(left+10+(j*47+time*92)%(item.width-20),383+j*13%65,10,2,'#5ed3da');
+      }else if(item.type==='k'){
+        for(let j=-1;j<=1;j++){
+          const tip=x+j*22,h=273+Math.abs(j)*29;
+          shape([[tip-18,366],[tip,h],[tip+17,366]],'#ba8fff');
+          shape([[tip-18,366],[tip,h],[tip,366]],'#693ba2');
+          line([[tip,h+6],[tip+7,h+37]],'#f7e5ff',3);
+        }
+      }else if(item.type==='r'){
+        shape([[x-38,367],[x-24,328],[x+7,307],[x+32,336],[x+39,367]],'#525566');
+        shape([[x-25,329],[x+7,307],[x+16,319],[x-6,347]],'#9aa5ae');
+      }else{
+        line([[x-33,349],[x+33,349]],'#714127',37);
+        ellipse(x+29,349,12,17,'#e1ae6d');ellipse(x+29,349,6,9,'#a36836');
+      }
+      if(item.coin){
+        const cy=item.low?337:item.bonus?125:226;
+        ellipse(x,cy,17,19,'#a35710');ellipse(x,cy-2,14,16,'#ffc549');
+        label(item.bonus?'★':'◆',x,cy+5,18,'#723b14');
+      }
+      if(x>210){
+        const yArrow=item.low?200:item.bonus?70:166;
+        ellipse(x,yArrow,21,21,'#122d36eb');
+        label(item.low?'↓':item.type==='W'?'↑↑':'↑',x,yArrow+8,23);
+      }
+    }
+    function runner(){
+      surroundings();
+      items.forEach(obstacle);
+      beast(1,hearts?68+(3-hearts)*28:156,368,1.05,1,time*14);
+      if(shield)ellipse(215,318-heroY,56,62,'#57fff358');
       const person=travelers[travelerId],swing=heroY?1:Math.sin(time*14);
       ellipse(215,368,23,5,'#34454c55');
       c.save();c.translate(215,365-heroY);
+      if(slide>0){c.translate(12,0);c.scale(1.16,.52);c.rotate(.41);}
       if(grace>0)c.globalAlpha=.52+.35*Math.cos(grace*24);
       for(const side of [-1,1]){
         const dx=side*swing*23;
@@ -328,7 +507,15 @@ const iceGames=(()=>{
       landscape();
       if(mode)runner();
       else{
-        for(const a of targets)beast(a.id,a.x,a.y,a.size,a.dir,time*11+a.x*.009,a.fall);
+        for(const a of targets){
+          if(a.fall<0)continue;
+          c.globalAlpha=1-.27*Math.min(1,a.fall);
+          beast(a.id,a.x,a.y,a.size,a.dir,0,a.fall);
+        }
+        c.globalAlpha=1;
+        for(const a of targets){
+          if(a.fall<0&&a.depth!==undefined)approach(a);else if(a.fall<0)beast(a.id,a.x,a.y,a.size,a.dir,time*11+a.x*.009);
+        }
         for(const s of shots){
           const f=Math.min(1,s.age/.11),x=480+(s.x-480)*f,y=450+(s.y-450)*f;
           if(s.tool===2)ellipse(x,y,8,7,'#453a42');
@@ -368,9 +555,16 @@ const iceGames=(()=>{
       const r=canvas.getBoundingClientRect();
       action((e.clientX-r.left)*960/r.width,(e.clientY-r.top)*450/r.height);
     };
-    if(mode)find('.jump').onclick=()=>action();
+    if(mode){
+      for(const [selector,move] of [['.jump',()=>action()],['.duck',duck]]){
+        const button=find(selector);
+        button.onpointerdown=e=>{e.preventDefault();move();};
+        button.onclick=e=>{if(e.detail===0)move();};
+      }
+    }
     document.addEventListener('keydown',e=>{
       if(e.repeat)return;
+      if(mode&&state==='playing'&&e.code==='ArrowDown'){e.preventDefault();duck();return;}
       if(state==='playing'&&mode&&['Space','ArrowUp'].includes(e.code))e.preventDefault();
       else if(e.target.tagName==='BUTTON'&&e.code!=='Escape')return;
       if(mode&&['Space','ArrowUp'].includes(e.code))action();
@@ -378,7 +572,7 @@ const iceGames=(()=>{
     },{signal:controller.signal});
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause();},{signal:controller.signal});
     stats();
-    message(names[mode],mode?'Tippe zum Springen ins Bild. Überspringe Steine und Stämme. Für jeden Bernstein gibt es 75 Punkte.':'Tippe auf laufende Tiere. Der Speer trifft großzügig, der Bogen ist schneller. Die Steinschleuder bringt die meisten Punkte. Der orange Balken zeigt die Wartezeit.','Los geht’s',startLevel);
+    message(names[mode],mode?'Mammutsteppe · '+trails[0][1]+' Tippe in der Luft erneut für einen Doppelsprung.':'Tippe auf laufende Tiere. Erreiche das Trefferziel in 36 Sekunden. Danach kannst du bis zum Rundenende weiter punkten. Der orange Balken zeigt die Wartezeit.','Los geht’s',startLevel);
     animation=requestAnimationFrame(frame);
   }
   return {menu,restore,scores:()=>best.slice()};
