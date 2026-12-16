@@ -387,14 +387,22 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       [side*.18,1.02+bob,.187],[side*.13,1.02+bob,.19]],person.accent);
   }
   if(gear?.cloak){
+    oval(0,1.495+bob,-.225,.25,.115,.113,'#a4744b');
     shells([[0,1.406+bob,0,.443,.243],[0,1.506+bob,0,.43,.239],[0,1.591+bob,0,.19,.175]],'#a4744b',12);
     for(let i=-5;i<=5;i++){
       const x=i*.068,y=.81+bob+.012*i*i+.034*Math.sin(i*7+phase)*amount;
       const back=-.292-.09*amount-.018*Math.sin(i+seconds*3);
-      face([[x-.036,1.5+bob,-.225],[x+.036,1.5+bob,-.225],[x+.036,y,back],[x,y-.082,back],[x-.036,y,back]],i%2?'#845638':'#9d6d49');
-      oval(x,1.435+bob,-.218,.06,.076,.056,'#dbbd8c');
+      face([[x-.036,1.5+bob,-.315],[x+.036,1.5+bob,-.315],[x+.036,y,back],[x,y-.082,back],[x-.036,y,back]],i%2?'#845638':'#9d6d49');
+      oval(x,1.435+bob,-.322,.06,.076,.056,'#dbbd8c');
     }
-    oval(0,1.476+bob,.25,.053,.055,.026,'#e1c697');
+    for(const side of [-1,1]){
+      for(let i=0;i<5;i++){
+        const x=side*(.06+i*.077);
+        oval(x,1.52+bob-i*.018,.245-i*.014,.067,.068,.046,i%2?'#d2aa78':'#eed6a7');
+      }
+    }
+    oval(0,1.476+bob,.27,.055,.055,.026,'#b17f41');
+    oval(0,1.476+bob,.293,.031,.031,.018,'#5d9998');
   }
   const head=1.80+bob, hz=older?.075:0;
   band(0,1.55+bob,hz,.10,.14,.106,person.skin);
@@ -536,9 +544,9 @@ function drawTraveler() {
   const position=localFrame(px,pz,Math.sin(heading),Math.cos(heading));
   travelerModel(travelers[travelerId],walk,gait,(vertices,color)=>{
     poly(vertices.map(([x,height,z])=>position(x+(mud?Math.sin(walk)*gait*.08*height:0),height+y,z+(mud?gait*.14*height:0))),color);
-  },mud,runBlend*gait,neckTurn,restTime,stone&&!hall?campGear:null);
+  },mud,runBlend*gait,neckTurn,restTime,wearingStoneOutfit?stoneOutfit:stone&&!hall?campGear:null);
 }
-function travelerPortrait(canvas,profile) {
+function travelerPortrait(canvas,profile,gear=null) {
   const ctx=canvas.getContext('2d');
   if(!ctx) return;
   const width=canvas.width,height=canvas.height, faces=[];
@@ -546,7 +554,7 @@ function travelerPortrait(canvas,profile) {
   travelerModel(profile,0,0,(vertices,color)=>{
     const points=vertices.map(point);
     faces.push({points,color,depth:points.reduce((sum,p)=>sum+p[2],0)/points.length});
-  },false,0,0,0,null,true);
+  },false,0,0,0,gear,true);
   faces.sort((a,b)=>a.depth-b.depth);
   ctx.clearRect(0,0,width,height);
   for(const {points,color} of faces){

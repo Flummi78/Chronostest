@@ -223,47 +223,120 @@ function hallRewardDisplays(){
   });
 }
 
-function hallTrophy(x,z){
-  const gold='#d8a54b';
-  box(x,0,z,1.35,.72,1.35,'#655244');
-  box(x,.72,z,1.26,.12,1.26,'#d9b67a');
-  box(x,.84,z,.77,.13,.67,'#856344');
-  box(x,.97,z,.23,.47,.23,gold);
-  for(let i=0;i<16;i++){
-    const a=i*Math.PI/8,b=(i+1)*Math.PI/8;
-    const point=(angle,r,y)=>[x+Math.cos(angle)*r,y,z+Math.sin(angle)*r];
-    poly([point(a,.18,1.44),point(b,.18,1.44),
-          point(b,.46,1.92),point(a,.46,1.92)],shade(gold,.84+.18*Math.cos(a)));
-  }
-  hallRing(x,z,1.92,.38,.48,'#ffe0a2',16);
+function rewardPlinth(x,z,width,depth,top,accent){
+  const slate='#253a40',gold='#e2b665';
+  box(x,0,z,width,.12,depth,slate);
+  box(x,.12,z,width-.06,.055,depth-.06,gold);
+  box(x,.175,z,width-.19,top-.33,depth-.19,'#384b50');
+  box(x,top-.155,z,width-.07,.055,depth-.07,gold);
+  box(x,top-.10,z,width,.10,depth,'#273b3e');
   for(const side of [-1,1]){
-    box(x+side*.49,1.54,z,.32,.10,.14,gold);
-    box(x+side*.62,1.61,z,.10,.31,.14,gold);
-    box(x+side*.52,1.92,z,.27,.11,.14,gold);
+    for(const dx of [-1,1])box(x+dx*(width/2-.117),.175,z+side*(depth/2-.088),.045,top-.33,.03,gold);
+    box(x,top*.42,z+side*(depth/2-.085),.49,.18,.04,gold);
+    jewel(x,top*.42+.09,z+side*(depth/2-.05),.09,.088,.05,accent);
+  }
+}
+
+// Rings share a radial profile so the inside and lip of a vessel are visible.
+function rewardVessel(x,z,profile,metal){
+  const steps=quality===1?12:20;
+  for(let i=0;i<steps;i++){
+    const a=2*Math.PI*i/steps,b=2*Math.PI*(i+1)/steps;
+    const point=([y,r],angle)=>[x+r*Math.cos(angle),y,z+r*Math.sin(angle)];
+    for(let j=1;j<profile.length;j++){
+      const lo=profile[j-1],hi=profile[j];
+      const shine=.91+.16*Math.cos(a*2+.6)+.12*Math.cos(a*5);
+      poly([point(lo,a),point(lo,b),point(hi,b),point(hi,a)],shade(hi[2]||metal,shine));
+    }
+  }
+}
+
+function hallTrophy(x,z,accent){
+  const gold='#dda444',light='#ffe499';
+  rewardPlinth(x,z,1.35,1.35,.78,accent);
+  surfaceMaterial=10;
+  rewardVessel(x,z,[[.78,.40],[.84,.40],[.90,.26,light],[.97,.14],[1.13,.09],
+    [1.18,.16,light],[1.23,.12],[1.30,.26],[1.43,.41],[1.67,.48],
+    [1.81,.49],[1.86,.53,light],[1.91,.53],[1.91,.45,light],[1.77,.41,'#99642c'],
+    [1.47,.31,'#af732b'],[1.39,0,'#805324']],gold);
+  for(const side of [-1,1]){
+    for(let i=0;i<13;i++){
+      const a=i/12*Math.PI;
+      jewel(x+side*(.4+.29*Math.sin(a)),1.6+.26*Math.cos(a)+.11*Math.sin(a),z,.065,.071,.061,i%4?gold:light);
+    }
+    jewel(x,1.61,z+side*.47,.157,.18,.054,light);
+    jewel(x,1.61,z+side*.505,.103,.123,.052,accent);
+    for(let i=1;i<=5;i++){
+      const angle=i*.22;
+      for(const sign of [-1,1]){
+        jewel(x+sign*.47*Math.sin(angle),1.46+i*.043,z+side*.47*Math.cos(angle),.045,.068,.04,light);
+      }
+    }
+  }
+  surfaceMaterial=0;
+}
+
+function mammothKeepsake(x,z){
+  const fur='#875238',cream='#ffebbf';
+  for(const side of [-1,1]){
+    for(const dz of [-.32,.31]){
+      jewel(x+side*.246,1.25,z+dz,.163,.31,.16,fur);
+      jewel(x+side*.246,1.062,z+dz,.163,.082,.16,'#50362a');
+    }
+    jewel(x+side*.35,1.72,z-.43,.143,.23,.17,'#5e3a2c');
+  }
+  jewel(x,1.61,z+.08,.496,.477,.68,fur);
+  jewel(x,1.83,z-.16,.44,.338,.42,'#965c39');
+  jewel(x,1.74,z-.48,.369,.40,.34,'#ab7049');
+  for(const side of [-1,1]){
+    for(let i=0;i<9;i++){
+      const dz=(i-4)*.123;
+      const edge=side*.45*Math.sqrt(1-dz*dz*1.9);
+      jewel(x+edge,1.54+.05*Math.sin(i*3),z+dz+.08,.065,.20,.094,i%2?fur:'#a66840');
+    }
+    jewel(x+side*.222,1.803,z-.737,.054,.052,.044,'#201917');
+    jewel(x+side*.21,1.82,z-.772,.015,.016,.012,cream);
+    for(let i=0;i<=12;i++){
+      const t=i/12,r=.056-.032*t;
+      jewel(x+side*(.156+.157*Math.sin(t*2.35)),1.595-.21*Math.sin(t*Math.PI)+.116*t,z-.71-.33*t,r,r+.012,r+.01,cream);
+    }
+  }
+  for(let i=0;i<12;i++){
+    const t=i/11,r=.114-.053*t;
+    jewel(x-.15*t*t,1.74-.55*Math.sin(t*1.96),z-.775-.21*t*t,r,r+.035,r,i%3?fur:'#996040');
   }
 }
 
 function hallKeepsake({key,item:{x,z,color}}){
-  box(x,0,z,1.56,.86,1.36,'#495657');
-  box(x,.86,z,1.69,.13,1.49,'#c7ab7b');
+  rewardPlinth(x,z,1.63,1.50,.99,color);
   if(key==='stone'){
-    for(const dx of [-.24,.24])for(const dz of [-.36,.32])
-      box(x+dx,.99,z+dz,.23,.37,.22,color);
-    jewel(x,1.61,z,.48,.48,.68,color);
-    jewel(x,1.65,z-.48,.41,.39,.39,'#9b6b50');
-    jewel(x,1.30,z-.78,.13,.33,.13,color);
-    for(const side of [-1,1]){
-      jewel(x+side*.27,1.65,z-.53,.18,.24,.13,'#674d41');
-      box(x+side*.23,1.32,z-.72,.08,.08,.36,'#f1dfb8');
-      jewel(x+side*.23,1.41,z-.91,.05,.13,.06,'#f1dfb8');
-    }
+    mammothKeepsake(x,z);
   }else if(key==='rome'){
-    jewel(x,1.19,z,.51,.23,.52,color);
+    rewardVessel(x,z,[[.99,.28],[1.08,.44],[1.22,.52],[1.34,.40],[1.37,.19,'#e6aa61'],[1.31,0,'#4e291e']],color);
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8;
+      jewel(x+.42*Math.cos(a),1.326,z+.42*Math.sin(a),.040,.033,.040,'#e9b55e');
+    }
+    for(let i=0;i<11;i++){
+      const a=i*Math.PI/10;
+      jewel(x,1.25+.22*Math.sin(a),z+.49+.16*Math.cos(a),.061,.06,.073,color);
+    }
     jewel(x,1.12,z-.48,.18,.14,.31,color);
     hallRing(x,z,1.39,.15,.23,'#de9370',14);
-    jewel(x,1.41,z-.59,.065,.24,.08,'#ffc471');
+    const flicker=hallTime()*4;
+    jewel(x,1.44,z-.64,.106,.23+.035*Math.sin(flicker),.105,'#ff9942');
+    jewel(x,1.41,z-.70,.067,.145,.076,'#fff5b3');
   }else if(key==='medieval'){
     box(x,.99,z,1.17,.40,.92,color);
+    box(x,1.36,z+.13,.53,.49,.5,'#c7af91');
+    for(let i=0;i<6;i++)box(x,1.85+i*.045,z+.13,.64-i*.096,.047,.61-i*.088,'#963d2f');
+    box(x,2.1,z+.13,.024,.267,.024,'#e0b15f');
+    poly([[x,2.36,z+.13],[x+.28,2.29,z+.13],[x,2.21,z+.13]],'#c3392e');
+    for(const side of [-1,1]){
+      box(x+side*.47,1.68,z-.39,.068,.161,.027,'#302d31');
+      box(x+side*.47,1.835,z,.332,.055,.82,'#e8ceac');
+      box(x+side*.177,1.0,z-.486,.063,.355,.043,'#cfb596');
+    }
     box(x,1.05,z-.47,.25,.29,.03,'#4e4039');
     for(const dx of [-.47,.47]){
       box(x+dx,1.26,z,.29,.64,.77,color);
@@ -277,6 +350,14 @@ function hallKeepsake({key,item:{x,z,color}}){
     box(x,2.01,z,1.05,.14,.51,color);
     box(x,2.21,z,.68,.10,.13,'#796650');
     box(x,1.19,z-.07,.60,.025,.42,'#eadcbd');
+    for(let i=0;i<6;i++)box(x,1.217,z-.21+i*.046,.42-(i%3)*.06,.006,.014,'#382b26');
+    for(let i=0;i<5;i++)box(x,1.74+i*.05,z,.211,.018,.209,'#c29962');
+    for(const side of [-1,1]){
+      for(const h of [1.14,1.85])box(x+side*.44,h,z,.19,.064,.514,'#b68b49');
+      jewel(x+side*.36,2.256,z,.068,.072,.077,'#e7bd77');
+      box(x+side*.32,1.44,z-.44,.043,.052,.45,'#4d3530');
+    }
+    box(x,1.43,z-.666,.74,.071,.07,'#bd8e56');
   }
 }
 
@@ -302,7 +383,7 @@ function drawHallRewards(){
       }
     }
     if(won){
-      hallTrophy(x,z);
+      hallTrophy(x,z,({stone:'#4fadaa',rome:'#ae3836',medieval:'#8465bb',weimar:'#4d8c62'})[display.key]);
       hallKeepsake(display);
     }
   }

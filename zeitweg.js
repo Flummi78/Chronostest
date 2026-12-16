@@ -597,6 +597,10 @@ const campFinds=[
 timeExtras.push(...campFinds);
 function gearPanel(s){
  const k=s.gear;
+ if(wearingStoneOutfit){
+   show('<h2>'+s.n+'</h2><p>'+s.text+'</p><p>Du trägst dein Steinzeit-Outfit. Unter „Figur“ kannst du es wechseln.</p><button onclick="closePanel()">Zurück</button>');
+   return;
+ }
  show('<h2>'+s.n+'</h2><p>'+s.text+'</p><p>Beim Verlassen der Steinzeit legst du die Felle ab.</p><button id="wearFur">'+(campGear[k]?'Ablegen':'Anziehen')+'</button><button onclick="closePanel()">Zurück</button>');
  document.getElementById('wearFur').onclick=()=>{campGear[k]=!campGear[k];closePanel()};
 }
