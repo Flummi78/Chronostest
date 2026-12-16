@@ -58,6 +58,7 @@ uniform float detail;
 uniform float hallClock;
 uniform float hallLight;
 uniform float hallQuality;
+uniform float worldLook;
 uniform vec2 portalPosition[4];
 uniform vec3 portalColor[4];
 uniform vec3 hallEye;
@@ -80,11 +81,20 @@ void main(){
     vec3 n=abs(surfaceNormal);
     vec2 uv=n.y>.58 ? worldPos.xz :
       (n.x>n.z ? vec2(worldPos.z,worldPos.y) : worldPos.xy);
+    float outdoorDetail=hallLight<.5 && hallQuality>1.5 ? 1.-smoothstep(27.,62.,depth) : 0.;
     if(surface>7.5 && surface<8.5){
       float wave=sin(worldPos.x*.83+worldPos.z*2.15+worldClock*1.35);
       float crossWave=sin(worldPos.x*2.71-worldPos.z*1.48-worldClock*.91);
       float sheen=smoothstep(.78,1.70,wave*.76+crossWave);
       lightColor=lightColor*(.89+.10*wave)+sheen*vec3(.16,.21,.23);
+      if(outdoorDetail>.01){
+        float ripple=sin(worldPos.x*4.8+worldPos.z*6.4+worldClock*2.7+crossWave);
+        vec3 viewDir=normalize(hallEye-worldPos);
+        float grazing=pow(1.-clamp(abs(viewDir.y),0.,1.),3.);
+        vec3 reflection=mix(lightColor,vec3(.44,.62,.68),grazing*.36);
+        float glint=smoothstep(.70,1.45,ripple*.62+crossWave)*grazing;
+        lightColor=mix(lightColor,reflection+glint*vec3(.19,.20,.16),outdoorDetail);
+      }
       gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.25,farPlane,depth)*.90),1.);
       return;
     }
@@ -129,6 +139,27 @@ void main(){
         finish+=.26*(noise(uv*.49)-.5)+.14*(noise(uv*.15)-.5);
       }
       lightColor*=1.+finish*nearDetail;
+    }
+    if(outdoorDetail>.01 && surface>.5 && surface<5.5){
+      float broad=noise(uv*.78);
+      float grain=noise(uv*5.2);
+      if(surface>4.5){
+        if(worldLook<1.5){
+          float frost=smoothstep(.50,.79,broad*.64+grain*.36);
+          lightColor+=outdoorDetail*(frost*.118-.031)*vec3(.72,.89,1.);
+        } else {
+          vec3 earth=worldLook<2.5?vec3(.087,.043,.018):
+            worldLook<3.5?vec3(.047,.065,.028):vec3(.068,.056,.038);
+          lightColor+=outdoorDetail*earth*(broad*1.6-.81+grain*.39);
+        }
+      } else if(surface<2.5){
+        float mineral=smoothstep(.43,.88,broad*.74+grain*.26);
+        vec3 deposit=worldLook<2.5?vec3(.14,.125,.11):vec3(.12,.083,.061);
+        lightColor+=outdoorDetail*deposit*(mineral-.31);
+      } else {
+        float patina=noise(vec2(uv.x*2.5,uv.y*.76));
+        lightColor*=1.+outdoorDetail*((patina-.5)*.24+(grain-.5)*.085);
+      }
     }
     if(hallLight>.5){
       float torch=1.-smoothstep(.6,8.5,length(vec3(abs(worldPos.x)-8.3,worldPos.y-1.6,abs(worldPos.z)-10.7)));
@@ -181,6 +212,11 @@ void main(){
     } else if(caveLight>0.){
       float glow=1.-smoothstep(.25,10.,distance(worldPos,vec3(4.,.9,3.)));
       lightColor*=vec3(.69,.63,.64)+glow*caveLight*vec3(.72,.40,.16);
+      if(outdoorDetail>.01){
+        vec3 flame=vec3(4.,.9,3.)-worldPos;
+        float facing=abs(dot(surfaceNormal,normalize(flame+vec3(.001))));
+        lightColor+=outdoorDetail*glow*glow*caveLight*facing*vec3(.24,.114,.036);
+      }
     } else {
       float facing=abs(dot(surfaceNormal,vec3(-.62,.68,.39)));
       float sunlight=.84+.26*facing;

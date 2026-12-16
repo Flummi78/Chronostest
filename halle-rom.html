@@ -39,7 +39,9 @@
 .traveler-card span,.traveler-card small{line-height:1.3}
 .traveler-card small{font-size:.84rem;margin-top:.25rem}
 #pn{display:block;width:100%;padding:.55rem;font:inherit;border:1px solid #aa9274;border-radius:.5rem}
-#pq{font:inherit;padding:.45rem}
+#graphicsControl{display:grid;grid-column:1/-1;gap:4px;padding:5px 8px;color:#ffe0a6;background:#1a302bed;border:1px solid #d5b875;border-radius:12px;font-size:.85rem}
+#graphicsChoice{width:100%;min-height:44px;padding:5px;background:#233b33;color:#fff4db;border:1px solid #bba475;border-radius:8px;font:inherit;font-size:16px;touch-action:manipulation}
+#graphicsChoice:focus-visible{outline:2px solid white;outline-offset:2px}
 @media(max-width:520px){.traveler-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #panel{overflow-anchor:none}
 .rom-material figure{margin:.5rem 0 1rem}
@@ -171,7 +173,12 @@ body:has(#intro:not([hidden])) #foldActions{visibility:hidden}
 #riftAudio{position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));right:max(230px,calc(env(safe-area-inset-right) + 230px));border:1px solid #e8c68b;border-radius:12px;background:#1a302be8;color:#ffe0a2;min-height:44px;font-size:15px;touch-action:manipulation}
 body.returning #riftAudio,body:has(#intro:not([hidden])) #riftAudio,body:has(#overlay:not([hidden])) #riftAudio{visibility:hidden}
 @media(max-width:780px){#riftAudio{right:12px;top:66px}}
-</style><button id="skipTrip"    hidden onclick="finishTrip()">Überspringen</button><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 5.2.0</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="gameControls"><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><button id="foldActions" aria-label="Seitenmenü ausblenden" aria-expanded="true" aria-controls="actions"><span>❯</span></button><div id="actions"><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button><button id="resetCamera" aria-label="Kamera hinter der Figur ausrichten">Ansicht</button></div><button id="runMode" type="button" aria-pressed="false" aria-keyshortcuts="R">Laufen: aus</button><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Figur / Grafik</button><button id="touchMode" aria-pressed="false">Steuerkreuz</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><section id="intro" role="dialog" aria-labelledby="introTitle" aria-describedby="introStory" hidden><article>
+</style><button id="skipTrip"    hidden onclick="finishTrip()">Überspringen</button><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 5.2.1</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="gameControls"><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><button id="foldActions" aria-label="Seitenmenü ausblenden" aria-expanded="true" aria-controls="actions"><span>❯</span></button><div id="actions"><label id="graphicsControl">Grafik
+<select id="graphicsChoice">
+<option value="1">Schnell</option>
+<option value="2">Scharf</option>
+<option value="3">Hochauflösend</option>
+</select></label><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button><button id="resetCamera" aria-label="Kamera hinter der Figur ausrichten">Ansicht</button></div><button id="runMode" type="button" aria-pressed="false" aria-keyshortcuts="R">Laufen: aus</button><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Figur</button><button id="touchMode" aria-pressed="false">Steuerkreuz</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><section id="intro" role="dialog" aria-labelledby="introTitle" aria-describedby="introStory" hidden><article>
 <h1 id="introTitle">CHRONOS – Die Halle der Zeit</h1>
 <p id="introStory">Ein Team aus elf Forschenden hat eine Zeitmaschine entdeckt. In der Halle der Zeit öffnet sie Portale in verschiedene Epochen. Jetzt können wir alle in die Vergangenheit reisen und entdecken, wie Menschen früher lebten und wie sich ihre Welt veränderte.</p>
 <button id="introContinue" type="button">Weiter zur Figurenwahl</button>
@@ -1170,6 +1177,7 @@ uniform float detail;
 uniform float hallClock;
 uniform float hallLight;
 uniform float hallQuality;
+uniform float worldLook;
 uniform vec2 portalPosition[4];
 uniform vec3 portalColor[4];
 uniform vec3 hallEye;
@@ -1192,11 +1200,20 @@ void main(){
     vec3 n=abs(surfaceNormal);
     vec2 uv=n.y>.58 ? worldPos.xz :
       (n.x>n.z ? vec2(worldPos.z,worldPos.y) : worldPos.xy);
+    float outdoorDetail=hallLight<.5 && hallQuality>1.5 ? 1.-smoothstep(27.,62.,depth) : 0.;
     if(surface>7.5 && surface<8.5){
       float wave=sin(worldPos.x*.83+worldPos.z*2.15+worldClock*1.35);
       float crossWave=sin(worldPos.x*2.71-worldPos.z*1.48-worldClock*.91);
       float sheen=smoothstep(.78,1.70,wave*.76+crossWave);
       lightColor=lightColor*(.89+.10*wave)+sheen*vec3(.16,.21,.23);
+      if(outdoorDetail>.01){
+        float ripple=sin(worldPos.x*4.8+worldPos.z*6.4+worldClock*2.7+crossWave);
+        vec3 viewDir=normalize(hallEye-worldPos);
+        float grazing=pow(1.-clamp(abs(viewDir.y),0.,1.),3.);
+        vec3 reflection=mix(lightColor,vec3(.44,.62,.68),grazing*.36);
+        float glint=smoothstep(.70,1.45,ripple*.62+crossWave)*grazing;
+        lightColor=mix(lightColor,reflection+glint*vec3(.19,.20,.16),outdoorDetail);
+      }
       gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.25,farPlane,depth)*.90),1.);
       return;
     }
@@ -1241,6 +1258,27 @@ void main(){
         finish+=.26*(noise(uv*.49)-.5)+.14*(noise(uv*.15)-.5);
       }
       lightColor*=1.+finish*nearDetail;
+    }
+    if(outdoorDetail>.01 && surface>.5 && surface<5.5){
+      float broad=noise(uv*.78);
+      float grain=noise(uv*5.2);
+      if(surface>4.5){
+        if(worldLook<1.5){
+          float frost=smoothstep(.50,.79,broad*.64+grain*.36);
+          lightColor+=outdoorDetail*(frost*.118-.031)*vec3(.72,.89,1.);
+        } else {
+          vec3 earth=worldLook<2.5?vec3(.087,.043,.018):
+            worldLook<3.5?vec3(.047,.065,.028):vec3(.068,.056,.038);
+          lightColor+=outdoorDetail*earth*(broad*1.6-.81+grain*.39);
+        }
+      } else if(surface<2.5){
+        float mineral=smoothstep(.43,.88,broad*.74+grain*.26);
+        vec3 deposit=worldLook<2.5?vec3(.14,.125,.11):vec3(.12,.083,.061);
+        lightColor+=outdoorDetail*deposit*(mineral-.31);
+      } else {
+        float patina=noise(vec2(uv.x*2.5,uv.y*.76));
+        lightColor*=1.+outdoorDetail*((patina-.5)*.24+(grain-.5)*.085);
+      }
     }
     if(hallLight>.5){
       float torch=1.-smoothstep(.6,8.5,length(vec3(abs(worldPos.x)-8.3,worldPos.y-1.6,abs(worldPos.z)-10.7)));
@@ -1293,6 +1331,11 @@ void main(){
     } else if(caveLight>0.){
       float glow=1.-smoothstep(.25,10.,distance(worldPos,vec3(4.,.9,3.)));
       lightColor*=vec3(.69,.63,.64)+glow*caveLight*vec3(.72,.40,.16);
+      if(outdoorDetail>.01){
+        vec3 flame=vec3(4.,.9,3.)-worldPos;
+        float facing=abs(dot(surfaceNormal,normalize(flame+vec3(.001))));
+        lightColor+=outdoorDetail*glow*glow*caveLight*facing*vec3(.24,.114,.036);
+      }
     } else {
       float facing=abs(dot(surfaceNormal,vec3(-.62,.68,.39)));
       float sunlight=.84+.26*facing;
@@ -7381,7 +7424,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.2.0':medieval?'CHRONOS · MITTELALTER · 5.2.0':(stone?'CHRONOS · STEINZEIT · 5.2.0':roman?'CHRONOS · IMPERIUM ROMANUM · 5.2.0':'CHRONOS · 1918–1923 · 5.2.0');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Rom':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.2.1':medieval?'CHRONOS · MITTELALTER · 5.2.1':(stone?'CHRONOS · STEINZEIT · 5.2.1':roman?'CHRONOS · IMPERIUM ROMANUM · 5.2.1':'CHRONOS · 1918–1923 · 5.2.1');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Rom':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -7426,6 +7469,7 @@ function storedGraphicsQuality() {
 
 function setGraphicsQuality(value) {
   quality=normalizeGraphicsQuality(value);
+  document.querySelector('#graphicsChoice').value=String(quality);
   try { localStorage.setItem('chronos-graphics-quality',String(quality)); } catch {}
   resize();
 }
@@ -7471,7 +7515,7 @@ function initGraphics() {
     if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
     const attributes = [['pos',3,0],['col',4,3],['normal',3,7],['material',1,10]]
       .map(([name,size,offset])=>({location:gl.getAttribLocation(program,name),size,offset:offset*4}));
-    const uniforms = Object.fromEntries(['camera','viewAngle','scale','fog','farPlane','caveLight','detail','hallClock','hallLight','hallQuality','hallEye','portalPosition[0]','portalColor[0]','sunTint','worldClock']
+    const uniforms = Object.fromEntries(['camera','viewAngle','scale','fog','farPlane','caveLight','detail','hallClock','hallLight','hallQuality','hallEye','worldLook','portalPosition[0]','portalColor[0]','sunTint','worldClock']
       .map(name=>[name,gl.getUniformLocation(program,name)]));
     gpu = {program,buffer:gl.createBuffer(),attributes,uniforms};
   } catch (error) {
@@ -7549,9 +7593,10 @@ function renderGPU() {
     gl.uniform1f(uniforms.hallClock,hall||worldFinale?hallTime():0);
     gl.uniform1f(uniforms.hallLight,hall?1:0);
     gl.uniform1f(uniforms.hallQuality,graphicsProfiles[quality].tier);
+    const {d,y,sy,cy}=projectedCamera;
+    gl.uniform3f(uniforms.hallEye,px-sy*d,y,pz-cy*d);
+    gl.uniform1f(uniforms.worldLook,stone?1:roman?2:medieval?3:4);
     if(hall && quality>1){
-      const {d,y,sy,cy}=projectedCamera;
-      gl.uniform3f(uniforms.hallEye,px-sy*d,y,pz-cy*d);
       const positions=new Float32Array(8);
       const colors=new Float32Array(12);
       portals.filter(portalIsOpen).slice(0,4).forEach((portal,index)=>{
@@ -7757,7 +7802,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.2.0';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.2.1';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;
@@ -8138,7 +8183,7 @@ function profile(){
     <strong>${person.name}</strong><span>${person.age}</span><small>${person.style}</small>
   </label>`).join('')}</div></fieldset>
   <label>Spielname (freiwillig)<input id="pn" maxlength="30" autocomplete="off"></label>
-  <button type="button" id="mirrorChoice"></button><p><label>Grafik <select id="pq"><option value="1">Schnell</option><option value="2">Scharf</option><option value="3">Hochauflösend</option></select></label></p>
+  <button type="button" id="mirrorChoice"></button>
   <button id="start">Weiter zur Zeitreise</button><button onclick="loadSave()">Vorhandenen Spielstand laden</button><small style="display:block">iPad · IServ → Files → CHRONOS</small>`);
   const mirror=document.querySelector('#mirrorChoice');
   function showSide(){
@@ -8153,9 +8198,6 @@ function profile(){
   showSide();
   for(const [id,person] of Object.entries(travelers)) travelerPortrait(document.querySelector('#portrait-'+id),person);
   document.querySelector('#pn').value=playerName;
-  const graphicsChoice=document.querySelector('#pq');
-  graphicsChoice.value=String(quality);
-  graphicsChoice.onchange=()=>setGraphicsQuality(Number(graphicsChoice.value));
   document.querySelector('#start').onclick=()=>{
     playerName=document.querySelector('#pn').value.trim();
     const choice=document.querySelector('input[name="traveler"]:checked');
@@ -8622,6 +8664,12 @@ function finishIntro(){
 }
 
 document.querySelector('#profile').onclick = profile;
+const graphicsChoice=document.querySelector('#graphicsChoice');
+graphicsChoice.value=String(quality);
+graphicsChoice.onchange=()=>{
+  resetMovement();
+  setGraphicsQuality(Number(graphicsChoice.value));
+};
 switchWorld(true);
 beginIntro();
 requestAnimationFrame(loop);
