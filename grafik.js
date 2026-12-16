@@ -57,6 +57,10 @@ uniform float caveLight;
 uniform float detail;
 uniform float hallClock;
 uniform float hallLight;
+uniform float hallQuality;
+uniform vec2 portalPosition[4];
+uniform vec3 portalColor[4];
+uniform vec3 hallEye;
 uniform vec3 sunTint;
 uniform float worldClock;
 float hash(vec2 p){
@@ -76,7 +80,7 @@ void main(){
     vec3 n=abs(surfaceNormal);
     vec2 uv=n.y>.58 ? worldPos.xz :
       (n.x>n.z ? vec2(worldPos.z,worldPos.y) : worldPos.xy);
-    if(surface>7.5){
+    if(surface>7.5 && surface<8.5){
       float wave=sin(worldPos.x*.83+worldPos.z*2.15+worldClock*1.35);
       float crossWave=sin(worldPos.x*2.71-worldPos.z*1.48-worldClock*.91);
       float sheen=smoothstep(.78,1.70,wave*.76+crossWave);
@@ -84,13 +88,18 @@ void main(){
       gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.25,farPlane,depth)*.90),1.);
       return;
     }
-    if(surface>5.5){
+    if(surface>5.5 && surface<7.5){
       float t=hallClock;
       vec2 stream=vec2(uv.x*1.14,uv.y*.83-t*.52);
       float bend=noise(stream*.82+vec2(-t*.21,t*.10));
       float vapor=noise(stream*1.44+vec2(bend*1.90,t*.071));
       float billow=noise(stream*.68+vec2(t*.15,-t*.10));
       float veil=smoothstep(.22,.96,vapor*.60+billow*.40);
+      if(hallLight>.5 && hallQuality>1.5 && surface<6.5){
+        float fine=noise(stream*3.1+vec2(bend*2.7,-t*.21));
+        float folds=noise(stream*1.05+vec2(vapor*2.2,billow*1.3));
+        veil=clamp(veil*.65+folds*.28+fine*.15,0.,1.);
+      }
       float rim=.22*(1.-smoothstep(.48,4.7,uv.y));
       float strength=surface<6.5?1.:.48;
       lightColor=lightColor*(.70+1.12*veil*strength)+
@@ -99,7 +108,7 @@ void main(){
       return;
     }
     float nearDetail=(1.-smoothstep(20.,51.,depth))*detail;
-    if(surface>.5 && nearDetail>.025){
+    if(surface>.5 && surface<5.5 && nearDetail>.025){
       float grain=noise(uv*8.)-.5;
       float mottling=noise(uv*1.7)-.5;
       float finish=grain*.13+mottling*.27;
@@ -116,7 +125,7 @@ void main(){
         finish+=.07*sin(uv.x*33.+noise(uv*2.7)*3.)+.11*mottling;
       } else if(surface>3.5 && surface<4.5){
         finish+=.10*sin(uv.y*13.+noise(uv*1.2)*5.)+.17*mottling;
-      } else if(surface>4.5){
+      } else if(surface>4.5 && surface<5.5){
         finish+=.26*(noise(uv*.49)-.5)+.14*(noise(uv*.15)-.5);
       }
       lightColor*=1.+finish*nearDetail;
@@ -131,6 +140,44 @@ void main(){
       float violet=1.-smoothstep(1.,7.5,distance(portalLine,vec2(5.,17.)));
       float floorGlow=1.-smoothstep(.1,5.5,worldPos.y);
       lightColor+=floorGlow*(blue*vec3(.018,.052,.075)+violet*vec3(.060,.024,.052));
+      if(hallQuality>.5){
+        // Active portals illuminate nearby stone with their own colors.
+        for(int i=0;i<4;i++){
+          vec2 offset=worldPos.xz-portalPosition[i];
+          float spill=1.-smoothstep(.4,7.5,length(offset));
+          lightColor+=spill*spill*floorGlow*portalColor[i]*(.23+.03*sin(hallClock*1.8+float(i)));
+        }
+        if(surface>8.5 && surface<9.5){
+          vec2 tile=fract(worldPos.xz*.5);
+          float seam=min(min(tile.x,1.-tile.x),min(tile.y,1.-tile.y));
+          lightColor*=mix(.67,1.,smoothstep(.005,.023,seam));
+        }
+      }
+      if(hallQuality>1.5 && depth<45.){
+        float fade=1.-smoothstep(20.,45.,depth);
+        vec3 viewDir=normalize(hallEye-worldPos);
+        if(surface>8.5 && surface<9.5){
+          float vein=sin(uv.x*2.9+uv.y*1.4+5.4*noise(uv*.74));
+          float marble=smoothstep(.72,.99,vein)*(.55+.45*noise(uv*1.6));
+          float relief=noise(uv*4.4)-.5;
+          lightColor+=fade*(vec3(.15,.115,.084)*marble+relief*.095);
+          // Broad floor highlights from reflected torch and portal light directions.
+          vec3 reflected=vec3(-viewDir.x,viewDir.y,-viewDir.z);
+          vec3 torchDir=normalize(vec3(sign(worldPos.x)*8.3,1.56,sign(worldPos.z)*10.7)-worldPos);
+          float gleam=pow(max(0.,dot(reflected,torchDir)),32.)*torch*flicker;
+          lightColor+=fade*gleam*vec3(.36,.20,.083);
+          for(int i=0;i<4;i++){
+            vec3 portalDir=vec3(portalPosition[i].x-worldPos.x,2.4,portalPosition[i].y-worldPos.z);
+            float highlight=pow(max(0.,dot(reflected,normalize(portalDir))),20.);
+            float reach=1.-smoothstep(3.,16.,length(portalDir));
+            lightColor+=fade*reach*highlight*portalColor[i]*.32;
+          }
+        }
+        if(surface>9.5 && surface<10.5){
+          float grazing=pow(1.-clamp(abs(dot(surfaceNormal,viewDir)),0.,1.),2.);
+          lightColor+=fade*vec3(.25,.15,.062)*(grazing+.25*torch*flicker);
+        }
+      }
     } else if(caveLight>0.){
       float glow=1.-smoothstep(.25,10.,distance(worldPos,vec3(4.,.9,3.)));
       lightColor*=vec3(.69,.63,.64)+glow*caveLight*vec3(.72,.40,.16);

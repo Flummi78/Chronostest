@@ -24,7 +24,7 @@ function hallRing(x,z,y,inner,outer,color,steps=32){
   }
 }
 function portalMist(portal,P){
-  const open=portal.kind==='world-return'||['Die Steinzeit','Römisches Reich','Mittelalter','Weimarer Republik'].includes(portal.n);
+  const open=portal.kind==='world-return'||portalIsOpen(portal);
   const c=open?portal.color:'#727a82';
   const base=shade(c,open?.49:.30);
   const half=y=>y<=4.4?1.67:Math.sqrt(Math.max(0,1.67**2-(y-4.4)**2));
@@ -55,8 +55,9 @@ function portalMist(portal,P){
     }
   }
   if(open){
-    for(let j=0;j<16;j++){
-      const v=(j*.333+time*(.34+(j%3)*.07))%5.36;
+    const sparks=gpu ? [8,16,24][graphicsProfiles[quality].tier] : 16;
+    for(let j=0;j<sparks;j++){
+      const v=(j*5.36/sparks+time*(.34+(j%3)*.07))%5.36;
       const y=.49+v,u=Math.sin(j*2.39+time*.68)*half(y)*.75;
       const r=.017+(j%4)*.008;
       const alpha=Math.round(Math.sin(Math.PI*v/5.36)*175).toString(16).padStart(2,'0');
@@ -70,13 +71,14 @@ function portalMist(portal,P){
   }
 }
 function hallArchitecture(){
-  surfaceMaterial=1;
+  surfaceMaterial=9;
   for(let x=-24;x<24;x+=2)for(let z=-24;z<24;z+=2){
     const axis=Math.abs(x+1)<2.1||Math.abs(z+1)<2.1;
     const near=Math.hypot(x+1,z+1);
     const color=axis?'#727984':near<9?'#9b8e79':'#766d65';
     poly([[x,0,z],[x+2,0,z],[x+2,0,z+2],[x,0,z+2]],shade(color,.89+.12*Math.abs(Math.sin(x*5.61+z*2))),2);
   }
+  surfaceMaterial=1;
   for(const side of [-1,1]){
     for(let i=-21;i<=21;i+=3){
       const tint=i%2?'#625f61':'#57555b';
@@ -107,6 +109,7 @@ function hallArchitecture(){
   for(let x=-24;x<24;x+=8)for(let z=-24;z<24;z+=8){
     poly([[x,hallCeilingHeight,z],[x+8,hallCeilingHeight,z],[x+8,hallCeilingHeight,z+8],[x,hallCeilingHeight,z+8]],'#514b52');
   }
+  surfaceMaterial=10;
   for(const r of [3.4,4.0,6.45,7.0]) hallRing(0,0,.019,r,r+.10,r===6.45?'#ab9274':'#c6a557');
   for(const side of [-1,1]) for(const o of [-2.08,2.08]){
     poly([[o-.035,.021,side*7],[o+.035,.021,side*7],[o+.035,.021,side*21],[o-.035,.021,side*21]],'#b59b68',.72);
@@ -116,6 +119,7 @@ function hallArchitecture(){
     const a=i*Math.PI/4,p=(r,t)=>[r*Math.cos(t),.024,r*Math.sin(t)];
     poly([p(2.16,a),p(4.23,a-.14),p(i%2?5.40:6.25,a),p(4.23,a+.14)],i%2?'#b08963':'#d0ac68',.71);
   }
+  surfaceMaterial=0;
   portals.forEach(portal);
 }
 function hallBrazier(x,z,seed){
@@ -129,7 +133,9 @@ function hallBrazier(x,z,seed){
     poly([p(a,1.14,.28),p(b,1.14,.28),p(b,1.54,.59),p(a,1.54,.59)],shade('#9b754f',.73+(i%4)*.13));
     poly([[x,1.51,z],p(a,1.55,.55),p(b,1.55,.55)],'#422d2b');
   }
+  surfaceMaterial=10;
   hallRing(x,z,1.56,.48,.60,'#bea17a',14);
+  surfaceMaterial=0;
   hearthFlames(x,1.56,z,1.08,seed,t);
   for(let j=0;j<3;j++){
     const a=Math.round((21-j*5)*wax).toString(16).padStart(2,'0');
@@ -160,7 +166,9 @@ function hallCenterpiece(){
   for(let i=0;i<28;i++){
     const a=2*Math.PI*i/28,b=2*Math.PI*(i+1)/28,p=(q,r,y)=>[Math.cos(q)*r,y,Math.sin(q)*r];
     poly([p(a,2.20,0),p(b,2.20,0),p(b,2.29,.44),p(a,2.29,.44)],shade('#827367',.79+(i%4)*.095));
+    surfaceMaterial=8;
     poly([[0,.35,0],p(a,1.96,.35),p(b,1.96,.35)],'#4a777b');
+    surfaceMaterial=0;
   }
   box(0,.35,0,1,.28,1,'#968471');
   box(0,.63,0,.65,.76,.65,'#8e7962');

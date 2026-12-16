@@ -6,7 +6,7 @@ function portalIsOpen(site){
     ['Römisches Reich','Die Steinzeit','Mittelalter'].includes(site.n));
 }
 
-const C=document.querySelector('#c'),g=C.getContext('2d'),O=document.querySelector('#overlay');let P=document.querySelector('#panel');let playerName="",quality=1.3,gait=0;let jx=0,jy=0,jid=null,heading=0;let W,H,F,px=0,pz=0,yaw=0,walk=0,keys={},faces=[],markers=[],done=new Set(),last=0;let sites=weimarSites;
+const C=document.querySelector('#c'),g=C.getContext('2d'),O=document.querySelector('#overlay');let P=document.querySelector('#panel');let playerName="",quality=storedGraphicsQuality(),gait=0;let jx=0,jy=0,jid=null,heading=0;let W,H,F,px=0,pz=0,yaw=0,walk=0,keys={},faces=[],markers=[],done=new Set(),last=0;let sites=weimarSites;
 const romanSites=[{"n": "Palatin", "x": -45, "z": 42, "year": "753 v. Chr. – Überlieferung", "color": "#c4a47b", "text": "Die Sage erzählt, dass Romulus und Remus von einer Wölfin gesäugt wurden. Romulus soll Rom 753 v. Chr. gegründet haben. Archäologen fanden auf dem Palatin Spuren früher Hütten und Siedlungen aus der frühen Eisenzeit. Diese belegen menschliche Besiedlung, nicht die Geschichte der Zwillinge. Rom entstand wahrscheinlich allmählich aus mehreren Siedlungen.", "material": "Sage: Wölfin und Zwillinge. Sachquelle: Pfostenlöcher und Keramik.", "q": "Was belegen Hüttenreste?", "a": ["Die Existenz früher Siedlungen", "Die Wölfin", "Das genaue Gründungsdatum"], "correct": 0, "task": "Formuliere einen Merksatz zum Lernort.", "extra": ["Unterscheide historische Erkenntnisse von der vereinfachten Darstellung in dieser Spielwelt.", "", ["Gib die Sage in eigenen Worten wieder.", "Erkläre den Unterschied zwischen Sage und archäologischem Befund.", "Beurteile, warum eine Gründungssage für die Römer wichtig sein konnte."]], "icon": "🐺"}, {"n": "Forum Romanum", "x": -14, "z": 15, "year": "509 v. Chr. – 117 n. Chr.", "color": "#d9c6a1", "text": "Rom war zunächst eine Stadt in Italien. In der Republik eroberte es große Teile Italiens und nach den Punischen Kriegen Gebiete rund um das Mittelmeer. Augustus begründete 27 v. Chr. die Kaiserzeit. Unter Trajan erreichte das Reich 117 n. Chr. seine größte Ausdehnung. Es umfasste Gebiete in Europa, Nordafrika und Westasien.", "material": "Zeitleiste: 509 v. Chr. traditioneller Beginn der Republik; 146 v. Chr. Zerstörung Karthagos; 27 v. Chr. Augustus; 117 n. Chr. größte Ausdehnung.", "q": "Unter welchem Kaiser erreichte das Reich seine größte Ausdehnung?", "a": ["Augustus", "Trajan", "Romulus"], "correct": 1, "task": "Formuliere einen Merksatz zum Lernort.", "extra": ["Unterscheide historische Erkenntnisse von der vereinfachten Darstellung in dieser Spielwelt.", "", ["Ordne die vier Daten zeitlich.", "Beschreibe die Ausdehnung des Reiches in drei Phasen.", "Erkläre, warum Straßen und Schiffe für ein großes Reich wichtig waren."]], "icon": "🗺️"}, {"n": "Legionslager", "x": 48, "z": 42, "year": "Kaiserzeit", "color": "#b9a17c", "text": "Eine Legion umfasste in der frühen Kaiserzeit ungefähr 5.000 Soldaten, wobei die tatsächliche Stärke schwankte. Legionen bestanden aus kleineren Einheiten, darunter Kohorten und Zenturien. Hilfstruppen ergänzten die Legionen, etwa durch Reiterei. Soldaten bauten auch Straßen, Lager und Befestigungen.", "material": "Organisation: Legion → Kohorten → Zenturien. Zenturionen führten Zenturien.", "q": "Welche Aufgabe hatten Soldaten außer dem Kämpfen?", "a": ["Straßen bauen", "Kaiser wählen", "Nur Handel treiben"], "correct": 0, "task": "Formuliere einen Merksatz zum Lernort.", "extra": ["Unterscheide historische Erkenntnisse von der vereinfachten Darstellung in dieser Spielwelt.", "", ["Beschreibe die Organisation einer Legion.", "Nenne drei Aufgaben der Armee.", "Erkläre, warum Organisation für das Reich wichtig war."]], "icon": "🏕️"}, {"n": "Übungsplatz", "x": 52, "z": 12, "year": "Frühe Kaiserzeit", "color": "#b98d65", "text": "Legionäre trainierten regelmäßig, marschierten und hielten ihre Ausrüstung instand. Typische Ausrüstung waren Helm, Schild, Schwert und Wurfspeer. Rüstungen unterschieden sich nach Zeit und Einheit: Kettenpanzer und Schienenpanzer waren verbreitet. Der Dienst dauerte in der Kaiserzeit häufig rund 25 Jahre.", "material": "Ausrüstung: Helm – Schutz des Kopfes; Schild – Schutz des Körpers; Sandalen – Marschieren.", "q": "Welche Aussage stimmt?", "a": ["Alle trugen immer dieselbe Rüstung", "Ausrüstung änderte sich mit der Zeit", "Soldaten trainierten nie"], "correct": 1, "task": "Formuliere einen Merksatz zum Lernort.", "extra": ["Unterscheide historische Erkenntnisse von der vereinfachten Darstellung in dieser Spielwelt.", "", ["Beschreibe drei Ausrüstungsstücke und ihre Funktion.", "Erkläre, warum regelmäßiges Training wichtig war.", "Vergleiche den Alltag eines Legionärs mit deinem Alltag."]], "icon": "🛡️"}, {"n": "Stadtviertel", "x": -48, "z": -8, "year": "Römische Kaiserzeit", "color": "#d2ad85", "text": "Viele Menschen wohnten in mehrstöckigen Mietshäusern (insulae). Wohlhabende Familien konnten ein Stadthaus (domus) besitzen. Thermen waren Badeanlagen und Treffpunkte. Auf Märkten wurden Lebensmittel und Waren verkauft. Versklavte Menschen mussten in vielen Bereichen arbeiten und hatten keine persönliche Freiheit.", "material": "Vergleich: insula – Mietshaus; domus – Stadthaus; thermae – öffentliche Badeanlage.", "q": "Was war eine insula?", "a": ["Ein Mietshaus", "Ein Legionslager", "Ein Bauernhof"], "correct": 0, "task": "Formuliere einen Merksatz zum Lernort.", "extra": ["Unterscheide historische Erkenntnisse von der vereinfachten Darstellung in dieser Spielwelt.", "", ["Vergleiche insula und domus.", "Erkläre die Bedeutung der Thermen.", "Beschreibe Unterschiede zwischen freien und versklavten Menschen."]], "icon": "🏛️"}, {"n": "Villa rustica", "x": -40, "z": -42, "year": "Römische Kaiserzeit", "color": "#c5a06f", "text": "Auf dem Land erzeugten Bauern Getreide, Gemüse, Wein und andere Lebensmittel. Eine villa rustica war ein landwirtschaftlicher Gutshof mit Wohn- und Wirtschaftsgebäuden. Je nach Region arbeiteten dort freie Pächter, Lohnarbeiter und versklavte Menschen. Überschüsse konnten in Städten verkauft werden.", "material": "Wirtschaftskette: Feld → Ernte → Lager → Markt.", "q": "Wozu diente eine villa rustica?", "a": ["Als Gutshof", "Als Theater", "Als Stadtmauer"], "correct": 0, "task": "Formuliere einen Merksatz zum Lernort.", "extra": ["Unterscheide historische Erkenntnisse von der vereinfachten Darstellung in dieser Spielwelt.", "", ["Beschreibe den Weg des Getreides zum Markt.", "Vergleiche Stadt- und Landleben.", "Erkläre, warum Städte vom Land abhängig waren."]], "icon": "🌾"}, {"n": "Limes", "x": 48, "z": -35, "year": "1.–3. Jahrhundert n. Chr.", "color": "#a58b68", "text": "Der obergermanisch-raetische Limes bestand aus Wachtürmen, Kastellen und je nach Abschnitt Palisaden, Gräben oder Mauern. Er kontrollierte die Grenze und den Verkehr. Römer und verschiedene germanische Gruppen handelten miteinander, dienten in römischen Truppen oder gerieten in Konflikte. 9 n. Chr. wurden drei römische Legionen unter Varus besiegt; Kalkriese gilt als wichtiger Fundort im Zusammenhang mit der Schlacht.", "material": "Grenze: Kontrolle, Handel, Begegnung und Konflikt. Germanen waren keine einheitliche Nation.", "q": "Welche Aussage ist richtig?", "a": ["Es gab nur Krieg", "Es gab auch Handel und Austausch", "Alle Germanen gehörten einem Staat an"], "correct": 1, "task": "Formuliere einen Merksatz zum Lernort.", "extra": ["Unterscheide historische Erkenntnisse von der vereinfachten Darstellung in dieser Spielwelt.", "", ["Nenne zwei Aufgaben des Limes.", "Erkläre, warum die Grenze nicht nur eine Trennlinie war.", "Beschreibe, was archäologische Funde in Kalkriese zur Forschung beitragen können."]], "icon": "🗼"}, {"n": "Gallisches Dorf", "x": 12, "z": -48, "year": "50 v. Chr. – Comicwelt", "color": "#bba16c", "text": "Asterix und Obelix sind erfundene Comicfiguren von René Goscinny und Albert Uderzo. Julius Caesar und die Eroberung Galliens 58–50 v. Chr. sind historisch belegt. Gallische Siedlungen, Druiden und römische Lager gab es tatsächlich. Zaubertrank, übermenschliche Kräfte und das unbesiegbare Dorf sind Erfindungen. Die Comics spielen mit modernen Klischees.", "material": "Historisch: Caesar, Gallien, römische Lager. Erfunden: Zaubertrank und die Hauptfiguren.", "q": "Was ist historisch belegt?", "a": ["Zaubertrank", "Obelix", "Caesars Gallischer Krieg"], "correct": 2, "task": "Formuliere einen Merksatz zum Lernort.", "extra": ["Unterscheide historische Erkenntnisse von der vereinfachten Darstellung in dieser Spielwelt.", "", ["Erstelle eine Tabelle: historisch belegt / erfunden.", "Erkläre, warum ein Comic keine zuverlässige historische Quelle für die Antike ist.", "Beurteile, ob man trotzdem mit Comics Geschichte lernen kann."]], "icon": "📜"}] .concat([
   {n:'Circus Maximus',x:29,z:-9.1,height:2.55,year:'Römische Republik und Kaiserzeit',color:'#cfb48a',
    text:'Im Circus Maximus fanden Roms große Wagenrennen statt. Auf beiden Seiten der langgestreckten Bahn saßen Zuschauer. Die Gespanne fuhren um die Spina, eine Trennmauer in der Mitte. An ihren Enden mussten die Fahrer eng wenden. Vom Geländer aus kannst du zwei Gespanne verfolgen.',
@@ -59,7 +59,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.1.9':medieval?'CHRONOS · MITTELALTER · 5.1.9':(stone?'CHRONOS · STEINZEIT · 5.1.9':roman?'CHRONOS · IMPERIUM ROMANUM · 5.1.9':'CHRONOS · 1918–1923 · 5.1.9');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.2.0':medieval?'CHRONOS · MITTELALTER · 5.2.0':(stone?'CHRONOS · STEINZEIT · 5.2.0':roman?'CHRONOS · IMPERIUM ROMANUM · 5.2.0':'CHRONOS · 1918–1923 · 5.2.0');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -84,7 +84,43 @@ if(i===4){for(let j=0;j<3;j++)B(u,.77+j*.23,0,1.35-j*.15,.22,.75,'#9b8b68');B(u,
 if(i===5){B(u,.77,0,1.05,1.65,.65,'#b7a17d');B(u,1.1,.35,.8,.95,.04,'#e9d8b5');for(let j=0;j<4;j++)B(u,1.25+j*.16,.38,.65,.045,.03,'#544b40')}
 if(i===6){B(u,.77,0,1.35,1.25,.25,'#4c4d50');B(u,1.05,.15,1.05,.8,.04,'#e4d9c2');for(let j=0;j<4;j++)B(u,1.18+j*.15,.18,.8,.045,.03,'#68605a')}
 if(i===7){B(u,.77,0,1.45,1.65,.35,'#aaa9a1');for(let j=0;j<3;j++)B(u-.4+j*.4,1.1+j*.25,.2,.32,.25,.04,['#537e9b','#b86a59','#c5a65d'][j])}}
-function resize(){let d=Math.min(devicePixelRatio,quality);W=C.clientWidth;H=C.clientHeight;C.width=W*d;C.height=H*d;g.setTransform(d,0,0,d,0,0);F=Math.min(W,H)*.95}onresize=resize;resize();
+const graphicsProfiles = {
+  1: {tier:0, pixels:1100000, detail:.55},
+  2: {tier:1, pixels:2800000, detail:1},
+  3: {tier:2, pixels:5200000, detail:1}
+};
+
+function normalizeGraphicsQuality(value) {
+  return [1,2,3].includes(value) ? value : 1;
+}
+
+function storedGraphicsQuality() {
+  try {
+    return normalizeGraphicsQuality(Number(localStorage.getItem('chronos-graphics-quality')));
+  } catch {
+    return 1;
+  }
+}
+
+function setGraphicsQuality(value) {
+  quality=normalizeGraphicsQuality(value);
+  try { localStorage.setItem('chronos-graphics-quality',String(quality)); } catch {}
+  resize();
+}
+
+function resize() {
+  W=Math.max(1,C.clientWidth);
+  H=Math.max(1,C.clientHeight);
+  const graphics=graphicsProfiles[quality];
+  const d=Math.min(devicePixelRatio,quality,Math.sqrt(graphics.pixels/(W*H)));
+  C.width=Math.max(1,Math.floor(W*d));
+  C.height=Math.max(1,Math.floor(H*d));
+  g.setTransform(C.width/W,0,0,C.height/H,0,0);
+  F=Math.min(W,H)*.95;
+}
+onresize=resize;
+resize();
+
 
 const gpuCanvas = document.createElement('canvas');
 const gl = gpuCanvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:false});
@@ -113,7 +149,7 @@ function initGraphics() {
     if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
     const attributes = [['pos',3,0],['col',4,3],['normal',3,7],['material',1,10]]
       .map(([name,size,offset])=>({location:gl.getAttribLocation(program,name),size,offset:offset*4}));
-    const uniforms = Object.fromEntries(['camera','viewAngle','scale','fog','farPlane','caveLight','detail','hallClock','hallLight','sunTint','worldClock']
+    const uniforms = Object.fromEntries(['camera','viewAngle','scale','fog','farPlane','caveLight','detail','hallClock','hallLight','hallQuality','hallEye','portalPosition[0]','portalColor[0]','sunTint','worldClock']
       .map(name=>[name,gl.getUniformLocation(program,name)]));
     gpu = {program,buffer:gl.createBuffer(),attributes,uniforms};
   } catch (error) {
@@ -187,9 +223,22 @@ function renderGPU() {
     gl.uniform3f(uniforms.fog,...scene.fog);
     gl.uniform1f(uniforms.farPlane,scene.far);
     gl.uniform1f(uniforms.caveLight,cave ? .89+.06*Math.sin(sceneTime*7)+.035*Math.sin(sceneTime*11) : 0);
-    gl.uniform1f(uniforms.detail,quality<1?.52:1);
+    gl.uniform1f(uniforms.detail,graphicsProfiles[quality].detail);
     gl.uniform1f(uniforms.hallClock,hall||worldFinale?hallTime():0);
     gl.uniform1f(uniforms.hallLight,hall?1:0);
+    gl.uniform1f(uniforms.hallQuality,graphicsProfiles[quality].tier);
+    if(hall && quality>1){
+      const {d,y,sy,cy}=projectedCamera;
+      gl.uniform3f(uniforms.hallEye,px-sy*d,y,pz-cy*d);
+      const positions=new Float32Array(8);
+      const colors=new Float32Array(12);
+      portals.filter(portalIsOpen).slice(0,4).forEach((portal,index)=>{
+        positions.set([portal.x,portal.z],index*2);
+        colors.set(rgba(portal.color).slice(0,3),index*3);
+      });
+      gl.uniform2fv(uniforms['portalPosition[0]'],positions);
+      gl.uniform3fv(uniforms['portalColor[0]'],colors);
+    }
     gl.uniform3f(uniforms.sunTint,...scene.sun);
     gl.uniform1f(uniforms.worldClock,hallMotionReduced?0:sceneTime%3600);
     gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
@@ -386,7 +435,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.1.9';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.2.0';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;
@@ -767,7 +816,7 @@ function profile(){
     <strong>${person.name}</strong><span>${person.age}</span><small>${person.style}</small>
   </label>`).join('')}</div></fieldset>
   <label>Spielname (freiwillig)<input id="pn" maxlength="30" autocomplete="off"></label>
-  <button type="button" id="mirrorChoice"></button><p><label>Grafik <select id="pq"><option value="2">Scharf</option><option value="1.3">Flüssig (Standard)</option></select></label></p>
+  <button type="button" id="mirrorChoice"></button><p><label>Grafik <select id="pq"><option value="1">Schnell</option><option value="2">Scharf</option><option value="3">Hochauflösend</option></select></label></p>
   <button id="start">Weiter zur Zeitreise</button><button onclick="loadSave()">Vorhandenen Spielstand laden</button><small style="display:block">iPad · IServ → Files → CHRONOS</small>`);
   const mirror=document.querySelector('#mirrorChoice');
   function showSide(){
@@ -782,12 +831,13 @@ function profile(){
   showSide();
   for(const [id,person] of Object.entries(travelers)) travelerPortrait(document.querySelector('#portrait-'+id),person);
   document.querySelector('#pn').value=playerName;
-  document.querySelector('#pq').value=String(quality);
+  const graphicsChoice=document.querySelector('#pq');
+  graphicsChoice.value=String(quality);
+  graphicsChoice.onchange=()=>setGraphicsQuality(Number(graphicsChoice.value));
   document.querySelector('#start').onclick=()=>{
     playerName=document.querySelector('#pn').value.trim();
     const choice=document.querySelector('input[name="traveler"]:checked');
     if(choice&&Object.hasOwn(travelers,choice.value)) travelerId=choice.value;
-    quality=Number(document.querySelector('#pq').value);
     document.querySelector('#playerLabel').textContent=playerName;
     resize();
     travelerBiography();
@@ -858,7 +908,7 @@ function loadSave(){let f=document.createElement('input');f.type='file';f.accept
   d.world='weimar';
   d.position={};
   d.exam=null;
-}classroomStartPending=false;let fill=(set,arr,allowed)=>{set.clear();if(Array.isArray(arr))arr.filter(x=>allowed.includes(x)).forEach(x=>set.add(x));};fill(medievalDone,d.worlds.medieval?.done,medievalSites.map(s=>s.n));fill(medievalVisited,d.worlds.medieval?.visited,medievalSites.map(s=>s.n));fill(stoneDone,d.worlds.stone?.done,stoneSites.map(s=>s.n));fill(stoneVisited,d.worlds.stone?.visited,stoneSites.map(s=>s.n));let r=d.worlds.rome||{},w=d.worlds.weimar||{};fill(romanDone,r.done,romanSites.map(s=>s.n));fill(romanVisited,r.visited,romanSites.map(s=>s.n));fill(weimarDone,w.done,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(weimarVisited,w.visited,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(explored,w.explored,[...discoveries,...additions].map(s=>s.n));writing=cleanWriting(d.writing);otherWorlds={...d.worlds};awards={};for(let k of eraKeys){let a=d.awards?.[k];if(a&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date)))awards[k]={date:a.date,errors:Math.max(0,Number(a.errors)||0)};}restoreFinaleProgress(d.finales);playerName=typeof d.player.name==='string'?d.player.name.slice(0,30):'';travelerId=savedTraveler(d.player);quality=d.player.quality===2?2:1.3;switchWorld(d.world==='hall',d.world==='rome',d.world==='stone',d.world==='medieval');let p=d.position||{},num=(v,max)=>Number.isFinite(v)?Math.max(-max,Math.min(max,v)):0;px=stone&&!hall&&p.px>=66?num(p.px,364.6):num(p.px,hall?22:medieval?medievalBoundary:inWeimar()&&inExtension(p.px,p.pz)?168:66);pz=num(p.pz,hall?22:medieval?medievalBoundary:stone&&px>=66?74:66);yaw=num(p.yaw,10000);heading=num(p.heading,10000);if(roman&&p.colosseumInside&&!d.exam?.active){colosseumInside=true;if(!colosseumInteriorPass(px,pz)){px=0;pz=-10.7;}}if(stone&&p.cave&&!d.exam?.active){cave=true;caveRoom=d.position?.caveRoom==='shelter'?'shelter':'gallery';px=Math.max(-10,Math.min(10,px));pz=Math.max(-13.5,Math.min(13.5,pz));if(!stonePass(px,pz)){px=0;pz=-9;}}if(medieval&&p.castleInside&&!d.exam?.active){castleInside=true;if(!medievalPass(px,pz)){px=0;pz=-7;}}if(p.discoveryInside&&currentDiscovery()&&!cave&&!castleInside&&!d.exam?.active){discoveryInside=true;if(!discoveryPass(px,pz)){px=0;pz=-5.4;}}if(inWeimar()&&!d.exam?.active&&(!weimarPass(px,pz)||sites.some(s=>!s.kind&&Math.abs(px-s.x)<3.45&&Math.abs(pz-s.z)<2.95))){
+}classroomStartPending=false;let fill=(set,arr,allowed)=>{set.clear();if(Array.isArray(arr))arr.filter(x=>allowed.includes(x)).forEach(x=>set.add(x));};fill(medievalDone,d.worlds.medieval?.done,medievalSites.map(s=>s.n));fill(medievalVisited,d.worlds.medieval?.visited,medievalSites.map(s=>s.n));fill(stoneDone,d.worlds.stone?.done,stoneSites.map(s=>s.n));fill(stoneVisited,d.worlds.stone?.visited,stoneSites.map(s=>s.n));let r=d.worlds.rome||{},w=d.worlds.weimar||{};fill(romanDone,r.done,romanSites.map(s=>s.n));fill(romanVisited,r.visited,romanSites.map(s=>s.n));fill(weimarDone,w.done,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(weimarVisited,w.visited,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(explored,w.explored,[...discoveries,...additions].map(s=>s.n));writing=cleanWriting(d.writing);otherWorlds={...d.worlds};awards={};for(let k of eraKeys){let a=d.awards?.[k];if(a&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date)))awards[k]={date:a.date,errors:Math.max(0,Number(a.errors)||0)};}restoreFinaleProgress(d.finales);playerName=typeof d.player.name==='string'?d.player.name.slice(0,30):'';travelerId=savedTraveler(d.player);setGraphicsQuality(d.player.quality);switchWorld(d.world==='hall',d.world==='rome',d.world==='stone',d.world==='medieval');let p=d.position||{},num=(v,max)=>Number.isFinite(v)?Math.max(-max,Math.min(max,v)):0;px=stone&&!hall&&p.px>=66?num(p.px,364.6):num(p.px,hall?22:medieval?medievalBoundary:inWeimar()&&inExtension(p.px,p.pz)?168:66);pz=num(p.pz,hall?22:medieval?medievalBoundary:stone&&px>=66?74:66);yaw=num(p.yaw,10000);heading=num(p.heading,10000);if(roman&&p.colosseumInside&&!d.exam?.active){colosseumInside=true;if(!colosseumInteriorPass(px,pz)){px=0;pz=-10.7;}}if(stone&&p.cave&&!d.exam?.active){cave=true;caveRoom=d.position?.caveRoom==='shelter'?'shelter':'gallery';px=Math.max(-10,Math.min(10,px));pz=Math.max(-13.5,Math.min(13.5,pz));if(!stonePass(px,pz)){px=0;pz=-9;}}if(medieval&&p.castleInside&&!d.exam?.active){castleInside=true;if(!medievalPass(px,pz)){px=0;pz=-7;}}if(p.discoveryInside&&currentDiscovery()&&!cave&&!castleInside&&!d.exam?.active){discoveryInside=true;if(!discoveryPass(px,pz)){px=0;pz=-5.4;}}if(inWeimar()&&!d.exam?.active&&(!weimarPass(px,pz)||sites.some(s=>!s.kind&&Math.abs(px-s.x)<3.45&&Math.abs(pz-s.z)<2.95))){
     const startX=px,startZ=pz;
     let placed=false;
     for(let distance=.5;distance<=10&&!placed;distance+=.5){
