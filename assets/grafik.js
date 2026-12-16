@@ -1,0 +1,317 @@
+'use strict';
+
+const graphScenes = {
+  medieval:{sky:['#58768e','#9baeb7','#edcfaa'],sun:[1.07,1.00,.87],ridges:['#9da8a3','#748473'],floor:'#7f805f',fog:[.72,.74,.66],far:150},
+  castle:{sky:['#373039','#66564d','#957a5d'],sun:[1.02,.91,.77],floor:'#827462',fog:[.41,.36,.33],far:58},
+  hall: {sky:['#282532','#494452','#78685b'],sun:[.97,.91,.82], floor:'#6e6258', fog:[.39,.33,.31], far:76},
+  cave: {sky:['#151421','#342826','#69503b'],sun:[1.00,.91,.79], floor:'#3b2b25', fog:[.22,.15,.13], far:41},
+  summer:{sky:['#438ac7','#a2d8ec','#ffe8b1'],sun:[1.1,1.05,.92],ridges:['#a4bb8e','#839953'],floor:'#96aa53',fog:[.85,.86,.64],far:150},
+  stone: {sky:['#456990','#a2c3d3','#e9e3ca'],sun:[.97,1.02,1.11],ridges:['#b1bbc4','#8094a6'], floor:'#828261', fog:[.78,.80,.69], far:148},
+  roman: {sky:['#467ca6','#9ec1d2','#ffe8c6'],sun:[1.13,1.03,.86],ridges:['#bbbbb2','#96987c'], floor:'#939a67', fog:[.82,.81,.68], far:165},
+  weimar: {sky:['#476f99','#a1bdcc','#efd0a9'],sun:[1.10,1.02,.92],ridges:['#a6b0b0','#829389'], floor:'#908569', fog:[.73,.76,.72], far:137}
+};
+
+function sceneGraphics() {
+  if(examMode)return duskScenes[trailEra()];
+  return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? (px>=66?graphScenes.summer:graphScenes.stone) :
+    roman ? graphScenes.roman : graphScenes.weimar;
+}
+
+const chronosVertexSource = `
+attribute vec3 pos;
+attribute vec4 col;
+attribute vec3 normal;
+attribute float material;
+uniform vec4 camera;
+uniform vec4 viewAngle;
+uniform vec2 scale;
+varying vec4 color;
+varying vec3 worldPos;
+varying vec3 surfaceNormal;
+varying float surface;
+varying float depth;
+void main(){
+  float dx=pos.x-camera.x, dz=pos.z-camera.y;
+  float x=dx*camera.z-dz*camera.w;
+  float z=dx*camera.w+dz*camera.z+viewAngle.x;
+  float y=pos.y-viewAngle.y;
+  float d=z*viewAngle.z-y*viewAngle.w, v=y*viewAngle.z+z*viewAngle.w;
+  gl_Position=vec4(x*scale.x,v*scale.y+d*.02,d*1.001-.4,d);
+  color=col;
+  worldPos=pos;
+  surfaceNormal=normal;
+  surface=material;
+  depth=d;
+}`;
+
+const chronosFragmentSource = `
+precision mediump float;
+varying vec4 color;
+varying vec3 worldPos;
+varying vec3 surfaceNormal;
+varying float surface;
+varying float depth;
+uniform vec3 fog;
+uniform float farPlane;
+uniform float caveLight;
+uniform float detail;
+uniform float hallClock;
+uniform float hallLight;
+uniform float hallQuality;
+uniform float worldLook;
+uniform vec2 portalPosition[4];
+uniform vec3 portalColor[4];
+uniform vec3 hallEye;
+uniform vec3 sunTint;
+uniform float worldClock;
+float hash(vec2 p){
+  vec3 p3=fract(vec3(p.xyx)*.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p){
+  vec2 i=floor(p),f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+             mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+}
+void main(){
+  vec3 lightColor=color.rgb;
+  if(color.a>.98){
+    vec3 n=abs(surfaceNormal);
+    vec2 uv=n.y>.58 ? worldPos.xz :
+      (n.x>n.z ? vec2(worldPos.z,worldPos.y) : worldPos.xy);
+    float outdoorDetail=hallLight<.5 && hallQuality>1.5 ? 1.-smoothstep(27.,62.,depth) : 0.;
+    if(surface>7.5 && surface<8.5){
+      float wave=sin(worldPos.x*.83+worldPos.z*2.15+worldClock*1.35);
+      float crossWave=sin(worldPos.x*2.71-worldPos.z*1.48-worldClock*.91);
+      float sheen=smoothstep(.78,1.70,wave*.76+crossWave);
+      lightColor=lightColor*(.89+.10*wave)+sheen*vec3(.16,.21,.23);
+      if(outdoorDetail>.01){
+        float ripple=sin(worldPos.x*4.8+worldPos.z*6.4+worldClock*2.7+crossWave);
+        vec3 viewDir=normalize(hallEye-worldPos);
+        float grazing=pow(1.-clamp(abs(viewDir.y),0.,1.),3.);
+        vec3 reflection=mix(lightColor,vec3(.44,.62,.68),grazing*.36);
+        float glint=smoothstep(.70,1.45,ripple*.62+crossWave)*grazing;
+        lightColor=mix(lightColor,reflection+glint*vec3(.19,.20,.16),outdoorDetail);
+      }
+      gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.25,farPlane,depth)*.90),1.);
+      return;
+    }
+    if(surface>5.5 && surface<7.5){
+      float t=hallClock;
+      vec2 stream=vec2(uv.x*1.14,uv.y*.83-t*.52);
+      float bend=noise(stream*.82+vec2(-t*.21,t*.10));
+      float vapor=noise(stream*1.44+vec2(bend*1.90,t*.071));
+      float billow=noise(stream*.68+vec2(t*.15,-t*.10));
+      float veil=smoothstep(.22,.96,vapor*.60+billow*.40);
+      if(hallLight>.5 && hallQuality>1.5 && surface<6.5){
+        float fine=noise(stream*3.1+vec2(bend*2.7,-t*.21));
+        float folds=noise(stream*1.05+vec2(vapor*2.2,billow*1.3));
+        veil=clamp(veil*.65+folds*.28+fine*.15,0.,1.);
+      }
+      float rim=.22*(1.-smoothstep(.48,4.7,uv.y));
+      float strength=surface<6.5?1.:.48;
+      lightColor=lightColor*(.70+1.12*veil*strength)+
+        vec3(.90,.86,.97)*(pow(veil,2.4)*.36*strength+rim*.30);
+      gl_FragColor=vec4(mix(lightColor,fog,smoothstep(27.,76.,depth)*.62),1.);
+      return;
+    }
+    float nearDetail=(1.-smoothstep(20.,51.,depth))*detail;
+    if(surface>.5 && surface<5.5 && nearDetail>.025){
+      float grain=noise(uv*8.)-.5;
+      float mottling=noise(uv*1.7)-.5;
+      float finish=grain*.13+mottling*.27;
+      if(surface>.5 && surface<2.5){
+        vec2 mortarUv=uv*mix(vec2(1.16,1.56),vec2(2.15,3.8),step(1.5,surface));
+        mortarUv.x+=mod(floor(mortarUv.y),2.)*.5;
+        vec2 cell=fract(mortarUv);
+        float edge=min(min(cell.x,1.-cell.x),min(cell.y,1.-cell.y));
+        float joint=1.-smoothstep(.013,.052,edge+grain*.035);
+        float block=hash(floor(mortarUv))-.5;
+        float lip=smoothstep(.024,.068,cell.y)*(1.-smoothstep(.068,.106,cell.y));
+        finish+=block*.25-joint*.25+lip*.14*(1.-joint);
+      } else if(surface>2.5 && surface<3.5){
+        finish+=.07*sin(uv.x*33.+noise(uv*2.7)*3.)+.11*mottling;
+      } else if(surface>3.5 && surface<4.5){
+        finish+=.10*sin(uv.y*13.+noise(uv*1.2)*5.)+.17*mottling;
+      } else if(surface>4.5 && surface<5.5){
+        finish+=.26*(noise(uv*.49)-.5)+.14*(noise(uv*.15)-.5);
+      }
+      lightColor*=1.+finish*nearDetail;
+    }
+    if(outdoorDetail>.01 && surface>.5 && surface<5.5){
+      float broad=noise(uv*.78);
+      float grain=noise(uv*5.2);
+      if(surface>4.5){
+        if(worldLook<1.5){
+          float frost=smoothstep(.50,.79,broad*.64+grain*.36);
+          lightColor+=outdoorDetail*(frost*.118-.031)*vec3(.72,.89,1.);
+        } else {
+          vec3 earth=worldLook<2.5?vec3(.087,.043,.018):
+            worldLook<3.5?vec3(.047,.065,.028):vec3(.068,.056,.038);
+          lightColor+=outdoorDetail*earth*(broad*1.6-.81+grain*.39);
+        }
+      } else if(surface<2.5){
+        float mineral=smoothstep(.43,.88,broad*.74+grain*.26);
+        vec3 deposit=worldLook<2.5?vec3(.14,.125,.11):vec3(.12,.083,.061);
+        lightColor+=outdoorDetail*deposit*(mineral-.31);
+      } else {
+        float patina=noise(vec2(uv.x*2.5,uv.y*.76));
+        lightColor*=1.+outdoorDetail*((patina-.5)*.24+(grain-.5)*.085);
+      }
+    }
+    if(hallLight>.5){
+      float torch=1.-smoothstep(.6,8.5,length(vec3(abs(worldPos.x)-8.3,worldPos.y-1.6,abs(worldPos.z)-10.7)));
+      float flicker=.88+.08*sin(hallClock*7.+worldPos.x)+.04*sin(hallClock*11.);
+      lightColor*=mix(vec3(.82,.83,.94),vec3(1.34,1.14,.91),torch*flicker);
+      lightColor+=torch*flicker*vec3(.093,.048,.014);
+      vec2 portalLine=vec2(abs(worldPos.x),abs(worldPos.z));
+      float blue=1.-smoothstep(1.,8.5,distance(portalLine,vec2(17.,7.)));
+      float violet=1.-smoothstep(1.,7.5,distance(portalLine,vec2(5.,17.)));
+      float floorGlow=1.-smoothstep(.1,5.5,worldPos.y);
+      lightColor+=floorGlow*(blue*vec3(.018,.052,.075)+violet*vec3(.060,.024,.052));
+      if(hallQuality>.5){
+        // Active portals illuminate nearby stone with their own colors.
+        for(int i=0;i<4;i++){
+          vec2 offset=worldPos.xz-portalPosition[i];
+          float spill=1.-smoothstep(.4,7.5,length(offset));
+          lightColor+=spill*spill*floorGlow*portalColor[i]*(.23+.03*sin(hallClock*1.8+float(i)));
+        }
+        if(surface>8.5 && surface<9.5){
+          vec2 tile=fract(worldPos.xz*.5);
+          float seam=min(min(tile.x,1.-tile.x),min(tile.y,1.-tile.y));
+          lightColor*=mix(.67,1.,smoothstep(.005,.023,seam));
+        }
+      }
+      if(hallQuality>1.5 && depth<45.){
+        float fade=1.-smoothstep(20.,45.,depth);
+        vec3 viewDir=normalize(hallEye-worldPos);
+        if(surface>8.5 && surface<9.5){
+          float vein=sin(uv.x*2.9+uv.y*1.4+5.4*noise(uv*.74));
+          float marble=smoothstep(.72,.99,vein)*(.55+.45*noise(uv*1.6));
+          float relief=noise(uv*4.4)-.5;
+          lightColor+=fade*(vec3(.15,.115,.084)*marble+relief*.095);
+          // Broad floor highlights from reflected torch and portal light directions.
+          vec3 reflected=vec3(-viewDir.x,viewDir.y,-viewDir.z);
+          vec3 torchDir=normalize(vec3(sign(worldPos.x)*8.3,1.56,sign(worldPos.z)*10.7)-worldPos);
+          float gleam=pow(max(0.,dot(reflected,torchDir)),32.)*torch*flicker;
+          lightColor+=fade*gleam*vec3(.36,.20,.083);
+          for(int i=0;i<4;i++){
+            vec3 portalDir=vec3(portalPosition[i].x-worldPos.x,2.4,portalPosition[i].y-worldPos.z);
+            float highlight=pow(max(0.,dot(reflected,normalize(portalDir))),20.);
+            float reach=1.-smoothstep(3.,16.,length(portalDir));
+            lightColor+=fade*reach*highlight*portalColor[i]*.32;
+          }
+        }
+        if(surface>9.5 && surface<10.5){
+          float grazing=pow(1.-clamp(abs(dot(surfaceNormal,viewDir)),0.,1.),2.);
+          lightColor+=fade*vec3(.25,.15,.062)*(grazing+.25*torch*flicker);
+        }
+      }
+    } else if(caveLight>0.){
+      float glow=1.-smoothstep(.25,10.,distance(worldPos,vec3(4.,.9,3.)));
+      lightColor*=vec3(.69,.63,.64)+glow*caveLight*vec3(.72,.40,.16);
+      if(outdoorDetail>.01){
+        vec3 flame=vec3(4.,.9,3.)-worldPos;
+        float facing=abs(dot(surfaceNormal,normalize(flame+vec3(.001))));
+        lightColor+=outdoorDetail*glow*glow*caveLight*facing*vec3(.24,.114,.036);
+      }
+    } else {
+      float facing=abs(dot(surfaceNormal,vec3(-.62,.68,.39)));
+      float sunlight=.84+.26*facing;
+      lightColor*=mix(vec3(.86,.95,1.05),sunTint,.28+.60*facing)*sunlight;
+      float luminance=dot(lightColor,vec3(.2126,.7152,.0722));
+      lightColor=clamp(mix(vec3(luminance),lightColor,1.14),0.,1.);
+    }
+  }
+  gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.28,farPlane,depth)*.90),color.a);
+}`;
+
+function paintSky() {
+  const palette = sceneGraphics();
+  const sky = g.createLinearGradient(0,0,0,H*.58);
+  palette.sky.forEach((color,index)=>sky.addColorStop(index*.5,color));
+  g.fillStyle=sky;
+  g.fillRect(0,0,W,H);
+  if(hall||cave||castleInside||discoveryInside) return;
+  if(examMode){trailSky();return}
+  const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
+  const aura=g.createRadialGradient(sunX,sunY,2,sunX,sunY,Math.max(14,W*.26));
+  aura.addColorStop(0,'#fff2c9b0');
+  aura.addColorStop(.24,'#ffe0a648');
+  aura.addColorStop(1,'#ffe0a600');
+  g.fillStyle=aura;
+  g.fillRect(0,0,W,H*.6);
+  // Wide, overlapping cloud patches retain a clear view of the horizon.
+  for(let i=0;i<5;i++){
+    const x=W*(.5+.57*Math.sin(i*2.39-yaw*.52));
+    const y=H*(.09+(i%3)*.068);
+    const radius=W*(.095+(i%2)*.047);
+    g.save();
+    g.translate(x,y);
+    g.scale(1,.24);
+    const cloud=g.createRadialGradient(0,0,0,0,0,radius);
+    cloud.addColorStop(0,'#fff6e064');
+    cloud.addColorStop(.52,'#fff7e33c');
+    cloud.addColorStop(1,'#fff7e300');
+    g.fillStyle=cloud;
+    g.fillRect(-radius,-radius,2*radius,2*radius);
+    g.restore();
+  }
+  for (let bank=0;bank<2;bank++) {
+    g.beginPath();
+    g.moveTo(0,H*.49);
+    for(let i=0;i<=28;i++) {
+      const t=i*.23+yaw*(bank?.76:.51);
+      const ridge=.39+bank*.035+Math.sin(t*1.13)*.026+Math.sin(t*2.66+bank)*.016;
+      g.lineTo(W*i/28,H*ridge);
+    }
+    g.lineTo(W,H*.5);
+    g.closePath();
+    g.fillStyle=palette.ridges[bank];
+    g.fill();
+  }
+  g.fillStyle=palette.floor;
+  g.fillRect(0,H*.49,W,H);
+}
+
+function trackSide() {
+  const x=-55.8,z=48;
+  if (Math.hypot(x-px,z-pz)>45) return;
+  surfaceMaterial=1;
+  box(x,0,z,2.8,.12,22,'#68666a');
+  surfaceMaterial=3;
+  for(let offset=-10;offset<=10;offset+=.64) box(x,.13,z+offset,2.5,.075,.22,'#69503f');
+  surfaceMaterial=0;
+  for(const side of [-.78,.78]) box(x+side,.205,z,.085,.075,22,'#85858a');
+  const bodyZ=z+1;
+  box(x,.9,bodyZ,1.85,.29,5.7,'#313b3d');
+  box(x,1.18,bodyZ-1.6,1.78,1.5,1.65,'#304d49');
+  box(x,2.67,bodyZ-1.6,2.03,.15,1.88,'#303a3e');
+  box(x,.85,bodyZ+2.55,2.12,.28,.18,'#8e3f31');
+  roundTrainPart(x,1.78,bodyZ+.47,.62,3.55,false,'#374d4d');
+  roundTrainPart(x,1.83,bodyZ+2.27,.53,.15,false,'#383532');
+  box(x,2.22,bodyZ+1.6,.38,.63,.38,'#384444');
+  box(x,2.82,bodyZ+1.6,.53,.13,.48,'#323a3b');
+  for(const side of [-1,1]) {
+    box(x+side*.9,2.02,bodyZ-1.55,.075,.48,.54,'#729092');
+    for(const axle of [-1.57,-.29,1.05]) {
+      roundTrainPart(x+side*.82,.64,bodyZ+axle,.43,.15,true,'#503a38');
+      roundTrainPart(x+side*.92,.64,bodyZ+axle,.21,.045,true,'#986c55');
+    }
+    box(x+side*.95,.59,bodyZ-.27,.062,.105,2.8,'#928887');
+  }
+}
+function roundTrainPart(x,y,z,r,length,alongX,color) {
+  const steps=12;
+  const ring=(angle,d)=>alongX ? [x+d,y+r*Math.cos(angle),z+r*Math.sin(angle)] :
+    [x+r*Math.cos(angle),y+r*Math.sin(angle),z+d];
+  const front=alongX?[x+length/2,y,z]:[x,y,z+length/2];
+  for(let i=0;i<steps;i++){
+    const a=2*Math.PI*i/steps,b=2*Math.PI*(i+1)/steps;
+    const c=ring(a,length/2),d=ring(b,length/2);
+    poly([ring(a,-length/2),c,d,ring(b,-length/2)],shade(color,.76+.24*(1+Math.cos(a+.5))*.5));
+    poly([front,c,d],shade(color,.9+(.06*(i%2))));
+  }
+}
