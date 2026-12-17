@@ -146,8 +146,8 @@ function tiber() {
     const x=-103+((i*6+sceneTime*.61)%204),z=73+(i*7%21);
     poly([[x,.01,z],[x+2.3,.01,z],[x+2.3,.01,z+.08],[x,.01,z+.08]],'#ccdfda70',1);
   }
-  const theta=sceneTime*.065,x=Math.sin(theta)*32,z=82.5+3*Math.cos(theta);
-  const dx=32*Math.cos(theta),dz=-3*Math.sin(theta),speed=Math.hypot(dx,dz);
+  const theta=sceneTime*.065,x=Math.sin(theta)*28,z=82.5+3*Math.cos(theta);
+  const dx=28*Math.cos(theta),dz=-3*Math.sin(theta),speed=Math.hypot(dx,dz);
   const frame=localFrame(x,z,dx/speed,dz/speed);
   const b=(...args)=>localBox(frame,...args);
   b(0,.15,0,2.6,.65,9.1,'#674335');

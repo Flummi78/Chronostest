@@ -59,7 +59,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.4':medieval?'CHRONOS · MITTELALTER · 5.3.4':(stone?'CHRONOS · STEINZEIT · 5.3.4':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.4':'CHRONOS · 1918–1923 · 5.3.4');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.7':medieval?'CHRONOS · MITTELALTER · 5.3.7':(stone?'CHRONOS · STEINZEIT · 5.3.7':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.7':'CHRONOS · 1918–1923 · 5.3.7');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -274,11 +274,24 @@ function jewel(x,y,z,rx,ry,rz,c,turn=0){let rings=[[-.95,.25],[-.48,.88],[.25,1]
 
 let cameraPitch=.349, cameraDistance=9, projectedCamera;
 function cameraPose(){
-  let distance=cameraDistance;if(examMode&&!worldFinale){const d=Math.min(5.95,distance);return {d,p:.14,y:1.38+d*Math.tan(.14)}}
+  let distance=cameraDistance;
+  if(kOutside()&&Math.abs(pz+66)<distance+4){
+   for(let d=.55;d<distance;d+=.22){
+    const x=px-d*Math.sin(yaw),z=pz-d*Math.cos(yaw);
+    if(kWallBlocked(x,z)||(Math.abs(z+66.3)<.66&&Math.abs(x-48)<3.5&&1.42+d*Math.tan(cameraPitch)>2.7)){
+     distance=Math.max(.55,d-.38);break
+    }
+   }
+  }
+  if(examMode&&!worldFinale){const d=Math.min(5.95,distance);return {d,p:.14,y:1.38+d*Math.tan(.14)}}
   const target=(worldFinale?1.13:1.42)+terrain(px,pz);
   if(discoveryInside||castleInside||cave||hall||colosseumInside){
     const limit=colosseumInside?{x:18.7,zMin:-15.55,zMax:15.55}:discoveryInside?{x:discoveryBounds.x-.45,zMin:discoveryBounds.minZ+.45,zMax:discoveryBounds.maxZ-.45}:castleInside?{x:castleBounds.x-.48,zMin:castleBounds.z0+.45,zMax:castleBounds.z1-.45}:cave?{x:caveBounds.x-.60,zMin:caveBounds.minZ+.52,zMax:caveBounds.maxZ-.52}:{x:22.45,zMin:-22.45,zMax:22.45};
     const backX=-Math.sin(yaw),backZ=-Math.cos(yaw);
+    if(colosseumInside){
+      const a=(backX/19.4)**2+(backZ/15.64)**2,b=px*backX/19.4**2+pz*backZ/15.64**2,c=(px/19.4)**2+(pz/15.64)**2-1;
+      distance=Math.min(distance,(Math.sqrt(Math.max(0,b*b-a*c))-b)/a);
+    }
     if(Math.abs(backX)>.001) distance=Math.min(distance,((backX>0?limit.x:-limit.x)-px)/backX);
     if(Math.abs(backZ)>.001) distance=Math.min(distance,((backZ>0?limit.zMax:limit.zMin)-pz)/backZ);
     if(cave||castleInside||discoveryInside||hall) distance=Math.min(distance,((hall?hallCeilingHeight:discoveryInside?discoveryBounds.ceiling:castleInside?castleBounds.ceiling:caveBounds.ceiling)-.62-target)/Math.tan(cameraPitch));
@@ -311,6 +324,7 @@ let previewFaces=null;
 function poly(vertices,color,layer,sortDepth) {
   if(riftClip){vertices=clipVisitor(vertices);if(vertices.length<3)return}
   if(previewFaces){previewFaces.push({vertices,color});return;}
+  if(romanRelief)vertices=vertices.map(p=>{const h=hillY(p[0],p[2]);return h?[p[0],p[1]+h,p[2]]:p});
   if(gpu){gpuPoly(vertices,color);return;}
   const near=.30;
   const projected=vertices.map(vertex=>project(...vertex));
@@ -352,7 +366,7 @@ function tree(x,z){if(inWeimar()&&!safeTree(x,z))return;if(Math.hypot(x-px,z-pz)
 function lamp(x,z){box(x,0,z,.32,.25,.32,'#55534a');box(x,.25,z,.1,2.8,.1,'#343c37');box(x,3.02,z,.34,.45,.34,'#e5d6a5');box(x,3.48,z,.48,.12,.48,'#343c37');}
 let sceneTime=0,lastDraw=false;
 function shadow(x,z,w,d,dx=.7){
-  const point=(u,v)=>[u,terrain(u,v)+.025,v];
+  const point=(u,v)=>[u,(romanRelief?terrain(u,v)-hillY(u,v):terrain(u,v))+.025,v];
   poly([point(x-w/2,z-d/2),point(x+w/2,z-d/2),point(x+w/2+dx,z+d/2+.5),point(x-w/2+dx,z+d/2+.5)],'#30291e38',.5);
 }
 function bench(x,z){shadow(x,z,2,.8);box(x-.7,0,z,.15,.65,.55,'#48433b');box(x+.7,0,z,.15,.65,.55,'#48433b');box(x,.62,z,1.9,.13,.65,'#846344');box(x,1.02,z-.3,1.9,.22,.12,'#846344');}
@@ -408,8 +422,8 @@ surfaceMaterial=-1;for(let i=0;i<5;i++){let t=sceneTime*.8+i*1.7,x=3+Math.sin(t)
 surfaceMaterial=0;for(let i=0;i<4;i++){let x=1.8+Math.sin(i*1.4+sceneTime*.1)*.35,z=-14.5+Math.cos(i)*.3,y=6.4+i*.48+(sceneTime*.35% .45);box(x,y,z,.35+i*.15,.22,.35+i*.15,'#a6a39a');}
 }
 function romanScene(){
-  romanGroundOverlook();if(pz<-15){kWood();kScenes()}
-  romanNature();
+  romanGroundOverlook();kBorder();if(pz<-15){kWood();kScenes()}
+  romanRelief=true;try{gardenRome();romanNature();
   romanDailyLife();
   romanArchitecture();
   for(const site of romanSites){
@@ -423,8 +437,8 @@ function romanScene(){
   }
   romanWalkers();
   marchingLegion();
-  tiber();
-  romanExpansion();romanSigns();
+  tiber();riverQuarter();
+  romanExpansion();romanSigns();}finally{romanRelief=false}
 }
 function nature(){for(let i=0;i<220;i++){let x=Math.sin(i*12.989+2)*61,z=Math.cos(i*7.137+1)*61;if(Math.hypot(x-px,z-pz)>24||Math.abs(x-32)<7||[12,42,-35].some(v=>Math.abs(z-v)<5)||[-48,-14,0,48].some(v=>Math.abs(x-v)<4)||sites.some(s=>Math.hypot(x-s.x,z-s.z)<7))continue;let c=roman?'#788348':'#527344';for(let j=0;j<4;j++){let a=j*1.57+i,h=.22+.14*Math.sin(i+j),u=x+Math.cos(a)*.25,v=z+Math.sin(a)*.25;poly([[u-.08,.025,v],[u+.08,.025,v],[u+Math.cos(a)*.16,h,v+Math.sin(a)*.16]],shade(c,.8+j*.12));}if(i%9===0){shadow(x,z,1.8,1.6,2);if(roman){box(x,0,z,.23,2.3,.23,'#796044');for(let j=0;j<3;j++){let y=1.6+j*1.1,r=.85-j*.18;for(let k=0;k<8;k++){let a=k*Math.PI/4,b=a+Math.PI/4;poly([[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],[x,y+2,z]],shade('#48613c',.75+k*.065));}}}else tree(x,z);}}}
 function aqueductPass(x,z){
@@ -439,7 +453,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.4';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.7';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;
@@ -452,19 +466,19 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
    const i=ageOfX(px), t=document.querySelector('#hud b'),label=cave?'Altsteinzeit · Höhle':discoveryInside?'Forscherecke':timeChapters[i]+' · '+timeDates[i];
    if(t.textContent!==label)t.textContent=label;
   }
-  document.querySelector('#hint').textContent=examMode?(examStep===examList.length?'Gehe durch das letzte Tor und tippe auf „Prüfung abschließen“.':'Gehe zum nächsten Tor und tippe auf „Untersuchen“.'):near?.kind==='stage'?near.n+' · Untersuchen':near?.kind==='talk'?(conversation?.speaker===near&&conversation.until>sceneTime?(near.tips||directions[near.i])[near.tip]:near.n+' · Ansprechen'):near?'In Reichweite · Untersuchen':sceneTime<approachHintUntil?'Gehe näher an den markierten Ort und tippe erneut.':(kOutside()&&pz<-65?(inMarsh()?'Moor · Auf dem braunen Weg bist du schneller':px<-24?'Zurück zum Limes · Folge dem Weg nach Osten':pz>-115&&px>42?'Nach Süden zum Marschzug · Norden zurück zum Limes':'Westen · Grabung | Osten · Rückweg'):'')||examHint()||(stone&&!hall&&!discoveryInside&&!cave?(px<66?'Nach Osten → Jungsteinzeit':px<132?'Westen · Altsteinzeit | Osten · Bronzezeit':px>198?'Helle Pfeile führen hinaus · Hauptstation im Osten':px>154?'Bergwerk im Osten · Folge dem Weg':'Nach Westen zurück zum Dorf'):'')||(hall?'Gehe zu einem Zeitportal.':'Erkunde Gebäude, Personen und Gegenstände.');drawMinimap();}
+  document.querySelector('#hint').textContent=examMode?(examStep===examList.length?'Gehe durch das letzte Tor und tippe auf „Prüfung abschließen“.':'Gehe zum nächsten Tor und tippe auf „Untersuchen“.'):near?.kind==='stage'?near.n+' · Untersuchen':near?.kind==='talk'?(conversation?.speaker===near&&conversation.until>sceneTime?(near.tips||directions[near.i])[near.tip]:near.n+' · Ansprechen'):near?'In Reichweite · Untersuchen':sceneTime<approachHintUntil?'Gehe näher an den markierten Ort und tippe erneut.':(kOutside()&&pz<-65?(inMarsh()?'Moor · Auf dem braunen Weg bist du schneller':px<-24?'Zurück zum Limes · Folge dem Weg nach Osten':pz>-115&&px>42?'Nach Süden zum Marschzug · Norden zurück zum Limes':'Westen · Grabung | Osten · Rückweg'):'')||(kOutside()&&pz<-58&&pz>=-65?(Math.abs(px-48)<3?'Kalkriese · Durch das Holztor nach Süden':px<48?'Kalkriese · Am Wall nach Osten':'Kalkriese · Am Wall nach Westen'):'')||(kOutside()&&pz>51?(pz>96?'Tiberviertel · Brückenbau im Westen, Speicher im Osten':'Zwei Brücken führen ins Tiberviertel'):'')||examHint()||(stone&&!hall&&!discoveryInside&&!cave?(px<66?'Nach Osten → Jungsteinzeit':px<132?'Westen · Altsteinzeit | Osten · Bronzezeit':px>198?'Helle Pfeile führen hinaus · Hauptstation im Osten':px>154?'Bergwerk im Osten · Folge dem Weg':'Nach Westen zurück zum Dorf'):'')||(hall?'Gehe zu einem Zeitportal.':'Erkunde Gebäude, Personen und Gegenstände.');drawMinimap();}
 function drawMinimap(){
   const size=127*1.2,left=10,top=10,center=size/2;
   if(examMode){g.save();pathMap(left,top,size);g.restore();return}
   const walkingTime=stone&&!hall&&!cave&&!discoveryInside&&!examMode;
   const scale=walkingTime?(px>198?2:1):inWeimar()?.615:(hall?2:medieval&&!castleInside&&!discoveryInside?.40:.67)*1.3*1.2;
-  const kShift=kOutside()?Math.max(0,Math.min(113,22-pz)):0;const x=value=>left+center+(value-(walkingTime?px>198?224:Math.max(0,Math.min(184,px)):inWeimar()?51:0))*scale, y=value=>top+center-(value+kShift)*scale;
+  const kShift=kOutside()?Math.max(-124,Math.min(113,22-pz)):0;const x=value=>left+center+(value-(walkingTime?px>198?224:Math.max(0,Math.min(184,px)):inWeimar()?51:0))*scale, y=value=>top+center-(value+kShift)*scale;
   g.save();
   g.beginPath();g.rect(left,top,size,size);g.clip();
   g.fillStyle='#24342cea';g.fillRect(left,top,size,size);
   if(medieval&&!castleInside){g.fillStyle='#78a6b8';g.fillRect(left,y(28)-2,size,5);}
-  if(roman&&!colosseumInside){g.fillStyle='#78a6b8';g.fillRect(left,y(72)-3,size,5);}
-  if(roman&&!colosseumInside&&!examMode&&!discoveryInside){romeMap(x,y);kMap(x,y);}if(inWeimar())streetMap(x,y);if(walkingTime)timeMap(x,y);
+  
+  if(roman&&!colosseumInside&&!examMode&&!discoveryInside){romeMap(x,y);kMap(x,y);riverMap(x,y);}if(inWeimar())streetMap(x,y);if(walkingTime)timeMap(x,y);
   for(const s of (interactiveSites())){
     if(s.kind==='talk'){
       g.fillStyle='#f9eee2';g.beginPath();g.arc(x(s.x),y(s.z),1.7,0,Math.PI*2);g.fill();continue;
@@ -508,7 +522,7 @@ function worldInteractiveSites(){
   if(medieval) return castleInside?[...medievalInteriorSites,...castleFinds]:discoveryInteractive(accessibleMedievalSites);
   if(colosseumInside) return colosseumInteriorSites;
   if(cave) return caveRoom==='shelter'?shelterSites:caveSites;
-  if(roman)return discoveryInteractive(sites.filter(site=>site!==colosseumLesson).concat(colosseumDoor,romanFinds,romeSpeakers(),kalkLessons));
+  if(roman)return discoveryInteractive(sites.filter(site=>site!==colosseumLesson).concat(colosseumDoor,romanFinds,romeSpeakers(),kalkLessons,riverLessons));
   if(!hall&&!stone)return discoveryInteractive([...sites,...weimarTrainSites(),...nearbySpeakers()]);
   return discoveryInteractive(stone&&!hall?[...sites,...iceAnimals,...stoneDiscoveries,...timeExtras,...(awards.stone?[huntingParty]:[])]:sites);
 }
@@ -524,7 +538,7 @@ function interactDistance(site){
 function moveTraveler(dx,dz){
   const nx = px+dx, nz = pz+dz;
   if(colosseumInside&&!examMode){if(colosseumInteriorPass(nx,nz)){px=nx;pz=nz;}return;}
-  if(examMode){px=Math.max(-2.5,Math.min(2.5,nx));pz=Math.max(0,Math.min(examStep*6+(examStep===examList.length?3.9:4.05),openedGates.has(examStep-1)&&sceneTime-openedGates.get(examStep-1)<.47?Math.max(pz,examStep*6-1.95):Infinity,nz));}else if(discoveryInside){if(discoveryPass(nx,nz)){px=nx;pz=nz;}}else if((Math.abs(nx)<(hall?22:medieval?medievalBoundary:66)||(stone&&!hall&&!cave&&nx>=66&&nx<254)||(inWeimar()&&inExtension(nx,nz)))&&Math.abs(nz)<(hall?22:medieval?medievalBoundary:stone&&nx>=66&&nx<198?74:roman&&nz<0?144:66)&&(hall||stone||roman||medieval||Math.abs(nx-32)>3||Math.abs(nz-12)<3||Math.abs(nz-42)<3||Math.abs(nz+35)<3)&&(!hall||hallPass(nx,nz))&&(!stone||stonePass(nx,nz))&&(stone||medieval||!sites.some(s=>s.n!=='Limes'&&s.n!=='Gallisches Dorf'&&s.n!=='Circus Maximus'&&s!==colosseumLesson&&s!==thermaeLesson&&Math.abs(nx-s.x)<(s.kind?.65:3.45)&&Math.abs(nz-s.z)<(s.kind?.65:2.95)))&&(!roman||(kPass(nx,nz)&&villagePass(nx,nz)&&arenaPass(nx,nz)&&aqueductPass(nx,nz)&&romanExpansionPass(nx,nz)))&&(hall||roman||stone||medieval||weimarPass(nx,nz))&&(!medieval||medievalPass(nx,nz))&&discoveryPass(nx,nz)){px=nx;pz=nz;}
+  if(examMode){px=Math.max(-2.5,Math.min(2.5,nx));pz=Math.max(0,Math.min(examStep*6+(examStep===examList.length?3.9:4.05),openedGates.has(examStep-1)&&sceneTime-openedGates.get(examStep-1)<.47?Math.max(pz,examStep*6-1.95):Infinity,nz));}else if(discoveryInside){if(discoveryPass(nx,nz)){px=nx;pz=nz;}}else if((Math.abs(nx)<(hall?22:medieval?medievalBoundary:66)||(stone&&!hall&&!cave&&nx>=66&&nx<254)||(inWeimar()&&inExtension(nx,nz)))&&Math.abs(nz)<(hall?22:medieval?medievalBoundary:stone&&nx>=66&&nx<198?74:roman?(nz<0?144:160):66)&&(hall||stone||roman||medieval||Math.abs(nx-32)>3||Math.abs(nz-12)<3||Math.abs(nz-42)<3||Math.abs(nz+35)<3)&&(!hall||hallPass(nx,nz))&&(!stone||stonePass(nx,nz))&&(stone||medieval||!sites.some(s=>s.n!=='Limes'&&s.n!=='Gallisches Dorf'&&s.n!=='Circus Maximus'&&s!==colosseumLesson&&s!==thermaeLesson&&Math.abs(nx-s.x)<(s.kind?.65:3.45)&&Math.abs(nz-s.z)<(s.kind?.65:2.95)))&&(!roman||(riverPass(nx,nz)&&kPass(nx,nz)&&villagePass(nx,nz)&&arenaPass(nx,nz)&&aqueductPass(nx,nz)&&romanExpansionPass(nx,nz)))&&(hall||roman||stone||medieval||weimarPass(nx,nz))&&(!medieval||medievalPass(nx,nz))&&discoveryPass(nx,nz)){px=nx;pz=nz;}
 }
 function nearest(){if(examMode)return null;const portalHere=stageGates().find(s=>Math.hypot(s.x-px,s.z-pz)<3.8);if(portalHere)return portalHere;return interactiveSites().filter(s=>Math.hypot(s.x-px,s.z-pz)<interactDistance(s)).sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))[0]}function loop(t){
   requestAnimationFrame(loop);
@@ -943,11 +957,13 @@ function loadSave(){let f=document.createElement('input');f.type='file';f.accept
   d.world='weimar';
   d.position={};
   d.exam=null;
-}classroomStartPending=false;let fill=(set,arr,allowed)=>{set.clear();if(Array.isArray(arr))arr.filter(x=>allowed.includes(x)).forEach(x=>set.add(x));};fill(medievalDone,d.worlds.medieval?.done,medievalSites.map(s=>s.n));fill(medievalVisited,d.worlds.medieval?.visited,medievalSites.map(s=>s.n));fill(stoneDone,d.worlds.stone?.done,stoneSites.map(s=>s.n));fill(stoneVisited,d.worlds.stone?.visited,stoneSites.map(s=>s.n));let r=d.worlds.rome||{},w=d.worlds.weimar||{};fill(romanDone,r.done,romanSites.map(s=>s.n));fill(romanVisited,r.visited,romanSites.map(s=>s.n));fill(weimarDone,w.done,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(weimarVisited,w.visited,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(explored,w.explored,[...discoveries,...additions].map(s=>s.n));writing=cleanWriting(d.writing);otherWorlds={...d.worlds};awards={};for(let k of eraKeys){let a=d.awards?.[k];if(a&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date)))awards[k]={date:a.date,errors:Math.max(0,Number(a.errors)||0)};}restoreFinaleProgress(d.finales);iceGames.restore(awards.stone?d.iceScores:null);wearingStoneOutfit=!!awards.stone&&d.player.stoneOutfit===true;playerName=typeof d.player.name==='string'?d.player.name.slice(0,30):'';travelerId=savedTraveler(d.player);setGraphicsQuality(d.player.quality);switchWorld(d.world==='hall',d.world==='rome',d.world==='stone',d.world==='medieval');let p=d.position||{},num=(v,max)=>Number.isFinite(v)?Math.max(-max,Math.min(max,v)):0;if(roman&&!d.exam?.active&&p.pz<-66){
+}classroomStartPending=false;let fill=(set,arr,allowed)=>{set.clear();if(Array.isArray(arr))arr.filter(x=>allowed.includes(x)).forEach(x=>set.add(x));};fill(medievalDone,d.worlds.medieval?.done,medievalSites.map(s=>s.n));fill(medievalVisited,d.worlds.medieval?.visited,medievalSites.map(s=>s.n));fill(stoneDone,d.worlds.stone?.done,stoneSites.map(s=>s.n));fill(stoneVisited,d.worlds.stone?.visited,stoneSites.map(s=>s.n));let r=d.worlds.rome||{},w=d.worlds.weimar||{};fill(romanDone,r.done,romanSites.map(s=>s.n));fill(romanVisited,r.visited,romanSites.map(s=>s.n));fill(weimarDone,w.done,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(weimarVisited,w.visited,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(explored,w.explored,[...discoveries,...additions].map(s=>s.n));writing=cleanWriting(d.writing);otherWorlds={...d.worlds};awards={};for(let k of eraKeys){let a=d.awards?.[k];if(a&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date)))awards[k]={date:a.date,errors:Math.max(0,Number(a.errors)||0)};}restoreFinaleProgress(d.finales);iceGames.restore(awards.stone?d.iceScores:null);wearingStoneOutfit=!!awards.stone&&d.player.stoneOutfit===true;playerName=typeof d.player.name==='string'?d.player.name.slice(0,30):'';travelerId=savedTraveler(d.player);setGraphicsQuality(d.player.quality);switchWorld(d.world==='hall',d.world==='rome',d.world==='stone',d.world==='medieval');let p=d.position||{},num=(v,max)=>Number.isFinite(v)?Math.max(-max,Math.min(max,v)):0;if(roman&&!d.exam?.active&&!p.discoveryInside&&Math.abs(p.px-26)<4&&Math.abs(p.pz+53)<3.1){p.pz=-48;}
+ if(roman&&!d.exam?.active&&p.pz>=-66&&kWallBlocked(p.px,p.pz))p.pz=-62.5;
+ if(roman&&!d.exam?.active&&p.pz<-66){
  if(p.kLayout!==2)p.pz-=Math.min(24,(-66-p.pz)*3);
  if(kCartBlocks(p.px,p.pz))p.pz=kLane(p.px,p.pz);
- if(!kPass(p.px,p.pz)){p.px=48;p.pz=-96;}
-}px=stone&&!hall&&p.px>=66?num(p.px,364.6):num(p.px,hall?22:medieval?medievalBoundary:inWeimar()&&inExtension(p.px,p.pz)?168:66);pz=num(p.pz,roman&&p.pz<-66&&kPass(px,p.pz)?143:hall?22:medieval?medievalBoundary:stone&&px>=66?74:66);yaw=num(p.yaw,10000);heading=num(p.heading,10000);if(roman&&p.colosseumInside&&!d.exam?.active){colosseumInside=true;if(!colosseumInteriorPass(px,pz)){px=0;pz=-10.7;}}if(stone&&p.cave&&!d.exam?.active){cave=true;caveRoom=d.position?.caveRoom==='shelter'?'shelter':'gallery';px=Math.max(-10,Math.min(10,px));pz=Math.max(-13.5,Math.min(13.5,pz));if(!stonePass(px,pz)){px=0;pz=-9;}}if(medieval&&p.castleInside&&!d.exam?.active){castleInside=true;if(!medievalPass(px,pz)){px=0;pz=-7;}}if(p.discoveryInside&&currentDiscovery()&&!cave&&!castleInside&&!d.exam?.active){discoveryInside=true;if(!discoveryPass(px,pz)){px=0;pz=-5.4;}}if(inWeimar()&&!d.exam?.active&&(!weimarPass(px,pz)||sites.some(s=>!s.kind&&Math.abs(px-s.x)<3.45&&Math.abs(pz-s.z)<2.95))){
+ if(kWallBlocked(p.px,p.pz)){p.px=48;p.pz=-71;}if(!kPass(p.px,p.pz)){p.px=48;p.pz=-96;}
+}px=stone&&!hall&&p.px>=66?num(p.px,364.6):num(p.px,hall?22:medieval?medievalBoundary:inWeimar()&&inExtension(p.px,p.pz)?168:66);pz=num(p.pz,roman&&p.pz>64&&p.pz<160&&riverPass(px,p.pz)?160:roman&&p.pz<-66&&kPass(px,p.pz)?143:hall?22:medieval?medievalBoundary:stone&&px>=66?74:66);yaw=num(p.yaw,10000);heading=num(p.heading,10000);if(roman&&p.colosseumInside&&!d.exam?.active){colosseumInside=true;if(!colosseumInteriorPass(px,pz)){px=0;pz=-10.7;}}if(stone&&p.cave&&!d.exam?.active){cave=true;caveRoom=d.position?.caveRoom==='shelter'?'shelter':'gallery';px=Math.max(-10,Math.min(10,px));pz=Math.max(-13.5,Math.min(13.5,pz));if(!stonePass(px,pz)){px=0;pz=-9;}}if(medieval&&p.castleInside&&!d.exam?.active){castleInside=true;if(!medievalPass(px,pz)){px=0;pz=-7;}}if(p.discoveryInside&&currentDiscovery()&&!cave&&!castleInside&&!d.exam?.active){discoveryInside=true;if(!discoveryPass(px,pz)){px=0;pz=-5.4;}}if(inWeimar()&&!d.exam?.active&&(!weimarPass(px,pz)||sites.some(s=>!s.kind&&Math.abs(px-s.x)<3.45&&Math.abs(pz-s.z)<2.95))){
     const startX=px,startZ=pz;
     let placed=false;
     for(let distance=.5;distance<=10&&!placed;distance+=.5){
@@ -1095,8 +1111,8 @@ function certificate(k,completed=false){
    document.head.append(style);window.addEventListener('afterprint',()=>style.remove(),{once:true});window.print();
  };}
 function portalStatus(s){if(!portalIsOpen(s))return ' · 🔒';let k=s.n==='Die Steinzeit'?'stone':s.n==='Römisches Reich'?'rome':s.n==='Weimarer Republik'?'weimar':s.n==='Mittelalter'?'medieval':null;return k?' · '+(awards[k]?'🏆':(k==='medieval'?medievalDone.size+'/'+medievalSites.length:k==='stone'?stoneDone.size+'/'+stoneSites.length:k==='rome'?romanDone.size+'/'+romanSites.filter(s=>!s.kind).length:weimarDone.size+'/5')):' · 🔒'}
-function inMarsh(){return (kOutside()&&kWet(px,pz))||stone&&!cave&&!discoveryInside&&!examMode&&swamp(px,pz);}
-function terrain(x,z){if(examMode||discoveryInside||hall||cave)return 0;return stone?(x>=199?pitY(x,z):stoneElevation(x,z)):roman?z<-72?kHeight(x,z):0:medieval?0:weimarElevation(x,z)}
+function inMarsh(){return (kOutside()&&kWater(px,pz))||stone&&!cave&&!discoveryInside&&!examMode&&swamp(px,pz);}
+function terrain(x,z){if(examMode||discoveryInside||hall||cave)return 0;return stone?(x>=199?pitY(x,z):stoneElevation(x,z)):roman?z<-72?kFloor(x,z):colosseumInside?0:bridgeY(x,z)+hillY(x,z):medieval?0:weimarElevation(x,z)}
 function wildDecor(){for(let i=0;i<100;i++){let x=Math.sin(i*12.7)*96,z=Math.cos(i*8.9)*96;if(inWeimar()&&(x>64||!safeTree(x,z)))continue;if(Math.hypot(x-px,z-pz)>70||Math.abs(x-32)<7||sites.some(s=>Math.hypot(x-s.x,z-s.z)<8)||Math.abs(x)<8||Math.abs(z)<7)continue;if(i%3===0)tree(x,z);else if(i%3===1)jewel(x,.35,z,.8,.55,.65,roman?'#78874c':'#527b45');else{jewel(x,.15,z,.55,.28,.4,'#a09b88');if(i%2)jewel(x+.6,.3,z,.12,.15,.12,'#e6c65b')}}for(let x=-144;x<144;x+=16)for(let z=-144;z<144;z+=16)if(Math.abs(x)>64||Math.abs(z)>64)poly([[x,-.06,z],[x+16,-.06,z],[x+16,-.06,z+16],[x,-.06,z+16]],'#84975c');}
 function hearthFlames(x,y,z,k,seed,t){
   const time=t+seed,wind=.11*Math.sin(time*2.7);
@@ -1276,7 +1292,7 @@ function openSite(s){
   if(s.kind==="talk"){talkTo(s);return;}
   selectedMarker={name:s.n,until:sceneTime+3.8};
   revealSite(s);
-  if(!hall && !O.hidden) selectMusic(era(),s.kind==='district'&&!s.kalk?'Boulevard':s.n);
+  if(!hall && !O.hidden) selectMusic(era(),s.kind==='district'&&!s.kalk&&!s.bank?'Boulevard':s.n);
 }
 function revealSite(s){
   if(s.gear){gearPanel(s);return;}
@@ -1287,13 +1303,13 @@ function revealSite(s){
     show(`<h2>${esc(s.n)}</h2><p>${esc(s.text)}</p><button onclick="closePanel()">Weiter erkunden</button>`);
     return;
   }
-if(s===colosseumDoor){enterColosseum();return;}if(s===colosseumExit){leaveColosseum();return;}if(s.kind==='discovery-door'){enterDiscovery();return;}if(s===discoveryExit){leaveDiscovery();return;}if(s.kind==='discovery-study'){openDiscovery();return;}if(s===medievalDoor){enterMedievalCastle();return;}if(s===medievalExit){leaveMedievalCastle();return;}if(hall||s.kind==='exit'||(stone&&!cave&&s.n==='Das alltägliche Leben'))return oldOpenSite(s);let main=!s.kind,quizRequired=main||s.kind==='district',r=record(s),l=s.takeaway?[s.n,s.takeaway,'']:(medieval?[s.n,s.answer,'']:lessons[s.n])||[s.n,s.text|| (s.kind==='art'?'Beschreibe Tiere, Farben und Formen. Die Bedeutung der Bilder ist nicht sicher bekannt.':'Feuer spendete Wärme und Licht; Rauch war gefährlich.'),'Didaktische Rekonstruktion'];let tasks=s.extra?.[2]||[s.task||(s.kind==='art'?'Beschreibe die Höhlenbilder.':'Nenne zwei Vorteile und eine Gefahr des Feuers.')];if(s.kind==='animal'&&animalReading[s.n]?.imagined)tasks=[...tasks,animalReading[s.n].imagined];if(main)visited.add(s.n);let title=s.n;const romVisual=s.kalk?kalkPhoto(s):roman?romanMaterial(s)+romePhoto(s):'';
+if(s===colosseumDoor){enterColosseum();return;}if(s===colosseumExit){leaveColosseum();return;}if(s.kind==='discovery-door'){enterDiscovery();return;}if(s===discoveryExit){leaveDiscovery();return;}if(s.kind==='discovery-study'){openDiscovery();return;}if(s===medievalDoor){enterMedievalCastle();return;}if(s===medievalExit){leaveMedievalCastle();return;}if(hall||s.kind==='exit'||(stone&&!cave&&s.n==='Das alltägliche Leben'))return oldOpenSite(s);let main=!s.kind,quizRequired=main||s.kind==='district',r=record(s),l=s.takeaway?[s.n,s.takeaway,'']:(medieval?[s.n,s.answer,'']:lessons[s.n])||[s.n,s.text|| (s.kind==='art'?'Beschreibe Tiere, Farben und Formen. Die Bedeutung der Bilder ist nicht sicher bekannt.':'Feuer spendete Wärme und Licht; Rauch war gefährlich.'),'Didaktische Rekonstruktion'];let tasks=s.extra?.[2]||[s.task||(s.kind==='art'?'Beschreibe die Höhlenbilder.':'Nenne zwei Vorteile und eine Gefahr des Feuers.')];if(s.kind==='animal'&&animalReading[s.n]?.imagined)tasks=[...tasks,animalReading[s.n].imagined];if(main)visited.add(s.n);let title=s.n;const romVisual=s.bank?riverStudy(s):s.kalk?kalkPhoto(s):roman?romanMaterial(s)+romePhoto(s):'';
 const contextText=s.context||readingContexts[s.n];
 const dossierContent=quellenAtelier(s);
 const sourceContent=(medieval||roman||stone)&&s.kind!=='art'&&dossierContent
   ?'<details class="medieval-source-details"><summary>Originalquelle und Quellenauftrag für Interessierte</summary>'+dossierContent+'</details>'
   :dossierContent;
-const material=s.kalk?'':medieval?medievalMaterial(s):materialGraphic(s,l);
+const material=(s.bank||s.kalk)?'':medieval?medievalMaterial(s):materialGraphic(s,l);
 const animalPortrait=s.image? `<figure class="learn-art"><img src="assets/tier-${s.image}.jpg" alt="Illustration von ${esc(s.n)}" style="display:block;width:100%;max-height:300px;object-fit:contain"><figcaption>Didaktische Tierillustration</figcaption></figure>`:'';
 const lessonMaterial=material?(stone?'':'<h3>Material zum Untersuchen</h3>')+material:'';
 show(`<h2>${esc(title)}</h2>${siteIntro(s)}${stone&&!cave&&s.n==='Neandertaler'?'<button onclick="enterCave(&quot;shelter&quot;)">Felsunterstand betreten</button>':''}<div class="learn-kicker">CHRONOS · LERNATELIER</div>${romVisual}${stone?s.photo?timeVisual(s):stonePanelVisual(s):''}${animalPortrait}${animalReadingPanel(s)}${medieval?medievalReadingBlock(s):''}${sourceContent}${!roman&&!stone&&s.n==='Rathaus'?'<p class="source"><strong>Gebäude im Spiel</strong> Die Fassade ist dem neugotischen Rathaus am Weimarer Markt nachempfunden. Der Bau stammt aus dem Jahr 1841. <a href="https://stadt.weimar.de/de/datei/anzeigen/id/12537%2C48/februar_2023.pdf" target="_blank" rel="noopener">Foto der Stadt Weimar</a></p>':''}${(!quellenDossiers[s.n]&&!roman&&!medieval&&!stone&&!s.kind)?lessonArt(s):''}${caveSites.includes(s)?'':workshopMaterial(s)}<p>${esc(s.text||l[1])}</p>${contextText?`<p>${esc(contextText)}</p>`:""}${s.extra?.[0]?`<h3>Historischer Hintergrund</h3><p>${s.extra[0]}</p><div class="source">${stone&&s.material?'<strong>So gehst du vor</strong><br>':''}${s.material??''}${s.extra[1]}</div>`:''}${lessonMaterial}${stone&&s.n==='Die ersten Werkzeuge'?toolFolderTask:''}<h3>Schreibaufträge</h3><p>Schreibe in eigenen Worten. Vergleiche danach deine Antworten mit der Musterlösung. Schreibe deinen überprüften Text ins Heft. Erst mit „Ich habe verglichen und abgeschrieben“ schließt du die Station ab.</p><div id="writingTasks"></div>${quizRequired?`<h3>Wissensfrage</h3><p>${esc(s.q)}</p><div id="learnQuiz"></div>`:''}<p id="learnStatus"></p><button id="unlock">Musterlösung zum Vergleichen öffnen</button><div id="solution"></div>${schoolSaveCard()}<button onclick="closePanel()">Zurück zur Welt</button>`);if(stone&&!s.photo) startStonePreview(P,s);
@@ -1369,7 +1385,8 @@ Object.assign(limesSite,{
     '<p>Beobachte am Modell Wachtürme, Übergang und Waren.</p>',
     ['Erkläre eine Aufgabe der Wachtürme.','Nenne zwei Waren, die über eine Grenze gehandelt werden konnten. Erkläre, warum ein Übergang für den Handel wichtig war.']]
 });
-romePosts.push([44,-61,'Kalkriese ↓','9 n. Chr.'],[42,-116,'← Kalkriese','Limes ↑']);initializeRome(romanSites);
+romePosts.push([42,-116,'← Kalkriese','Limes ↑']);Object.assign(romanSites.find(s=>s.n==='Stadtviertel'),{x:-12,z:132});romePosts.push([-36,58,'Tiber ↑','Stadtviertel ↑'],[36,58,'Tiber ↑','Speicher ↑'],[-36,105,'Brückenbau →','Stadtviertel ↑'],[36,105,'← Speicher','Markt ↑'],[4,118,'← Stadtviertel','Brunnen →']);
+initializeRome(romanSites);
 seedRomanPlants([...romanSites.filter(site=>site!==colosseumLesson),{...colosseum,n:'Kolosseum'}]);
 const selectMusic = createChronosMusic(document.querySelector('#musicToggle'));
 setupRiftAudio();
@@ -1385,7 +1402,7 @@ const introViews = {
   },
   rome: {
     duration:8000, from:[-14,4,-.92,.76,38], to:[8,32,.48,.64,28],
-    story:'Erkunde römische Straßen, das Legionslager, das gallische Dorf und die Rennbahn des Circus Maximus. Im Südosten führt das Tor im Limes zum Lernweg „Varusschlacht bei Kalkriese“. Folge dahinter dem braunen Weg.'
+    story:'Erkunde römische Straßen, das Legionslager, das gallische Dorf und die Rennbahn des Circus Maximus. Im Norden führen zwei Brücken ins Tiberviertel. Im Südosten führt das Tor im Limes zum Lernweg „Varusschlacht bei Kalkriese“. Folge dahinter dem braunen Weg.'
   },
   medieval: {
     duration:8500, from:[-13,1,-.38,.83,41], to:[11,29,.46,.66,32],

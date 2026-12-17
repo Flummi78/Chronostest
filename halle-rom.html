@@ -198,7 +198,7 @@ body:has(#overlay:not([hidden]) .iceArcade) #musicToggle{visibility:hidden}
 #panel .iceArcade .duck{background:#96e0d1;color:#152f32;font-weight:bold}
 #panel .iceArcade :is(.duck,.jump){touch-action:none;user-select:none;min-height:50px}
 @media(max-width:670px){#panel .iceArcade :is(.duck,.jump){flex:1 1 43%}}
-</style><button id="skipTrip"    hidden onclick="finishTrip()">Überspringen</button><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 5.3.4</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="gameControls"><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><button id="foldActions" aria-label="Seitenmenü ausblenden" aria-expanded="true" aria-controls="actions"><span>❯</span></button><div id="actions"><label id="graphicsControl">Grafik
+</style><button id="skipTrip"    hidden onclick="finishTrip()">Überspringen</button><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 5.3.7</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="gameControls"><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><button id="foldActions" aria-label="Seitenmenü ausblenden" aria-expanded="true" aria-controls="actions"><span>❯</span></button><div id="actions"><label id="graphicsControl">Grafik
 <select id="graphicsChoice">
 <option value="1">Schnell</option>
 <option value="2">Scharf</option>
@@ -2188,8 +2188,8 @@ function tiber() {
     const x=-103+((i*6+sceneTime*.61)%204),z=73+(i*7%21);
     poly([[x,.01,z],[x+2.3,.01,z],[x+2.3,.01,z+.08],[x,.01,z+.08]],'#ccdfda70',1);
   }
-  const theta=sceneTime*.065,x=Math.sin(theta)*32,z=82.5+3*Math.cos(theta);
-  const dx=32*Math.cos(theta),dz=-3*Math.sin(theta),speed=Math.hypot(dx,dz);
+  const theta=sceneTime*.065,x=Math.sin(theta)*28,z=82.5+3*Math.cos(theta);
+  const dx=28*Math.cos(theta),dz=-3*Math.sin(theta),speed=Math.hypot(dx,dz);
   const frame=localFrame(x,z,dx/speed,dz/speed);
   const b=(...args)=>localBox(frame,...args);
   b(0,.15,0,2.6,.65,9.1,'#674335');
@@ -4013,6 +4013,182 @@ function medievalReadingBlock(site){
 }
 </script><script>'use strict';
 
+
+// A walkable model district, not a reconstruction of Rome's street plan.
+const crossings=[-40,40];
+const riverLessons=[
+ {n:'Die Brückenbauer',x:-30,z:111,kind:'district',height:4.1,bank:true,year:'Römische Republik und Kaiserzeit',
+ text:'Wie kommen Menschen mit einem schweren Karren über den Tiber? Auf einer Fähre müssen sie warten. Eine Brücke verbindet die Ufer dauerhaft. Schau dir von der Seite die keilförmigen Steine an. Sie drücken im Bogen gegen ihre Nachbarn. So gelangt die Last zu den Pfeilern und den festen Enden am Ufer. Durch die Öffnungen fließt der Tiber weiter.',
+ context:'In Rom führt die Ponte Fabricio seit 62 v. Chr. zur Tiberinsel. Ihre beiden großen Bögen sind ein Vorbild für die Brücken im Spiel. Die Spielkarte zeigt eine vereinfachte Stadt.',
+ task:'Stell dir vor, du erklärst einem Lehrling die Brücke. Verfolge die Last eines Wagens vom Weg bis zum Boden und erkläre, wozu die Öffnungen dienen.',
+ takeaway:'Der Wagen drückt auf die Fahrbahn. Die Bogensteine leiten den Druck weiter zu Pfeilern und Ufern. Durch die Bögen kann Wasser abfließen.',
+ q:'Was stützt den fertigen Steinbogen?',a:['Nur der oberste Stein trägt die ganze Last.','Die Steine drücken gegeneinander und stützen sich an den Seiten ab.','Der Fluss drückt die Brücke nach oben.'],correct:1},
+ {n:'Getreide für Rom',x:29,z:111,kind:'district',bank:true,height:7.8,year:'Römische Kaiserzeit',
+ text:'Für die vielen Menschen in Rom reichte die Ernte aus der Umgebung nicht aus. Handelsschiffe brachten unter anderem Getreide aus Nordafrika nach Italien. An der Tibermündung luden Arbeiter die Fracht auf kleinere Flussschiffe um. Diese konnten den Tiber hinauffahren. Lasttiere oder Menschen zogen Schiffe auch mit Seilen vom Ufer aus. Das nennt man Treideln.',
+ context:'Am Kai, der befestigten Uferkante, trugen Arbeiter die Säcke in Speicher. Dort musste das Korn trocken bleiben. Erst in einer Mühle wurde daraus Mehl. Damit konnten Bäcker Brot backen. Ein Vorrat half, wenn ein Schiff bei Sturm zu spät kam.',
+ task:'Ein Sturm hält die nächsten Schiffe auf. Zeichne den Weg des Korns von Nordafrika bis zur Bäckerei mit Pfeilen in dein Heft. Erkläre hier, wie der Speicher den Familien hilft.',
+ takeaway:'Nordafrika → Seeschiff → Tibermündung → Flussschiff → Speicher → Mühle → Bäckerei. Mit trocken gelagertem Getreide können die Mühlen und Bäckereien auch bei einer Lieferpause weiterarbeiten.',
+ q:'Weshalb wurde die Ladung an der Mündung umgeladen?',a:['Kleinere Schiffe eigneten sich besser für den Fluss.','Das Korn musste bereits auf See gemahlen werden.','Die Speicher lagen alle in Nordafrika.'],correct:0}
+];
+function riverStudy(s){
+ const bridge=s===riverLessons[0],source=bridge?'https://www.turismoroma.it/de/places/ponte-fabricio':'https://de.wikipedia.org/wiki/Ostia_Antica';
+ const art=bridge?`<path fill="#bc9267" fill-rule="evenodd" d="M25 67H495V162H25Z M55 162A92 80 0 0 1 239 162Z M281 162A92 80 0 0 1 465 162Z"/>
+ ${[147,373].map(x=>Array.from({length:15},(_,j)=>{const a=j*Math.PI/15;return '<path d="M'+(x+92*Math.cos(a))+' '+(162-80*Math.sin(a))+'L'+(x+106*Math.cos(a))+' '+(162-94*Math.sin(a))+'" stroke="#745236" stroke-width="2"/>'}).join('')).join('')}
+ <path d="M108 28h78l-8 22h-62" fill="#783b28"/><circle cx="125" cy="58" r="9"/><circle cx="171" cy="58" r="9"/>
+ <path d="M148 81Q58 82 41 142l-5-14m5 14 12-9M148 81Q238 82 253 142l-14-10m14 10 4-16" stroke="#9e3823" stroke-width="5" fill="none"/>
+ <text x="322" y="46">Last des Wagens</text><text x="260" y="196">Pfeiler</text>`:
+ `<path d="M24 130L190 130 163 156H54Z M228 135H324L307 155H240Z" fill="#6a3926"/><path d="M104 130V28H100V130Z"/><path d="M109 31L180 116H109Z" fill="#fff3d4"/>
+ <path d="M357 155V86H501V155Z" fill="#dbb67a"/><path d="M345 87L430 46 511 87Z" fill="#98432c"/>
+ ${[375,409,443,477].map(x=>'<rect x="'+x+'" y="95" width="12" height="60" fill="#804329"/>').join('')}
+ <text x="103" y="195">Seeschiff</text><text x="267" y="195">Flussschiff</text><text x="427" y="195">Speicher</text><text x="209" y="109">→</text><text x="337" y="120">→</text>`;
+ return `<figure class="learn-art"><svg role="img" aria-label="${bridge?'Druck im Steinbogen vom Wagen zu beiden Stützen':'Transport vom Seeschiff über das Flussschiff zum Speicher'}" viewBox="0 0 520 215" style="display:block;width:100%;max-height:270px;background:#d3e2e0;font:bold 20px system-ui;text-anchor:middle;fill:#33251f"><path fill="#60939c" d="M0 148H520V166H0Z"/>${art}</svg><figcaption>Modellzeichnung · ${bridge?'Die Pfeile zeigen, wohin der Druck wirkt.':'Wo muss das Getreide umgeladen werden?'}</figcaption></figure><details><summary>Für Interessierte</summary><a target="_blank" rel="noopener" href="${source}">${bridge?'Die Ponte Fabricio in Rom':'Die Speicher der Hafenstadt Ostia'}</a></details>`;
+}
+const riverBlocks=[];
+for(const [row,z] of [112,133,151].entries()){
+ for(const [col,x] of [-56,-29,-12,12,29,56].entries()){
+  if(row===0&&(col===1||col===4)||row===1&&col===2||row===1&&col===3)continue;
+  const i=row*6+col;
+  riverBlocks.push([x+(i%3-1)*1.3,z+(i%2),i%3===0?10:8,7,i%3===0?4.1:6.7+(i%2)*2.2,i]);
+ }
+}
+const riverTrees=[[-50,105],[-49,116],[-22,116],[20,110],[48,112],[50,115],[-52,136],[-23,134],[22,136],[48,137],[-24,148],[19,150],[5,150],[-6,149],[14,128],[20,130]];
+const riverSolid=[...riverBlocks,[-30,111,6.6,2.4],[29,111,11,7.8],[13,134,5,5],[-13,108,3,2],[9,108,3,2],...riverTrees.map(([x,z])=>[x,z,.5,.5])];
+function bridgeY(x,z){return Math.abs(Math.abs(x)-40)<=3.2?Math.max(0,Math.min(3.35,(z-64)*.27,(104-z)*.27)):0}
+function riverPass(x,z){
+ if(z<64)return true;
+ const d=Math.abs(Math.abs(x)-40);
+ if(z>71.62&&z<96.38)return d<2.22;
+ if(z>64.12&&z<103.88&&d>=2.22&&d<3.36)return false;
+ return !riverSolid.some(([u,v,w,h])=>Math.abs(x-u)<w*.5+.35&&Math.abs(z-v)<h*.5+.35);
+}
+function bridge(x){
+ if(Math.hypot(x-px,84-pz)>99)return;
+ surfaceMaterial=1;
+ const pt=(s,z,h)=>[x+s,bridgeY(x,z)+h,z];
+ for(let z=64;z<104;z++){
+  poly([pt(-2.87,z,.028),pt(2.87,z,.028),pt(2.87,z+1,.028),pt(-2.87,z+1,.028)],z%2?'#c9b798':'#c3af8b',2);
+  for(const s of [-1,1]){
+   const u=2.86*s,v=2.47*s;
+   const face=(a,b,c,d,col)=>poly([pt(...a),pt(...b),pt(...c),pt(...d)],col);
+   for(const w of [u,v])face([w,z,-.11],[w,z+1,-.11],[w,z+1,.73],[w,z,.73],z%2?'#c9b28d':'#d7c49f');
+   face([u,z,.73],[u,z+1,.73],[v,z+1,.73],[v,z,.73],'#f2dfb6');
+   if(z%5===0||z===103)box(x+2.67*s,bridgeY(x,z),z,.55,1.04,.55,'#ac8f68');
+   if(z<72||z>=96)poly([[x+u,0,z],[x+u,0,z+1],pt(u,z+1,0),pt(u,z,0)],'#ad9674');
+  }
+ }
+ for(const z of [72,84,96]){
+  box(x,-.35,z,6.4,bridgeY(x,z)+.35,2.05,'#a39075');box(x,.62,z,6.7,.25,2.1,'#c8af85');
+  for(const s of [-1,1])poly([[x+3*s,0,z-1],[x+4.4*s,0,z],[x+3*s,0,z+1],[x+3*s,1.48,z]],'#877863');
+ }
+ for(const mid of [78,90]){
+  const arch=(a,r)=>[mid-(5+r)*Math.cos(a),.58+(1.85+r)*Math.sin(a)];
+  for(let i=0;i<18;i++){
+   const a=i*Math.PI/18,b=(i+1)*Math.PI/18;
+   const [l,h]=arch(a,0),[r,k]=arch(b,0),[L,H]=arch(a,.48),[R,K]=arch(b,.48);
+   poly([[x-2.85,h,l],[x+2.85,h,l],[x+2.85,k,r],[x-2.85,k,r]],'#756551');
+   for(const s of [-1,1]){
+    const u=x+s*2.85;
+    poly([[u,h,l],[u,k,r],[u,K,R],[u,H,L]],i%2?'#ebd3a6':'#c4a676');
+    poly([[u,H,L],[u,K,R],[u,bridgeY(x,R),R],[u,bridgeY(x,L),L]],'#ae9271');
+   }
+  }
+ }
+ surfaceMaterial=0;
+}
+function riverHouse(x,z,w,d,h,i){
+ const dist=Math.hypot(x-px,z-pz);
+ if(dist>96)return;
+ const plaster=['#d9b685','#deb989','#e2ccb0','#c99166','#d9c39d'][i%5];
+ surfaceMaterial=1;
+ box(x,0,z,w,h,d,plaster);
+ box(x,.05,z,w+.14,.77,d+.14,i%2?'#944c36':'#a96846');
+ surfaceMaterial=4;
+ for(const s of [-1,1]){
+  poly([[x-w*.54,h,z+s*(d/2+.5)],[x+w*.54,h,z+s*(d/2+.5)],[x+w*.54,h+1.5,z],[x-w*.54,h+1.5,z]],i%2?'#a34f36':'#b96240');
+  poly([[x+s*w/2,h,z-d/2],[x+s*w/2,h,z+d/2],[x+s*w/2,h+1.5,z]],plaster);
+ }
+ surfaceMaterial=0;
+ if(dist>52)return;
+ for(const s of [-1,1]){
+  const front=z+s*(d/2+.1);
+  box(x,0,front,1.52,2.38,.13,'#553b29');
+  for(const a of [-1,1]){
+   box(x+a*.83,0,front,.17,2.54,.21,'#ead6b0');
+   box(x+a*w*.31,1,front,1.49,1.21,.13,'#503a2a');
+   if(i%3!==0)box(x+a*w*.31,.89,front,1.71,.15,.4,'#ecd3ab');
+  }
+  if(i%3===0||i===20){
+   box(x,2.59,front,w+.38,.21,1.8,'#955035');
+   for(const a of [-.42,-.19,.19,.42])box(x+a*w,0,front+s*.75,.25,2.59,.25,'#ecdbb7');
+  }
+  for(let y=3.35;y<h-1;y+=2.35){
+   box(x,y-.51,z,w+.2,.14,d+.28,'#ebd3a8');
+   for(const a of [-.32,0,.32]){
+    box(x+a*w,y,front,.88,1.14,.11,'#594333');
+    if(dist<26)for(const e of [-1,1])box(x+a*w+e*.54,y,front,.23,1.14,.14,'#667055');
+   }
+   for(const a of [-1,1])box(x+s*(w/2+.03),y,z+a*d*.25,.79*.1,1.15,.88,'#594333');
+  }
+ }
+}
+function riverQuarter(){
+ crossings.forEach(bridge);
+ if(pz<12)return;
+ if(pz>58)for(let i=0;i<38;i++){const x=i*4-74,z=166+Math.sin(i*3.4)*3;if(Math.hypot(x-px,z-pz)<108)romanTree({x,z,style:i%3,scale:1.35+.24*Math.cos(i)},pz<109)}
+ for(const h of riverBlocks)riverHouse(...h);
+ riverHouse(29,111,10,6,4.85,20);
+ for(const [x,z] of riverTrees)if(Math.hypot(x-px,z-pz)<56)romanTree({x,z,style:x%2?1:0,scale:1.26},false);
+ if(pz<54)return;
+ surfaceMaterial=0;
+ for(const x of [-53,-29,-17,-5,7,19,31,53]){
+  box(x,0,96.6,.33,1.04,.36,'#65432e');box(x,.81,96.6,.45,.13,.44,'#bea47a');
+ }
+ for(const s of [-1,1]){
+  box(0,-.58,84+s*12,140,.62,.22,'#977f62');
+  for(let x=-64;x<=64;x+=4)if(Math.abs(Math.abs(x)-40)>4)box(x,.02,84+s*12.23,3.98,.26,.52,'#d7c6a9');
+ }
+ if(Math.hypot(px+30,pz-111)<47){
+  for(const a of [-1,1])box(-30+a*2.7,0,111,.92,.78,1.9,'#a48f68');
+  for(let j=0;j<13;j++){
+   const point=(i,r,z)=>[-30+r*Math.cos(i*Math.PI/13),.68+r*.82*Math.sin(i*Math.PI/13),111+z];
+   
+   for(const s of [-.72,.72])poly([point(j,2.23,s),point(j+1,2.23,s),point(j+1,3.1,s),point(j,3.1,s)],j===6?'#a75534':j%2?'#dbbd85':'#b39269');
+   for(const r of [2.23,3.1])poly([point(j,r,-.72),point(j,r,.72),point(j+1,r,.72),point(j+1,r,-.72)],'#ad9673');
+  }
+ }
+ if(Math.hypot(px-29,pz-111)<42){
+  for(let j=0;j<6;j++){
+   const x=25.3+(j%3)*.82,z=106.95;
+   jewel(x,.43+Math.floor(j/3)*.78,z,.42,.49,.39,'#c7a667');
+   amphora(31+j%3,106.98+.53*Math.floor(j/3),'#ab593d');
+  }
+ }
+ if(Math.hypot(px-13,pz-134)<46){
+  box(13,0,134,5,.65,5,'#c5aa83');box(13,.65,134,4.51,.05,4.51,'#598f96');
+  box(13,.7,134,.86,2.24,.86,'#e0c599');
+  for(let i=0;i<14;i++){
+   const u=(sceneTime*1.1+i/14)%1;
+   jewel(13+1.9*u,2.64-1.94*u*u,134,.085,.09,.08,'#c2e9ee');
+  }
+ }
+ for(const x of [-13,9])if(Math.abs(px-x)<38)marketStall(x,108,x<0?'#ab5139':'#af853b');
+ for(const [i,[x,z]] of [[-48,122],[7,143],[-21,102],[30,122]].entries()){
+  const phase=sceneTime*.065+i*1.83,X=x+Math.sin(phase)*(i===3?19:14);
+  if(Math.hypot(X-px,z-pz)>38)continue;
+  const frame=localFrame(X,z,Math.sign(Math.cos(phase))||1,0);
+  romanCitizen(frame,sceneTime+i,.2*Math.abs(Math.cos(phase)),['#925039','#547183','#c38e4a','#726177'][i],'#bc8b62',i===1);
+  if(i===2)horseVolume(frame,.16,1.57,-.3,.32,.44,.28,'#cbaa73');
+ }
+}
+function riverMap(x,y){
+ g.save();g.fillStyle='#578899';g.fillRect(x(-72),y(96),x(72)-x(-72),y(72)-y(96));
+ g.fillStyle='#c2a678';
+ for(const z of [62,102,122,142])g.fillRect(x(-66),y(z+2),x(66)-x(-66),y(z-2)-y(z+2));
+ for(const u of [-40,0,40])g.fillRect(x(u-2),y(158),x(u+2)-x(u-2),y(u?60:96)-y(158));
+ g.fillStyle='#906e58';for(const [a,b,w,d] of riverBlocks)g.fillRect(x(a-w/2),y(b+d/2),x(w)-x(0),y(0)-y(d));
+ g.fillStyle='#fff4c9';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('Tiber',x(0),y(81));g.restore();
+}
+
 const romView = 162;
 const romanScenes = {
   'Palatin':{
@@ -4099,7 +4275,43 @@ quellenDossiers.Limes={
 };
 
 const romanGroundTiles=[];
+let romanRelief=false;
+function hillLevel(x,z){
+ if(z>=116)return Math.max(0,Math.min(1,(z-116)/12,(180-z)/20,(92-Math.abs(x))/20))*3.9;
+ if(x>=-28||z<=16||z>=64)return 0;
+ return 4.5*Math.min(1,(-28-x)/12,(z-16)/12,(64-z)/12,Math.max(0,(92+x)/20));
+}
+// Sample the same diagonal as the two ground triangles on a corner slope.
+function hillY(x,z){
+ if(z>=116||x>=-28||z<=16||z>=64||x<=-40||z>=28&&z<=52)return hillLevel(x,z);
+ const u=4*Math.floor(x/4),v=4*Math.floor(z/4),a=(x-u)/4,b=(z-v)/4;
+ return (1-Math.max(a,b))*hillLevel(u,v)+Math.min(a,b)*hillLevel(u+4,v+4)+Math.abs(a-b)*(a>b?hillLevel(u+4,v):hillLevel(u,v+4));
+}
+const cypresses=[[-54,17],[-54,23],[-54,29],[-42,17],[-42,23],[-42,29],
+ [-34,37],[-26,37],[-19,37],[34,65],[46,65],[6,116],[-6,116],[6,128],[-6,128],[46,139],[46,146]];
+function gardenRome(){
+ const t=hallMotionReduced?0:sceneTime;
+ for(const [i,[x,z]] of cypresses.entries()){
+  const d=Math.hypot(x-px,z-pz);if(d>96)continue;
+  const h=5.7+Math.sin(i*9)*.84,n=d>39?5:8;
+  box(x,-.1,z,.23,1.52,.23,'#735133');
+  const ring=(j,l)=>{const a=j*Math.PI*2/n,r=[.29,.89,.73,.45,.02][l],v=[.15,.32,.61,.8,1][l];
+   return [x+r*Math.cos(a)+v*v*.085*Math.sin(t+i),v*h,z+r*Math.sin(a)]};
+  for(let j=0;j<n;j++)for(let l=0;l<4;l++)
+   poly([ring(j,l),ring(j+1,l),ring(j+1,l+1),ring(j,l+1)],shade(i%2?'#385943':'#34543e',.69+l*.14+.18*Math.cos(j*6.28/n)));
+ }
+ for(const [x,z] of [[-60,24],[-37,45.8],[-24,47],[-21,34],[34,58],[53,63],[19,115],[-21,110],[-49,127],[21,147],[53,142+5],[-8,156]]){
+  if(Math.hypot(px-x,pz-z)>44)continue;
+  for(let j=-2;j<=2;j++){
+   const u=x+j*.67,v=z+.42*Math.cos(j*4);
+   jewel(u,.3,v,.65,.42+.14*Math.cos(j*5),.59,j%2?'#728248':'#536b3e');
+   if(Math.hypot(px-x,pz-z)<20)for(let k=0;k<3;k++)jewel(u+.24*(k-1),.68+.12*Math.cos(j*5),v+.17*Math.sin(k*3.8+j),.078,.075,.08,j%2?'#f5cb75':'#f0dfc6');
+  }
+ }
+}
 function romanElevation(x,z){
+  if(z>=64&&z<=180&&Math.abs(x)<=72)return hillLevel(x,z);
+  if(x<=-28&&x>=-72&&z>=16&&z<=64)return hillLevel(x,z);
   if(z<=-72)return kHeight(x,z);
   const outside=Math.max(0,Math.abs(x)-68,Math.abs(z)-67);
   return Math.min(outside/25,1)*(.9+.74*Math.sin(x*.068+z*.097)+1.2*Math.cos(z*.092-x*.05));
@@ -4109,7 +4321,7 @@ function seedRomanGround(x0,x1,z0,z1,step){
     const e=Math.min(x+step,x1),n=Math.min(z+step,z1),u=(x+e)/2,v=(z+n)/2;
     const field=u>11&&u<34&&v>45&&v<67||u<-31&&u>-60&&v<-38&&v>-60;
     const landscape=Math.sin(u*.066+v*.083)+.46*Math.cos(v*.125-u*.11);
-    const road=(v<-54&&v>=-72&&Math.abs(u-48)<=2)||z<64&&z>=-64&&e>-65&&x<65&&
+    const road=(u===-46&&v>=16&&v<=60)||(Math.abs(u)<68&&((v>=60&&v<64)||(v>=64&&v<72&&Math.abs(Math.abs(u)-40)<3)||(v>=96&&([102,122,142].some(j=>Math.abs(v-j)<2)||[-40,0,40].some(j=>Math.abs(u-j)<3)))))||(v===-62&&Math.abs(u)<68)||(v<-54&&v>=-72&&Math.abs(u-48)<=2)||z<64&&z>=-64&&e>-65&&x<65&&
       (weimarRoadXs.some(line=>Math.abs(u-line)<3.15)||weimarRoadZs.some(line=>Math.abs(v-line)<3.35));
     const color=v<-72&&u>-48&&u<84?kColor(u,v):road?'#b09a80':field?'#a69958':landscape>.40?'#849357':landscape<-.50?'#788852':'#939a67';
     const a=[x,romanElevation(x,z),z],b=[e,romanElevation(e,z),z],c=[e,romanElevation(e,n),n],d=[x,romanElevation(x,n),n];
@@ -4138,7 +4350,7 @@ function seedRomanPlants(stations){
   seedRomanGround(84,180,-180,-72,12);
   seedRomanGround(-48,84,-180,-156,12);
   seedRomanGround(-48,84,-156,-72,2);
-  seedRomanGround(-180,180,96,180,12);
+  seedRomanGround(-72,72,96,164,4); seedRomanGround(-180,-72,96,180,12);seedRomanGround(72,180,96,180,12);seedRomanGround(-72,72,164,180,4);
   for(let i=0;i<354;i++){
     const x=Math.sin(i*21.133+.7)*127,z=Math.cos(i*13.437+1.6)*119;
     if((x>27&&x<65&&z<-31&&z>-59)||z>69&&z<97||Math.abs(x)<4||weimarRoadXs.some(line=>Math.abs(x-line)<4.4)||
@@ -4155,7 +4367,7 @@ function seedRomanPlants(stations){
   }
 }
 function romanTree({x,z,style,scale},far){
-  const y=romanElevation(x,z),k=scale;
+  const y=romanElevation(x,z)-(romanRelief?hillY(x,z):0),k=scale;
   const color=style===0?'#465e43':style===1?'#536947':style===2?'#7a855a':'#5f754b';
   const trunkHeight=(style===1?4.1:2.9)*k,trunk=style===2?'#756d52':'#655440';
   if(far) poly([[x-.09,y,z],[x+.09,y,z],[x+.09,y+trunkHeight,z],[x-.09,y+trunkHeight,z]],trunk);
@@ -4180,7 +4392,7 @@ function romanTree({x,z,style,scale},far){
 }
 function romanNature(){
   for(const plant of romanPlants){
-    if(plant.z<-66&&plant.x>-48)continue;const dx=plant.x-px,dz=plant.z-pz,squared=dx*dx+dz*dz;
+    if(cypresses.some(([a,b])=>Math.abs(a-plant.x)<2.5&&Math.abs(b-plant.z)<2.5))continue;if(plant.z>=60&&Math.abs(plant.x)<69)continue;if(plant.z<=-59&&plant.z>=-69)continue;if(plant.z<-66&&plant.x>-48)continue;const dx=plant.x-px,dz=plant.z-pz,squared=dx*dx+dz*dz;
     if(squared>romView**2||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-6) continue;
     romanTree(plant,squared>56**2);
   }
@@ -4289,15 +4501,16 @@ const romePosts=[
  [-10,8,'← Cäsar','← Forum'],[-19,38,'← Palatin','Therme →'],
  [4,38,'Therme →','Legionslager →'],[32,9,'← Kolosseum','Übungsplatz →'],
  [26,-32,'← Gallisches Dorf','Limes →'],[43,-38,'← Dorf','Grenzweg →'],
- [40,-50,'Limes →','Kalkriese ↓'],[-18,-31,'← Villa rustica','Dorf →'],[-28,-5,'← Stadtviertel','Circus →']
+ [40,-50,'Limes →','Kalkriese ↓'],[-18,-31,'← Villa rustica','Dorf →'],[-28,-5,'Tiber ↑','Circus →']
 ];
 function romanSigns(){
  for(const [x,z,...labels] of romePosts){
   if(Math.hypot(x-px,z-pz)>55)continue;
-  box(x,0,z,.21,3.54,.21,'#674833');
-  box(x,0,z,.64,.56,.58,'#b49570');
+  const foot=z<-72?kFloor(x,z):0;
+  box(x,foot-.1,z,.21,3.64,.21,'#674833');
+  box(x,foot-.1,z,.64,.66,.58,'#b49570');
   for(const [j,label] of labels.entries()){
-   const h=3-j*.87;
+   const h=foot+3-j*.87;
    box(x,h-.38,z,5.1,.76,.26,'#742f22');
    for(const y of [h-.35,h+.35])box(x,y,z,5.13,.052,.29,'#e4b460');
    ink(x,h,z-.17,label,4.78,.65,-1,25);
@@ -4358,7 +4571,7 @@ const discoveryRooms={
     images:['lascaux.jpg','schoeningen.jpg']
   },
   rome:{
-    x:27,z:-60,name:'Roms Spurenschatz – für Entdecker',accent:'#a35c49',title:'Quellenlabor des Römischen Reichs',
+    x:26,z:-53,name:'Roms Spurenschatz – für Entdecker',accent:'#a35c49',title:'Quellenlabor des Römischen Reichs',
     text:'Das Forum Romanum war ein öffentlicher Ort. Eine Ruine und eine Rekonstruktion können beide beim Lernen helfen, aber ihre Aussagekraft ist unterschiedlich.',
     material:'Material A: Das moderne Foto zeigt Ruinen am Forum Romanum. Material B: Auf der Saalburg wurde ein Teil eines römischen Kastells wieder aufgebaut. Das Foto zeigt den modernen Wiederaufbau.',
     tasks:['Beschreibe für beide Fotos ein sichtbares Merkmal. Erkläre, was jeweils erhalten und was rekonstruiert ist.',
@@ -5090,7 +5303,7 @@ function markerPosition(site){
   const height=anchorHeight??site.height??(hall?7.2:site.kind==='animal'?2.8:
     site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
   const x=site.x+offsetX,z=site.z+offsetZ;
-  return [x,height+(site.kalk?terrain(x,z):0)+(stone&&!cave&&!discoveryInside?terrain(x,z):0),z];
+  return [x,height+(kOutside()?terrain(x,z):0)+(stone&&!cave&&!discoveryInside?terrain(x,z):0),z];
 }
 
 function markerVisible(site){
@@ -5142,6 +5355,7 @@ function registerWorldMarkers(){
     if(!markerVisible(s))continue;
     const [x,y,d]=project(...markerPosition(s));
     if(isExitMarker(s)){
+      if(colosseumInside&&(s.x-px)*Math.sin(yaw)+(s.z-pz)*Math.cos(yaw)<-.05)continue;
       if(d<=.4||x<0||x>W||y<0||y>H)continue;
       const k=Math.max(.82,Math.min(1.13,15/d));
       const cy=Math.max(24,Math.min(H-24,y));
@@ -5346,7 +5560,7 @@ let colosseumInside=false,showEntranceTime=0;
 const colosseumDoor={n:'Kolosseum betreten',kind:'amphitheatre-door',x:22,z:12.3,height:2.5};
 const colosseumExit={n:'Ausgang zum Stadtplatz',kind:'amphitheatre-exit',x:0,z:-14.9,height:2.15};
 const colosseumLesson={
-  n:'Kolosseum',x:0,z:-9.75,height:2.6,year:'Eröffnung 80 n. Chr.',
+  n:'Kolosseum',x:0,z:-9.75,height:2.6,marker:[-2.6,0,2.4],year:'Eröffnung 80 n. Chr.',
   text:'Das Kolosseum war ein ovales Amphitheater. Die Zuschauer saßen rings um die Arena. Hier fanden Gladiatorenspiele und Tierhetzen statt. Körperliche Gewalt gehörte im antiken Rom zur öffentlichen Unterhaltung.',
   q:'Wie konnten viele Zuschauer die Arena sehen?',a:['Von ansteigenden Sitzreihen ringsum','Von einem einzigen ebenerdigen Platz','Von einer Bühne nebenan'],correct:0,
   extra:['Im Spiel siehst du einen nachgestellten Einzug und eine kurze Schauvorführung. Wachposten und Zuschauer machen sichtbar, wer wo stand oder saß.',
@@ -5375,9 +5589,9 @@ const romanFinds=[
 
 const colosseumStarted=()=>sceneTime-showEntranceTime;
 function enterColosseum(){
-  colosseumInside=true;showEntranceTime=sceneTime;
+  colosseumInside=true;drawColosseumInside.lastBeat=-1;showEntranceTime=sceneTime;
   px=0;pz=-10.7;yaw=heading=walk=gait=0;
-  resetCamera();cameraDistance=5.5;closePanel();
+  resetCamera();cameraPitch=.15;cameraDistance=5.5;closePanel();
 }
 function leaveColosseum(){
   colosseumInside=false;
@@ -5389,9 +5603,9 @@ function colosseumInteriorPass(x,z){
 }
 
 const romanTown=[
-  [-34,10,5.1,4.7,4.9],[-33,23,4.9,4.4,6.2],[-30,32,5.6,5.0,6.7],[-39,52,6.6,5.3,5.3],
-  [-29,60,5.6,4.6,4.7],[-10,52,5.7,4.9,6.0],[-10,64,5.5,4.7,5.3],
-  [-4,62,5.0,5.2,5.5],[24,56,5.5,4.7,5.4],[32,56,6.3,5.2,4.8],
+  [-34,10,5.1,4.7,4.9],[-59,32,4.9,4.4,6.2],[-60,49,4.1,5.0,6.7],[-53,49,6.6,5.3,5.3],
+  [-26,50,5.6,4.6,4.7],[-10,52,5.7,4.9,6.0],[-20,54,5.5,4.7,5.3],
+  [-3,54,5.0,5.2,5.5],[24,56,5.5,4.7,5.4],[32,56,6.3,5.2,4.8],
   [40,4,6.4,4.9,5.8],[34,-4,4.8,4.9,5.0],[-43,-16,5.9,4.6,5.8],
   [-26,-15,6.2,4.9,4.9],[-19,-23,5.2,4.6,5.3],[-35,-26,4.8,4.6,5.5]];
 function romanExpansionPass(x,z){
@@ -5436,44 +5650,109 @@ function drawColosseumExterior(){
 }
 
 function drawColosseumInside(){
-  surfaceMaterial=1;
-  const steps=34;
-  const forward=(x,z)=>(x-px)*Math.sin(yaw)+(z-pz)*Math.cos(yaw)+projectedCamera.d;
-  const edge=(a,r,y)=>[Math.cos(a)*r*1.24,y,Math.sin(a)*r];
-  for(let i=0;i<steps;i++){
-    const a=i/steps*Math.PI*2,b=(i+1)/steps*Math.PI*2;
-    poly([[0,0,0],edge(a,15.7,0),edge(b,15.7,0)],i%2?'#b9996c':'#bea176',2);
-    const [wallX,,wallZ]=edge((a+b)/2,16,0);
-    if(forward(wallX,wallZ)>1.3)poly([edge(a,16,0),edge(b,16,0),edge(b,16,10),edge(a,16,10)],'#a9957b');
-    for(let r=0;r<7;r++){
-      const inR=12.4+r*.54,outR=inR+.54,y=1.02+r*.55;
-      const [seatX,,seatZ]=edge((a+b)/2,inR,0);
-      if(forward(seatX,seatZ)<.9||(i>=23&&i<=27))continue;
-      poly([edge(a,inR,y),edge(b,inR,y),edge(b,outR,y),edge(a,outR,y)],shade('#d0bd9b',1-r*.029));
-      poly([edge(a,inR,y-.48),edge(b,inR,y-.48),edge(b,inR,y),edge(a,inR,y)],'#a9967b');
-    }
-    poly([edge(a,8.2,.18),edge(b,8.2,.18),edge(b,8.2,.58),edge(a,8.2,.58)],'#8d7351');
+ const time=hallMotionReduced?8:colosseumStarted()%24;
+ if(!hallMotionReduced&&effectsOn&&riftBus&&riftBus.context.state==='running'){
+   const beat=Math.floor((time-6)*.86/Math.PI);
+   if(time>6&&time<19&&beat%2===0&&drawColosseumInside.lastBeat!==beat){
+    drawColosseumInside.lastBeat=beat;
+    playRiftSound(riftBus,'metal',.32);
+   }
+ }
+ const forward=(x,z)=>(x-px)*Math.sin(yaw)+(z-pz)*Math.cos(yaw)+projectedCamera.d;
+ const count=40,arc=Math.PI*2/count;
+ const edge=(i,r,h)=>[Math.cos(i*arc)*r*1.24,h,Math.sin(i*arc)*r];
+ const strip=(a,b,r,y,s,h,c)=>poly([edge(a,r,y),edge(b,r,y),edge(b,s,h),edge(a,s,h)],c);
+ const crowd=['#e8c99c','#bb6642','#8c4943','#e5d6b7','#466865','#85708b','#d39950','#9f8961'];
+ const stir=Math.max(0,Math.sin((time-6)*.86))*(time>6&&time<19?1:0);
+ surfaceMaterial=1;
+ for(let i=0;i<count;i++){
+  const a=i-.5,b=i+.5,[x,,z]=edge(i,17,0),aisle=i%5===0;
+  surfaceMaterial=0;strip(a,b,0,0,8.2,0,i%3?'#d5af77':'#d2aa70');
+  surfaceMaterial=1;strip(a,b,8.2,0,16.2,0,i%2?'#cfb38a':'#d5b993');
+  strip(a,b,8.2,0,8.2,.53,'#a16a49');strip(a,b,8.2,.53,8.46,.53,'#f1dfb8');
+  strip(a,b,8.46,0,8.46,.53,'#895137');
+  if(forward(x,z)<-3)continue;
+  if(aisle)strip(a,b,16.02,0,16.02,3.54,'#926f54');
+  strip(a,b,16,0,16,1.35,'#9b5744');
+  strip(a,b,16,1.35,16.36,1.35,'#f0d7ae');
+  if(aisle){
+   strip(i-.29,i+.29,15.95,0,15.95,2.77,'#392c26');
+   for(const s of [-1,1])box(...edge(i+s*.31,15.91,0),.32,2.86,.34,'#ebd4ab');
+   strip(i-.33,i+.33,15.84,2.72,15.84,2.98,'#ebd4ab');
+  }
+  for(let j=0;j<10;j++){
+   const r=16+j*.74,h=1.36+j*.53;
+   if(aisle&&j<4)continue;
+   strip(a,b,r,h-.54,r,h,aisle?'#927455':j===4?'#a04837':'#b89c7c');
+   strip(a,b,r,h,r+.74,h,aisle?'#b39270':j<3?'#fff0cf':'#e2cbab');
+  }
+  strip(a,b,23.4,6.1,23.4,11.4,i%2?'#c9ac85':'#d5b994');
+  strip(a,b,23.3,10.93,23.3,11.21,'#904636');
+  strip(a,b,23.3,11.23,22.94,11.5,'#ffebc4');
+  strip(i-.37,i+.37,23.18,6.4,23.18,8.8,'#513c34');
+  for(let j=0;j<8;j++){
+   const p=(k,r)=>edge(i+.37*r*Math.cos(k*Math.PI/8),23.17,8.78+1.54*r*Math.sin(k*Math.PI/8));
+   poly([p(j,1),p(j+1,1),p(0,0)],'#513c34');
+   poly([p(j,1),p(j+1,1),p(j+1,1.2),p(j,1.2)],j%2?'#ecd6b6':'#fae6c6');
+  }
+  box(...edge(a,23,6.25),.39,4.55,.39,'#eed6b1');
+  box(...edge(a,23,10.52),.68,.34,.68,'#ffe8bd');
+  if(i%2===0)box(...edge(a,23,11),.18,3,.18,'#805734');
+  if(i%10<8){
+   const sail=k=>edge(k,13.8,11.86+.22*Math.cos(k*arc*4)+.09*Math.sin(time*1.5+k));
+   poly([edge(a,23,13.32),edge(b,23,13.32),sail(b),sail(a)],i%4===0?'#ab513a':i%2?'#f7ddac':'#eec78f');
+  }
+  if(aisle)continue;
+  if(i%5===2){
+   strip(i-.28,i+.28,23.01,7.23,23.01,10.73,'#912f29');
+   for(const h of [7.4,10.42])strip(i-.28,i+.28,22.96,h,22.96,h+.095,'#ffc369');
+   poly([edge(i,22.9,9.97),edge(i+.14,22.9,9),edge(i,22.9,8.03),edge(i-.14,22.9,9)],'#e4ae52');
   }
   surfaceMaterial=-1;
-  for(let i=0;i<37;i++){
-    const a=i*2.399, r=13+(i%5)*.51;
-    if(Math.sin(a)<-.90)continue;
-    const [x,y,z]=edge(a,r,1.22+(i%5)*.54);
-    const frame=localFrame(x,z,-Math.cos(a),-Math.sin(a));
-    const b=(...args)=>localBox(frame,...args);
-    b(0,y+.04,0,.43,.48,.34,['#83544c','#777d65','#d1ba98','#64586a'][i%4]);
-    b(0,y+.49,0,.25,.28,.22,'#bb9477');
-    b(0,y+.72,-.025,.26,.08,.23,'#63513f');
+  for(let j=0;j<10;j++){
+   const seed=i*137+j*71;
+   if(seed%11===0||quality===1&&j%3===2)continue;
+   const angle=i+.24*Math.sin(seed),r=16.3+.74*j;
+   const [u,,v]=edge(angle,r,0),h=1.37+j*.53;
+   const f=localFrame(u,v,-Math.cos(angle*arc),-Math.sin(angle*arc));
+   const cheer=Math.max(0,Math.sin(time*3+seed))*(.22+.78*stir);
+   const y=h+.06*cheer,skin=['#c58a60','#925e43','#d19b71','#b57a50'][seed%4];
+   const band=(l,t,w,c)=>poly([f(-w,l,0),f(w,l,0),f(w,t,0),f(-w,t,0)],c);
+   band(y,y+.66,.28,j<2?'#f8ebd3':crowd[seed%8]);
+   if(j<2)band(y+.08,y+.65,.054,'#8e3452');
+   band(y+.66,y+.95,.145,skin);band(y+.9,y+1.02,.16,seed%3?'#483028':'#82543a');
+   if(j<3||quality>1){
+    const dark='#402b23';
+    for(const side of [-1,1]){
+     localBox(f,side*.084,y+.8,.012,.046,.036,.03,dark);
+     if(seed%3)horseLink(f,[side*.25,y+.53,0],[side*.31,y+.19,.17],.107,skin);
+    }
+    localBox(f,0,y+.706,.02,.1,.036,.022,'#814537');
+   }
+   if(seed%3===0)for(const s of [-1,1]){
+    const hand=y+.42+cheer*.94;
+    poly([f(.19*s,y+.56,0),f(.31*s,y+.48,0),f(.55*s,hand,0),f(.46*s,hand+.07,0)],skin);
+   }
   }
-  const time=hallMotionReduced?4:colosseumStarted()%24;
+  surfaceMaterial=1;
+ }
+ surfaceMaterial=-1;
+ for(const i of [-1,1]){
+  const f=localFrame(i*3.1,6.55,0,-1);
+  romanCitizen(f,0,0,'#923d32','#b48161',false);
+  localBox(f,.35,0,0,.06,2.62,.06,'#78502f');
+  localBox(f,.35,1.87,0,.7,.64,.07,'#b33024');
+  localBox(f,.35,1.84,0,.74,.085,.09,'#f0b955');
+  localBox(f,.35,2.57,0,.17,.22,.17,'#e4bc6e');
+ }
   for(const [i,tone] of [[-1,'#975b49'],[1,'#657873']]){
-    const d=Math.min(1,time/6);
+    const d=Math.min(1,time/6,(24-time)/5);
     const salute=Math.max(0,Math.sin((time-6)*.86));
-    const show=time>=6;
+    const show=time>=6&&time<19;
     const z=5.7-d*5.2+(show?Math.sin(time*.7+i)*.55:0);
-    const f=localFrame(i*(show?1.67+.55*Math.sin(time*.85):2.00),z,show?-i*.52:0,show?-.85:-1);
+    const f=localFrame(i*(show?1.67+.55*Math.sin(time*.85):2.00),z,show?-i*.52:0,show?-.85:time>=19?1:-1);
     const b=(...args)=>localBox(f,...args);
-    const stride=.14*Math.sin(time*7+i);
+    const stride=(show?.036:.19)*Math.sin(time*7+i);
     for(const side of [-1,1]){
       b(side*.15,.039,side*stride,.18,.66,.20,'#a98060');
       b(side*.15,.035,side*stride+.06,.22,.11,.31,'#64503f');
@@ -5481,7 +5760,14 @@ function drawColosseumInside(){
     b(0,.67,0,.65,.66,.32,tone);
     npcFace(f,1.35,0,'#bf9472','#75644f');
     b(0,1.64,0,.46,.12,.43,'#997d55');
-    b(-.39,.76+(show?salute*.27:0),.35,.34,.65,.11,shade(tone,.81));
+    const sy=.66+(show?salute*.27:0);
+    b(-.39,sy,.35,.53,.73,.11,'#d4a84e');
+    b(-.39,sy+.05,.42,.45,.63,.055,shade(tone,.81));
+    b(-.39,sy+.29,.46,.16,.16,.08,'#f1c065');
+    b(0,1.73,0,.10,.17,.48,tone);
+    b(0,.71,0,.68,.11,.36,'#65432e');
+    const lift=show?salute*.46:0;
+    horseLink(f,[.48,1.24+lift,.20],[.59,1.69+lift,.55],.065,'#dad8cd');
     horseLink(f,[.28,1.23,.03],[.48,1.24+(show?salute*.46:0),.20],.135,'#b88c69');
   }
   surfaceMaterial=0;
@@ -5493,7 +5779,11 @@ function drawColosseumInside(){
   box(colosseumLamp.x,0,colosseumLamp.z,1.05,.70,.65,'#a58a64');
   jewel(colosseumLamp.x,.84,colosseumLamp.z,.32,.13,.22,'#9b694c');
   jewel(colosseumLamp.x+.19,.96,colosseumLamp.z,.035,.15,.035,'#edc576');
-  if(forward(0,-15.65)>1.3)box(0,.01,-15.65,2.7,2.71,.12,'#60503d');
+  for(const s of [-1,1]){
+    box(s*1.52,0,-15.58,.35,3.04,.42,'#e4c695');
+    box(s*1.52,2.82,-15.58,.57,.27,.54,'#f6deae');
+  }
+  box(0,3,-15.58,3.57,.45,.4,'#a24a32');
 }
 
 function drawAqueduct49(){
@@ -5501,7 +5791,7 @@ function drawAqueduct49(){
   const level=z=>3.2+(-z-32)*.037;
   for(let i=0;i<8;i++){
     const a=i*2.39,dist=5+i*2.65;
-    jewel(x+Math.sin(a)*dist,4+i%3*3,start-Math.cos(a)*dist-.9,8+i%3,6+i%4*2,9,'#7c867a',a);
+    jewel(x-5-Math.abs(Math.sin(a))*dist,1+i%3*1.5,start-Math.cos(a)*dist-.9,6+i%3,5+i%4,7,'#7c867a',a);
   }
   surfaceMaterial=1;
   for(let z=start;z<=end;z+=spacing){
@@ -8481,7 +8771,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.4':medieval?'CHRONOS · MITTELALTER · 5.3.4':(stone?'CHRONOS · STEINZEIT · 5.3.4':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.4':'CHRONOS · 1918–1923 · 5.3.4');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Rom':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.7':medieval?'CHRONOS · MITTELALTER · 5.3.7':(stone?'CHRONOS · STEINZEIT · 5.3.7':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.7':'CHRONOS · 1918–1923 · 5.3.7');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Rom':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -8696,11 +8986,24 @@ function jewel(x,y,z,rx,ry,rz,c,turn=0){let rings=[[-.95,.25],[-.48,.88],[.25,1]
 
 let cameraPitch=.349, cameraDistance=9, projectedCamera;
 function cameraPose(){
-  let distance=cameraDistance;if(examMode&&!worldFinale){const d=Math.min(5.95,distance);return {d,p:.14,y:1.38+d*Math.tan(.14)}}
+  let distance=cameraDistance;
+  if(kOutside()&&Math.abs(pz+66)<distance+4){
+   for(let d=.55;d<distance;d+=.22){
+    const x=px-d*Math.sin(yaw),z=pz-d*Math.cos(yaw);
+    if(kWallBlocked(x,z)||(Math.abs(z+66.3)<.66&&Math.abs(x-48)<3.5&&1.42+d*Math.tan(cameraPitch)>2.7)){
+     distance=Math.max(.55,d-.38);break
+    }
+   }
+  }
+  if(examMode&&!worldFinale){const d=Math.min(5.95,distance);return {d,p:.14,y:1.38+d*Math.tan(.14)}}
   const target=(worldFinale?1.13:1.42)+terrain(px,pz);
   if(discoveryInside||castleInside||cave||hall||colosseumInside){
     const limit=colosseumInside?{x:18.7,zMin:-15.55,zMax:15.55}:discoveryInside?{x:discoveryBounds.x-.45,zMin:discoveryBounds.minZ+.45,zMax:discoveryBounds.maxZ-.45}:castleInside?{x:castleBounds.x-.48,zMin:castleBounds.z0+.45,zMax:castleBounds.z1-.45}:cave?{x:caveBounds.x-.60,zMin:caveBounds.minZ+.52,zMax:caveBounds.maxZ-.52}:{x:22.45,zMin:-22.45,zMax:22.45};
     const backX=-Math.sin(yaw),backZ=-Math.cos(yaw);
+    if(colosseumInside){
+      const a=(backX/19.4)**2+(backZ/15.64)**2,b=px*backX/19.4**2+pz*backZ/15.64**2,c=(px/19.4)**2+(pz/15.64)**2-1;
+      distance=Math.min(distance,(Math.sqrt(Math.max(0,b*b-a*c))-b)/a);
+    }
     if(Math.abs(backX)>.001) distance=Math.min(distance,((backX>0?limit.x:-limit.x)-px)/backX);
     if(Math.abs(backZ)>.001) distance=Math.min(distance,((backZ>0?limit.zMax:limit.zMin)-pz)/backZ);
     if(cave||castleInside||discoveryInside||hall) distance=Math.min(distance,((hall?hallCeilingHeight:discoveryInside?discoveryBounds.ceiling:castleInside?castleBounds.ceiling:caveBounds.ceiling)-.62-target)/Math.tan(cameraPitch));
@@ -8733,6 +9036,7 @@ let previewFaces=null;
 function poly(vertices,color,layer,sortDepth) {
   if(riftClip){vertices=clipVisitor(vertices);if(vertices.length<3)return}
   if(previewFaces){previewFaces.push({vertices,color});return;}
+  if(romanRelief)vertices=vertices.map(p=>{const h=hillY(p[0],p[2]);return h?[p[0],p[1]+h,p[2]]:p});
   if(gpu){gpuPoly(vertices,color);return;}
   const near=.30;
   const projected=vertices.map(vertex=>project(...vertex));
@@ -8774,7 +9078,7 @@ function tree(x,z){if(inWeimar()&&!safeTree(x,z))return;if(Math.hypot(x-px,z-pz)
 function lamp(x,z){box(x,0,z,.32,.25,.32,'#55534a');box(x,.25,z,.1,2.8,.1,'#343c37');box(x,3.02,z,.34,.45,.34,'#e5d6a5');box(x,3.48,z,.48,.12,.48,'#343c37');}
 let sceneTime=0,lastDraw=false;
 function shadow(x,z,w,d,dx=.7){
-  const point=(u,v)=>[u,terrain(u,v)+.025,v];
+  const point=(u,v)=>[u,(romanRelief?terrain(u,v)-hillY(u,v):terrain(u,v))+.025,v];
   poly([point(x-w/2,z-d/2),point(x+w/2,z-d/2),point(x+w/2+dx,z+d/2+.5),point(x-w/2+dx,z+d/2+.5)],'#30291e38',.5);
 }
 function bench(x,z){shadow(x,z,2,.8);box(x-.7,0,z,.15,.65,.55,'#48433b');box(x+.7,0,z,.15,.65,.55,'#48433b');box(x,.62,z,1.9,.13,.65,'#846344');box(x,1.02,z-.3,1.9,.22,.12,'#846344');}
@@ -8915,19 +9219,23 @@ function kBattle(t){
   const stop=4.2+i*.28,run=Math.min(p,stop)*1.48;
   const hit=i===2?5.4:i===4?7.2:i===3?10.3:40;
   const f=kClamp((p-hit)/(i===4?1.14:.84)),stumble=Math.sin(f*Math.PI);
-  const x=21-run+i*1.36-(i<2?Math.max(0,p-6)*.95:0)+.36*stumble+(i===5?kEase((p-8)/3)*2:0);
-  const z=kLane(x,kRoad(x)+(i%2?.69:-.56)+.24*Math.sin(i+p)*kClamp(hit-p));
-  kMan(x,z,-1,run*4+i+(i<2?Math.max(0,p-6)*5:0),p>stop&&i>=2,false,f,i);
+  let x=21-run+i*1.36-(i<2?Math.max(0,p-6)*.95:0)+.36*stumble+(i===5?kEase((p-8)/3)*2:0);
+  // The rear guard moves around the fallen line on the clear northern shoulder.
+  const detour=i===5?kEase((p-5.3)/1.8):0;
+  if(i===5)x=21-run+i*1.36-12.65*kEase((p-7.15)/8.7);
+  const lane=i===5?.69+detour*1.24:i===3?.69-1.33*kEase((p-8.6)/1.65):i%2?.69:-.56;
+  const z=kLane(x,kRoad(x)+lane+.14*Math.sin(i+p)*kClamp(hit-p));
+  kMan(x,z,-1,run*4+i+(i===5?4*(21-run+i*1.36-x):0)+(i<2?Math.max(0,p-6)*5:0),p>stop&&i>=2&&(i!==5||p<7.15),false,f,i);
  }
  for(const [i,[start,delay,duration,curve,rest]] of kRaid.entries()){
-  const a=p-delay,progress=kEase(a/duration),retreat=kEase((a-duration-rest-1.6)/2.5);
-  const lunge=kEase((a-duration)/.4)-kEase((a-duration-.45)/.7);
+  const a=p-delay;const speed=i===2?1.34:1;const progress=kEase(a/(duration*speed)),retreat=kEase((a-duration*speed-rest-1.6)/(2.5*speed));
+  const lunge=kEase((a-duration*speed)/.4)-kEase((a-duration*speed-.45)/.7);
   const u=progress-retreat,side=i===2?-1:1;
   const x=start+curve*Math.sin(u*2.7)+.4*Math.sin(i+cycle*4)*u+.27*lunge;
   const z=kRoad(x)-side*(7.2-u*(5.2+.22*Math.sin(i+cycle))-.72*lunge);
   kMan(x,z,side,(progress+retreat)*22+i,u>.95,true,0,i,lunge,.41*curve*(1-u)+.36*Math.sin(i+cycle));
-  if(i%2===0&&a>duration-.45&&a<duration+.15){
-   const b=(a-duration+.45)/.6;
+  if(i%2===0&&a>duration*speed-.45&&a<duration*speed+.15){
+   const b=(a-duration*speed+.45)/.6;
    box(x,1.52+.48*Math.sin(b*Math.PI)-.6*b,z+side*2.3*b,.052,.054,.92,'#886540');
   }
  }
@@ -8953,7 +9261,83 @@ for(let i=0;i<198;i++){
  if(i%11===0||i%5===0&&d>.45)kTrees.push({x,z,y:kHeight(x,z),k:.58+d*.5,i});
  else kLow.push({x,z,y:kHeight(x,z),k:.55+d*.53,i});
 }
+// The wall follows the former southern limit. A single cut leads into the valley.
+const kSignXs=[-59,-41,-21,-1,22,38,58];
+function kWallBlocked(x,z){
+ return (z< -64.32&&z> -69.1&&Math.abs(x-48)>2.55)||
+ (Math.abs(z+64.12)<.48&&kSignXs.some(a=>Math.abs(x-a)<.49));
+}
+function kBorder(){
+ if(pz>0||pz< -124)return;
+ const mat=surfaceMaterial;
+ surfaceMaterial=0;
+ const top=x=>2.22+.14*Math.sin(.63*x)+.08*Math.sin(x*2.7);
+ function edge(x){
+  const h=top(x);
+  return [[x,-.18,-64.7],[x,h*.55,-65.35],[x,h,-65.84],[x,h+.07,-67.42],[x,-.18,-68.86]];
+ }
+ for(const [a,b] of [[-72,45],[51,72]]){
+  for(let x=a;x<b;x+=3){
+   if(Math.abs(x-px)>59)continue;
+   const l=edge(x),r=edge(x+3);
+   for(let j=0;j<4;j++)poly([l[j],r[j],r[j+1],l[j+1]],shade(['#654632','#805737','#65703c','#514c32'][j],1+.09*Math.sin(x)));
+   if(x===a||x+3===b)poly(x===a?l:r,'#715236');
+   if(Math.abs(x-px)>32||Math.abs(pz+66)>30)continue;
+   const h=top(x);
+   for(let j=0;j<3;j++){
+    const u=x+j+.5;
+    box(u,-.04,-64.92,.17,1.49+.18*Math.cos(u),.2,'#533a27');
+    jewel(u,top(u)+.05,-66.24,.7,.24+.12*Math.sin(u),.79,j%2?'#65723f':'#76854c');
+   }
+   for(let j=0;j<5;j++)box(x+1.5,.25+j*.21,-64.81,3.02,.105,.1,j%2?'#886040':'#a4784b');
+  }
+ }
+ for(const x of [45,51]){
+  box(x,0,-66.3,.46,3.47,.5,'#583b25');
+  for(const h of [.45,2.4,3.11])box(x,h,-66.3,.52,.11,.56,'#b99561');
+ }
+ box(48,3,-66.3,6.6,.88,.36,'#473422');
+ for(const s of [-1,1])ink(48,3.44,-66.3+s*.21,s>0?'KALKRIESE':'ROM',5.9,.75,s,32);
+ for(const x of kSignXs){
+  if(Math.abs(px-x)>30)continue;
+  box(x,0,-64.12,.21,2.7,.21,'#553921');
+  box(x,1.79,-64.12,4.85,.78,.19,'#412c20');
+  for(const y of [1.79,2.52])box(x,y,-64.12,4.9,.055,.22,'#daa957');
+  ink(x,2.18,-63.99,x<48?'← Kalkriese':'Kalkriese →',4.46,.65,1,29);
+  const dir=x<48?1:-1;
+  for(const s of [-1,1]){
+    const z=-62.48;
+    poly([[x+dir*.85,.045,z],[x-dir*.23,.045,z+s*.66],[x-dir*.76,.045,z+s*.66],[x+dir*.32,.045,z]],'#ffda83');
+  }
+ }
+ surfaceMaterial=mat;
+}
+// Match the rendered 2 m tiles and the diagonal used by romanGroundOverlook.
+function kWater(x,z){
+ return kWet(2*Math.floor(x/2)+1,2*Math.floor(z/2)+1);
+}
+function kFloor(x,z){
+ const a=2*Math.floor(x/2),b=2*Math.floor(z/2),u=(x-a)/2,v=(z-b)/2;
+ return (1-Math.max(u,v))*kHeight(a,b)+Math.min(u,v)*kHeight(a+2,b+2)+
+ (u>v?(u-v)*kHeight(a+2,b):(v-u)*kHeight(a,b+2));
+}
+function kWade(x,z){
+ let sum=0;
+ for(const j of [-.42,0,.42])for(const i of [-.42,0,.42])if(kWater(x+i,z+j))sum++;
+ return sum/9;
+}
+function kRipples(x,z,y,phase){
+ for(const r of [.32,.53]){
+  const radius=r+.057*Math.sin(phase*1.35);
+  for(let i=0;i<11;i++){
+   const point=(j,w)=>[x+w*Math.cos(j*Math.PI/6),y+.033,z+w*Math.sin(j*Math.PI/6)*.65];
+   poly([point(i,radius),point(i+1,radius),point(i+1,radius+.035),point(i,radius+.035)],'#acc8b7');
+  }
+ }
+}
+
 function kPass(x,z){
+ if(kWallBlocked(x,z))return false;
  if(kCartBlocks(x,z))return false;
  if(z>=-66)return true;
  if(!(z>-143&&x>-37&&x<59&&(z<-106||Math.abs(x-48)<9)))return false;
@@ -8963,7 +9347,7 @@ function kWood(){
  surfaceMaterial=0;
  for(let j=0;j<11;j++){
    const z=-94-j*5;
-   jewel(-52,1,z,11,6+Math.sin(j)*1.6,8,'#465b46',j);
+   jewel(-61,0,z,9,3+Math.sin(j)*1.1,7,'#465b46',j);
  }
  for(const {x,y,z,k,i} of kTrees){
  const d=Math.hypot(px-x,pz-z);
@@ -8993,7 +9377,10 @@ function kWood(){
 }
 function kMan(x,z,dir,phase,guard=false,enemy=false,fallen=0,i=0,strike=0,turn=0){
  if(Math.hypot(x-px,z-pz)>35)return;
- const base=kHeight(x,z)-(kWet(x,z)?.14:0);
+ const wet=kWade(x,z),surface=kFloor(x,z);
+ const base=surface-wet*(.51+.035*Math.sin(phase));
+ if(wet>.44&&Math.hypot(x-px,z-pz)<23)kRipples(x,z,surface,sceneTime+i);
+ phase*=1-.28*wet;
  const bend=Math.sin(Math.PI*fallen),fall=kEase((fallen-.15)/.85),back=i===4?-1:1;
  const theta=back*(1.55*fall+.13*Math.sin(3*Math.PI*fallen)*fall)+.18*strike;
  const c=Math.cos(theta),s=Math.sin(theta),rot=turn+(i===3?.95:-.34)*fall;
@@ -9085,7 +9472,11 @@ function kWeather(){
  g.restore();
 }
 function kMap(x,y){
- g.save();g.fillStyle='#49625a';g.fillRect(x(-37),y(-106),x(59)-x(-37),y(-143)-y(-106));
+ g.save();
+ g.lineWidth=3;g.strokeStyle='#976343';
+ for(const [a,b] of [[-66,45],[51,66]]){g.beginPath();g.moveTo(x(a),y(-66));g.lineTo(x(b),y(-66));g.stroke()}
+ g.strokeStyle='#f0c987';g.lineWidth=2;g.beginPath();g.moveTo(x(-66),y(-62));g.lineTo(x(66),y(-62));g.stroke();
+ g.fillStyle='#49625a';g.fillRect(x(-37),y(-106),x(59)-x(-37),y(-143)-y(-106));
  g.strokeStyle='#d5b776';g.lineWidth=3;g.beginPath();g.moveTo(x(48),y(-53));g.lineTo(x(48),y(kRoad(48)));
  for(let j=48;j>=-34;j--)g.lineTo(x(j),y(kRoad(j)));g.stroke();
  g.fillStyle='#ffe39c';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('Kalkriese',x(9),y(-104));g.restore();
@@ -9095,7 +9486,7 @@ function kHud(){
  if(!kOutside()){kNotice=false;return}
  const here=pz<-88;
  const h=document.querySelector('#hud b'),d=document.querySelector('#progress');
- const title=here?'Kalkriese · 9 n. Chr.':'CHRONOS · IMPERIUM ROMANUM · 5.3.4';
+ const title=here?'Kalkriese · 9 n. Chr.':'CHRONOS · IMPERIUM ROMANUM · 5.3.7';
  if(h.textContent!==title)h.textContent=title;
  const progress=here?'Spuren · '+kalkLessons.filter(stationFinished).length+' / 7':'Gelöst: '+done.size+' / '+count();
  if(d.textContent!==progress)d.textContent=progress;
@@ -9167,8 +9558,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)kAudio()});
 const kCalls=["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/v8DAAcACAD0//n/DgAIAPj/AQAFAAYADgATAAcA/f8CAAEACwAJAAIABAAEAAkACgAdAA4A+/8NAAQACwAXAA0ADAAaAAwA+P8NABkA+f/t/wwAAQD1/xAAEAD6//T///8JAPv/+f/y//T/AgDy/+v/8f/7//T/5f/l/+X/3//f/+f/6v/k/9b/4f/r/+X/6v/q/+H/5v/y/+7/+v8EAPv/9/8FAA4ADwAaABcAJQAgABgAMwA0ACUALAA1ACAAJQA1AC8AKQAZAB4ALgAqAB0AIwAdAAsAFgAOAP///v/3//z//f/x//P/9v/p/+X/6v/h/+H/3P/X/+X/2P/T/+T/4P/W/+T/5v/l/+D/3f/q/+b/4v/u//v/6//o//H/+P8CAPb/9f/8/wIAAQARABkADQAQAA8AFwAVABUAGQAUABQAEQAXABwAIAAbAA4AEAAQABIAFwAXABMABgAJAA4ABQAEAAMA+f/1//r//v///wEA+//7//n/9/8BAPv/7v/v//P/7//4/wAA+P/5//b/8f/1//f/9f/y//D/8v/3//r/AAAGAPv/8/////3/9//+//v///8CAPv/CQANAAgACQAKAA4ABwAFAAkADwANAAIACgATAAoACwAQAAoAAAABAAMAAQAAAP7//////wIAAgADAAcA///5//n//v8BAPf/9f/4//X/9v/1//v/+f/0//f/+v/9//b/+f8AAP3/+v/3//v////4//n////8//n/+v8EAAMAAgABAAAAAQD8/wIACAAFAP7/BAALAAkACgANAAoACQAGAAMACAAGAAgACwAJAAYABQAHAAYABgD+//3/AQD5//z//v/6//v//P/7//j/+v/7//n/9v/6//r/9//0//X/+v/4//n/+//8/wAA/v/9/wEAAgABAAEABQAHAAMABQAIAAYAAwAIAAsACwAGAAUACAAHAAYACAAGAAMABAAFAAcABwAFAAQAAwD9//z//v8BAP7//P/8//z//P/6//v/+f/5//r/+f/7//n/+P/3//n/+P/5//j/+v/+//z//v////3//v/7//v//v8CAAAAAAACAP//AgAEAAQABQADAAMABAADAAUABQAFAAUABwAIAAQABQAGAAIABAACAAQABAADAAEAAgAEAAIAAwAFAAUAAQD//wMABgADAAMAAwADAAIA/v8BAAQAAwD////////9/wEA///+/wEAAAD///3/AAAAAAAAAAD6//3//v/7//v/+//8//v/+v/7//v//P/8//r//P/8//r//P/9//z/+//+////AAAAAP/////9//3//v8BAAAAAAABAAEAAQACAAIAAQACAAAA//8AAAEAAQABAAIAAwACAAEABAAFAAIAAAAAAAAAAgADAAAAAQABAAEAAAD//wEAAQACAAAAAgADAAMABAADAAQAAgACAAQAAwADAAMAAQADAAIAAwADAAAAAQAAAAAAAgABAAEAAAD9/////v/+/wAA//////3///////z//P/+/////v/9//7//v/+//7//f/+//7//f////7//f//////AAD///7///8AAAAAAAAAAAEA/////wEAAgAAAAAAAAABAAAA//8AAAAAAAAAAAAAAAAAAAEAAAAAAAEAAAAAAAAA///+/wAA/////wEA//8AAAEAAAABAAIAAAAAAAEAAgABAAEAAQACAAMAAgABAAEAAgABAAIAAwADAAIAAQAAAAAAAQAAAAAA//8AAAAA/v/+////AAD+//7//v/+//7//v////////////7//v/+////AAD+//7/AAAAAP///v8BAAEAAAAAAAEAAQAAAAAAAQABAAEAAAABAAEAAgABAAEAAgACAAIAAQABAAIAAQABAAEAAQABAAAAAAAAAP7///8AAAAA//////////////////////////////////8=", "xv+2/z4AfwBUAPf/OwD3AEUAgf98/5v/6//B/8X/dgDd/5T/fwBNAP//VwDW/7r/DwCp/5b/LP8g/24AbwB8/yoAOwCj/2X/S/88AC4Am/8XAHYANgC8/0v/O/9N/5b/3v/M/9H/pf8SAKUAYAAtAGQAu/+A/zwAggCIAEgASgD4/xcAGQG/AUIBcgBdAMz/oP/P/6MAHQGs/8v/1gDW/6n/HwA9AJ8A4/9Q////JwCw/6//BgC0/8v+g/7a/vv+r/5X/6IAZgDO/+f/dgCIAG3/g/+JAOkAkgBZAO8AogEmAZEAvwDrAE4AOAC7AK8A7wC1AJYA4QDTAAcAaQDtAD0AAgCBAJMA2f+F/8L/2//o/+T/LgCZAK3/c/7N/tH+Zv7S/kP/Jf/I/m7+jf7W/pH+mP70/uT+Qf9L/9/+QP/9/5r/8/6u/qb+hv/P/9/+Ff9GAPX/2/7p/k7/bf8h/+P+MwBZAYUA9P/iADEBMQHkAVQCYAKkAq8CawLfAmoDmANQBPcEMQXfBScKqQ2aDBkMwQtoCdMGDwTfAoMCI//p+rj41Pat8yvxRPCT77fuX+4j7+fwLvL08hT1lPcr+ZL7/P1Y//oAdgHNAFMBCwJfAkwD0APuA0sEHAQFBKgEtgWnBjAHtQdUCHcIyAflB8wIewj7BvEFWwWHBDcD4wHyAfkBJQCc/mX+YP7u/aH8bPyc/W39y/y0/Zj+Zv51/pn/DQAjA4IJmQsFDH8NwgwfC80I6wUZBUwDbP6J+tb3n/Po7qXrK+qm6Szosedq6brqxOtu7QzwxfNZ92T6pf2yANkCRARnBRIHLAiMCO0Jywp3CrAKCgvbCvoKiQsUDL8MzwwhDN4LsgslCq4IyghhCGoGygR2A60B7/+c/XX8CP24+z36WPpP+ZX4qfj4+D/7Nv3I/bD/vgFKAj4CfwZpDjYRlhEDFHsThA8OCiwFggOK/6v45vRD8eXq+eRp4R3g1t8T3zHgzePC5nXpsu0J88v4xP3MATIG9gnIC/UMkg1iDW4N3Qz5C9oLpQsHC3wKtwneCKoIqwj7CD4JmwmHCoUKBApyCYwIbAd1Ba8D2AIQAQD/+v1l/CP7QPo/+c35ePrN+dT5xPpy+8f7RvzY/SYArwFnAscH3A9JESkRNRT2EwEQsQrkBbYDXP+G97vyRu+y6J/itN8l3jTdLN1s3/zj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rv/h/wsATACEAKwASQHxATYCkAL3Ag4D0wJiAtgBOQFiAJj/6/5R/sX9RP0C/c38i/x6/JD8m/zB/P38U/26/Q7+f/7x/kX/k//j/xcAKgBIAHIAjACoAL0A4AAIAQYBEQE/AVEBOgFRAXYBaAFqAXEBcAFqAU8BOQElAewAqgCTAGQADwDm/83/nf94/23/af9Y/0T/S/9e/03/Qv9m/43/nf+z/+L/DgAWACYAMgA5AEUATwBKAFcAyAAAAfMAEQEyASkBAAHVAL4AjABGABoAAQDb/7f/o/+O/37/Yf9H/0X/Qf8q/yv/KP8j/zv/QP89/03/Sv88/zX/N/88/0L/Uf9W/23/nv/A/8f/1v/1/xIAIAAyAEUATgBiAHsAjACcAKoAqgDDANIAxQDIAMAAsgCoAJkAggBtAGQAUgAvACEAKwAWAPP/9/8CAPT/5P/g/+P/5v/r/97/2//j/9z/2P/V/8j/xP/S/9P/zP/P/9T/2P/X/9H/3f/d/9T/3P/Z/9D/3//n/97/5//1//7/BAALABMAGAAcABwAEQAMAAkAAAD4/wAABQADAPn/AAAUABEABAAMABUAEQAZACIAJAAcAB4AGQARABQACwAGAA8AGAAVAAgABwAIAAgA+//3//v/9f/0//L/6P/x//////////n/+f8BAP//AQD3//T/+//7//H/6P/t//z/BQAFAAYADQALAAgAFwAUAA0ADgAWABYAEAATAAcABQAFAAoABQD0//3/AgDu/+j/6//i/9n/3P/r/+z/6v/y//f/9P/6/wkAAAD//xAAFgAFAAQAEgASAAAA9v/7//H/6f/p/9//3v/h/+r/8//n/+b/9v/4//H/6v/q/+r/5v/o//L////5//3/FAAbABoAIQAgAB8AJAAqACgAGQAhACoAHQAWABkAHwAlAB4AHAAfAB4AEQAVABMADAAGAP7/CAD9//H/7//k/9n/2P/S/8b/w//A/8L/yP/J/9X/4v/l//f/BQAKABcAHwAdACMALwAsACsAIQAfACEAJAAdABcAFgASABMADwANAAIABQALAAAABAAFAP//AQALAAgA9//v//X/7v/e/+P/8//p/+v/9P/w//n//f8DAAcACgAHABIADwABAPv//v8KAAMAAAAAAAcA/v/6/wAA8//v//L/7v/y//v/9//7/wEAAgACAP//BwAPAAUA+v/2////CAAJAAMADAASAA4ACwD9/wYAAgDy/+r/6//s/+r/5f/u//X/6f/d/9r/2P/V/8//zv/f/+7/9//x//b/DAASAB4AHwAaACsALwAfACAAIQAkACgAIgAsACsAHQAaABYAEgACAAIABQD5//X/+v/6//T/+P/4//7/BgALAAIA//8HAP3/AAD5//D/8v/v/+H/2//b/9j/3P/W/9L/2//r//f//P8BAAsAEwAZABgAIgAnACIAGgAdAB4AFQAJAAAA/f/9//X/9v8BAAYA///+/wAA9//9/wQABwD///T/8P/o/+X/6P/q/+L/4//z//f/+////xAAGQAWABoAKAAsABwAIQAlABMACgAKAP//+//9//f/9//8////AwABAAsAFAAaABUACQASAAwA+//y/+3/9P/t/+7/7//o/+j/3//g/9//3//f/+H/6P/z//v/BAAMAAgABAAGAAsADwAaABkAGQAlACwAIQAWAB8AFwAFAPr////6//T/7f/j/9z/3//i/+L/4//Z/9v/5P/n/+L/8f8BAAIADQAYACQAJwAdACAAHQARAAcACQAOAAgADwATAAkACAAAAP3/AwD9//j/9//y/+z/7P/h/9r/4P/k/9//1v/V/+X/6P/d/9//7P/2/wEABAAPABkAEgAPABUAGwAeAB4AGwAeACQAKgAfABUAEwANAAwACQAJAAcABAAEAAEAEAAQAAkADgAIAA8AGwAdACEAKQAkABMADwAaAA4A/f8JAAMA+f8EAAcA+f/y//r//f/v//L/7f/m//H/6v/Z/9T/4//k/9D/x//K/8T/wP+//8L/xv/B/8L/w//I/9X/2P/W/+L/8//z//z/DQAYABcAIwAxADcARQBLAF4AXgBZAGkAagBeAF8AYgBKAEAAQwA7ACwAFgAUABwAHAARAA0ACwAGAAkA9v/i/+H/4P/h/93/0//Y/97/1//S/9b/1f/b/9X/zP/d/9H/xf/R/9T/y//W/93/5P/c/9b/5v/h/9z/6P/5/+r/3v/a/+L/9P/p/9//5v///wQADgAeACQAMQAwADgAMwA0AD4ANgA1AC8AKgApADQANQAbABUAHAAeACQALAAxABgAFQAeAP7/7P/0/+f/2v/g/+v/5//x//f//P/9////GAATAPX/8P/7/+z/8f8BAPb/9f/x/9v/z//Q/9j/zv/H/9P/2f/V/97/+f/u/9n/8//8/+n/7//x/wEAEQABABIAIgAnADEALQBDAEQAMgAyAEEASAArACAANQAuAB8AHgAUAAMA/f/6/+v/5//o/+j/5f/x//f/8/8EAAoA///4/wQAEAD4/+H/5f/e/9X/xf/J/8//yv/S/9n/6P/f/+H/+P8HAAIA7v/t/wMA+f/l/+7/7//s/+L/9//9//3/AAD+/wQA+f8AABMAHwASAB4AOQBCADwAQABAAEsASQAvAC0ALAAxADEAJAAXAAoABQD8//T/3v/U/+D/yv+9/8P/uP+2/8D/y//D/8T/2P/d/9D/3//s/+j/2v/W/+f/6//r//f/AAAYACMAGgAkADcAQAA6AEIAVQBJADwARgBDAC0ALQA7AD4AKwAVABgAFgALAAgAAgD6///////9//r/9//2//f/5f/U/8//3//c/8v/y//K/83/wv++/73/y//c/9//4v/j/+L/3v/o//D/9f/3//3/FQAWABUAGAAXAB4AGQAQABEAJgApABwAIQAcAB0AIAAfACEAIwAiACEAGwAZABcAEQASABsAJQASAAEACAD7//X/7v/v//r/9v/r/+j/9//0//T/AwAVABAA+f8BABcAEQAEAAUACwAMAPP/6P/0/wAA9P/n/+7/5//t/+z/5P/y//z/+//u//T/9//2//j/6//q//X/7v/j/+T/7f/w/+v/7//y//n/AQD5//z/BAAAAAIACAAJAAUADQAUABUAFAASABEACwAHAAcADwANAAoADgAPAAsABwAGAAMABgAEAPz/9//7//7/+f///wcABAD8/wQAEQAKAPv/9f/y//r/BADz/+7/+P/4//b/7P/3/wMAEQA="];
 
 function romanScene(){
-  romanGroundOverlook();if(pz<-15){kWood();kScenes()}
-  romanNature();
+  romanGroundOverlook();kBorder();if(pz<-15){kWood();kScenes()}
+  romanRelief=true;try{gardenRome();romanNature();
   romanDailyLife();
   romanArchitecture();
   for(const site of romanSites){
@@ -9182,8 +9573,8 @@ function romanScene(){
   }
   romanWalkers();
   marchingLegion();
-  tiber();
-  romanExpansion();romanSigns();
+  tiber();riverQuarter();
+  romanExpansion();romanSigns();}finally{romanRelief=false}
 }
 function nature(){for(let i=0;i<220;i++){let x=Math.sin(i*12.989+2)*61,z=Math.cos(i*7.137+1)*61;if(Math.hypot(x-px,z-pz)>24||Math.abs(x-32)<7||[12,42,-35].some(v=>Math.abs(z-v)<5)||[-48,-14,0,48].some(v=>Math.abs(x-v)<4)||sites.some(s=>Math.hypot(x-s.x,z-s.z)<7))continue;let c=roman?'#788348':'#527344';for(let j=0;j<4;j++){let a=j*1.57+i,h=.22+.14*Math.sin(i+j),u=x+Math.cos(a)*.25,v=z+Math.sin(a)*.25;poly([[u-.08,.025,v],[u+.08,.025,v],[u+Math.cos(a)*.16,h,v+Math.sin(a)*.16]],shade(c,.8+j*.12));}if(i%9===0){shadow(x,z,1.8,1.6,2);if(roman){box(x,0,z,.23,2.3,.23,'#796044');for(let j=0;j<3;j++){let y=1.6+j*1.1,r=.85-j*.18;for(let k=0;k<8;k++){let a=k*Math.PI/4,b=a+Math.PI/4;poly([[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r],[x,y+2,z]],shade('#48613c',.75+k*.065));}}}else tree(x,z);}}}
 function aqueductPass(x,z){
@@ -9198,7 +9589,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.4';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.7';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;
@@ -9211,19 +9602,19 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
    const i=ageOfX(px), t=document.querySelector('#hud b'),label=cave?'Altsteinzeit · Höhle':discoveryInside?'Forscherecke':timeChapters[i]+' · '+timeDates[i];
    if(t.textContent!==label)t.textContent=label;
   }
-  document.querySelector('#hint').textContent=examMode?(examStep===examList.length?'Gehe durch das letzte Tor und tippe auf „Prüfung abschließen“.':'Gehe zum nächsten Tor und tippe auf „Untersuchen“.'):near?.kind==='stage'?near.n+' · Untersuchen':near?.kind==='talk'?(conversation?.speaker===near&&conversation.until>sceneTime?(near.tips||directions[near.i])[near.tip]:near.n+' · Ansprechen'):near?'In Reichweite · Untersuchen':sceneTime<approachHintUntil?'Gehe näher an den markierten Ort und tippe erneut.':(kOutside()&&pz<-65?(inMarsh()?'Moor · Auf dem braunen Weg bist du schneller':px<-24?'Zurück zum Limes · Folge dem Weg nach Osten':pz>-115&&px>42?'Nach Süden zum Marschzug · Norden zurück zum Limes':'Westen · Grabung | Osten · Rückweg'):'')||examHint()||(stone&&!hall&&!discoveryInside&&!cave?(px<66?'Nach Osten → Jungsteinzeit':px<132?'Westen · Altsteinzeit | Osten · Bronzezeit':px>198?'Helle Pfeile führen hinaus · Hauptstation im Osten':px>154?'Bergwerk im Osten · Folge dem Weg':'Nach Westen zurück zum Dorf'):'')||(hall?'Gehe zu einem Zeitportal.':'Erkunde Gebäude, Personen und Gegenstände.');drawMinimap();}
+  document.querySelector('#hint').textContent=examMode?(examStep===examList.length?'Gehe durch das letzte Tor und tippe auf „Prüfung abschließen“.':'Gehe zum nächsten Tor und tippe auf „Untersuchen“.'):near?.kind==='stage'?near.n+' · Untersuchen':near?.kind==='talk'?(conversation?.speaker===near&&conversation.until>sceneTime?(near.tips||directions[near.i])[near.tip]:near.n+' · Ansprechen'):near?'In Reichweite · Untersuchen':sceneTime<approachHintUntil?'Gehe näher an den markierten Ort und tippe erneut.':(kOutside()&&pz<-65?(inMarsh()?'Moor · Auf dem braunen Weg bist du schneller':px<-24?'Zurück zum Limes · Folge dem Weg nach Osten':pz>-115&&px>42?'Nach Süden zum Marschzug · Norden zurück zum Limes':'Westen · Grabung | Osten · Rückweg'):'')||(kOutside()&&pz<-58&&pz>=-65?(Math.abs(px-48)<3?'Kalkriese · Durch das Holztor nach Süden':px<48?'Kalkriese · Am Wall nach Osten':'Kalkriese · Am Wall nach Westen'):'')||(kOutside()&&pz>51?(pz>96?'Tiberviertel · Brückenbau im Westen, Speicher im Osten':'Zwei Brücken führen ins Tiberviertel'):'')||examHint()||(stone&&!hall&&!discoveryInside&&!cave?(px<66?'Nach Osten → Jungsteinzeit':px<132?'Westen · Altsteinzeit | Osten · Bronzezeit':px>198?'Helle Pfeile führen hinaus · Hauptstation im Osten':px>154?'Bergwerk im Osten · Folge dem Weg':'Nach Westen zurück zum Dorf'):'')||(hall?'Gehe zu einem Zeitportal.':'Erkunde Gebäude, Personen und Gegenstände.');drawMinimap();}
 function drawMinimap(){
   const size=127*1.2,left=10,top=10,center=size/2;
   if(examMode){g.save();pathMap(left,top,size);g.restore();return}
   const walkingTime=stone&&!hall&&!cave&&!discoveryInside&&!examMode;
   const scale=walkingTime?(px>198?2:1):inWeimar()?.615:(hall?2:medieval&&!castleInside&&!discoveryInside?.40:.67)*1.3*1.2;
-  const kShift=kOutside()?Math.max(0,Math.min(113,22-pz)):0;const x=value=>left+center+(value-(walkingTime?px>198?224:Math.max(0,Math.min(184,px)):inWeimar()?51:0))*scale, y=value=>top+center-(value+kShift)*scale;
+  const kShift=kOutside()?Math.max(-124,Math.min(113,22-pz)):0;const x=value=>left+center+(value-(walkingTime?px>198?224:Math.max(0,Math.min(184,px)):inWeimar()?51:0))*scale, y=value=>top+center-(value+kShift)*scale;
   g.save();
   g.beginPath();g.rect(left,top,size,size);g.clip();
   g.fillStyle='#24342cea';g.fillRect(left,top,size,size);
   if(medieval&&!castleInside){g.fillStyle='#78a6b8';g.fillRect(left,y(28)-2,size,5);}
-  if(roman&&!colosseumInside){g.fillStyle='#78a6b8';g.fillRect(left,y(72)-3,size,5);}
-  if(roman&&!colosseumInside&&!examMode&&!discoveryInside){romeMap(x,y);kMap(x,y);}if(inWeimar())streetMap(x,y);if(walkingTime)timeMap(x,y);
+  
+  if(roman&&!colosseumInside&&!examMode&&!discoveryInside){romeMap(x,y);kMap(x,y);riverMap(x,y);}if(inWeimar())streetMap(x,y);if(walkingTime)timeMap(x,y);
   for(const s of (interactiveSites())){
     if(s.kind==='talk'){
       g.fillStyle='#f9eee2';g.beginPath();g.arc(x(s.x),y(s.z),1.7,0,Math.PI*2);g.fill();continue;
@@ -9267,7 +9658,7 @@ function worldInteractiveSites(){
   if(medieval) return castleInside?[...medievalInteriorSites,...castleFinds]:discoveryInteractive(accessibleMedievalSites);
   if(colosseumInside) return colosseumInteriorSites;
   if(cave) return caveRoom==='shelter'?shelterSites:caveSites;
-  if(roman)return discoveryInteractive(sites.filter(site=>site!==colosseumLesson).concat(colosseumDoor,romanFinds,romeSpeakers(),kalkLessons));
+  if(roman)return discoveryInteractive(sites.filter(site=>site!==colosseumLesson).concat(colosseumDoor,romanFinds,romeSpeakers(),kalkLessons,riverLessons));
   if(!hall&&!stone)return discoveryInteractive([...sites,...weimarTrainSites(),...nearbySpeakers()]);
   return discoveryInteractive(stone&&!hall?[...sites,...iceAnimals,...stoneDiscoveries,...timeExtras,...(awards.stone?[huntingParty]:[])]:sites);
 }
@@ -9283,7 +9674,7 @@ function interactDistance(site){
 function moveTraveler(dx,dz){
   const nx = px+dx, nz = pz+dz;
   if(colosseumInside&&!examMode){if(colosseumInteriorPass(nx,nz)){px=nx;pz=nz;}return;}
-  if(examMode){px=Math.max(-2.5,Math.min(2.5,nx));pz=Math.max(0,Math.min(examStep*6+(examStep===examList.length?3.9:4.05),openedGates.has(examStep-1)&&sceneTime-openedGates.get(examStep-1)<.47?Math.max(pz,examStep*6-1.95):Infinity,nz));}else if(discoveryInside){if(discoveryPass(nx,nz)){px=nx;pz=nz;}}else if((Math.abs(nx)<(hall?22:medieval?medievalBoundary:66)||(stone&&!hall&&!cave&&nx>=66&&nx<254)||(inWeimar()&&inExtension(nx,nz)))&&Math.abs(nz)<(hall?22:medieval?medievalBoundary:stone&&nx>=66&&nx<198?74:roman&&nz<0?144:66)&&(hall||stone||roman||medieval||Math.abs(nx-32)>3||Math.abs(nz-12)<3||Math.abs(nz-42)<3||Math.abs(nz+35)<3)&&(!hall||hallPass(nx,nz))&&(!stone||stonePass(nx,nz))&&(stone||medieval||!sites.some(s=>s.n!=='Limes'&&s.n!=='Gallisches Dorf'&&s.n!=='Circus Maximus'&&s!==colosseumLesson&&s!==thermaeLesson&&Math.abs(nx-s.x)<(s.kind?.65:3.45)&&Math.abs(nz-s.z)<(s.kind?.65:2.95)))&&(!roman||(kPass(nx,nz)&&villagePass(nx,nz)&&arenaPass(nx,nz)&&aqueductPass(nx,nz)&&romanExpansionPass(nx,nz)))&&(hall||roman||stone||medieval||weimarPass(nx,nz))&&(!medieval||medievalPass(nx,nz))&&discoveryPass(nx,nz)){px=nx;pz=nz;}
+  if(examMode){px=Math.max(-2.5,Math.min(2.5,nx));pz=Math.max(0,Math.min(examStep*6+(examStep===examList.length?3.9:4.05),openedGates.has(examStep-1)&&sceneTime-openedGates.get(examStep-1)<.47?Math.max(pz,examStep*6-1.95):Infinity,nz));}else if(discoveryInside){if(discoveryPass(nx,nz)){px=nx;pz=nz;}}else if((Math.abs(nx)<(hall?22:medieval?medievalBoundary:66)||(stone&&!hall&&!cave&&nx>=66&&nx<254)||(inWeimar()&&inExtension(nx,nz)))&&Math.abs(nz)<(hall?22:medieval?medievalBoundary:stone&&nx>=66&&nx<198?74:roman?(nz<0?144:160):66)&&(hall||stone||roman||medieval||Math.abs(nx-32)>3||Math.abs(nz-12)<3||Math.abs(nz-42)<3||Math.abs(nz+35)<3)&&(!hall||hallPass(nx,nz))&&(!stone||stonePass(nx,nz))&&(stone||medieval||!sites.some(s=>s.n!=='Limes'&&s.n!=='Gallisches Dorf'&&s.n!=='Circus Maximus'&&s!==colosseumLesson&&s!==thermaeLesson&&Math.abs(nx-s.x)<(s.kind?.65:3.45)&&Math.abs(nz-s.z)<(s.kind?.65:2.95)))&&(!roman||(riverPass(nx,nz)&&kPass(nx,nz)&&villagePass(nx,nz)&&arenaPass(nx,nz)&&aqueductPass(nx,nz)&&romanExpansionPass(nx,nz)))&&(hall||roman||stone||medieval||weimarPass(nx,nz))&&(!medieval||medievalPass(nx,nz))&&discoveryPass(nx,nz)){px=nx;pz=nz;}
 }
 function nearest(){if(examMode)return null;const portalHere=stageGates().find(s=>Math.hypot(s.x-px,s.z-pz)<3.8);if(portalHere)return portalHere;return interactiveSites().filter(s=>Math.hypot(s.x-px,s.z-pz)<interactDistance(s)).sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))[0]}function loop(t){
   requestAnimationFrame(loop);
@@ -9698,11 +10089,13 @@ function loadSave(){let f=document.createElement('input');f.type='file';f.accept
   d.world='rome';
   d.position={};
   d.exam=null;
-}classroomStartPending=false;let fill=(set,arr,allowed)=>{set.clear();if(Array.isArray(arr))arr.filter(x=>allowed.includes(x)).forEach(x=>set.add(x));};fill(medievalDone,d.worlds.medieval?.done,medievalSites.map(s=>s.n));fill(medievalVisited,d.worlds.medieval?.visited,medievalSites.map(s=>s.n));fill(stoneDone,d.worlds.stone?.done,stoneSites.map(s=>s.n));fill(stoneVisited,d.worlds.stone?.visited,stoneSites.map(s=>s.n));let r=d.worlds.rome||{},w=d.worlds.weimar||{};fill(romanDone,r.done,romanSites.map(s=>s.n));fill(romanVisited,r.visited,romanSites.map(s=>s.n));fill(weimarDone,w.done,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(weimarVisited,w.visited,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(explored,w.explored,[...discoveries,...additions].map(s=>s.n));writing=cleanWriting(d.writing);otherWorlds={...d.worlds};awards={};for(let k of eraKeys){let a=d.awards?.[k];if(a&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date)))awards[k]={date:a.date,errors:Math.max(0,Number(a.errors)||0)};}restoreFinaleProgress(d.finales);iceGames.restore(awards.stone?d.iceScores:null);wearingStoneOutfit=!!awards.stone&&d.player.stoneOutfit===true;playerName=typeof d.player.name==='string'?d.player.name.slice(0,30):'';travelerId=savedTraveler(d.player);setGraphicsQuality(d.player.quality);switchWorld(d.world==='hall',d.world==='rome',d.world==='stone',d.world==='medieval');let p=d.position||{},num=(v,max)=>Number.isFinite(v)?Math.max(-max,Math.min(max,v)):0;if(roman&&!d.exam?.active&&p.pz<-66){
+}classroomStartPending=false;let fill=(set,arr,allowed)=>{set.clear();if(Array.isArray(arr))arr.filter(x=>allowed.includes(x)).forEach(x=>set.add(x));};fill(medievalDone,d.worlds.medieval?.done,medievalSites.map(s=>s.n));fill(medievalVisited,d.worlds.medieval?.visited,medievalSites.map(s=>s.n));fill(stoneDone,d.worlds.stone?.done,stoneSites.map(s=>s.n));fill(stoneVisited,d.worlds.stone?.visited,stoneSites.map(s=>s.n));let r=d.worlds.rome||{},w=d.worlds.weimar||{};fill(romanDone,r.done,romanSites.map(s=>s.n));fill(romanVisited,r.visited,romanSites.map(s=>s.n));fill(weimarDone,w.done,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(weimarVisited,w.visited,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(explored,w.explored,[...discoveries,...additions].map(s=>s.n));writing=cleanWriting(d.writing);otherWorlds={...d.worlds};awards={};for(let k of eraKeys){let a=d.awards?.[k];if(a&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date)))awards[k]={date:a.date,errors:Math.max(0,Number(a.errors)||0)};}restoreFinaleProgress(d.finales);iceGames.restore(awards.stone?d.iceScores:null);wearingStoneOutfit=!!awards.stone&&d.player.stoneOutfit===true;playerName=typeof d.player.name==='string'?d.player.name.slice(0,30):'';travelerId=savedTraveler(d.player);setGraphicsQuality(d.player.quality);switchWorld(d.world==='hall',d.world==='rome',d.world==='stone',d.world==='medieval');let p=d.position||{},num=(v,max)=>Number.isFinite(v)?Math.max(-max,Math.min(max,v)):0;if(roman&&!d.exam?.active&&!p.discoveryInside&&Math.abs(p.px-26)<4&&Math.abs(p.pz+53)<3.1){p.pz=-48;}
+ if(roman&&!d.exam?.active&&p.pz>=-66&&kWallBlocked(p.px,p.pz))p.pz=-62.5;
+ if(roman&&!d.exam?.active&&p.pz<-66){
  if(p.kLayout!==2)p.pz-=Math.min(24,(-66-p.pz)*3);
  if(kCartBlocks(p.px,p.pz))p.pz=kLane(p.px,p.pz);
- if(!kPass(p.px,p.pz)){p.px=48;p.pz=-96;}
-}px=stone&&!hall&&p.px>=66?num(p.px,364.6):num(p.px,hall?22:medieval?medievalBoundary:inWeimar()&&inExtension(p.px,p.pz)?168:66);pz=num(p.pz,roman&&p.pz<-66&&kPass(px,p.pz)?143:hall?22:medieval?medievalBoundary:stone&&px>=66?74:66);yaw=num(p.yaw,10000);heading=num(p.heading,10000);if(roman&&p.colosseumInside&&!d.exam?.active){colosseumInside=true;if(!colosseumInteriorPass(px,pz)){px=0;pz=-10.7;}}if(stone&&p.cave&&!d.exam?.active){cave=true;caveRoom=d.position?.caveRoom==='shelter'?'shelter':'gallery';px=Math.max(-10,Math.min(10,px));pz=Math.max(-13.5,Math.min(13.5,pz));if(!stonePass(px,pz)){px=0;pz=-9;}}if(medieval&&p.castleInside&&!d.exam?.active){castleInside=true;if(!medievalPass(px,pz)){px=0;pz=-7;}}if(p.discoveryInside&&currentDiscovery()&&!cave&&!castleInside&&!d.exam?.active){discoveryInside=true;if(!discoveryPass(px,pz)){px=0;pz=-5.4;}}if(inWeimar()&&!d.exam?.active&&(!weimarPass(px,pz)||sites.some(s=>!s.kind&&Math.abs(px-s.x)<3.45&&Math.abs(pz-s.z)<2.95))){
+ if(kWallBlocked(p.px,p.pz)){p.px=48;p.pz=-71;}if(!kPass(p.px,p.pz)){p.px=48;p.pz=-96;}
+}px=stone&&!hall&&p.px>=66?num(p.px,364.6):num(p.px,hall?22:medieval?medievalBoundary:inWeimar()&&inExtension(p.px,p.pz)?168:66);pz=num(p.pz,roman&&p.pz>64&&p.pz<160&&riverPass(px,p.pz)?160:roman&&p.pz<-66&&kPass(px,p.pz)?143:hall?22:medieval?medievalBoundary:stone&&px>=66?74:66);yaw=num(p.yaw,10000);heading=num(p.heading,10000);if(roman&&p.colosseumInside&&!d.exam?.active){colosseumInside=true;if(!colosseumInteriorPass(px,pz)){px=0;pz=-10.7;}}if(stone&&p.cave&&!d.exam?.active){cave=true;caveRoom=d.position?.caveRoom==='shelter'?'shelter':'gallery';px=Math.max(-10,Math.min(10,px));pz=Math.max(-13.5,Math.min(13.5,pz));if(!stonePass(px,pz)){px=0;pz=-9;}}if(medieval&&p.castleInside&&!d.exam?.active){castleInside=true;if(!medievalPass(px,pz)){px=0;pz=-7;}}if(p.discoveryInside&&currentDiscovery()&&!cave&&!castleInside&&!d.exam?.active){discoveryInside=true;if(!discoveryPass(px,pz)){px=0;pz=-5.4;}}if(inWeimar()&&!d.exam?.active&&(!weimarPass(px,pz)||sites.some(s=>!s.kind&&Math.abs(px-s.x)<3.45&&Math.abs(pz-s.z)<2.95))){
     const startX=px,startZ=pz;
     let placed=false;
     for(let distance=.5;distance<=10&&!placed;distance+=.5){
@@ -9850,8 +10243,8 @@ function certificate(k,completed=false){
    document.head.append(style);window.addEventListener('afterprint',()=>style.remove(),{once:true});window.print();
  };}
 function portalStatus(s){if(!portalIsOpen(s))return ' · 🔒';let k=s.n==='Die Steinzeit'?'stone':s.n==='Römisches Reich'?'rome':s.n==='Weimarer Republik'?'weimar':s.n==='Mittelalter'?'medieval':null;return k?' · '+(awards[k]?'🏆':(k==='medieval'?medievalDone.size+'/'+medievalSites.length:k==='stone'?stoneDone.size+'/'+stoneSites.length:k==='rome'?romanDone.size+'/'+romanSites.filter(s=>!s.kind).length:weimarDone.size+'/5')):' · 🔒'}
-function inMarsh(){return (kOutside()&&kWet(px,pz))||stone&&!cave&&!discoveryInside&&!examMode&&swamp(px,pz);}
-function terrain(x,z){if(examMode||discoveryInside||hall||cave)return 0;return stone?(x>=199?pitY(x,z):stoneElevation(x,z)):roman?z<-72?kHeight(x,z):0:medieval?0:weimarElevation(x,z)}
+function inMarsh(){return (kOutside()&&kWater(px,pz))||stone&&!cave&&!discoveryInside&&!examMode&&swamp(px,pz);}
+function terrain(x,z){if(examMode||discoveryInside||hall||cave)return 0;return stone?(x>=199?pitY(x,z):stoneElevation(x,z)):roman?z<-72?kFloor(x,z):colosseumInside?0:bridgeY(x,z)+hillY(x,z):medieval?0:weimarElevation(x,z)}
 function wildDecor(){for(let i=0;i<100;i++){let x=Math.sin(i*12.7)*96,z=Math.cos(i*8.9)*96;if(inWeimar()&&(x>64||!safeTree(x,z)))continue;if(Math.hypot(x-px,z-pz)>70||Math.abs(x-32)<7||sites.some(s=>Math.hypot(x-s.x,z-s.z)<8)||Math.abs(x)<8||Math.abs(z)<7)continue;if(i%3===0)tree(x,z);else if(i%3===1)jewel(x,.35,z,.8,.55,.65,roman?'#78874c':'#527b45');else{jewel(x,.15,z,.55,.28,.4,'#a09b88');if(i%2)jewel(x+.6,.3,z,.12,.15,.12,'#e6c65b')}}for(let x=-144;x<144;x+=16)for(let z=-144;z<144;z+=16)if(Math.abs(x)>64||Math.abs(z)>64)poly([[x,-.06,z],[x+16,-.06,z],[x+16,-.06,z+16],[x,-.06,z+16]],'#84975c');}
 function hearthFlames(x,y,z,k,seed,t){
   const time=t+seed,wind=.11*Math.sin(time*2.7);
@@ -10031,7 +10424,7 @@ function openSite(s){
   if(s.kind==="talk"){talkTo(s);return;}
   selectedMarker={name:s.n,until:sceneTime+3.8};
   revealSite(s);
-  if(!hall && !O.hidden) selectMusic(era(),s.kind==='district'&&!s.kalk?'Boulevard':s.n);
+  if(!hall && !O.hidden) selectMusic(era(),s.kind==='district'&&!s.kalk&&!s.bank?'Boulevard':s.n);
 }
 function revealSite(s){
   if(s.gear){gearPanel(s);return;}
@@ -10042,13 +10435,13 @@ function revealSite(s){
     show(`<h2>${esc(s.n)}</h2><p>${esc(s.text)}</p><button onclick="closePanel()">Weiter erkunden</button>`);
     return;
   }
-if(s===colosseumDoor){enterColosseum();return;}if(s===colosseumExit){leaveColosseum();return;}if(s.kind==='discovery-door'){enterDiscovery();return;}if(s===discoveryExit){leaveDiscovery();return;}if(s.kind==='discovery-study'){openDiscovery();return;}if(s===medievalDoor){enterMedievalCastle();return;}if(s===medievalExit){leaveMedievalCastle();return;}if(hall||s.kind==='exit'||(stone&&!cave&&s.n==='Das alltägliche Leben'))return oldOpenSite(s);let main=!s.kind,quizRequired=main||s.kind==='district',r=record(s),l=s.takeaway?[s.n,s.takeaway,'']:(medieval?[s.n,s.answer,'']:lessons[s.n])||[s.n,s.text|| (s.kind==='art'?'Beschreibe Tiere, Farben und Formen. Die Bedeutung der Bilder ist nicht sicher bekannt.':'Feuer spendete Wärme und Licht; Rauch war gefährlich.'),'Didaktische Rekonstruktion'];let tasks=s.extra?.[2]||[s.task||(s.kind==='art'?'Beschreibe die Höhlenbilder.':'Nenne zwei Vorteile und eine Gefahr des Feuers.')];if(s.kind==='animal'&&animalReading[s.n]?.imagined)tasks=[...tasks,animalReading[s.n].imagined];if(main)visited.add(s.n);let title=s.n;const romVisual=s.kalk?kalkPhoto(s):roman?romanMaterial(s)+romePhoto(s):'';
+if(s===colosseumDoor){enterColosseum();return;}if(s===colosseumExit){leaveColosseum();return;}if(s.kind==='discovery-door'){enterDiscovery();return;}if(s===discoveryExit){leaveDiscovery();return;}if(s.kind==='discovery-study'){openDiscovery();return;}if(s===medievalDoor){enterMedievalCastle();return;}if(s===medievalExit){leaveMedievalCastle();return;}if(hall||s.kind==='exit'||(stone&&!cave&&s.n==='Das alltägliche Leben'))return oldOpenSite(s);let main=!s.kind,quizRequired=main||s.kind==='district',r=record(s),l=s.takeaway?[s.n,s.takeaway,'']:(medieval?[s.n,s.answer,'']:lessons[s.n])||[s.n,s.text|| (s.kind==='art'?'Beschreibe Tiere, Farben und Formen. Die Bedeutung der Bilder ist nicht sicher bekannt.':'Feuer spendete Wärme und Licht; Rauch war gefährlich.'),'Didaktische Rekonstruktion'];let tasks=s.extra?.[2]||[s.task||(s.kind==='art'?'Beschreibe die Höhlenbilder.':'Nenne zwei Vorteile und eine Gefahr des Feuers.')];if(s.kind==='animal'&&animalReading[s.n]?.imagined)tasks=[...tasks,animalReading[s.n].imagined];if(main)visited.add(s.n);let title=s.n;const romVisual=s.bank?riverStudy(s):s.kalk?kalkPhoto(s):roman?romanMaterial(s)+romePhoto(s):'';
 const contextText=s.context||readingContexts[s.n];
 const dossierContent=quellenAtelier(s);
 const sourceContent=(medieval||roman||stone)&&s.kind!=='art'&&dossierContent
   ?'<details class="medieval-source-details"><summary>Originalquelle und Quellenauftrag für Interessierte</summary>'+dossierContent+'</details>'
   :dossierContent;
-const material=s.kalk?'':medieval?medievalMaterial(s):materialGraphic(s,l);
+const material=(s.bank||s.kalk)?'':medieval?medievalMaterial(s):materialGraphic(s,l);
 const animalPortrait=s.image? `<figure class="learn-art"><img src="assets/tier-${s.image}.jpg" alt="Illustration von ${esc(s.n)}" style="display:block;width:100%;max-height:300px;object-fit:contain"><figcaption>Didaktische Tierillustration</figcaption></figure>`:'';
 const lessonMaterial=material?(stone?'':'<h3>Material zum Untersuchen</h3>')+material:'';
 show(`<h2>${esc(title)}</h2>${siteIntro(s)}${stone&&!cave&&s.n==='Neandertaler'?'<button onclick="enterCave(&quot;shelter&quot;)">Felsunterstand betreten</button>':''}<div class="learn-kicker">CHRONOS · LERNATELIER</div>${romVisual}${stone?s.photo?timeVisual(s):stonePanelVisual(s):''}${animalPortrait}${animalReadingPanel(s)}${medieval?medievalReadingBlock(s):''}${sourceContent}${!roman&&!stone&&s.n==='Rathaus'?'<p class="source"><strong>Gebäude im Spiel</strong> Die Fassade ist dem neugotischen Rathaus am Weimarer Markt nachempfunden. Der Bau stammt aus dem Jahr 1841. <a href="https://stadt.weimar.de/de/datei/anzeigen/id/12537%2C48/februar_2023.pdf" target="_blank" rel="noopener">Foto der Stadt Weimar</a></p>':''}${(!quellenDossiers[s.n]&&!roman&&!medieval&&!stone&&!s.kind)?lessonArt(s):''}${caveSites.includes(s)?'':workshopMaterial(s)}<p>${esc(s.text||l[1])}</p>${contextText?`<p>${esc(contextText)}</p>`:""}${s.extra?.[0]?`<h3>Historischer Hintergrund</h3><p>${s.extra[0]}</p><div class="source">${stone&&s.material?'<strong>So gehst du vor</strong><br>':''}${s.material??''}${s.extra[1]}</div>`:''}${lessonMaterial}${stone&&s.n==='Die ersten Werkzeuge'?toolFolderTask:''}<h3>Schreibaufträge</h3><p>Schreibe in eigenen Worten. Vergleiche danach deine Antworten mit der Musterlösung. Schreibe deinen überprüften Text ins Heft. Erst mit „Ich habe verglichen und abgeschrieben“ schließt du die Station ab.</p><div id="writingTasks"></div>${quizRequired?`<h3>Wissensfrage</h3><p>${esc(s.q)}</p><div id="learnQuiz"></div>`:''}<p id="learnStatus"></p><button id="unlock">Musterlösung zum Vergleichen öffnen</button><div id="solution"></div>${schoolSaveCard()}<button onclick="closePanel()">Zurück zur Welt</button>`);if(stone&&!s.photo) startStonePreview(P,s);
@@ -10124,7 +10517,8 @@ Object.assign(limesSite,{
     '<p>Beobachte am Modell Wachtürme, Übergang und Waren.</p>',
     ['Erkläre eine Aufgabe der Wachtürme.','Nenne zwei Waren, die über eine Grenze gehandelt werden konnten. Erkläre, warum ein Übergang für den Handel wichtig war.']]
 });
-romePosts.push([44,-61,'Kalkriese ↓','9 n. Chr.'],[42,-116,'← Kalkriese','Limes ↑']);initializeRome(romanSites);
+romePosts.push([42,-116,'← Kalkriese','Limes ↑']);Object.assign(romanSites.find(s=>s.n==='Stadtviertel'),{x:-12,z:132});romePosts.push([-36,58,'Tiber ↑','Stadtviertel ↑'],[36,58,'Tiber ↑','Speicher ↑'],[-36,105,'Brückenbau →','Stadtviertel ↑'],[36,105,'← Speicher','Markt ↑'],[4,118,'← Stadtviertel','Brunnen →']);
+initializeRome(romanSites);
 seedRomanPlants([...romanSites.filter(site=>site!==colosseumLesson),{...colosseum,n:'Kolosseum'}]);
 const selectMusic = createChronosMusic(document.querySelector('#musicToggle'));
 setupRiftAudio();
@@ -10140,7 +10534,7 @@ const introViews = {
   },
   rome: {
     duration:8000, from:[-14,4,-.92,.76,38], to:[8,32,.48,.64,28],
-    story:'Erkunde römische Straßen, das Legionslager, das gallische Dorf und die Rennbahn des Circus Maximus. Im Südosten führt das Tor im Limes zum Lernweg „Varusschlacht bei Kalkriese“. Folge dahinter dem braunen Weg.'
+    story:'Erkunde römische Straßen, das Legionslager, das gallische Dorf und die Rennbahn des Circus Maximus. Im Norden führen zwei Brücken ins Tiberviertel. Im Südosten führt das Tor im Limes zum Lernweg „Varusschlacht bei Kalkriese“. Folge dahinter dem braunen Weg.'
   },
   medieval: {
     duration:8500, from:[-13,1,-.38,.83,41], to:[11,29,.46,.66,32],

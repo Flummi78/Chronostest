@@ -1,3 +1,17 @@
+CHRONOS 5.3.7 – Hügel und Kolosseum
+Ab Version 5.3.6 die entpackten Updatedateien im Hauptverzeichnis ersetzen. Für die Neuinstallation die Komplettversion mit assets nutzen.
+Zwei modellhafte Anhöhen am Palatin und jenseits des Tibers. Die Bepflanzung ist frei gestaltet. Die Sitzordnung im Kolosseum ist vereinfacht. Der Prüfungsumfang bleibt gleich.
+
+CHRONOS 5.3.6 – Über den Tiber
+Ab 5.3.5 alle Dateien des entpackten Updates im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert. Für eine Neuinstallation die Komplettversion mit assets verwenden.
+Im Norden führen zwei Steinbrücken zum neuen Stadtviertel. Die bisherige Pflichtstation Stadtviertel liegt westlich des Brunnens. Die Brückenbauer und Getreide für Rom sind freiwillig. Die Anordnung ist ein Unterrichtsmodell.
+Die Datei halle-rom.html enthält den aktualisierten Zugang für die Rom-Gruppe.
+
+CHRONOS 5.3.5 – Am Wall nach Kalkriese
+Update ab 5.3.4. Entpackte Dateien ins Hauptverzeichnis hochladen, assets unverändert lassen.
+Der Weg an der südlichen Grenze führt aus beiden Richtungen zum Tor. Die Konstruktion aus Erde, Holz und Flechtwerk dient zur Orientierung im Spiel. Sie stellt keinen gesicherten Verlauf der Befestigung am Oberesch dar.
+Entdeckerhaus und Quellgebirge wurden versetzt. Der Nachzügler umgeht die Gefallenen. Die Figuren waten auf den im Spiel sichtbaren Moorflächen.
+
 CHRONOS 5.3.4 – Kalkriese
 Update ab 5.3.3. Dateien im Hauptordner ersetzen. Die Bilder im Ordner assets bleiben bestehen.
 Hinter dem Limes nach Süden gehen. Der Waldweg führt zum Marschzug, dann westwärts zur Engstelle. Beide Wagen sind Hindernisse.

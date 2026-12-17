@@ -25,7 +25,7 @@ function markerPosition(site){
   const height=anchorHeight??site.height??(hall?7.2:site.kind==='animal'?2.8:
     site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
   const x=site.x+offsetX,z=site.z+offsetZ;
-  return [x,height+(site.kalk?terrain(x,z):0)+(stone&&!cave&&!discoveryInside?terrain(x,z):0),z];
+  return [x,height+(kOutside()?terrain(x,z):0)+(stone&&!cave&&!discoveryInside?terrain(x,z):0),z];
 }
 
 function markerVisible(site){
@@ -77,6 +77,7 @@ function registerWorldMarkers(){
     if(!markerVisible(s))continue;
     const [x,y,d]=project(...markerPosition(s));
     if(isExitMarker(s)){
+      if(colosseumInside&&(s.x-px)*Math.sin(yaw)+(s.z-pz)*Math.cos(yaw)<-.05)continue;
       if(d<=.4||x<0||x>W||y<0||y>H)continue;
       const k=Math.max(.82,Math.min(1.13,15/d));
       const cy=Math.max(24,Math.min(H-24,y));

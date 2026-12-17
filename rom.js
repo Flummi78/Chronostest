@@ -1,5 +1,181 @@
 'use strict';
 
+
+// A walkable model district, not a reconstruction of Rome's street plan.
+const crossings=[-40,40];
+const riverLessons=[
+ {n:'Die Brückenbauer',x:-30,z:111,kind:'district',height:4.1,bank:true,year:'Römische Republik und Kaiserzeit',
+ text:'Wie kommen Menschen mit einem schweren Karren über den Tiber? Auf einer Fähre müssen sie warten. Eine Brücke verbindet die Ufer dauerhaft. Schau dir von der Seite die keilförmigen Steine an. Sie drücken im Bogen gegen ihre Nachbarn. So gelangt die Last zu den Pfeilern und den festen Enden am Ufer. Durch die Öffnungen fließt der Tiber weiter.',
+ context:'In Rom führt die Ponte Fabricio seit 62 v. Chr. zur Tiberinsel. Ihre beiden großen Bögen sind ein Vorbild für die Brücken im Spiel. Die Spielkarte zeigt eine vereinfachte Stadt.',
+ task:'Stell dir vor, du erklärst einem Lehrling die Brücke. Verfolge die Last eines Wagens vom Weg bis zum Boden und erkläre, wozu die Öffnungen dienen.',
+ takeaway:'Der Wagen drückt auf die Fahrbahn. Die Bogensteine leiten den Druck weiter zu Pfeilern und Ufern. Durch die Bögen kann Wasser abfließen.',
+ q:'Was stützt den fertigen Steinbogen?',a:['Nur der oberste Stein trägt die ganze Last.','Die Steine drücken gegeneinander und stützen sich an den Seiten ab.','Der Fluss drückt die Brücke nach oben.'],correct:1},
+ {n:'Getreide für Rom',x:29,z:111,kind:'district',bank:true,height:7.8,year:'Römische Kaiserzeit',
+ text:'Für die vielen Menschen in Rom reichte die Ernte aus der Umgebung nicht aus. Handelsschiffe brachten unter anderem Getreide aus Nordafrika nach Italien. An der Tibermündung luden Arbeiter die Fracht auf kleinere Flussschiffe um. Diese konnten den Tiber hinauffahren. Lasttiere oder Menschen zogen Schiffe auch mit Seilen vom Ufer aus. Das nennt man Treideln.',
+ context:'Am Kai, der befestigten Uferkante, trugen Arbeiter die Säcke in Speicher. Dort musste das Korn trocken bleiben. Erst in einer Mühle wurde daraus Mehl. Damit konnten Bäcker Brot backen. Ein Vorrat half, wenn ein Schiff bei Sturm zu spät kam.',
+ task:'Ein Sturm hält die nächsten Schiffe auf. Zeichne den Weg des Korns von Nordafrika bis zur Bäckerei mit Pfeilen in dein Heft. Erkläre hier, wie der Speicher den Familien hilft.',
+ takeaway:'Nordafrika → Seeschiff → Tibermündung → Flussschiff → Speicher → Mühle → Bäckerei. Mit trocken gelagertem Getreide können die Mühlen und Bäckereien auch bei einer Lieferpause weiterarbeiten.',
+ q:'Weshalb wurde die Ladung an der Mündung umgeladen?',a:['Kleinere Schiffe eigneten sich besser für den Fluss.','Das Korn musste bereits auf See gemahlen werden.','Die Speicher lagen alle in Nordafrika.'],correct:0}
+];
+function riverStudy(s){
+ const bridge=s===riverLessons[0],source=bridge?'https://www.turismoroma.it/de/places/ponte-fabricio':'https://de.wikipedia.org/wiki/Ostia_Antica';
+ const art=bridge?`<path fill="#bc9267" fill-rule="evenodd" d="M25 67H495V162H25Z M55 162A92 80 0 0 1 239 162Z M281 162A92 80 0 0 1 465 162Z"/>
+ ${[147,373].map(x=>Array.from({length:15},(_,j)=>{const a=j*Math.PI/15;return '<path d="M'+(x+92*Math.cos(a))+' '+(162-80*Math.sin(a))+'L'+(x+106*Math.cos(a))+' '+(162-94*Math.sin(a))+'" stroke="#745236" stroke-width="2"/>'}).join('')).join('')}
+ <path d="M108 28h78l-8 22h-62" fill="#783b28"/><circle cx="125" cy="58" r="9"/><circle cx="171" cy="58" r="9"/>
+ <path d="M148 81Q58 82 41 142l-5-14m5 14 12-9M148 81Q238 82 253 142l-14-10m14 10 4-16" stroke="#9e3823" stroke-width="5" fill="none"/>
+ <text x="322" y="46">Last des Wagens</text><text x="260" y="196">Pfeiler</text>`:
+ `<path d="M24 130L190 130 163 156H54Z M228 135H324L307 155H240Z" fill="#6a3926"/><path d="M104 130V28H100V130Z"/><path d="M109 31L180 116H109Z" fill="#fff3d4"/>
+ <path d="M357 155V86H501V155Z" fill="#dbb67a"/><path d="M345 87L430 46 511 87Z" fill="#98432c"/>
+ ${[375,409,443,477].map(x=>'<rect x="'+x+'" y="95" width="12" height="60" fill="#804329"/>').join('')}
+ <text x="103" y="195">Seeschiff</text><text x="267" y="195">Flussschiff</text><text x="427" y="195">Speicher</text><text x="209" y="109">→</text><text x="337" y="120">→</text>`;
+ return `<figure class="learn-art"><svg role="img" aria-label="${bridge?'Druck im Steinbogen vom Wagen zu beiden Stützen':'Transport vom Seeschiff über das Flussschiff zum Speicher'}" viewBox="0 0 520 215" style="display:block;width:100%;max-height:270px;background:#d3e2e0;font:bold 20px system-ui;text-anchor:middle;fill:#33251f"><path fill="#60939c" d="M0 148H520V166H0Z"/>${art}</svg><figcaption>Modellzeichnung · ${bridge?'Die Pfeile zeigen, wohin der Druck wirkt.':'Wo muss das Getreide umgeladen werden?'}</figcaption></figure><details><summary>Für Interessierte</summary><a target="_blank" rel="noopener" href="${source}">${bridge?'Die Ponte Fabricio in Rom':'Die Speicher der Hafenstadt Ostia'}</a></details>`;
+}
+const riverBlocks=[];
+for(const [row,z] of [112,133,151].entries()){
+ for(const [col,x] of [-56,-29,-12,12,29,56].entries()){
+  if(row===0&&(col===1||col===4)||row===1&&col===2||row===1&&col===3)continue;
+  const i=row*6+col;
+  riverBlocks.push([x+(i%3-1)*1.3,z+(i%2),i%3===0?10:8,7,i%3===0?4.1:6.7+(i%2)*2.2,i]);
+ }
+}
+const riverTrees=[[-50,105],[-49,116],[-22,116],[20,110],[48,112],[50,115],[-52,136],[-23,134],[22,136],[48,137],[-24,148],[19,150],[5,150],[-6,149],[14,128],[20,130]];
+const riverSolid=[...riverBlocks,[-30,111,6.6,2.4],[29,111,11,7.8],[13,134,5,5],[-13,108,3,2],[9,108,3,2],...riverTrees.map(([x,z])=>[x,z,.5,.5])];
+function bridgeY(x,z){return Math.abs(Math.abs(x)-40)<=3.2?Math.max(0,Math.min(3.35,(z-64)*.27,(104-z)*.27)):0}
+function riverPass(x,z){
+ if(z<64)return true;
+ const d=Math.abs(Math.abs(x)-40);
+ if(z>71.62&&z<96.38)return d<2.22;
+ if(z>64.12&&z<103.88&&d>=2.22&&d<3.36)return false;
+ return !riverSolid.some(([u,v,w,h])=>Math.abs(x-u)<w*.5+.35&&Math.abs(z-v)<h*.5+.35);
+}
+function bridge(x){
+ if(Math.hypot(x-px,84-pz)>99)return;
+ surfaceMaterial=1;
+ const pt=(s,z,h)=>[x+s,bridgeY(x,z)+h,z];
+ for(let z=64;z<104;z++){
+  poly([pt(-2.87,z,.028),pt(2.87,z,.028),pt(2.87,z+1,.028),pt(-2.87,z+1,.028)],z%2?'#c9b798':'#c3af8b',2);
+  for(const s of [-1,1]){
+   const u=2.86*s,v=2.47*s;
+   const face=(a,b,c,d,col)=>poly([pt(...a),pt(...b),pt(...c),pt(...d)],col);
+   for(const w of [u,v])face([w,z,-.11],[w,z+1,-.11],[w,z+1,.73],[w,z,.73],z%2?'#c9b28d':'#d7c49f');
+   face([u,z,.73],[u,z+1,.73],[v,z+1,.73],[v,z,.73],'#f2dfb6');
+   if(z%5===0||z===103)box(x+2.67*s,bridgeY(x,z),z,.55,1.04,.55,'#ac8f68');
+   if(z<72||z>=96)poly([[x+u,0,z],[x+u,0,z+1],pt(u,z+1,0),pt(u,z,0)],'#ad9674');
+  }
+ }
+ for(const z of [72,84,96]){
+  box(x,-.35,z,6.4,bridgeY(x,z)+.35,2.05,'#a39075');box(x,.62,z,6.7,.25,2.1,'#c8af85');
+  for(const s of [-1,1])poly([[x+3*s,0,z-1],[x+4.4*s,0,z],[x+3*s,0,z+1],[x+3*s,1.48,z]],'#877863');
+ }
+ for(const mid of [78,90]){
+  const arch=(a,r)=>[mid-(5+r)*Math.cos(a),.58+(1.85+r)*Math.sin(a)];
+  for(let i=0;i<18;i++){
+   const a=i*Math.PI/18,b=(i+1)*Math.PI/18;
+   const [l,h]=arch(a,0),[r,k]=arch(b,0),[L,H]=arch(a,.48),[R,K]=arch(b,.48);
+   poly([[x-2.85,h,l],[x+2.85,h,l],[x+2.85,k,r],[x-2.85,k,r]],'#756551');
+   for(const s of [-1,1]){
+    const u=x+s*2.85;
+    poly([[u,h,l],[u,k,r],[u,K,R],[u,H,L]],i%2?'#ebd3a6':'#c4a676');
+    poly([[u,H,L],[u,K,R],[u,bridgeY(x,R),R],[u,bridgeY(x,L),L]],'#ae9271');
+   }
+  }
+ }
+ surfaceMaterial=0;
+}
+function riverHouse(x,z,w,d,h,i){
+ const dist=Math.hypot(x-px,z-pz);
+ if(dist>96)return;
+ const plaster=['#d9b685','#deb989','#e2ccb0','#c99166','#d9c39d'][i%5];
+ surfaceMaterial=1;
+ box(x,0,z,w,h,d,plaster);
+ box(x,.05,z,w+.14,.77,d+.14,i%2?'#944c36':'#a96846');
+ surfaceMaterial=4;
+ for(const s of [-1,1]){
+  poly([[x-w*.54,h,z+s*(d/2+.5)],[x+w*.54,h,z+s*(d/2+.5)],[x+w*.54,h+1.5,z],[x-w*.54,h+1.5,z]],i%2?'#a34f36':'#b96240');
+  poly([[x+s*w/2,h,z-d/2],[x+s*w/2,h,z+d/2],[x+s*w/2,h+1.5,z]],plaster);
+ }
+ surfaceMaterial=0;
+ if(dist>52)return;
+ for(const s of [-1,1]){
+  const front=z+s*(d/2+.1);
+  box(x,0,front,1.52,2.38,.13,'#553b29');
+  for(const a of [-1,1]){
+   box(x+a*.83,0,front,.17,2.54,.21,'#ead6b0');
+   box(x+a*w*.31,1,front,1.49,1.21,.13,'#503a2a');
+   if(i%3!==0)box(x+a*w*.31,.89,front,1.71,.15,.4,'#ecd3ab');
+  }
+  if(i%3===0||i===20){
+   box(x,2.59,front,w+.38,.21,1.8,'#955035');
+   for(const a of [-.42,-.19,.19,.42])box(x+a*w,0,front+s*.75,.25,2.59,.25,'#ecdbb7');
+  }
+  for(let y=3.35;y<h-1;y+=2.35){
+   box(x,y-.51,z,w+.2,.14,d+.28,'#ebd3a8');
+   for(const a of [-.32,0,.32]){
+    box(x+a*w,y,front,.88,1.14,.11,'#594333');
+    if(dist<26)for(const e of [-1,1])box(x+a*w+e*.54,y,front,.23,1.14,.14,'#667055');
+   }
+   for(const a of [-1,1])box(x+s*(w/2+.03),y,z+a*d*.25,.79*.1,1.15,.88,'#594333');
+  }
+ }
+}
+function riverQuarter(){
+ crossings.forEach(bridge);
+ if(pz<12)return;
+ if(pz>58)for(let i=0;i<38;i++){const x=i*4-74,z=166+Math.sin(i*3.4)*3;if(Math.hypot(x-px,z-pz)<108)romanTree({x,z,style:i%3,scale:1.35+.24*Math.cos(i)},pz<109)}
+ for(const h of riverBlocks)riverHouse(...h);
+ riverHouse(29,111,10,6,4.85,20);
+ for(const [x,z] of riverTrees)if(Math.hypot(x-px,z-pz)<56)romanTree({x,z,style:x%2?1:0,scale:1.26},false);
+ if(pz<54)return;
+ surfaceMaterial=0;
+ for(const x of [-53,-29,-17,-5,7,19,31,53]){
+  box(x,0,96.6,.33,1.04,.36,'#65432e');box(x,.81,96.6,.45,.13,.44,'#bea47a');
+ }
+ for(const s of [-1,1]){
+  box(0,-.58,84+s*12,140,.62,.22,'#977f62');
+  for(let x=-64;x<=64;x+=4)if(Math.abs(Math.abs(x)-40)>4)box(x,.02,84+s*12.23,3.98,.26,.52,'#d7c6a9');
+ }
+ if(Math.hypot(px+30,pz-111)<47){
+  for(const a of [-1,1])box(-30+a*2.7,0,111,.92,.78,1.9,'#a48f68');
+  for(let j=0;j<13;j++){
+   const point=(i,r,z)=>[-30+r*Math.cos(i*Math.PI/13),.68+r*.82*Math.sin(i*Math.PI/13),111+z];
+   
+   for(const s of [-.72,.72])poly([point(j,2.23,s),point(j+1,2.23,s),point(j+1,3.1,s),point(j,3.1,s)],j===6?'#a75534':j%2?'#dbbd85':'#b39269');
+   for(const r of [2.23,3.1])poly([point(j,r,-.72),point(j,r,.72),point(j+1,r,.72),point(j+1,r,-.72)],'#ad9673');
+  }
+ }
+ if(Math.hypot(px-29,pz-111)<42){
+  for(let j=0;j<6;j++){
+   const x=25.3+(j%3)*.82,z=106.95;
+   jewel(x,.43+Math.floor(j/3)*.78,z,.42,.49,.39,'#c7a667');
+   amphora(31+j%3,106.98+.53*Math.floor(j/3),'#ab593d');
+  }
+ }
+ if(Math.hypot(px-13,pz-134)<46){
+  box(13,0,134,5,.65,5,'#c5aa83');box(13,.65,134,4.51,.05,4.51,'#598f96');
+  box(13,.7,134,.86,2.24,.86,'#e0c599');
+  for(let i=0;i<14;i++){
+   const u=(sceneTime*1.1+i/14)%1;
+   jewel(13+1.9*u,2.64-1.94*u*u,134,.085,.09,.08,'#c2e9ee');
+  }
+ }
+ for(const x of [-13,9])if(Math.abs(px-x)<38)marketStall(x,108,x<0?'#ab5139':'#af853b');
+ for(const [i,[x,z]] of [[-48,122],[7,143],[-21,102],[30,122]].entries()){
+  const phase=sceneTime*.065+i*1.83,X=x+Math.sin(phase)*(i===3?19:14);
+  if(Math.hypot(X-px,z-pz)>38)continue;
+  const frame=localFrame(X,z,Math.sign(Math.cos(phase))||1,0);
+  romanCitizen(frame,sceneTime+i,.2*Math.abs(Math.cos(phase)),['#925039','#547183','#c38e4a','#726177'][i],'#bc8b62',i===1);
+  if(i===2)horseVolume(frame,.16,1.57,-.3,.32,.44,.28,'#cbaa73');
+ }
+}
+function riverMap(x,y){
+ g.save();g.fillStyle='#578899';g.fillRect(x(-72),y(96),x(72)-x(-72),y(72)-y(96));
+ g.fillStyle='#c2a678';
+ for(const z of [62,102,122,142])g.fillRect(x(-66),y(z+2),x(66)-x(-66),y(z-2)-y(z+2));
+ for(const u of [-40,0,40])g.fillRect(x(u-2),y(158),x(u+2)-x(u-2),y(u?60:96)-y(158));
+ g.fillStyle='#906e58';for(const [a,b,w,d] of riverBlocks)g.fillRect(x(a-w/2),y(b+d/2),x(w)-x(0),y(0)-y(d));
+ g.fillStyle='#fff4c9';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('Tiber',x(0),y(81));g.restore();
+}
+
 const romView = 162;
 const romanScenes = {
   'Palatin':{
@@ -86,7 +262,43 @@ quellenDossiers.Limes={
 };
 
 const romanGroundTiles=[];
+let romanRelief=false;
+function hillLevel(x,z){
+ if(z>=116)return Math.max(0,Math.min(1,(z-116)/12,(180-z)/20,(92-Math.abs(x))/20))*3.9;
+ if(x>=-28||z<=16||z>=64)return 0;
+ return 4.5*Math.min(1,(-28-x)/12,(z-16)/12,(64-z)/12,Math.max(0,(92+x)/20));
+}
+// Sample the same diagonal as the two ground triangles on a corner slope.
+function hillY(x,z){
+ if(z>=116||x>=-28||z<=16||z>=64||x<=-40||z>=28&&z<=52)return hillLevel(x,z);
+ const u=4*Math.floor(x/4),v=4*Math.floor(z/4),a=(x-u)/4,b=(z-v)/4;
+ return (1-Math.max(a,b))*hillLevel(u,v)+Math.min(a,b)*hillLevel(u+4,v+4)+Math.abs(a-b)*(a>b?hillLevel(u+4,v):hillLevel(u,v+4));
+}
+const cypresses=[[-54,17],[-54,23],[-54,29],[-42,17],[-42,23],[-42,29],
+ [-34,37],[-26,37],[-19,37],[34,65],[46,65],[6,116],[-6,116],[6,128],[-6,128],[46,139],[46,146]];
+function gardenRome(){
+ const t=hallMotionReduced?0:sceneTime;
+ for(const [i,[x,z]] of cypresses.entries()){
+  const d=Math.hypot(x-px,z-pz);if(d>96)continue;
+  const h=5.7+Math.sin(i*9)*.84,n=d>39?5:8;
+  box(x,-.1,z,.23,1.52,.23,'#735133');
+  const ring=(j,l)=>{const a=j*Math.PI*2/n,r=[.29,.89,.73,.45,.02][l],v=[.15,.32,.61,.8,1][l];
+   return [x+r*Math.cos(a)+v*v*.085*Math.sin(t+i),v*h,z+r*Math.sin(a)]};
+  for(let j=0;j<n;j++)for(let l=0;l<4;l++)
+   poly([ring(j,l),ring(j+1,l),ring(j+1,l+1),ring(j,l+1)],shade(i%2?'#385943':'#34543e',.69+l*.14+.18*Math.cos(j*6.28/n)));
+ }
+ for(const [x,z] of [[-60,24],[-37,45.8],[-24,47],[-21,34],[34,58],[53,63],[19,115],[-21,110],[-49,127],[21,147],[53,142+5],[-8,156]]){
+  if(Math.hypot(px-x,pz-z)>44)continue;
+  for(let j=-2;j<=2;j++){
+   const u=x+j*.67,v=z+.42*Math.cos(j*4);
+   jewel(u,.3,v,.65,.42+.14*Math.cos(j*5),.59,j%2?'#728248':'#536b3e');
+   if(Math.hypot(px-x,pz-z)<20)for(let k=0;k<3;k++)jewel(u+.24*(k-1),.68+.12*Math.cos(j*5),v+.17*Math.sin(k*3.8+j),.078,.075,.08,j%2?'#f5cb75':'#f0dfc6');
+  }
+ }
+}
 function romanElevation(x,z){
+  if(z>=64&&z<=180&&Math.abs(x)<=72)return hillLevel(x,z);
+  if(x<=-28&&x>=-72&&z>=16&&z<=64)return hillLevel(x,z);
   if(z<=-72)return kHeight(x,z);
   const outside=Math.max(0,Math.abs(x)-68,Math.abs(z)-67);
   return Math.min(outside/25,1)*(.9+.74*Math.sin(x*.068+z*.097)+1.2*Math.cos(z*.092-x*.05));
@@ -96,7 +308,7 @@ function seedRomanGround(x0,x1,z0,z1,step){
     const e=Math.min(x+step,x1),n=Math.min(z+step,z1),u=(x+e)/2,v=(z+n)/2;
     const field=u>11&&u<34&&v>45&&v<67||u<-31&&u>-60&&v<-38&&v>-60;
     const landscape=Math.sin(u*.066+v*.083)+.46*Math.cos(v*.125-u*.11);
-    const road=(v<-54&&v>=-72&&Math.abs(u-48)<=2)||z<64&&z>=-64&&e>-65&&x<65&&
+    const road=(u===-46&&v>=16&&v<=60)||(Math.abs(u)<68&&((v>=60&&v<64)||(v>=64&&v<72&&Math.abs(Math.abs(u)-40)<3)||(v>=96&&([102,122,142].some(j=>Math.abs(v-j)<2)||[-40,0,40].some(j=>Math.abs(u-j)<3)))))||(v===-62&&Math.abs(u)<68)||(v<-54&&v>=-72&&Math.abs(u-48)<=2)||z<64&&z>=-64&&e>-65&&x<65&&
       (weimarRoadXs.some(line=>Math.abs(u-line)<3.15)||weimarRoadZs.some(line=>Math.abs(v-line)<3.35));
     const color=v<-72&&u>-48&&u<84?kColor(u,v):road?'#b09a80':field?'#a69958':landscape>.40?'#849357':landscape<-.50?'#788852':'#939a67';
     const a=[x,romanElevation(x,z),z],b=[e,romanElevation(e,z),z],c=[e,romanElevation(e,n),n],d=[x,romanElevation(x,n),n];
@@ -125,7 +337,7 @@ function seedRomanPlants(stations){
   seedRomanGround(84,180,-180,-72,12);
   seedRomanGround(-48,84,-180,-156,12);
   seedRomanGround(-48,84,-156,-72,2);
-  seedRomanGround(-180,180,96,180,12);
+  seedRomanGround(-72,72,96,164,4); seedRomanGround(-180,-72,96,180,12);seedRomanGround(72,180,96,180,12);seedRomanGround(-72,72,164,180,4);
   for(let i=0;i<354;i++){
     const x=Math.sin(i*21.133+.7)*127,z=Math.cos(i*13.437+1.6)*119;
     if((x>27&&x<65&&z<-31&&z>-59)||z>69&&z<97||Math.abs(x)<4||weimarRoadXs.some(line=>Math.abs(x-line)<4.4)||
@@ -142,7 +354,7 @@ function seedRomanPlants(stations){
   }
 }
 function romanTree({x,z,style,scale},far){
-  const y=romanElevation(x,z),k=scale;
+  const y=romanElevation(x,z)-(romanRelief?hillY(x,z):0),k=scale;
   const color=style===0?'#465e43':style===1?'#536947':style===2?'#7a855a':'#5f754b';
   const trunkHeight=(style===1?4.1:2.9)*k,trunk=style===2?'#756d52':'#655440';
   if(far) poly([[x-.09,y,z],[x+.09,y,z],[x+.09,y+trunkHeight,z],[x-.09,y+trunkHeight,z]],trunk);
@@ -167,7 +379,7 @@ function romanTree({x,z,style,scale},far){
 }
 function romanNature(){
   for(const plant of romanPlants){
-    if(plant.z<-66&&plant.x>-48)continue;const dx=plant.x-px,dz=plant.z-pz,squared=dx*dx+dz*dz;
+    if(cypresses.some(([a,b])=>Math.abs(a-plant.x)<2.5&&Math.abs(b-plant.z)<2.5))continue;if(plant.z>=60&&Math.abs(plant.x)<69)continue;if(plant.z<=-59&&plant.z>=-69)continue;if(plant.z<-66&&plant.x>-48)continue;const dx=plant.x-px,dz=plant.z-pz,squared=dx*dx+dz*dz;
     if(squared>romView**2||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-6) continue;
     romanTree(plant,squared>56**2);
   }
@@ -276,15 +488,16 @@ const romePosts=[
  [-10,8,'← Cäsar','← Forum'],[-19,38,'← Palatin','Therme →'],
  [4,38,'Therme →','Legionslager →'],[32,9,'← Kolosseum','Übungsplatz →'],
  [26,-32,'← Gallisches Dorf','Limes →'],[43,-38,'← Dorf','Grenzweg →'],
- [40,-50,'Limes →','Kalkriese ↓'],[-18,-31,'← Villa rustica','Dorf →'],[-28,-5,'← Stadtviertel','Circus →']
+ [40,-50,'Limes →','Kalkriese ↓'],[-18,-31,'← Villa rustica','Dorf →'],[-28,-5,'Tiber ↑','Circus →']
 ];
 function romanSigns(){
  for(const [x,z,...labels] of romePosts){
   if(Math.hypot(x-px,z-pz)>55)continue;
-  box(x,0,z,.21,3.54,.21,'#674833');
-  box(x,0,z,.64,.56,.58,'#b49570');
+  const foot=z<-72?kFloor(x,z):0;
+  box(x,foot-.1,z,.21,3.64,.21,'#674833');
+  box(x,foot-.1,z,.64,.66,.58,'#b49570');
   for(const [j,label] of labels.entries()){
-   const h=3-j*.87;
+   const h=foot+3-j*.87;
    box(x,h-.38,z,5.1,.76,.26,'#742f22');
    for(const y of [h-.35,h+.35])box(x,y,z,5.13,.052,.29,'#e4b460');
    ink(x,h,z-.17,label,4.78,.65,-1,25);

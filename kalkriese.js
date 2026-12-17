@@ -84,19 +84,23 @@ function kBattle(t){
   const stop=4.2+i*.28,run=Math.min(p,stop)*1.48;
   const hit=i===2?5.4:i===4?7.2:i===3?10.3:40;
   const f=kClamp((p-hit)/(i===4?1.14:.84)),stumble=Math.sin(f*Math.PI);
-  const x=21-run+i*1.36-(i<2?Math.max(0,p-6)*.95:0)+.36*stumble+(i===5?kEase((p-8)/3)*2:0);
-  const z=kLane(x,kRoad(x)+(i%2?.69:-.56)+.24*Math.sin(i+p)*kClamp(hit-p));
-  kMan(x,z,-1,run*4+i+(i<2?Math.max(0,p-6)*5:0),p>stop&&i>=2,false,f,i);
+  let x=21-run+i*1.36-(i<2?Math.max(0,p-6)*.95:0)+.36*stumble+(i===5?kEase((p-8)/3)*2:0);
+  // The rear guard moves around the fallen line on the clear northern shoulder.
+  const detour=i===5?kEase((p-5.3)/1.8):0;
+  if(i===5)x=21-run+i*1.36-12.65*kEase((p-7.15)/8.7);
+  const lane=i===5?.69+detour*1.24:i===3?.69-1.33*kEase((p-8.6)/1.65):i%2?.69:-.56;
+  const z=kLane(x,kRoad(x)+lane+.14*Math.sin(i+p)*kClamp(hit-p));
+  kMan(x,z,-1,run*4+i+(i===5?4*(21-run+i*1.36-x):0)+(i<2?Math.max(0,p-6)*5:0),p>stop&&i>=2&&(i!==5||p<7.15),false,f,i);
  }
  for(const [i,[start,delay,duration,curve,rest]] of kRaid.entries()){
-  const a=p-delay,progress=kEase(a/duration),retreat=kEase((a-duration-rest-1.6)/2.5);
-  const lunge=kEase((a-duration)/.4)-kEase((a-duration-.45)/.7);
+  const a=p-delay;const speed=i===2?1.34:1;const progress=kEase(a/(duration*speed)),retreat=kEase((a-duration*speed-rest-1.6)/(2.5*speed));
+  const lunge=kEase((a-duration*speed)/.4)-kEase((a-duration*speed-.45)/.7);
   const u=progress-retreat,side=i===2?-1:1;
   const x=start+curve*Math.sin(u*2.7)+.4*Math.sin(i+cycle*4)*u+.27*lunge;
   const z=kRoad(x)-side*(7.2-u*(5.2+.22*Math.sin(i+cycle))-.72*lunge);
   kMan(x,z,side,(progress+retreat)*22+i,u>.95,true,0,i,lunge,.41*curve*(1-u)+.36*Math.sin(i+cycle));
-  if(i%2===0&&a>duration-.45&&a<duration+.15){
-   const b=(a-duration+.45)/.6;
+  if(i%2===0&&a>duration*speed-.45&&a<duration*speed+.15){
+   const b=(a-duration*speed+.45)/.6;
    box(x,1.52+.48*Math.sin(b*Math.PI)-.6*b,z+side*2.3*b,.052,.054,.92,'#886540');
   }
  }
@@ -122,7 +126,83 @@ for(let i=0;i<198;i++){
  if(i%11===0||i%5===0&&d>.45)kTrees.push({x,z,y:kHeight(x,z),k:.58+d*.5,i});
  else kLow.push({x,z,y:kHeight(x,z),k:.55+d*.53,i});
 }
+// The wall follows the former southern limit. A single cut leads into the valley.
+const kSignXs=[-59,-41,-21,-1,22,38,58];
+function kWallBlocked(x,z){
+ return (z< -64.32&&z> -69.1&&Math.abs(x-48)>2.55)||
+ (Math.abs(z+64.12)<.48&&kSignXs.some(a=>Math.abs(x-a)<.49));
+}
+function kBorder(){
+ if(pz>0||pz< -124)return;
+ const mat=surfaceMaterial;
+ surfaceMaterial=0;
+ const top=x=>2.22+.14*Math.sin(.63*x)+.08*Math.sin(x*2.7);
+ function edge(x){
+  const h=top(x);
+  return [[x,-.18,-64.7],[x,h*.55,-65.35],[x,h,-65.84],[x,h+.07,-67.42],[x,-.18,-68.86]];
+ }
+ for(const [a,b] of [[-72,45],[51,72]]){
+  for(let x=a;x<b;x+=3){
+   if(Math.abs(x-px)>59)continue;
+   const l=edge(x),r=edge(x+3);
+   for(let j=0;j<4;j++)poly([l[j],r[j],r[j+1],l[j+1]],shade(['#654632','#805737','#65703c','#514c32'][j],1+.09*Math.sin(x)));
+   if(x===a||x+3===b)poly(x===a?l:r,'#715236');
+   if(Math.abs(x-px)>32||Math.abs(pz+66)>30)continue;
+   const h=top(x);
+   for(let j=0;j<3;j++){
+    const u=x+j+.5;
+    box(u,-.04,-64.92,.17,1.49+.18*Math.cos(u),.2,'#533a27');
+    jewel(u,top(u)+.05,-66.24,.7,.24+.12*Math.sin(u),.79,j%2?'#65723f':'#76854c');
+   }
+   for(let j=0;j<5;j++)box(x+1.5,.25+j*.21,-64.81,3.02,.105,.1,j%2?'#886040':'#a4784b');
+  }
+ }
+ for(const x of [45,51]){
+  box(x,0,-66.3,.46,3.47,.5,'#583b25');
+  for(const h of [.45,2.4,3.11])box(x,h,-66.3,.52,.11,.56,'#b99561');
+ }
+ box(48,3,-66.3,6.6,.88,.36,'#473422');
+ for(const s of [-1,1])ink(48,3.44,-66.3+s*.21,s>0?'KALKRIESE':'ROM',5.9,.75,s,32);
+ for(const x of kSignXs){
+  if(Math.abs(px-x)>30)continue;
+  box(x,0,-64.12,.21,2.7,.21,'#553921');
+  box(x,1.79,-64.12,4.85,.78,.19,'#412c20');
+  for(const y of [1.79,2.52])box(x,y,-64.12,4.9,.055,.22,'#daa957');
+  ink(x,2.18,-63.99,x<48?'← Kalkriese':'Kalkriese →',4.46,.65,1,29);
+  const dir=x<48?1:-1;
+  for(const s of [-1,1]){
+    const z=-62.48;
+    poly([[x+dir*.85,.045,z],[x-dir*.23,.045,z+s*.66],[x-dir*.76,.045,z+s*.66],[x+dir*.32,.045,z]],'#ffda83');
+  }
+ }
+ surfaceMaterial=mat;
+}
+// Match the rendered 2 m tiles and the diagonal used by romanGroundOverlook.
+function kWater(x,z){
+ return kWet(2*Math.floor(x/2)+1,2*Math.floor(z/2)+1);
+}
+function kFloor(x,z){
+ const a=2*Math.floor(x/2),b=2*Math.floor(z/2),u=(x-a)/2,v=(z-b)/2;
+ return (1-Math.max(u,v))*kHeight(a,b)+Math.min(u,v)*kHeight(a+2,b+2)+
+ (u>v?(u-v)*kHeight(a+2,b):(v-u)*kHeight(a,b+2));
+}
+function kWade(x,z){
+ let sum=0;
+ for(const j of [-.42,0,.42])for(const i of [-.42,0,.42])if(kWater(x+i,z+j))sum++;
+ return sum/9;
+}
+function kRipples(x,z,y,phase){
+ for(const r of [.32,.53]){
+  const radius=r+.057*Math.sin(phase*1.35);
+  for(let i=0;i<11;i++){
+   const point=(j,w)=>[x+w*Math.cos(j*Math.PI/6),y+.033,z+w*Math.sin(j*Math.PI/6)*.65];
+   poly([point(i,radius),point(i+1,radius),point(i+1,radius+.035),point(i,radius+.035)],'#acc8b7');
+  }
+ }
+}
+
 function kPass(x,z){
+ if(kWallBlocked(x,z))return false;
  if(kCartBlocks(x,z))return false;
  if(z>=-66)return true;
  if(!(z>-143&&x>-37&&x<59&&(z<-106||Math.abs(x-48)<9)))return false;
@@ -132,7 +212,7 @@ function kWood(){
  surfaceMaterial=0;
  for(let j=0;j<11;j++){
    const z=-94-j*5;
-   jewel(-52,1,z,11,6+Math.sin(j)*1.6,8,'#465b46',j);
+   jewel(-61,0,z,9,3+Math.sin(j)*1.1,7,'#465b46',j);
  }
  for(const {x,y,z,k,i} of kTrees){
  const d=Math.hypot(px-x,pz-z);
@@ -162,7 +242,10 @@ function kWood(){
 }
 function kMan(x,z,dir,phase,guard=false,enemy=false,fallen=0,i=0,strike=0,turn=0){
  if(Math.hypot(x-px,z-pz)>35)return;
- const base=kHeight(x,z)-(kWet(x,z)?.14:0);
+ const wet=kWade(x,z),surface=kFloor(x,z);
+ const base=surface-wet*(.51+.035*Math.sin(phase));
+ if(wet>.44&&Math.hypot(x-px,z-pz)<23)kRipples(x,z,surface,sceneTime+i);
+ phase*=1-.28*wet;
  const bend=Math.sin(Math.PI*fallen),fall=kEase((fallen-.15)/.85),back=i===4?-1:1;
  const theta=back*(1.55*fall+.13*Math.sin(3*Math.PI*fallen)*fall)+.18*strike;
  const c=Math.cos(theta),s=Math.sin(theta),rot=turn+(i===3?.95:-.34)*fall;
@@ -254,7 +337,11 @@ function kWeather(){
  g.restore();
 }
 function kMap(x,y){
- g.save();g.fillStyle='#49625a';g.fillRect(x(-37),y(-106),x(59)-x(-37),y(-143)-y(-106));
+ g.save();
+ g.lineWidth=3;g.strokeStyle='#976343';
+ for(const [a,b] of [[-66,45],[51,66]]){g.beginPath();g.moveTo(x(a),y(-66));g.lineTo(x(b),y(-66));g.stroke()}
+ g.strokeStyle='#f0c987';g.lineWidth=2;g.beginPath();g.moveTo(x(-66),y(-62));g.lineTo(x(66),y(-62));g.stroke();
+ g.fillStyle='#49625a';g.fillRect(x(-37),y(-106),x(59)-x(-37),y(-143)-y(-106));
  g.strokeStyle='#d5b776';g.lineWidth=3;g.beginPath();g.moveTo(x(48),y(-53));g.lineTo(x(48),y(kRoad(48)));
  for(let j=48;j>=-34;j--)g.lineTo(x(j),y(kRoad(j)));g.stroke();
  g.fillStyle='#ffe39c';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('Kalkriese',x(9),y(-104));g.restore();
@@ -264,7 +351,7 @@ function kHud(){
  if(!kOutside()){kNotice=false;return}
  const here=pz<-88;
  const h=document.querySelector('#hud b'),d=document.querySelector('#progress');
- const title=here?'Kalkriese · 9 n. Chr.':'CHRONOS · IMPERIUM ROMANUM · 5.3.4';
+ const title=here?'Kalkriese · 9 n. Chr.':'CHRONOS · IMPERIUM ROMANUM · 5.3.7';
  if(h.textContent!==title)h.textContent=title;
  const progress=here?'Spuren · '+kalkLessons.filter(stationFinished).length+' / 7':'Gelöst: '+done.size+' / '+count();
  if(d.textContent!==progress)d.textContent=progress;
