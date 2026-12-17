@@ -10,7 +10,7 @@ const discoveryRooms={
     q:'Welche Aussage unterscheidet Beobachtung und Deutung?',
     a:['Jede Darstellung zeigt ein einzelnes Ereignis genau.','Holzgeräte und Bilder können ohne Quellenvergleich alles erklären.','Ein zugespitztes Holzgerät ist ein Befund. Sein genauer Einsatz muss erschlossen werden.'],correct:2,
     answer:'In A zeigen Umrisse und Farben gestaltete Tierbilder. B belegt gezielte Holzbearbeitung. Aus Tierbildern lässt sich ein bestimmter Jagdablauf nicht sicher erschließen. Werkzeugspuren und Tierknochen könnten ergänzende Hinweise geben.',
-    references:[['Lascaux auf Deutsch','https://archeologie.culture.gouv.fr/lascaux/de/der-aufbau-der-panneaus'],['Schöninger Speere','https://fmw.iza.uni-goettingen.de/de/631309.html']],
+    references:[['Lascaux auf Deutsch','https://www.lascaux-dordogne.com/de/a-voir-a-faire/decouvrir/les-grottes/lascaux/la-grotte-de-lascaux/'],['Schöninger Speere','https://kulturerbe.niedersachsen.de/sammlung/slg0244/']],
     images:['lascaux.jpg','schoeningen.jpg']
   },
   rome:{
@@ -34,7 +34,7 @@ const discoveryRooms={
     q:'Was zeigt die Gründungsurkunde am unmittelbarsten?',
     a:['Die Meinung aller bäuerlichen Familien','Die Rechte und Absichten desjenigen, der die Urkunde ausstellte','Die Gefühlslage aller Zugezogenen'],correct:1,
     answer:'Konrad will einen Markt einrichten. Eine Bauernfamilie könnte zuerst nach Abgaben und Absatzmöglichkeiten fragen. Bedingungen für Freiheit und Bürgerrecht unterschieden sich örtlich. B zeigt Arbeit, aber weder persönlich empfundene Freiheit noch die Höhe einer Abgabe.',
-    references:[['Freiburger Gründungsprivileg (deutsche Bearbeitung)','https://www.schule-bw.de/faecher-und-schularten/gesellschaftswissenschaftliche-und-philosophische-faecher/landeskunde-landesgeschichte/module/bp_2016/europa_im_mittelalter/stadt-buerger/freiburg/AB3-E-Konrad%20von%20Zaehringen.pdf/@@download/file/AB3-E-Konrad%20von%20Zaehringen.pdf#page=2'],
+    references:[['Universität Freiburg zur Stadtgründung','https://www.osa.uni-freiburg.de/geographie/aufgaben/stadtgeographie/hochmittelalter/'],
     ['Oktoberblatt','https://commons.wikimedia.org/wiki/File:Les_Tr%C3%A8s_Riches_Heures_du_duc_de_Berry_octobre.jpg?uselang=de']],
     images:['oktober.jpg']
   }

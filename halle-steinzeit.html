@@ -591,8 +591,8 @@ const quellenDossiers = {
     type: 'Bildquelle · Höhlenkunst, fotografisch dokumentiert',
     title: 'Höhlenmalerei untersuchen',
     image: lascauxQuelle,
-    textUrl: 'https://archeologie.culture.gouv.fr/lascaux/de/der-aufbau-der-panneaus',
-    textLabel: 'Fachkommentar des französischen Kulturministeriums',
+    textUrl: 'https://www.lascaux-dordogne.com/de/a-voir-a-faire/decouvrir/les-grottes/lascaux/la-grotte-de-lascaux/',
+    textLabel: 'Die Höhle von Lascaux auf Deutsch',
     context: 'An einigen Stellen überdecken Figuren andere Figuren. Solche Überlagerungen helfen, die Reihenfolge der Malereien zu untersuchen.',
     task: 'Beschreibe, was du auf dem Bild siehst!',
     solution: 'Beobachtbar sind zum Beispiel unterschiedliche Tiergrößen, Umrisse und Farben. Welche Bedeutung die Tiere für die Menschen hatten, bleibt offen.'
@@ -639,8 +639,8 @@ quellenDossiers['Die Jagd'] = {
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://commons.wikimedia.org/wiki/File:Sch%C3%B6ningen_wooden_artifacts_Lower_Palaeolithic.jpg'
   },
-  textUrl: 'https://fmw.iza.uni-goettingen.de/de/631309.html',
-  textLabel: 'Universität Göttingen zu den Schöninger Speeren',
+  textUrl: 'https://kulturerbe.niedersachsen.de/sammlung/slg0244/',
+  textLabel: 'Kulturerbe Niedersachsen zu den Schöninger Speeren',
   context: 'Einige Holzstücke sind nur in Teilen erhalten. Die Forschenden haben fehlende Spitzen und Längen in der Abbildung zeichnerisch ergänzt.',
   task: 'Beschreibe die Form eines Speers. Erkläre, weshalb ein eingezeichnetes Ende eine andere Aussagekraft hat als ein erhaltenes Holzstück.',
   solution: 'Ein Speer ist lang und läuft spitz zu. Das Holzstück ist ein Originalfund. Die eingezeichnete Spitze zeigt, wie ein fehlender Teil ausgesehen haben könnte.'
@@ -825,8 +825,8 @@ quellenDossiers.Therme={
 quellenDossiers.Kolosseum={
   type:'Amphitheater · Arena und Untergeschoss',
   title:'Ein Blick unter die Arena',
-  textUrl:'https://www.il-colosseo.it/de/arena-sotterranei.php?id=19',
-  textLabel:'Untergeschoss des Kolosseums auf Deutsch',
+  textUrl:'https://www.turismoroma.it/de/node/1155',
+  textLabel:'Stadt Rom zum Kolosseum',
   context:'Unter der Oberfläche lagen Gänge und Aufzüge. Die Zuschauer sahen das Geschehen von den Rängen.',
   task:'Erkläre, wozu ein Aufzug unter der Arena diente.',
   solution:'Ein Aufzug konnte Ausrüstung, Kulissen oder Tiere aus dem Untergeschoss in die Arena bringen.'
@@ -2125,9 +2125,17 @@ function promenade(distance) {
 const romanCivilianClocks=[0,19,38,57,76];
 let legionClock=0;
 function legionPoses(time=legionClock){
-  const phase=time%22,sign=phase<11?1:-1;
-  const center=27+(phase<11?phase:22-phase)*.93;
-  return Array.from({length:6},(_,i)=>({x:48+(i%2===0?-.63:.63),z:center+(Math.floor(i/2)-1)*1.45,fx:0,fz:sign}));
+  // A continuous drill circuit with two semicircular turns and spaced squads.
+  const R=1.57,L=11.2,A=Math.PI*R,T=2*(L+A);
+  return Array.from({length:12},(_,i)=>{
+    const u=(time*1.52+Math.floor(i/4)*T/3+i%4*1.92)%T;
+    let x,z,angle;
+    if(u<L){x=-R;z=25+u;angle=0}
+    else if(u<L+A){angle=(u-L)/R;x=-R*Math.cos(angle);z=25+L+R*Math.sin(angle)}
+    else if(u<2*L+A){angle=Math.PI;x=R;z=25+2*L+A-u}
+    else{angle=Math.PI+(u-2*L-A)/R;x=-R*Math.cos(angle);z=25+R*Math.sin(angle)}
+    return {x:x+48,z,fx:Math.sin(angle),fz:Math.cos(angle)};
+  });
 }
 function borderMerchantPositions(){
   const stride=hallMotionReduced?0:Math.sin(sceneTime*.85);
@@ -2817,19 +2825,31 @@ function marchingLegion(){
   surfaceMaterial=-1;
   for(let i=0;i<poses.length;i++){
     const {x,z,fx,fz}=poses[i];
-    const frame=localFrame(x,z,fx,fz);
+    const phase=time*6.65+.19*(i%4)+Math.floor(i/4)*.68;
+    const gait=.31*Math.sin(phase),rise=.042*Math.sin(phase)**2;
+    const base=localFrame(x,z,fx,fz);
+    const frame=(u,y,v)=>base(u+.028*Math.sin(phase)*y,y+rise*Math.min(1,y),v);
     const b=(...a)=>localBox(frame,...a);
     const v=(...a)=>horseVolume(frame,...a);
-    const gait=.23*Math.sin(time*7+(i%2)*.24);
     shadow(x,z,.70,.60);
     for(const side of [-1,1]){
-      b(side*.15,.06,side*gait,.20,.63,.24,'#b58662');
-      b(side*.15,.03,side*gait+.07,.22,.11,.34,'#674b35');
+      const lift=.15*Math.max(0,side*Math.cos(phase));
+      const knee=[side*.15,.42+lift*.52,side*gait*.52+lift];
+      horseLink(frame,[side*.15,.83,0],knee,.2,'#9b4535');
+      horseLink(frame,knee,[side*.15,.1+lift,side*gait],.165,'#bc906a');
+      b(side*.15,.012+lift,side*gait+.07,.22,.12,.34,'#674b35');
     }
     v(0,.91,0,.32,.28,.23,'#934b42');
     v(0,1.22,0,.33,.31,.25,'#918f89');
     for(let n=0;n<4;n++) b(0,1.04+n*.086,.221,.51,.04,.055,n%2?'#b9b4a1':'#a7a699');
-    b(.36,.86,gait*.47,.17,.57,.20,'#a37b63');
+    const elbow=[.39,1.08,-gait*.76],hand=[.4,.84+Math.abs(gait)*.44,.15-gait];
+    horseLink(frame,[.32,1.4,0],elbow,.18,'#8e3c2c');
+    horseLink(frame,elbow,hand,.14,'#b38360');
+    if(i%4===0){
+      b(.4,hand[1]-.65,hand[2],.052,2.14,.052,'#704328');
+      v(.4,hand[1]+1.54,hand[2],.071,.19,.071,'#b7b7aa');
+      b(0,1.94,.014,.61,.16,.12,'#b63220');
+    }
     b(-.35,.93,.12,.17,.55,.18,'#a37b63');
     b(-.47,.65,.31,.36,.78,.13,'#7f4036');
     v(-.47,1.06,.40,.093,.083,.045,'#b9a47e');
@@ -3448,20 +3468,20 @@ const medievalHallSite={...medievalSites[6],x:0,z:6,height:3.1};
 const accessibleMedievalSites=[...medievalSites.filter(s=>s!==medievalSites[6]),medievalDoor];
 const medievalInteriorSites=[medievalExit,medievalHallSite];
 const kcMittelalter='https://cuvo.nibis.de/index.php?p=download&upload=191#page=22';
-const freiburg='https://www.schule-bw.de/faecher-und-schularten/gesellschaftswissenschaftliche-und-philosophische-faecher/landeskunde-landesgeschichte/module/bp_2016/europa_im_mittelalter/stadt-buerger/freiburg/AB3-E-Konrad%20von%20Zaehringen.pdf/@@download/file/AB3-E-Konrad%20von%20Zaehringen.pdf#page=2';
+const freiburg='https://www.osa.uni-freiburg.de/geographie/aufgaben/stadtgeographie/hochmittelalter/';
 Object.assign(quellenDossiers,{
   'Stadttor und Gründungsrechte':{
     title:'Ein Stadtherr richtet einen Markt ein',type:'Schriftquelle · Freiburger Gründungsprivileg, auf 1120 datiert',
     context:'In der schulischen Übertragung erklärt Konrad von Zähringen, dass er auf seinem Besitz einen Markt einrichtet. Streitfälle sollten sich am Recht der Kaufleute orientieren. Die spielbare Stadt ist ein Modell. Die Urkunde stammt aus Freiburg.',
-    textUrl:freiburg,textLabel:'Gründungsprivileg in deutscher Bearbeitung',
+    textUrl:freiburg,textLabel:'Universität Freiburg zur Gründungsphase',
     task:'Wer spricht in der Urkunde? Erkläre, wessen Interessen man daran gut erkennen kann.',
     solution:'Konrad spricht als Stadtherr. Die Urkunde zeigt die Rechte, die er gewährt, und seine Absicht, einen Markt einzurichten.'
   },
   'Werkstatt und Zunft':{
     title:'Mitgliedschaft und Handwerksregeln',type:'Schriftquelle · Freiburger Zunftordnung in deutscher Bearbeitung',
     context:'Die Freiburger Ordnung der Schmiedezunft zum Ross nennt verschiedene Berufe, die zu dieser Zunft gehören mussten. Sie zeigt die Regeln aus Sicht der Zunft, deren Mitglieder über den Zugang zum Handwerk mitentschieden.',
-    textUrl:'https://www.schule-bw.de/faecher-und-schularten/gesellschaftswissenschaftliche-und-philosophische-faecher/landeskunde-landesgeschichte/module/bp_2016/europa_im_mittelalter/stadt-buerger/freiburg/AB18a-G-Aufgaben%20Zunft-Erg..pdf#page=1',
-    textLabel:'Zunftordnung beim Landesbildungsserver Baden-Württemberg',
+    textUrl:'https://unterrichten.zum.de/wiki/Stadt_im_Mittelalter/Z%C3%BCnfte',
+    textLabel:'ZUM-Unterrichten zu mittelalterlichen Zünften',
     task:'Erkläre, was die Pflicht zur Mitgliedschaft für jemanden bedeutete, der das Handwerk selbstständig ausüben wollte.',
     solution:'Der Handwerker musste die Mitgliedschaft und die Regeln akzeptieren. Wer ausgeschlossen blieb, hatte geringere Chancen auf eine eigene Werkstatt.'
   },
@@ -4245,7 +4265,7 @@ function romanDailyLife(){
     amphora(x,z,color);amphora(x+.63,z+.37,shade(color,1.12));
     box(x-.77,0,z+.50,.87,.40,.59,'#927351');
   }
-  for(const [x,z] of [[-25,9],[-8,16],[7,32],[-42,-37],[47,34]]){
+  for(const [x,z] of [[-25,9],[-8,16],[7,32],[-42,-37],[42,34]]){
     if(Math.hypot(x-px,z-pz)<56)bench(x,z);
   }
   if(Math.hypot(px+23,pz-11)<55)marketStall(-23,11,'#aa654f');
@@ -4350,7 +4370,7 @@ const discoveryRooms={
     q:'Welche Aussage unterscheidet Beobachtung und Deutung?',
     a:['Jede Darstellung zeigt ein einzelnes Ereignis genau.','Holzgeräte und Bilder können ohne Quellenvergleich alles erklären.','Ein zugespitztes Holzgerät ist ein Befund. Sein genauer Einsatz muss erschlossen werden.'],correct:2,
     answer:'In A zeigen Umrisse und Farben gestaltete Tierbilder. B belegt gezielte Holzbearbeitung. Aus Tierbildern lässt sich ein bestimmter Jagdablauf nicht sicher erschließen. Werkzeugspuren und Tierknochen könnten ergänzende Hinweise geben.',
-    references:[['Lascaux auf Deutsch','https://archeologie.culture.gouv.fr/lascaux/de/der-aufbau-der-panneaus'],['Schöninger Speere','https://fmw.iza.uni-goettingen.de/de/631309.html']],
+    references:[['Lascaux auf Deutsch','https://www.lascaux-dordogne.com/de/a-voir-a-faire/decouvrir/les-grottes/lascaux/la-grotte-de-lascaux/'],['Schöninger Speere','https://kulturerbe.niedersachsen.de/sammlung/slg0244/']],
     images:['lascaux.jpg','schoeningen.jpg']
   },
   rome:{
@@ -4374,7 +4394,7 @@ const discoveryRooms={
     q:'Was zeigt die Gründungsurkunde am unmittelbarsten?',
     a:['Die Meinung aller bäuerlichen Familien','Die Rechte und Absichten desjenigen, der die Urkunde ausstellte','Die Gefühlslage aller Zugezogenen'],correct:1,
     answer:'Konrad will einen Markt einrichten. Eine Bauernfamilie könnte zuerst nach Abgaben und Absatzmöglichkeiten fragen. Bedingungen für Freiheit und Bürgerrecht unterschieden sich örtlich. B zeigt Arbeit, aber weder persönlich empfundene Freiheit noch die Höhe einer Abgabe.',
-    references:[['Freiburger Gründungsprivileg (deutsche Bearbeitung)','https://www.schule-bw.de/faecher-und-schularten/gesellschaftswissenschaftliche-und-philosophische-faecher/landeskunde-landesgeschichte/module/bp_2016/europa_im_mittelalter/stadt-buerger/freiburg/AB3-E-Konrad%20von%20Zaehringen.pdf/@@download/file/AB3-E-Konrad%20von%20Zaehringen.pdf#page=2'],
+    references:[['Universität Freiburg zur Stadtgründung','https://www.osa.uni-freiburg.de/geographie/aufgaben/stadtgeographie/hochmittelalter/'],
     ['Oktoberblatt','https://commons.wikimedia.org/wiki/File:Les_Tr%C3%A8s_Riches_Heures_du_duc_de_Berry_octobre.jpg?uselang=de']],
     images:['oktober.jpg']
   }
@@ -5391,6 +5411,7 @@ const romanTown=[
   [40,4,6.4,4.9,5.8],[34,-4,4.8,4.9,5.0],[-43,-16,5.9,4.6,5.8],
   [-26,-15,6.2,4.9,4.9],[-19,-23,5.2,4.6,5.3],[-35,-26,4.8,4.6,5.5]];
 function romanExpansionPass(x,z){
+  if(Math.abs(x-42)<1.36&&Math.abs(z-34)<.69)return false;
   const u=x-colosseum.x,v=z-colosseum.z;
   if((u/13.6)**2+(v/10.9)**2<1)return false;
   if(x>4.6&&x<21.4&&z>48&&z<57)return false;
@@ -5422,7 +5443,19 @@ function drawColosseumExterior(){
       }
       poly([at(a,y+2.69,1.017),at(b,y+2.69,1.017),at(b,y+2.83,1.017),at(a,y+2.83,1.017)],'#e0cba6');
       if(row&&i%2===0){const p=at(m,y,1.01);box(p[0],y,p[2],.22,.55,.23,'#c7af86');}
-      if(row===0&&i!==14&&i!==15)poly([at(a,0,.92),at(b,0,.92),at(b,2.1,.92),at(a,2.1,.92)],'#70604c');
+      // Recessed gallery, fabric and silhouetted groups visible through the arches.
+      surfaceMaterial=-1;
+      const panel=(l,h,c,d=.80)=>poly([at(a,y+l,d),at(b,y+l,d),at(b,y+h,d),at(a,y+h,d)],c);
+      panel(-.1,2.86,'#493531');panel(0,.52,'#806045',.84);
+      panel(.43,.5,'#c7a77b',.85);
+      if((i+row)%3===0){panel(1.81,2.48,'#983f2c',.85);panel(1.79,1.85,'#dca95e',.86)}
+      for(let j=0;j<3;j++){
+       const k=i*7+j*3+row*11,t=a+(b-a)*(.22+j*.27),H=y+.91+.1*Math.sin(k);
+       const patch=(h,w,lo,c)=>poly([at(t-w,lo,.885),at(t+w,lo,.885),at(t+w,h,.885),at(t-w,h,.885)],c);
+       patch(H,.029,y+.27,['#d5af79','#984637','#7a8171','#bd9067','#d6c3a2'][k%5]);
+       patch(H+.28,.014,H,'#be885c');patch(H+.34,.016,H+.24,'#372928');
+      }
+      surfaceMaterial=1;
     }
     poly([at(a,8.48),at(b,8.48),at(b,10.05),at(a,10.05)],'#c0ad8e');
     poly([at(a,9.98,1.018),at(b,9.98,1.018),at(b,10.17,1.018),at(a,10.17,1.018)],'#e0cba6');
@@ -8974,11 +9007,93 @@ const traveled=Math.hypot(px-oldX,pz-oldZ);
  neckTurn+=(Math.max(-.48,Math.min(.48,turn))*(moving>.04?.48:1)-neckTurn)*(1-Math.exp(-dt*5));
  if(traveled>0)walk=(walk+dt*movementFor(travelers[travelerId])[4]*(6.65+3.45*runBlend)*Math.sqrt(moving)*(inMarsh()?.79:1))%(2*Math.PI);
  }else gait=0;if(O.hidden||!lastDraw){draw();lastDraw=true}}
-function illustration(s){if(roman||stone)return `<div style="background:#e5d0a6;color:#633d2b;padding:20px;text-align:center;border-radius:12px"><div style="font-size:70px;animation:float 3s ease-in-out infinite">${s.icon}</div><b>${s.n}</b><p>Symbolische Illustration</p></div>`;let i=weimarSites.indexOf(s), symbols=['🏛️','🚂','📰','🗳️','🍞'];return `<div style="background:#e2d4b8;color:#40382b;padding:18px;text-align:center;border-radius:10px"><div style="font-size:64px;animation:float 3s ease-in-out infinite">${symbols[i]||'📜'}</div><b>${s.n}</b><div style="font-size:12px">Animierter symbolischer Bildimpuls · keine Originalquelle</div></div>`}function show(html){
+function illustration(s){if(roman||stone)return `<div style="background:#e5d0a6;color:#633d2b;padding:20px;text-align:center;border-radius:12px"><div style="font-size:70px;animation:float 3s ease-in-out infinite">${s.icon}</div><b>${s.n}</b><p>Symbolische Illustration</p></div>`;let i=weimarSites.indexOf(s), symbols=['🏛️','🚂','📰','🗳️','🍞'];return `<div style="background:#e2d4b8;color:#40382b;padding:18px;text-align:center;border-radius:10px"><div style="font-size:64px;animation:float 3s ease-in-out infinite">${symbols[i]||'📜'}</div><b>${s.n}</b><div style="font-size:12px">Animierter symbolischer Bildimpuls · keine Originalquelle</div></div>`}function studyIllustration(panel){
+ const h=panel.querySelector('h2');if(!h)return;
+ const name=h.textContent.trim();
+ const parts={
+ stein:'M19 87H81V76H68V24Q68 6 50 6Q32 6 32 24V76H19ZM32 76H68M40 30H60M42 42V54M50 42V54M58 42V54',
+ hund:'M7 25L21 42L63 41L67 14L78 25L94 31L89 40L77 43L68 62L69 85H60L55 61H32L24 86H15L20 57Z',
+ schaf:'M18 60Q2 54 13 40Q8 22 28 24Q39 9 50 24Q64 12 70 29Q89 15 92 44L79 54L69 48L65 67V86H57L53 64Q41 76 32 64L28 86H20ZM69 29L69 48',
+ ziege:'M18 48L61 45L70 30Q68 11 56 10Q73 8 79 30L93 39L86 46L86 57L78 47L66 60L64 86H57L54 61H31L24 86H16L21 57L9 35Z',
+ schwein:'M16 44Q31 16 70 33L78 20L82 39L95 45V55L78 58L70 80H62L60 66Q45 73 33 67L27 80H20L21 62Q9 59 16 44C0 47 5 26 12 34Q18 40 6 40',
+ tor:'M17 86V24H36V42H64V24H83V86H60V65Q50 45 40 65V86Z M14 24L26 6L39 24Z M61 24L74 6L86 24Z M25 37V48M74 37V48',
+ markt:'M19 48V84H81V48M12 43L25 20H75L88 43Q80 57 70 43Q60 57 50 43Q40 57 30 43Q20 57 12 43ZM19 64H81M36 21L30 43M50 21V43M64 21L70 43',
+ amboss:'M9 49H88V61H67L61 74L77 86H28L40 74L35 61Q17 61 9 49ZM48 17L78 7L83 22L53 32ZM58 29L63 43',
+ brief:'M8 24H92V78H8ZM8 24L50 56L92 24M8 78L38 47M92 78L62 47',
+ rolle:'M25 14H83Q95 14 92 30H77V79Q77 90 65 90H18Q5 90 8 74H21V25Q21 14 25 14ZM21 74H56Q53 88 65 90M32 31H65M32 44H65M32 57H55',
+ buch:'M50 28Q33 12 8 18V76Q34 70 50 85Q67 70 92 76V18Q67 12 50 28V85M18 33L38 38M18 46L38 51M62 38L82 33M62 51L82 46',
+ korn:'M50 90V18M50 73Q20 70 18 47Q47 47 50 73M50 57Q83 56 85 32Q53 34 50 57M50 42Q22 40 21 17Q48 20 50 42M50 30Q44 19 50 6Q62 17 50 30',
+ waage:'M15 31L50 20L85 31M50 12V84M31 84H69M15 31L2 60H30ZM2 60Q15 84 30 60M85 31L71 60H99ZM71 60Q85 84 99 60',
+ sakral:'M19 87V34L32 14L45 34V51L62 35L85 56V87ZM32 15V3M26 8H38M26 48H37V63H26ZM56 87V70Q65 57 74 70V87',
+ krone:'M16 25L37 45L50 13L63 45L84 25L76 76H24ZM23 64H77M44 52L50 42L56 52L50 60Z',
+ burg:'M8 83V30H17V38H26V30H35V54H65V30H74V38H83V30H92V83ZM40 83V66Q50 54 60 66V83M45 51V8L69 16L45 25',
+ wurf:'M9 86H90M20 86L50 45L76 86M17 12L84 73M70 62V79H90V62ZM17 12V36L27 40L17 43',
+ ballot:'M10 46H90V86H10ZM32 46L19 17L60 5L74 46ZM36 24L49 32L58 16M30 59H70',
+ zug:'M5 69V48H21V23H15V16H37V23H32V48H54V20H49V14H90V20H84V69ZM63 28H76V45H63ZM14 76A10 10 0 1 0 34 76A10 10 0 1 0 14 76M53 74A13 13 0 1 0 79 74A13 13 0 1 0 53 74M24 76L66 74',
+ koffer:'M10 31H90V83H10ZM35 31V18H65V31M25 31V83M75 31V83M10 51H90M43 47H57V59H43Z',
+ blatt:'M15 10H85V90H15ZM25 21H75V33H25ZM25 45H46V67H25ZM55 45H75M55 56H75M55 67H75M25 78H75',
+ geld:'M7 25H93V77H7ZM16 36H84V66H16ZM35 51A15 15 0 1 0 65 51A15 15 0 1 0 35 51',
+ kino:'M12 18H88V82H12ZM12 30H88M12 70H88M43 38L65 50L43 62ZM30 18V30M50 18V30M70 18V30M30 70V82M50 70V82M70 70V82',
+ kurs:'M15 12V83H91M24 27L41 40L54 32L83 69M64 67L83 69L80 50',
+ radio:'M13 85V42Q14 8 50 8Q86 8 87 42V85ZM26 56V40Q50 5 74 40V56ZM38 30V56M50 25V56M62 30V56M26 70H73',
+ amt:'M6 32L50 8L94 32ZM11 35H89M20 35V78H30V35M45 35V78H55V35M70 35V78H80V35M10 79H90V88H10Z',
+ stopp:'M50 6L94 86H6ZM50 34V55M47 66H53V72H47Z',
+ karte:'M6 24H94V42Q78 50 94 58V76H6V58Q22 50 6 42ZM64 24V76M29 40H51M29 55H51',
+ glas:'M13 12H76V23H60Q57 33 72 45Q89 61 50 91Q10 61 27 45Q41 33 38 23H24V12M34 30Q1 20 25 53M65 30Q98 20 75 53M29 62H70',
+ bogen:'M6 80V22H94V80H80V60Q75 26 56 60V80H44V60Q25 26 19 60V80ZM6 32H94',
+ licht:'M8 65H92Q84 86 43 86Q23 85 8 65ZM65 55Q50 43 75 9Q96 48 65 55ZM65 55L59 65',
+ aufzug:'M16 88V12H84V88M9 88H91M26 64H74V73H26ZM26 64L50 26L74 64M50 12V26M50 26L87 26V56',
+ abdruck:'M28 66Q50 27 72 66Q92 96 50 82Q7 96 28 66ZM9 39a9 12 0 1 0 18 0a9 12 0 1 0 -18 0M33 25a8 13 0 1 0 16 0a8 13 0 1 0 -16 0M56 25a8 13 0 1 0 16 0a8 13 0 1 0 -16 0M77 40a8 12 0 1 0 16 0a8 12 0 1 0 -16 0',
+ fels:'M6 67L21 23L61 12L94 55L75 83L34 89ZM21 23L42 45L61 12M42 45L34 89M42 45L94 55',
+ geweih:'M50 88Q32 37 10 27L7 9M24 39L25 12M40 64L45 30M50 88Q68 37 90 27L93 9M76 39L75 12M60 64L55 30',
+ haus:'M4 48L30 16L74 25L96 59L51 54L30 16M10 44V80L50 85L90 81V59M50 54V85M21 81V56H35V82',
+ zelt:'M11 83L60 7M87 83L40 7M50 22L89 83H11ZM34 83L50 50L66 83',
+ web:'M15 91V10H85V91M28 11V70L21 84H35L28 70M50 11V70L43 84H57L50 70M72 11V70L65 84H79L72 70M16 22H85M16 32H85M16 42H85M16 52H85',
+ fell:'M18 8Q50 34 82 8L91 27Q58 50 91 73L82 92Q50 66 18 92L9 73Q42 50 9 27Z',
+ schuh:'M22 13H60V47Q62 59 84 60L91 80H18ZM16 13H65V28H16ZM22 40L58 51M22 51L58 40M19 70H86',
+ ring:'M13 50A37 37 0 1 0 87 50A37 37 0 1 0 13 50M24 50A26 26 0 1 1 76 50A26 26 0 1 1 24 50'
+ };
+ const cards=[
+ ['Römischer Meilenstein','stein','Wegmarke mit Inschrift'],['Hund','hund','Ein Begleiter des Menschen'],['Schaf','schaf','Haustier mit dichtem Fell'],['Ziege','ziege','Achte auf Hörner und Bart.'],['Schwein','schwein','Kennzeichen des Hausschweins'],
+ ['Marktplatz','korn waage glas','Getreide und Töpferwaren auf dem Markt'],
+ ['Werkstatt und Zunft','amboss rolle','Welche Regeln galten für Handwerker?'],
+ ['Rathaus und Bürgerschaft','amt rolle','Wer durfte in der Stadt mitentscheiden?'],
+ ['Kloster und Klerus','sakral buch korn','Beten, Lesen und Arbeiten im Kloster'],
+ ['Burgsaal und Lehnswesen','krone rolle burg','Herrschaft, Treue und Lehen'],
+ ['Burgvorfeld und Belagerung','wurf burg','Eine Blide schleudert Steine gegen eine Befestigung.'],
+ ['Wandteppich','web burg','Gewebte Bilder erzählen vom Leben auf der Burg.'],
+ ['Rathaus','ballot amt','Wahlen und politische Mitbestimmung'],
+ ['Bahnhof','zug koffer','Heimkehr nach dem Krieg'],
+ ['Zeitungskiosk','blatt rolle','Nachrichten und Meinungen unterscheiden'],
+ ['Versammlungshaus','amt stopp','Gefahren für die junge Demokratie'],
+ ['Litfaßsäule','blatt ballot','Plakate werben um Stimmen.'],
+ ['Reisekoffer','koffer zug','Was erwartet die Heimkehrer?'],
+ ['Zeitungsständer','blatt stopp','Politische Gewalt in den Nachrichten'],
+ ['Marsch auf','amt stopp','Angriff auf die Demokratie in München 1923'],
+ ['Bank ·','geld amt','Kredite für den Wiederaufbau'],
+ ['Postamt ·','brief rolle','Wie gelingt die Verständigung zwischen Staaten?'],
+ ['Lichtspielhaus','karte kino','Kinobesuch als Freizeitvergnügen'],
+ ['Café ·','kurs geld','Wie wirkt sich der Börsenkrach auf das Leben aus?'],
+ ['Die vergessene','karte zug','Eine Fahrkarte als Spur'],
+ ['Lohnumschlag','brief geld','Was ist der Lohn am Abend noch wert?'],
+ ['Das Radio','radio','Nachrichten und Unterhaltung zu Hause'],
+ ['Personenwagen','zug koffer','Soldaten kehren nach Hause zurück.'],['Dampflokomotive','zug','Dampf treibt die Räder an.'],
+ ['Wasserverteiler','bogen','Wasser überquert ein Tal.'],['Amphoren','glas glas','Transportgefäße aus Ton'],['Waren am Limes','fell glas','Felle und Keramik als Handelswaren'],['Bühnenaufzug','aufzug','Seile heben die Plattform.'],['Öllämpchen','licht','Docht und Öl als Lichtquelle'],
+ ['Ockerspur','fels','Farbstoff aus Gestein'],['Trittsiegel','abdruck','Eine Pfote hinterlässt Spuren.'],['Abgeschliffene','fels','Wasser schleift scharfe Kanten ab.'],['Geweih','geweih','Rohstoff für Werkzeuge'],['Spuren im Stall','haus','Wo im Haus standen Tiere?'],['Wie zieht','haus','Wie gelangt der Rauch ins Freie?'],['Schwarze Erde','licht korn','Brandspuren im Ackerboden'],['Gewichte','web','Gewichte spannen die Fäden.'],['Ein kleiner Speicher','korn haus','Trockenes Korn als Vorrat'],['Ein Ring','ring','Schmuck aus Metall'],['Der Grabhügel','fels','Steine als Teil eines Grabes'],['Das Fellgestell','fell','Eine aufgespannte Tierhaut'],['Kupferkies','fels','Wie erkennt man Erz?'],['Licht im Berg','licht','Licht für die Arbeit im Dunkeln'],['Warme Fellstiefel','schuh','Schutz vor Kälte'],['Ein Fell','fell','Schutz vor Wind'],['Wie wächst','zelt zelt','Ein Lager aus Tierhäuten'],['Ein Dorf','haus haus','Aus Einzelhäusern entsteht ein Dorf.'],['Vom Erz','fels licht amboss','Erz, Hitze und Verarbeitung']
+ ];
+ const c=cards.find(a=>name.startsWith(a[0]));
+ if(!c||panel.querySelector('img,svg,canvas'))return;
+ const keys=c[1].split(' ');
+ const icons=keys.map((k,i)=>{const x=240+156*(i-(keys.length-1)/2);return '<g transform="translate('+x+' 78)"><circle r="65" fill="'+['#e4b46e','#aac5bb','#daa18a'][i]+'"/><path transform="translate(-50 -50)" d="'+parts[k]+'" fill="#fff1d2" fill-rule="evenodd" stroke="#483329" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>'}).join('');
+ h.insertAdjacentHTML('afterend','<figure style="margin:12px 0;background:#f1e4ce;border-radius:12px;padding:8px;text-align:center"><svg role="img" aria-label="'+esc(c[2])+'" viewBox="0 0 480 156" style="width:100%;max-height:172px">'+icons+'</svg><figcaption>Symbolbild · '+esc(c[2])+'</figcaption></figure>');
+}
+
+function show(html){
   resetMovement();
   // A new scroll container discards the previous panel's momentum and scroll state.
   const next=P.cloneNode(false);
   next.innerHTML=html;
+  studyIllustration(next);
   next.tabIndex=-1;
   P.replaceWith(next);
   P=next;

@@ -59,7 +59,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.7':medieval?'CHRONOS · MITTELALTER · 5.3.7':(stone?'CHRONOS · STEINZEIT · 5.3.7':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.7':'CHRONOS · 1918–1923 · 5.3.7');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.8':medieval?'CHRONOS · MITTELALTER · 5.3.8':(stone?'CHRONOS · STEINZEIT · 5.3.8':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.8':'CHRONOS · 1918–1923 · 5.3.8');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -453,7 +453,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.7';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.8';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;
@@ -570,11 +570,93 @@ const traveled=Math.hypot(px-oldX,pz-oldZ);
  neckTurn+=(Math.max(-.48,Math.min(.48,turn))*(moving>.04?.48:1)-neckTurn)*(1-Math.exp(-dt*5));
  if(traveled>0)walk=(walk+dt*movementFor(travelers[travelerId])[4]*(6.65+3.45*runBlend)*Math.sqrt(moving)*(inMarsh()?.79:1))%(2*Math.PI);
  }else gait=0;if(O.hidden||!lastDraw){draw();lastDraw=true}}
-function illustration(s){if(roman||stone)return `<div style="background:#e5d0a6;color:#633d2b;padding:20px;text-align:center;border-radius:12px"><div style="font-size:70px;animation:float 3s ease-in-out infinite">${s.icon}</div><b>${s.n}</b><p>Symbolische Illustration</p></div>`;let i=weimarSites.indexOf(s), symbols=['🏛️','🚂','📰','🗳️','🍞'];return `<div style="background:#e2d4b8;color:#40382b;padding:18px;text-align:center;border-radius:10px"><div style="font-size:64px;animation:float 3s ease-in-out infinite">${symbols[i]||'📜'}</div><b>${s.n}</b><div style="font-size:12px">Animierter symbolischer Bildimpuls · keine Originalquelle</div></div>`}function show(html){
+function illustration(s){if(roman||stone)return `<div style="background:#e5d0a6;color:#633d2b;padding:20px;text-align:center;border-radius:12px"><div style="font-size:70px;animation:float 3s ease-in-out infinite">${s.icon}</div><b>${s.n}</b><p>Symbolische Illustration</p></div>`;let i=weimarSites.indexOf(s), symbols=['🏛️','🚂','📰','🗳️','🍞'];return `<div style="background:#e2d4b8;color:#40382b;padding:18px;text-align:center;border-radius:10px"><div style="font-size:64px;animation:float 3s ease-in-out infinite">${symbols[i]||'📜'}</div><b>${s.n}</b><div style="font-size:12px">Animierter symbolischer Bildimpuls · keine Originalquelle</div></div>`}function studyIllustration(panel){
+ const h=panel.querySelector('h2');if(!h)return;
+ const name=h.textContent.trim();
+ const parts={
+ stein:'M19 87H81V76H68V24Q68 6 50 6Q32 6 32 24V76H19ZM32 76H68M40 30H60M42 42V54M50 42V54M58 42V54',
+ hund:'M7 25L21 42L63 41L67 14L78 25L94 31L89 40L77 43L68 62L69 85H60L55 61H32L24 86H15L20 57Z',
+ schaf:'M18 60Q2 54 13 40Q8 22 28 24Q39 9 50 24Q64 12 70 29Q89 15 92 44L79 54L69 48L65 67V86H57L53 64Q41 76 32 64L28 86H20ZM69 29L69 48',
+ ziege:'M18 48L61 45L70 30Q68 11 56 10Q73 8 79 30L93 39L86 46L86 57L78 47L66 60L64 86H57L54 61H31L24 86H16L21 57L9 35Z',
+ schwein:'M16 44Q31 16 70 33L78 20L82 39L95 45V55L78 58L70 80H62L60 66Q45 73 33 67L27 80H20L21 62Q9 59 16 44C0 47 5 26 12 34Q18 40 6 40',
+ tor:'M17 86V24H36V42H64V24H83V86H60V65Q50 45 40 65V86Z M14 24L26 6L39 24Z M61 24L74 6L86 24Z M25 37V48M74 37V48',
+ markt:'M19 48V84H81V48M12 43L25 20H75L88 43Q80 57 70 43Q60 57 50 43Q40 57 30 43Q20 57 12 43ZM19 64H81M36 21L30 43M50 21V43M64 21L70 43',
+ amboss:'M9 49H88V61H67L61 74L77 86H28L40 74L35 61Q17 61 9 49ZM48 17L78 7L83 22L53 32ZM58 29L63 43',
+ brief:'M8 24H92V78H8ZM8 24L50 56L92 24M8 78L38 47M92 78L62 47',
+ rolle:'M25 14H83Q95 14 92 30H77V79Q77 90 65 90H18Q5 90 8 74H21V25Q21 14 25 14ZM21 74H56Q53 88 65 90M32 31H65M32 44H65M32 57H55',
+ buch:'M50 28Q33 12 8 18V76Q34 70 50 85Q67 70 92 76V18Q67 12 50 28V85M18 33L38 38M18 46L38 51M62 38L82 33M62 51L82 46',
+ korn:'M50 90V18M50 73Q20 70 18 47Q47 47 50 73M50 57Q83 56 85 32Q53 34 50 57M50 42Q22 40 21 17Q48 20 50 42M50 30Q44 19 50 6Q62 17 50 30',
+ waage:'M15 31L50 20L85 31M50 12V84M31 84H69M15 31L2 60H30ZM2 60Q15 84 30 60M85 31L71 60H99ZM71 60Q85 84 99 60',
+ sakral:'M19 87V34L32 14L45 34V51L62 35L85 56V87ZM32 15V3M26 8H38M26 48H37V63H26ZM56 87V70Q65 57 74 70V87',
+ krone:'M16 25L37 45L50 13L63 45L84 25L76 76H24ZM23 64H77M44 52L50 42L56 52L50 60Z',
+ burg:'M8 83V30H17V38H26V30H35V54H65V30H74V38H83V30H92V83ZM40 83V66Q50 54 60 66V83M45 51V8L69 16L45 25',
+ wurf:'M9 86H90M20 86L50 45L76 86M17 12L84 73M70 62V79H90V62ZM17 12V36L27 40L17 43',
+ ballot:'M10 46H90V86H10ZM32 46L19 17L60 5L74 46ZM36 24L49 32L58 16M30 59H70',
+ zug:'M5 69V48H21V23H15V16H37V23H32V48H54V20H49V14H90V20H84V69ZM63 28H76V45H63ZM14 76A10 10 0 1 0 34 76A10 10 0 1 0 14 76M53 74A13 13 0 1 0 79 74A13 13 0 1 0 53 74M24 76L66 74',
+ koffer:'M10 31H90V83H10ZM35 31V18H65V31M25 31V83M75 31V83M10 51H90M43 47H57V59H43Z',
+ blatt:'M15 10H85V90H15ZM25 21H75V33H25ZM25 45H46V67H25ZM55 45H75M55 56H75M55 67H75M25 78H75',
+ geld:'M7 25H93V77H7ZM16 36H84V66H16ZM35 51A15 15 0 1 0 65 51A15 15 0 1 0 35 51',
+ kino:'M12 18H88V82H12ZM12 30H88M12 70H88M43 38L65 50L43 62ZM30 18V30M50 18V30M70 18V30M30 70V82M50 70V82M70 70V82',
+ kurs:'M15 12V83H91M24 27L41 40L54 32L83 69M64 67L83 69L80 50',
+ radio:'M13 85V42Q14 8 50 8Q86 8 87 42V85ZM26 56V40Q50 5 74 40V56ZM38 30V56M50 25V56M62 30V56M26 70H73',
+ amt:'M6 32L50 8L94 32ZM11 35H89M20 35V78H30V35M45 35V78H55V35M70 35V78H80V35M10 79H90V88H10Z',
+ stopp:'M50 6L94 86H6ZM50 34V55M47 66H53V72H47Z',
+ karte:'M6 24H94V42Q78 50 94 58V76H6V58Q22 50 6 42ZM64 24V76M29 40H51M29 55H51',
+ glas:'M13 12H76V23H60Q57 33 72 45Q89 61 50 91Q10 61 27 45Q41 33 38 23H24V12M34 30Q1 20 25 53M65 30Q98 20 75 53M29 62H70',
+ bogen:'M6 80V22H94V80H80V60Q75 26 56 60V80H44V60Q25 26 19 60V80ZM6 32H94',
+ licht:'M8 65H92Q84 86 43 86Q23 85 8 65ZM65 55Q50 43 75 9Q96 48 65 55ZM65 55L59 65',
+ aufzug:'M16 88V12H84V88M9 88H91M26 64H74V73H26ZM26 64L50 26L74 64M50 12V26M50 26L87 26V56',
+ abdruck:'M28 66Q50 27 72 66Q92 96 50 82Q7 96 28 66ZM9 39a9 12 0 1 0 18 0a9 12 0 1 0 -18 0M33 25a8 13 0 1 0 16 0a8 13 0 1 0 -16 0M56 25a8 13 0 1 0 16 0a8 13 0 1 0 -16 0M77 40a8 12 0 1 0 16 0a8 12 0 1 0 -16 0',
+ fels:'M6 67L21 23L61 12L94 55L75 83L34 89ZM21 23L42 45L61 12M42 45L34 89M42 45L94 55',
+ geweih:'M50 88Q32 37 10 27L7 9M24 39L25 12M40 64L45 30M50 88Q68 37 90 27L93 9M76 39L75 12M60 64L55 30',
+ haus:'M4 48L30 16L74 25L96 59L51 54L30 16M10 44V80L50 85L90 81V59M50 54V85M21 81V56H35V82',
+ zelt:'M11 83L60 7M87 83L40 7M50 22L89 83H11ZM34 83L50 50L66 83',
+ web:'M15 91V10H85V91M28 11V70L21 84H35L28 70M50 11V70L43 84H57L50 70M72 11V70L65 84H79L72 70M16 22H85M16 32H85M16 42H85M16 52H85',
+ fell:'M18 8Q50 34 82 8L91 27Q58 50 91 73L82 92Q50 66 18 92L9 73Q42 50 9 27Z',
+ schuh:'M22 13H60V47Q62 59 84 60L91 80H18ZM16 13H65V28H16ZM22 40L58 51M22 51L58 40M19 70H86',
+ ring:'M13 50A37 37 0 1 0 87 50A37 37 0 1 0 13 50M24 50A26 26 0 1 1 76 50A26 26 0 1 1 24 50'
+ };
+ const cards=[
+ ['Römischer Meilenstein','stein','Wegmarke mit Inschrift'],['Hund','hund','Ein Begleiter des Menschen'],['Schaf','schaf','Haustier mit dichtem Fell'],['Ziege','ziege','Achte auf Hörner und Bart.'],['Schwein','schwein','Kennzeichen des Hausschweins'],
+ ['Marktplatz','korn waage glas','Getreide und Töpferwaren auf dem Markt'],
+ ['Werkstatt und Zunft','amboss rolle','Welche Regeln galten für Handwerker?'],
+ ['Rathaus und Bürgerschaft','amt rolle','Wer durfte in der Stadt mitentscheiden?'],
+ ['Kloster und Klerus','sakral buch korn','Beten, Lesen und Arbeiten im Kloster'],
+ ['Burgsaal und Lehnswesen','krone rolle burg','Herrschaft, Treue und Lehen'],
+ ['Burgvorfeld und Belagerung','wurf burg','Eine Blide schleudert Steine gegen eine Befestigung.'],
+ ['Wandteppich','web burg','Gewebte Bilder erzählen vom Leben auf der Burg.'],
+ ['Rathaus','ballot amt','Wahlen und politische Mitbestimmung'],
+ ['Bahnhof','zug koffer','Heimkehr nach dem Krieg'],
+ ['Zeitungskiosk','blatt rolle','Nachrichten und Meinungen unterscheiden'],
+ ['Versammlungshaus','amt stopp','Gefahren für die junge Demokratie'],
+ ['Litfaßsäule','blatt ballot','Plakate werben um Stimmen.'],
+ ['Reisekoffer','koffer zug','Was erwartet die Heimkehrer?'],
+ ['Zeitungsständer','blatt stopp','Politische Gewalt in den Nachrichten'],
+ ['Marsch auf','amt stopp','Angriff auf die Demokratie in München 1923'],
+ ['Bank ·','geld amt','Kredite für den Wiederaufbau'],
+ ['Postamt ·','brief rolle','Wie gelingt die Verständigung zwischen Staaten?'],
+ ['Lichtspielhaus','karte kino','Kinobesuch als Freizeitvergnügen'],
+ ['Café ·','kurs geld','Wie wirkt sich der Börsenkrach auf das Leben aus?'],
+ ['Die vergessene','karte zug','Eine Fahrkarte als Spur'],
+ ['Lohnumschlag','brief geld','Was ist der Lohn am Abend noch wert?'],
+ ['Das Radio','radio','Nachrichten und Unterhaltung zu Hause'],
+ ['Personenwagen','zug koffer','Soldaten kehren nach Hause zurück.'],['Dampflokomotive','zug','Dampf treibt die Räder an.'],
+ ['Wasserverteiler','bogen','Wasser überquert ein Tal.'],['Amphoren','glas glas','Transportgefäße aus Ton'],['Waren am Limes','fell glas','Felle und Keramik als Handelswaren'],['Bühnenaufzug','aufzug','Seile heben die Plattform.'],['Öllämpchen','licht','Docht und Öl als Lichtquelle'],
+ ['Ockerspur','fels','Farbstoff aus Gestein'],['Trittsiegel','abdruck','Eine Pfote hinterlässt Spuren.'],['Abgeschliffene','fels','Wasser schleift scharfe Kanten ab.'],['Geweih','geweih','Rohstoff für Werkzeuge'],['Spuren im Stall','haus','Wo im Haus standen Tiere?'],['Wie zieht','haus','Wie gelangt der Rauch ins Freie?'],['Schwarze Erde','licht korn','Brandspuren im Ackerboden'],['Gewichte','web','Gewichte spannen die Fäden.'],['Ein kleiner Speicher','korn haus','Trockenes Korn als Vorrat'],['Ein Ring','ring','Schmuck aus Metall'],['Der Grabhügel','fels','Steine als Teil eines Grabes'],['Das Fellgestell','fell','Eine aufgespannte Tierhaut'],['Kupferkies','fels','Wie erkennt man Erz?'],['Licht im Berg','licht','Licht für die Arbeit im Dunkeln'],['Warme Fellstiefel','schuh','Schutz vor Kälte'],['Ein Fell','fell','Schutz vor Wind'],['Wie wächst','zelt zelt','Ein Lager aus Tierhäuten'],['Ein Dorf','haus haus','Aus Einzelhäusern entsteht ein Dorf.'],['Vom Erz','fels licht amboss','Erz, Hitze und Verarbeitung']
+ ];
+ const c=cards.find(a=>name.startsWith(a[0]));
+ if(!c||panel.querySelector('img,svg,canvas'))return;
+ const keys=c[1].split(' ');
+ const icons=keys.map((k,i)=>{const x=240+156*(i-(keys.length-1)/2);return '<g transform="translate('+x+' 78)"><circle r="65" fill="'+['#e4b46e','#aac5bb','#daa18a'][i]+'"/><path transform="translate(-50 -50)" d="'+parts[k]+'" fill="#fff1d2" fill-rule="evenodd" stroke="#483329" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>'}).join('');
+ h.insertAdjacentHTML('afterend','<figure style="margin:12px 0;background:#f1e4ce;border-radius:12px;padding:8px;text-align:center"><svg role="img" aria-label="'+esc(c[2])+'" viewBox="0 0 480 156" style="width:100%;max-height:172px">'+icons+'</svg><figcaption>Symbolbild · '+esc(c[2])+'</figcaption></figure>');
+}
+
+function show(html){
   resetMovement();
   // A new scroll container discards the previous panel's momentum and scroll state.
   const next=P.cloneNode(false);
   next.innerHTML=html;
+  studyIllustration(next);
   next.tabIndex=-1;
   P.replaceWith(next);
   P=next;

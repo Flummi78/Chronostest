@@ -93,8 +93,8 @@ const quellenDossiers = {
     type: 'Bildquelle · Höhlenkunst, fotografisch dokumentiert',
     title: 'Höhlenmalerei untersuchen',
     image: lascauxQuelle,
-    textUrl: 'https://archeologie.culture.gouv.fr/lascaux/de/der-aufbau-der-panneaus',
-    textLabel: 'Fachkommentar des französischen Kulturministeriums',
+    textUrl: 'https://www.lascaux-dordogne.com/de/a-voir-a-faire/decouvrir/les-grottes/lascaux/la-grotte-de-lascaux/',
+    textLabel: 'Die Höhle von Lascaux auf Deutsch',
     context: 'An einigen Stellen überdecken Figuren andere Figuren. Solche Überlagerungen helfen, die Reihenfolge der Malereien zu untersuchen.',
     task: 'Beschreibe, was du auf dem Bild siehst!',
     solution: 'Beobachtbar sind zum Beispiel unterschiedliche Tiergrößen, Umrisse und Farben. Welche Bedeutung die Tiere für die Menschen hatten, bleibt offen.'
@@ -141,8 +141,8 @@ quellenDossiers['Die Jagd'] = {
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     url: 'https://commons.wikimedia.org/wiki/File:Sch%C3%B6ningen_wooden_artifacts_Lower_Palaeolithic.jpg'
   },
-  textUrl: 'https://fmw.iza.uni-goettingen.de/de/631309.html',
-  textLabel: 'Universität Göttingen zu den Schöninger Speeren',
+  textUrl: 'https://kulturerbe.niedersachsen.de/sammlung/slg0244/',
+  textLabel: 'Kulturerbe Niedersachsen zu den Schöninger Speeren',
   context: 'Einige Holzstücke sind nur in Teilen erhalten. Die Forschenden haben fehlende Spitzen und Längen in der Abbildung zeichnerisch ergänzt.',
   task: 'Beschreibe die Form eines Speers. Erkläre, weshalb ein eingezeichnetes Ende eine andere Aussagekraft hat als ein erhaltenes Holzstück.',
   solution: 'Ein Speer ist lang und läuft spitz zu. Das Holzstück ist ein Originalfund. Die eingezeichnete Spitze zeigt, wie ein fehlender Teil ausgesehen haben könnte.'
@@ -327,8 +327,8 @@ quellenDossiers.Therme={
 quellenDossiers.Kolosseum={
   type:'Amphitheater · Arena und Untergeschoss',
   title:'Ein Blick unter die Arena',
-  textUrl:'https://www.il-colosseo.it/de/arena-sotterranei.php?id=19',
-  textLabel:'Untergeschoss des Kolosseums auf Deutsch',
+  textUrl:'https://www.turismoroma.it/de/node/1155',
+  textLabel:'Stadt Rom zum Kolosseum',
   context:'Unter der Oberfläche lagen Gänge und Aufzüge. Die Zuschauer sahen das Geschehen von den Rängen.',
   task:'Erkläre, wozu ein Aufzug unter der Arena diente.',
   solution:'Ein Aufzug konnte Ausrüstung, Kulissen oder Tiere aus dem Untergeschoss in die Arena bringen.'

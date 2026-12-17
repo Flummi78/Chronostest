@@ -1,3 +1,9 @@
+CHRONOS 5.3.8 – Lagerpatrouille und Bildmaterial
+Ab 5.3.7 alle entpackten Dateien im Hauptverzeichnis ersetzen. Im bestehenden Ordner assets die vier neuen Bilder rom-12.jpg, rom-15.jpg, rom-18.jpg und rom-28.jpg ergänzen. Vorhandene Bilder und Audiodateien behalten.
+Die Bank steht abseits der Patrouille. Zwölf Legionäre laufen in drei Gruppen. In den Arkaden des Kolosseums sind stilisierte Zuschauer zu sehen.
+Linkprüfung und Bilder in den Lernstationen aller vier Welten. Die Symbolbilder sind für den Unterricht gezeichnet. Die vier zusätzlichen Wikimedia-Fotos sind in den jeweiligen Stationen mit Urheber, Lizenz und Verlinkung gekennzeichnet.
+Die bisherigen Spielstände und Startadressen bleiben verwendbar.
+
 CHRONOS 5.3.7 – Hügel und Kolosseum
 Ab Version 5.3.6 die entpackten Updatedateien im Hauptverzeichnis ersetzen. Für die Neuinstallation die Komplettversion mit assets nutzen.
 Zwei modellhafte Anhöhen am Palatin und jenseits des Tibers. Die Bepflanzung ist frei gestaltet. Die Sitzordnung im Kolosseum ist vereinfacht. Der Prüfungsumfang bleibt gleich.

@@ -54,6 +54,7 @@ const romanTown=[
   [40,4,6.4,4.9,5.8],[34,-4,4.8,4.9,5.0],[-43,-16,5.9,4.6,5.8],
   [-26,-15,6.2,4.9,4.9],[-19,-23,5.2,4.6,5.3],[-35,-26,4.8,4.6,5.5]];
 function romanExpansionPass(x,z){
+  if(Math.abs(x-42)<1.36&&Math.abs(z-34)<.69)return false;
   const u=x-colosseum.x,v=z-colosseum.z;
   if((u/13.6)**2+(v/10.9)**2<1)return false;
   if(x>4.6&&x<21.4&&z>48&&z<57)return false;
@@ -85,7 +86,19 @@ function drawColosseumExterior(){
       }
       poly([at(a,y+2.69,1.017),at(b,y+2.69,1.017),at(b,y+2.83,1.017),at(a,y+2.83,1.017)],'#e0cba6');
       if(row&&i%2===0){const p=at(m,y,1.01);box(p[0],y,p[2],.22,.55,.23,'#c7af86');}
-      if(row===0&&i!==14&&i!==15)poly([at(a,0,.92),at(b,0,.92),at(b,2.1,.92),at(a,2.1,.92)],'#70604c');
+      // Recessed gallery, fabric and silhouetted groups visible through the arches.
+      surfaceMaterial=-1;
+      const panel=(l,h,c,d=.80)=>poly([at(a,y+l,d),at(b,y+l,d),at(b,y+h,d),at(a,y+h,d)],c);
+      panel(-.1,2.86,'#493531');panel(0,.52,'#806045',.84);
+      panel(.43,.5,'#c7a77b',.85);
+      if((i+row)%3===0){panel(1.81,2.48,'#983f2c',.85);panel(1.79,1.85,'#dca95e',.86)}
+      for(let j=0;j<3;j++){
+       const k=i*7+j*3+row*11,t=a+(b-a)*(.22+j*.27),H=y+.91+.1*Math.sin(k);
+       const patch=(h,w,lo,c)=>poly([at(t-w,lo,.885),at(t+w,lo,.885),at(t+w,h,.885),at(t-w,h,.885)],c);
+       patch(H,.029,y+.27,['#d5af79','#984637','#7a8171','#bd9067','#d6c3a2'][k%5]);
+       patch(H+.28,.014,H,'#be885c');patch(H+.34,.016,H+.24,'#372928');
+      }
+      surfaceMaterial=1;
     }
     poly([at(a,8.48),at(b,8.48),at(b,10.05),at(a,10.05)],'#c0ad8e');
     poly([at(a,9.98,1.018),at(b,9.98,1.018),at(b,10.17,1.018),at(a,10.17,1.018)],'#e0cba6');

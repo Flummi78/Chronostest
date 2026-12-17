@@ -348,19 +348,31 @@ function marchingLegion(){
   surfaceMaterial=-1;
   for(let i=0;i<poses.length;i++){
     const {x,z,fx,fz}=poses[i];
-    const frame=localFrame(x,z,fx,fz);
+    const phase=time*6.65+.19*(i%4)+Math.floor(i/4)*.68;
+    const gait=.31*Math.sin(phase),rise=.042*Math.sin(phase)**2;
+    const base=localFrame(x,z,fx,fz);
+    const frame=(u,y,v)=>base(u+.028*Math.sin(phase)*y,y+rise*Math.min(1,y),v);
     const b=(...a)=>localBox(frame,...a);
     const v=(...a)=>horseVolume(frame,...a);
-    const gait=.23*Math.sin(time*7+(i%2)*.24);
     shadow(x,z,.70,.60);
     for(const side of [-1,1]){
-      b(side*.15,.06,side*gait,.20,.63,.24,'#b58662');
-      b(side*.15,.03,side*gait+.07,.22,.11,.34,'#674b35');
+      const lift=.15*Math.max(0,side*Math.cos(phase));
+      const knee=[side*.15,.42+lift*.52,side*gait*.52+lift];
+      horseLink(frame,[side*.15,.83,0],knee,.2,'#9b4535');
+      horseLink(frame,knee,[side*.15,.1+lift,side*gait],.165,'#bc906a');
+      b(side*.15,.012+lift,side*gait+.07,.22,.12,.34,'#674b35');
     }
     v(0,.91,0,.32,.28,.23,'#934b42');
     v(0,1.22,0,.33,.31,.25,'#918f89');
     for(let n=0;n<4;n++) b(0,1.04+n*.086,.221,.51,.04,.055,n%2?'#b9b4a1':'#a7a699');
-    b(.36,.86,gait*.47,.17,.57,.20,'#a37b63');
+    const elbow=[.39,1.08,-gait*.76],hand=[.4,.84+Math.abs(gait)*.44,.15-gait];
+    horseLink(frame,[.32,1.4,0],elbow,.18,'#8e3c2c');
+    horseLink(frame,elbow,hand,.14,'#b38360');
+    if(i%4===0){
+      b(.4,hand[1]-.65,hand[2],.052,2.14,.052,'#704328');
+      v(.4,hand[1]+1.54,hand[2],.071,.19,.071,'#b7b7aa');
+      b(0,1.94,.014,.61,.16,.12,'#b63220');
+    }
     b(-.35,.93,.12,.17,.55,.18,'#a37b63');
     b(-.47,.65,.31,.36,.78,.13,'#7f4036');
     v(-.47,1.06,.40,.093,.083,.045,'#b9a47e');

@@ -18,7 +18,7 @@ const riverLessons=[
  q:'Weshalb wurde die Ladung an der Mündung umgeladen?',a:['Kleinere Schiffe eigneten sich besser für den Fluss.','Das Korn musste bereits auf See gemahlen werden.','Die Speicher lagen alle in Nordafrika.'],correct:0}
 ];
 function riverStudy(s){
- const bridge=s===riverLessons[0],source=bridge?'https://www.turismoroma.it/de/places/ponte-fabricio':'https://de.wikipedia.org/wiki/Ostia_Antica';
+ const bridge=s===riverLessons[0],source=bridge?'https://de.wikipedia.org/wiki/Pons_Fabricius':'https://de.wikipedia.org/wiki/Ostia_Antica';
  const art=bridge?`<path fill="#bc9267" fill-rule="evenodd" d="M25 67H495V162H25Z M55 162A92 80 0 0 1 239 162Z M281 162A92 80 0 0 1 465 162Z"/>
  ${[147,373].map(x=>Array.from({length:15},(_,j)=>{const a=j*Math.PI/15;return '<path d="M'+(x+92*Math.cos(a))+' '+(162-80*Math.sin(a))+'L'+(x+106*Math.cos(a))+' '+(162-94*Math.sin(a))+'" stroke="#745236" stroke-width="2"/>'}).join('')).join('')}
  <path d="M108 28h78l-8 22h-62" fill="#783b28"/><circle cx="125" cy="58" r="9"/><circle cx="171" cy="58" r="9"/>
@@ -448,7 +448,7 @@ function romanDailyLife(){
     amphora(x,z,color);amphora(x+.63,z+.37,shade(color,1.12));
     box(x-.77,0,z+.50,.87,.40,.59,'#927351');
   }
-  for(const [x,z] of [[-25,9],[-8,16],[7,32],[-42,-37],[47,34]]){
+  for(const [x,z] of [[-25,9],[-8,16],[7,32],[-42,-37],[42,34]]){
     if(Math.hypot(x-px,z-pz)<56)bench(x,z);
   }
   if(Math.hypot(px+23,pz-11)<55)marketStall(-23,11,'#aa654f');
@@ -523,10 +523,17 @@ const romPhotos={
 };
 function romePhoto(s){
  const photo=romPhotos[s.n],local=quellenDossiers[s.n]?.image;
- if(local)return '<figure class="learn-art"><img style="width:100%;max-height:300px;object-fit:contain" src="assets/'+local.file+'" alt="'+esc(local.alt)+'"><figcaption>'+esc(local.title)+' · '+esc(local.credit)+' · '+esc(local.license)+' · Nachweis im Quellenauftrag</figcaption></figure>';
- if(!photo)return '';
+ if(local||!photo)return '';
  const [file,label,task]=photo;
- return '<section class="study-material"><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file.replaceAll(" ","_"))+'?uselang=de">Foto ansehen · '+label+'</a><p><b>Schau genau hin</b> '+task+'</p></section>';
+ const [id,by,lic]={
+  'Circus Maximus':[18,'Tom Corser','by-sa/3.0'],
+  'Kolosseum':[28,'SRP1998','by/4.0'],
+  'Therme':[12,'© Hartmann Linge','by/4.0'],
+  'Gaius Julius Cäsar':[15,'Gautier Poupeau','by/2.0']
+ }[s.n];
+ const url='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file.replaceAll(" ","_"))+'?uselang=de';
+ return `<figure class="learn-art"><img style="display:block;width:100%;max-height:300px;object-fit:contain;background:#272721" src="assets/rom-${id}.jpg" alt="${label}"><figcaption>${label} · ${by}, <a href="${url}" target="_blank" rel="noopener">Wikimedia Commons</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/${lic}/deed.de">CC ${lic.replace('/',' ').toUpperCase()}</a> · verkleinert</figcaption><p><strong>Schau genau hin</strong> ${task}</p></figure>`;
+
 }
 function initializeRome(list){
  const byName=n=>list.find(s=>s.n===n);
