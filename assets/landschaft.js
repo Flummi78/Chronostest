@@ -4,13 +4,26 @@ const caveBounds={x:11.2,minZ:-15,maxZ:15,ceiling:7.8};
 let caveRoom='gallery';
 function swamp(x,z){return x>5&&x<34&&z>-12&&z<23;}
 const caveEntrances={gallery:{x:-12,z:-48},shelter:{x:-42,z:-28}};
+const iceMouths=[...Object.values(caveEntrances),{x:-28,z:-50}];
+// Local footprint of the entrance arch, rear slope and five boulders on each side.
+function rockAt(x,z){
+ for(const site of iceMouths){
+  const u=Math.abs(x-site.x),v=z-site.z;
+  if(u>8.6||v>4.1||v< -8.2)continue;
+  if(u<7.45&&v<3.56-Math.max(0,u-3.5)*.81)return site;
+  for(let j=0;j<5;j++){
+   if(((u-3.25-j*.68)/(.73+j*.19+.52))**2+((v-1.5+j*.67)/1.87)**2<=1)return site;
+  }
+  if(site===iceMouths[2]&&Math.hypot(u-2.85,v-3.2)<.82)return site;
+ }
+ return null;
+}
 function outdoorCameraDistance(distance,target,pitch){
   const maxRise=Math.tan(pitch),sx=Math.sin(yaw),sz=Math.cos(yaw);
   for(let d=.55;d<=distance;d+=.22){
     const x=px-d*sx,z=pz-d*sz, y=target+d*maxRise;
-    const solidEntrance=Object.values(caveEntrances).some(entry=>
-      Math.abs(x-entry.x)<5.35&&z>entry.z-5&&z<entry.z+3.1&&
-      y<stoneElevation(entry.x,entry.z)+6.65);
+    const outcrop=rockAt(x,z);
+    const solidEntrance=outcrop&&y<stoneElevation(x,z)+7.2;
     if(solidEntrance||y<stoneElevation(x,z)+.43) return Math.max(.55,d-.30);
   }
   return distance;
@@ -24,9 +37,12 @@ function stoneLandRaw(x,z){
   const highland=south*south*(3.4-2*south)*Math.max(4,peaks);
   let y=hills+highland;
   if(swamp(x,z)) y=hills*.28-.08;
-  for(const entry of Object.values(caveEntrances)){
-    const blend=Math.max(0,1-Math.hypot((x-entry.x)*.83,z-entry.z)/8);
-    y=y*(1-blend)+(.42+Math.max(0,entry.z-z)*.62)*blend;
+  for(const entry of iceMouths){
+    const dx=Math.abs(x-entry.x),dz=z-entry.z;
+    const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+    const plateau=ease((16-dx)/10)*ease((21-dz)/13);
+    const spine=ease((-dz-1)/12)*(8.4+1.9*Math.sin(x*.48+z*.13)+.6*Math.cos(x));
+    y=y*(1-plateau)+plateau*(1.55+spine+south*highland*.72);
   }
   return y*Math.min(1,(64-x)/10);
 }
@@ -88,10 +104,13 @@ function leafTree(x,y,z,k){
   jewel(x,y+3*k,z,1.02*k,1.19*k,.91*k,'#829060');
   jewel(x+.56*k,y+2.72*k,z+.31*k,.71*k,.76*k,.75*k,'#9b9d65');
 }
+function freeIcePlant(x,z){
+ return !iceMouths.some(a=>Math.abs(x-a.x)<6.8&&z>a.z-10&&z<a.z+10);
+}
 function icePlants(){
   for(const {x,z,i} of plants) {
     const distance=Math.hypot(x-px,z-pz);
-    if(distance>72) continue;
+    if(distance>72||(x-px)*projectedCamera.sy+(z-pz)*projectedCamera.cy< -projectedCamera.d-3||!freeIcePlant(x,z)) continue;
     const y=terrain(x,z),zone=woodlandType(x,z),k=.75+(i%7)*.09;
     if(zone==='pine'&&i%3!==0) pine(x,y,z,k,snowField(x,z,y));
     else if(zone==='birch'&&i%3!==0) leafTree(x,y,z,k);
@@ -114,28 +133,158 @@ function icePlants(){
     else if(distance<37) jewel(x,y+.22,z,.51,.37,.52,'#7f885a');
   }
 }
-function mountainEntrance(site){
-  const {x,z}=site,y=terrain(x,z),faceZ=z+2.72;
-  for(const side of [-1,1]){
-    for(let j=0;j<3;j++) jewel(x+side*(2.18+j*1.12),y+1.14+j*.42,z-.16-j*.83,1.63+j*.45,2.1+j*.21,2.53+j*.28,
-      shade('#807b72',.83+j*.077));
+// Kleine Pflanzengruppen werden einmal verteilt und nach Geländezelle abgelegt.
+const steppeCells=(()=>{
+ const cells=new Map();let seed=3915;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ for(let i=0;i<5700;i++){
+  const x=rand()*270-77,z=rand()*154-77,edge=x>45&&x<119&&Math.abs(z)>32;
+  if(z< -32&&z> -46&&x>67&&x<121)continue;
+  if(x>65&&Math.abs(z)<38&&!(Math.abs(z)>10&&x<76))continue;
+  if(x>40&&Math.abs(z)<4||swamp(x,z)||iceMouths.some(a=>Math.abs(a.x-x)<5&&Math.abs(a.z-z)<6))continue;
+  const y=stoneElevation(x,z);
+  if(y>6||snowField(x,z,y)&&rand()<.72)continue;
+  const key=Math.floor(x/12)*100+Math.floor(z/12);
+  if(!cells.has(key))cells.set(key,[]);
+  cells.get(key).push({x,y,z,seed:rand()*8,k:.6+rand()*.83,bush:rand()<(edge?.29:.105),rank:rand()});
+ }
+ return cells;
+})();
+function windMeadow(){
+ const q=Number(quality),radius=[0,24,32,41][q],t=hallMotionReduced?0:sceneTime;
+ const sy=projectedCamera.sy,cy=projectedCamera.cy;
+ for(let a=Math.floor((px-radius)/12);a<=Math.floor((px+radius)/12);a++)
+ for(let b=Math.floor((pz-radius)/12);b<=Math.floor((pz+radius)/12);b++){
+  const group=steppeCells.get(a*100+b);if(!group)continue;
+  for(const {x,y,z,seed,k,bush,rank} of group){
+   const u=x-px,v=z-pz,d=u*u+v*v;
+   if(d>radius*radius||u*sy+v*cy< -projectedCamera.d-1||rank>.41+.19*q)continue;
+   const wave=.10*Math.sin(t*1.72+x*.32+z*.17)+.038*Math.sin(t*3+seed);
+   const summer=x>58;
+   if(bush){
+    const peak=[x+wave,y+.87*k,z+wave*.4],base=[x,y-.15,z];
+    const rim=j=>[x+Math.cos(j*Math.PI*.4)*k*.64+wave*.45,y+k*(.34+.1*Math.sin((j%5)+seed)),z+.55*k*Math.sin(j*Math.PI*.4)];
+    for(let j=0;j<5;j++){
+     const l=rim(j),r=rim(j+1);
+     poly([l,r,peak],summer?['#85a644','#658b38','#9bb847'][j%3]:['#737e46','#657343','#95a05a'][j%3]);
+     poly([base,l,r],summer?'#496832':'#525d39');
+    }
+    if(d<(quality===1?100:256))for(let j=0;j<4;j++){
+     const a=seed+j*1.57,dx=Math.sin(a)*k,dz=Math.cos(a)*k,X=x+dx*.38,Z=z+dz*.38;
+     const high=[X+wave+.17*dx,y+(.52+.20*Math.sin(a*7))*k,Z+dz*.13];
+     const l=[X-.23*dz,y+.19*k,Z+.23*dx],r=[X+.23*dz,y+.19*k,Z-.23*dx];
+     poly([l,r,high],summer?'#83aa38':'#808843');
+     poly([high,r,peak],summer?'#65872c':'#657041');
+    }
+    if(d<95&&seed<2)for(let j=-1;j<2;j++)poly([[x+j*.16,y+k*.58,z+.34*k],[x+j*.16+.055,y+k*.67,z+.34*k],[x+j*.16-.045,y+.64*k,z+.34*k]],'#cc5b32');
+   }
+   const n=d>290?3:3+q;
+   for(let j=0;j<n;j++){
+    const m=Math.cos(seed+j*2.4),l=Math.sin(seed+j*2.4),r=bush?.59:.1;
+    const X=x+r*m*k,Z=z+r*l*k;
+    poly([[X-.07*l,y-.07,Z+.07*m],[X+.07*l,y-.07,Z-.07*m],[X+(.18*m+wave)*k,y+(.32+.14*l)*k,Z+.14*l*k]],
+       summer?(j%2?'#709231':'#bdcb5b'):(j%2?'#79813e':'#c6b369'));
+   }
   }
-  jewel(x,y+3.45,z-.85,4.0,1.9,3.45,'#858076');
-  jewel(x,y+4.39,z-4.45,5.85,3.15,5.15,'#8a847b');
-  surfaceMaterial=0;
-  const outline=[[x-1.75,y-.07,faceZ],[x+1.75,y-.07,faceZ],[x+1.75,y+1.53,faceZ]];
-  for(let i=0;i<=12;i++){
-    const a=i*Math.PI/12;
-    outline.push([x+1.75*Math.cos(a),y+1.51+1.33*Math.sin(a),faceZ]);
-  }
-  outline.push([x-1.75,y-.07,faceZ]);
-  poly(outline,'#2c2523');
-  for(let i=0;i<7;i++){
-    const u=x-2.15+i*.70;
-    jewel(u,terrain(u,z+2.5)+.19,z+2.5,.36,.25,.40,'#8d8271');
-  }
+ }
 }
-
+function mountainEntrance(site){
+ const {x,z}=site,y=stoneElevation(x,z+3),wall=z+2.72;
+ const tones=['#847c6b','#70695e','#655e54','#938b7c','#797671'];
+ // Rough arch with a dark recess, stone reveal and outer courses tied into the hillside.
+ const arch=[[-1.85,-.24],[-1.77,1.56],[-1.31,2.4],[-.55,2.88],[.43,2.97],[1.33,2.52],[1.78,1.49],[1.88,-.24]];
+ function ring(i,r){
+  const [u,h]=arch[i],a=i*Math.PI/7,j=Math.sin(8*i+x+r);
+  if(r===0)return [x+.82*u,y+h*.89,wall-1.42];
+  if(r===1)return [x+u,y+h,wall+j*.13];
+  if(r===2)return [x+u*1.62,y+h*1.42+.14*j,wall+.33*j];
+  if(r===3)return [x+u*2.85,y+h*2.23+.46*j,wall-2.67+.55*j];
+  return [x+u*3.65,y+h*2.48-1.1,wall-10+1.6*Math.cos(a*2)];
+ }
+ poly(arch.map((_,i)=>ring(i,0)),'#211d20');
+ for(let i=0;i<7;i++)for(let r=0;r<4;r++){
+  const a=ring(i,r),b=ring(i+1,r),e=ring(i+1,r+1),f=ring(i,r+1);
+  poly([a,b,e],r?tones[(i+r)%5]:'#39312c');
+  poly([a,e,f],r?tones[(i+r+2)%5]:'#4d4136');
+ }
+ for(const s of [-1,1])for(let j=0;j<5;j++){
+  const X=x+s*(3.25+j*.68),Z=z+1.5-j*.67;
+  jewel(X,stoneElevation(X,Z)+.28,Z,.73+j*.19,.73+j*.31,1.35,tones[j],j);
+ }
+}
+function caveRelief(bounds){
+ const {x,minZ,maxZ,ceiling}=bounds;
+ const tint=['#796454','#58483f','#705845','#614d42','#8a735e'];
+ for(let face=0;face<4;face++){
+  const side=face<2,sign=face%2?1:-1,start=side?minZ:-x,len=side?maxZ-minZ:2*x,n=Math.ceil(len/2.5);
+  const pt=(i,r)=>{
+   const a=start+len*i/n,k=Math.sin(i*12.1+face*3.8+r*31);
+   const depth=(side?.61:Math.abs(a)<3.5?.04:face===3?.24:.68)*(.36+.24*k+.25*Math.cos(i*4+r));
+   const h=[-.16,1.6,4.1,ceiling-.9,ceiling+.12][r]+(r&&r<4?.45*k:0);
+   return side?[sign*(x-depth),h,a]:[a,h,(sign<0?minZ:maxZ)-sign*depth];
+  };
+  for(let i=0;i<n;i++)for(let r=0;r<4;r++){
+   const a=pt(i,r),b=pt(i+1,r),d=pt(i+1,r+1),e=pt(i,r+1);
+   poly([a,b,d],tint[(i+r+face)%5]);poly([a,d,e],tint[(i*3+r+1)%5]);
+  }
+ }
+ for(let i=0;i<27;i++){
+  const u=(x-1.6)*Math.sin(i*4.6),v=minZ+1.7+(i*7.31)%(maxZ-minZ-3.4),r=.62+.46*Math.cos(i*1.8);
+  const tip=[u+.2,ceiling-.35-r,v];
+  const rim=j=>[u+2*r*Math.sin(j*1.256637),ceiling+.04,v+2*r*Math.cos(j*1.256637)];
+  for(let j=0;j<5;j++)poly([rim(j),rim(j+1),tip],tint[(j+i)%4]);
+ }
+}
+function fireShadows(){
+ if(+quality!==3)return;
+ const t=hallMotionReduced?0:sceneTime;
+ const cast=(x,z,w,h)=>{
+  const dx=x-4-.08*Math.sin(6*t),dz=z-3-.07*Math.cos(8*t),r=Math.hypot(dx,dz)||.01;
+  const reach=Math.min(h*2.25,Math.max(0,10-r))*(1+.04*Math.sin(t*8));
+  if(!reach)return;
+  const pt=(a,b)=>[x+(dx*a-dz*b)/r,.023,z+(dz*a+dx*b)/r];
+  for(const k of [1.32,1,.76])poly([pt(0,-w*k),pt(0,w*k),pt(reach,w*k*1.44),pt(reach+.34,0),pt(reach,-w*k*1.44)],'#160d1035',.5);
+ };
+ cast(px,pz,.31,1.56);
+ if(caveRoom==='gallery'){cast(2.4,2.1,.33,1.25);cast(caveDailyLife.x,caveDailyLife.z,1,.74);cast(caveDailyLife.x-1,caveDailyLife.z-1.08,.32,1.2)}
+ else cast(-2.8,8.35,1.4,.4);
+ for(let i=0;i<10;i++)cast(4+.63*Math.cos(.62832*i),3+.63*Math.sin(.62832*i),.14,.19);
+}
+let wildBus=null,windWait=4,echoWait=9,callIndex=0;
+function iceWeather(){
+ return stone&&!hall&&!cave&&!discoveryInside&&!examMode&&!worldFinale&&px<65?Math.min(1,(65-px)/22):0;
+}
+function wildAudio(dt){
+ const strength=iceWeather();
+ if(!riftBus||!effectsOn||riftBus.context.state!=='running')return;
+ const c=riftBus.context;
+ if(!strength&&!wildBus)return;
+ if(!wildBus){
+  wildBus=c.createGain();wildBus.connect(riftBus);
+ }
+ if(wildBus.level!==strength){wildBus.level=strength;wildBus.gain.setTargetAtTime(strength,c.currentTime,.25)}
+ if(!strength)return;
+ if((windWait-=dt)<0){
+  playRiftSound(wildBus,'steppeWind',.42);windWait=15+Math.random()*18;
+ }
+ if((echoWait-=dt)<0){
+  const voice=['elk','trumpet','growl','wolf'][callIndex++%4];
+  for(const [delay,gain] of [[0,.32],[.34,.116],[.71,.045]])playRiftSound(wildBus,voice,gain,delay);
+  echoWait=18+Math.random()*20;
+ }
+}
+function driftingSnow(){
+ const t=sceneTime,intensity=iceWeather()*Math.min(1,Math.max(0,Math.sin(t*.138-.42)*2-.68));
+ if(!intensity||hallMotionReduced)return;
+ g.save();g.fillStyle='#fffeee';
+ for(let i=1;i<22+quality*14;i++){
+   const f=(i*.618+t*(.096+.015*(i%6)))%1;
+   const x=((i*.382+t*.046+.02*Math.sin(t+i)+.09*Math.sin(t*.33)-yaw*.24)%1+1)%1;
+   g.globalAlpha=intensity*.78*Math.sin(f*Math.PI);
+   g.beginPath();g.arc(x*W,f*H,.75+.43*(i%4),0,Math.PI*2);g.fill();
+ }
+ g.restore();
+}
 function caveShell(){
   const {x,minZ,maxZ,ceiling}=caveBounds;
   surfaceMaterial=4;
@@ -165,7 +314,7 @@ function caveShell(){
   surfaceMaterial=0;
 }
 function enlargedCave(){
-  caveShell();
+  caveShell();caveRelief(caveBounds);fireShadows();
   const back=caveBounds.maxZ-.44;
   if(caveRoom==='gallery'){
     for(let i=0;i<4;i++){

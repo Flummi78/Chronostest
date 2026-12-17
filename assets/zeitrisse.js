@@ -318,6 +318,9 @@ function playRiftSound(bus,type,k,offsetTime=0){
   for(let i=0;i<3;i++){const f=[220,330,554][i];note(open?f*.67:f,open?f:f*.48,.86,.041,'sine',i*.053,.12)}break}
  case 'step':case 'thud':note(139,53,.19,type==='step'?.046:.135,'triangle');note(720,164,.18,.16,'noise');break;
  case 'hoof':note(428,164,.134,.078,'triangle',0,.002);note(1830,442,.108,.26,'noise');note(168,72,.19,.085);break;
+ case 'steppeWind':note(230,580,5.4,.15,'noise',0,2.4);note(420,135,4.7,.12,'noise',1.8,1.5);break;
+ case 'wolf':note(353,527,.74,.071,'sine',0,.52);note(515,326,2.34,.082,'sine',.48,.27);note(1030,660,1.96,.016,'triangle',.49,.31);break;
+ case 'elk':note(154,98,1.5,.12,'triangle',0,.31);note(310,192,1.14,.074,'triangle',.08,.29);note(370,140,1.4,.094,'noise',.07,.2);break;
  case 'growl':note(223,67,.87,.09,'sawtooth',0,.15);note(530,113,.91,.27,'noise',0,.15);break;
  case 'neigh':case 'trumpet':for(let i=0;i<7;i++){const f=type==='neigh'?638-i*46:291+i*19;note(f,f*.81,.24,.051,'triangle',i*.092,.04);note(f*2,f,.195,.103,'noise',i*.092,.04)}break;
  case 'squeak':note(482,1150,.31,.043,'triangle');break;

@@ -326,6 +326,27 @@ function iceAnimal(animal, base=terrain(animal.x,animal.z), scale=1) {
       localBox(p,u,lift,v+stride,.25*(mammoth?1.25:1),.13,.27,shade(fur,.76));
     }
   }
+  if(!animal.fallen&&(previewFaces||Math.hypot(x-px,z-pz)<14+quality*6)){
+    const swish=Math.sin(step*.47)*.18;
+    if(!lion&&!bear){
+      const tail=mammoth||rhino||bison?.63:.26;
+      line([[0,hip+.44,-1],[swish,hip+.28,-1.24],[swish*1.35,hip+.39-tail,-1.32]],.09,fur);
+      volume(swish*1.35,hip+.39-tail,-1.32,.08,.134,.09,mammoth||bison?'#392c25':'#d6b890');
+    }
+    for(const side of [-1,1]){
+      const flank=lion?.29:deer?.32:.4;
+      volume(side*.274,hip+.07,-.63,flank*.51,hip*.34,.33,shade(fur,.98));
+      volume(side*.26,hip+.14,.51,flank*.49,.37,.31,shade(fur,1.08));
+      if(mammoth)volume(side*.365,headY+.02,.86,.12,.32,.24,'#49362c');
+      if(!mammoth&&!rhino)volume(side*.287,headY+.18,.998,.062,.074,.054,bear?'#33271e':'#c99975');
+      if(lion||bear)volume(side*.16,headY+.105,1.282,.095,.03,.044,shade(fur,.69));
+      if(mammoth||bison||rhino||bear)for(let j=0;j<12;j++){
+        const v=-.89+j*.12,y=hip+.13+.067*Math.sin(j*13);
+        poly([p(side*.43,y,v),p(side*.47,y+.09,v+.17),p(side*.44,y-.16-.15*Math.abs(Math.sin(j)),v+.047)],shade(fur,.73+.11*(j%4)));
+      }
+    }
+    if(!mammoth&&!rhino)volume(0,headY-.085,1.565,.12,.068,.056,'#332725');
+  }
   const textures=mammoth||bison||bear?16:9;
   for(const side of [-1,1]){
     for(let i=0;i<textures;i++){
@@ -400,7 +421,7 @@ function iceAnimal(animal, base=terrain(animal.x,animal.z), scale=1) {
 function iceFauna() {
   surfaceMaterial=-1;
   for(const animal of [...iceAnimals,...mammothHerd]) {
-    if(Math.hypot(animal.x-px,animal.z-pz)<110) iceAnimal(animal);
+    if((animal.x-px)*projectedCamera.sy+(animal.z-pz)*projectedCamera.cy> -projectedCamera.d-5&&Math.hypot(animal.x-px,animal.z-pz)<110) iceAnimal(animal);
   }
   surfaceMaterial=0;
 }

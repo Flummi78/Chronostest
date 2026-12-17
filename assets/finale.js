@@ -20,6 +20,10 @@ function finaleUnlocked(key){
 function restoreFinaleProgress(saved){
   hallRewardsClaimed.clear();
   results=stages.map(({i})=>stageOpen(i)&&Number.isInteger(saved?.results?.[i])&&saved.results[i]>=0?saved.results[i]:awards.stone?0:null);
+  stageDates=stages.map(({i})=>{
+    const stamp=saved?.stageDates?.[i];
+    return results[i]!=null&&typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))?stamp:null;
+  });
   for(const key of Object.keys(eraTitles)){
     if(awards[key]||(Array.isArray(saved?.claimed)&&saved.claimed.includes(key)))hallRewardsClaimed.add(key);
   }
@@ -46,6 +50,7 @@ function stationFinished(s){
 }
 const stages=[49,118,171].map((x,i)=>({x,z:4,i,n:'Prüfung · '+['Altsteinzeit','Jungsteinzeit','Bronzezeit'][i],kind:'stage'}));
 let results=[null,null,null],stageIndex=-1;
+let stageDates=[null,null,null];
 function stageList(i){return worldStations('stone').filter(s=>ageOfX(s.x)===i)}
 function stageOpen(i){const a=stageList(i);return a.length>0&&a.every(s=>writing['stone:'+s.n]?.finished)}
 function stageOutside(){return stone&&!cave&&!discoveryInside&&!examMode&&!hall}
@@ -54,13 +59,14 @@ function stageMenu(){
  const cards=stages.map(({i,x})=>{
    const list=stageList(i),count=list.filter(s=>writing['stone:'+s.n]?.finished).length;
    return '<div class="source"><b>'+timeChapters[i]+' · '+count+' / '+list.length+'</b><br>'+
-    (stageOpen(i)?(results[i]?'✓ Bestanden':'Portal offen')+' · '+['östlich vom Start, vor dem Dorf','östlich vom Langhaus, nahe Ötzi','westlich vom Bergwerk'][i]+'<br><button onclick="beginExam('+i+')">'+(results[i]?'Wiederholen':'Prüfung starten')+'</button>':'Bearbeite die übrigen Hauptstationen.')+'</div>'
+    (stageOpen(i)?(results[i]!=null?'✓ Bestanden':'Portal offen')+' · '+['östlich vom Start, vor dem Dorf','östlich vom Langhaus, nahe Ötzi','westlich vom Bergwerk'][i]+'<br><button onclick="beginExam('+i+')">'+(results[i]!=null?'Wiederholen':'Prüfung starten')+'</button>':'Bearbeite die übrigen Hauptstationen.')+'</div>'
  }).join('');
  show('<h2>Deine drei Prüfungspfade</h2><p>Auf der Karte zeigen violette Torbögen offene Prüfungen. Grün bedeutet bestanden. Du kannst direkt hier starten oder das Portal vor Ort untersuchen.</p>'+cards+'<button onclick="closePanel()">Zurück</button>');
 }
 function passStage(){
  if(!stone||stageIndex<0){award();if(stone)results=stages.map(()=>0);return}
  const i=stageIndex;
+ if(results[i]==null)stageDates[i]=new Date().toISOString();
  results[i]=Math.min(results[i]??Infinity,examErrors);
  if(results.every(v=>v!==null)){
    const current=examErrors;examErrors=results.reduce((a,b)=>a+b,0);award();examErrors=current;
@@ -130,12 +136,23 @@ function drawCompletionFlags(){
      }else if(!s.kind){dx=3.86;dz=s.z>0?-3.55:3.55}
      if(s===medievalDoor||s===colosseumDoor){dx=2.3;dz=-1.25}
    }
+   const special=isResearchMarker(s);
+   if(s.kind==='discovery-door'){dx=1.68;dz=1.08}
+   if(stone&&!cave&&(s===stoneSites[6]||s===stoneSites[7]))dz=4.18;
    const x=s.x+dx,z=s.z+dz,y=terrain(x,z);
    box(x,y-.18,z,.074,2.28,.074,'#674329');
    jewel(x,y+2.12,z,.086,.102,.086,'#f8cb75');
-   box(x+.81,y+1.31,z,1.59,.73,.036,'#c31930');
+   box(x+.81,y+1.31,z,1.59,.73,.036,special?'#682ba7':'#c31930');
    box(x+.81,y+1.31,z,1.59,.026,.045,'#ffb354');
    for(const side of [-1,1]){
+     if(special){
+       const point=i=>{
+         const a=i*Math.PI/5,r=i%2?.15:.326;
+         return [x+.81+r*Math.sin(a),y+1.674+r*Math.cos(a),z+side*.031];
+       };
+       for(let i=0;i<10;i++)poly([[x+.81,y+1.674,z+side*.031],point(i),point(i+1)],'#ffdf65');
+       continue;
+     }
      ink(x+.81,y+1.85,z+side*.025,'Aufgabe',1.48,.29,side,15);
      ink(x+.81,y+1.54,z+side*.025,'abgeschlossen',1.52,.26,side,15);
    }

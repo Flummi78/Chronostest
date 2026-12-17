@@ -106,6 +106,7 @@ function discoveryExterior(){
 function discoveryInterior(){
   const {x,minZ,maxZ,ceiling}=discoveryBounds;
   const accent=currentDiscovery().accent;
+  if(stone)caveRelief(discoveryBounds);
   surfaceMaterial=stone?4:1;
   for(let u=-x;u<x;u+=3)for(let z=minZ;z<maxZ;z+=3){
     const v=Math.min(z+3,maxZ);

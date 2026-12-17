@@ -236,7 +236,14 @@ const iceGames=(()=>{
       if(state!=='playing')return;
       state='paused';message('Verschnaufpause','Level '+level+' · '+score+' Punkte','Weiter',resume);
     }
+    let checkpoint;
+    function retryTrail(){
+      ({score,amber,shield}=checkpoint);
+      hearts=3;
+      startLevel();
+    }
     function startLevel(){
+      if(mode)checkpoint={score,amber,shield};
       time=dist=velocity=heroY=grace=hits=cooldown=streak=0;
       targets=[];items=[];sparks=[];shots=[];spawn=.1;wave=0;
       if(mode)buildTrail();
@@ -245,7 +252,7 @@ const iceGames=(()=>{
     function endLevel(success){
       if(!success){
         state='lost';cue(280,70,.7,'triangle',.15);
-        message(mode?'Der Löwe hat dich eingeholt!':'Die Zeit ist um!',score+' Punkte · '+(record?'Neuer Highscore!':'Highscore '+best[mode]),'Neuer Versuch',restart);
+        message(mode?'Der Löwe hat dich eingeholt!':'Die Zeit ist um!',score+' Punkte · '+(record?'Neuer Highscore!':'Highscore '+best[mode]),mode?'Level '+level+' wiederholen':'Neuer Versuch',mode?retryTrail:restart);
         return;
       }
       points(150*level,480,150);
@@ -475,13 +482,64 @@ const iceGames=(()=>{
         label(item.low?'↓':item.type==='W'?'↑↑':'↑',x,yArrow+8,23);
       }
     }
+    function lionPose(){
+      const x=68+(3-hearts)*28;
+      let height=0,tilt=0,low=0;
+      for(const o of items){
+        const ahead=215+o.x-dist-x;
+        if(o.low){low=Math.max(low,Math.max(0,Math.min(1,(155-Math.abs(ahead))/65)));continue;}
+        const water=o.type==='W'||o.type==='w', u=ahead/(o.width/2+87);
+        if(Math.abs(u)>=1)continue;
+        const arc=(1-u*u)*(water?(o.type==='W'?147:107):o.type==='k'?121:90);
+        if(arc>height){height=arc;tilt=-u*.44;}
+      }
+      return {x,height,tilt,low};
+    }
+    function pursuer(){
+      const {x,height,tilt,low}=lionPose(),beat=time*15,air=Math.min(1,height/55);
+      const gold='#dc8737',brown='#76371e',cream='#ffe2a2',ink='#291b2b';
+      if(height===0)ellipse(x,367,43,5,'#44342444');
+      c.save();c.translate(x,325-height);c.scale(1,1-low*.42);c.translate(0,low*30);
+      c.rotate(tilt);
+      const wag=Math.sin(beat*.53)*11;
+      line([[-29,-3],[-48,-8],[-55,-30+wag],[-65,-36+wag]],brown,6);
+      ellipse(-65,-36+wag,8,6,brown,.5);
+      for(const d of [-1,1])for(const side of [-1,1]){
+        const gait=side*Math.sin(beat+d*.9),toe=d*23+gait*17+d*air*17;
+        const foot=39-13*Math.max(0,side*Math.cos(beat+d*.9))-air*17;
+        line([[d*23,2],[d*19+gait*9,17],[toe,foot]],side===1?gold:brown,11);
+        ellipse(toe+3,foot,10,5,side===1?cream:'#b85b25');
+      }
+      c.translate(0,-Math.abs(Math.sin(beat))*5);
+      ellipse(0,0,39,20,gold);ellipse(2,9,26,10,cream);
+      for(const j of [-1,0,1])ellipse(j*9,-11,3,4,'#a74d26');
+      c.translate(27,-19+Math.sin(beat)*3);
+      for(const d of [-1,1]){
+        ellipse(d*18,-19,10,11,brown);ellipse(d*18,-19,6,6,'#ef987b');
+      }
+      ellipse(0,0,28,26,gold);
+      ellipse(10,14,13,12,ink);
+      ellipse(14,24+wag*.22,7,10,'#fb7476',-.26);
+      for(const d of [-1,1]){
+        const ex=6+d*10;
+        ellipse(ex,-7,11,13,ink);ellipse(ex,-7,10,12,'white');
+        ellipse(ex+5,-6+Math.sin(beat*.5)*3,4,6,ink);
+        ellipse(ex+6,-9,1.8,2,'white');
+        ellipse(11+d*8,8,11,8,cream);
+        shape([[9+d*7,13],[15+d*7,13],[12+d*7,20]],'white');
+        for(let i=0;i<2;i++)line([[12+d*9,7+i*3],[12+d*26,4+i*8]],brown,1.3);
+      }
+      ellipse(12,4,7,5,ink);
+      line([[-21,-22],[-7,-18]],brown,4);line([[13,-21],[23,-25]],brown,4);
+      c.restore();
+    }
     function runner(){
       surroundings();
       items.forEach(obstacle);
-      beast(1,hearts?68+(3-hearts)*28:156,368,1.05,1,time*14);
+      pursuer();
       if(shield)ellipse(215,318-heroY,56,62,'#57fff358');
       const person=travelers[travelerId],swing=heroY?1:Math.sin(time*14);
-      ellipse(215,368,23,5,'#34454c55');
+      if(!heroY)ellipse(215,368,23,5,'#34454c55');
       c.save();c.translate(215,365-heroY);
       if(slide>0){c.translate(12,0);c.scale(1.16,.52);c.rotate(.41);}
       if(grace>0)c.globalAlpha=.52+.35*Math.cos(grace*24);
@@ -492,9 +550,25 @@ const iceGames=(()=>{
         line([[2,-55],[-dx,-43],[-dx+8,-50]],person.skin,8);
       }
       ellipse(1,-46,16,24,wearingStoneOutfit?'#925732':person.coat,.2);
-      ellipse(9,-78,18,19,person.skin);ellipse(6,-89,20,11,person.hair);
-      ellipse(-5,-80,7,13,person.hair);ellipse(18,-78,3,4,'#291923');
-      line([[16,-68],[20,-69]],'#70372a',2);c.restore();
+      const back=Math.sin(time*2.7)>.62||grace>0;
+      c.translate(5,-80+Math.sin(time*14)*2);c.scale(back?-1:1,1);
+      c.rotate(heroY?-.22:.07);
+      ellipse(0,0,23,23,person.skin);
+      ellipse(-4,-15,23,11,person.hair);
+      for(let j=0;j<4;j++)ellipse(-20+j*9,-18-j%2*4,7,10,person.hair,.55);
+      ellipse(-19,-3,7,14,person.hair);ellipse(-18,6,6,7,person.skin);
+      for(const d of [-1,1]){
+        const ex=7+d*8;
+        ellipse(ex,-4,9,11,'#3b2220');ellipse(ex,-4,8,10,'white');
+        ellipse(ex+4,-4,3.8,5,'#27192b');ellipse(ex+5,-6,1.6,2,'white');
+        line([[ex-5,-16+d*2],[ex+4,-17-d*2]],'#3b2220',3);
+      }
+      ellipse(10,13,7,back?8:5,'#451d26');ellipse(10,16,4,2,'#ff8480');
+      for(let j=0;j<2;j++){
+        const f=(time*2+j*.5)%1;
+        ellipse(-22-17*f,-9-j*8+f*10,3*(1-f),6*(1-f),'#8eeeff',-.82);
+      }
+      c.restore();
     }
     function frame(now){
       if(!root.isConnected||O.hidden){stop();return;}
@@ -563,16 +637,18 @@ const iceGames=(()=>{
       }
     }
     document.addEventListener('keydown',e=>{
+      const key=e.key===' '?'Space':e.key||e.code;
+      if(mode&&state==='playing'&&['ArrowDown','ArrowUp','Space'].includes(key)){
+        e.preventDefault();e.stopPropagation();
+        if(!e.repeat){if(key==='ArrowDown')duck();else action();}
+        return;
+      }
       if(e.repeat)return;
-      if(mode&&state==='playing'&&e.code==='ArrowDown'){e.preventDefault();duck();return;}
-      if(state==='playing'&&mode&&['Space','ArrowUp'].includes(e.code))e.preventDefault();
-      else if(e.target.tagName==='BUTTON'&&e.code!=='Escape')return;
-      if(mode&&['Space','ArrowUp'].includes(e.code))action();
       if(e.code==='Escape')pause();
     },{signal:controller.signal});
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause();},{signal:controller.signal});
     stats();
-    message(names[mode],mode?'Mammutsteppe · '+trails[0][1]+' Tippe in der Luft erneut für einen Doppelsprung.':'Tippe auf laufende Tiere. Erreiche das Trefferziel in 36 Sekunden. Danach kannst du bis zum Rundenende weiter punkten. Der orange Balken zeigt die Wartezeit.','Los geht’s',startLevel);
+    message(names[mode],mode?'Mammutsteppe · '+trails[0][1]+' ↑ springen · zweimal ↑ Doppelsprung · ↓ rutschen. Auf dem iPad nutze die Tasten im Bild.':'Tippe auf laufende Tiere. Erreiche das Trefferziel in 36 Sekunden. Danach kannst du bis zum Rundenende weiter punkten. Der orange Balken zeigt die Wartezeit.','Los geht’s',startLevel);
     animation=requestAnimationFrame(frame);
   }
   return {menu,restore,scores:()=>best.slice()};

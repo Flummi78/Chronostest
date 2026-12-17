@@ -54,6 +54,7 @@ varying float depth;
 uniform vec3 fog;
 uniform float farPlane;
 uniform float caveLight;
+uniform float wildMist;
 uniform float detail;
 uniform float hallClock;
 uniform float hallLight;
@@ -215,7 +216,11 @@ void main(){
       if(outdoorDetail>.01){
         vec3 flame=vec3(4.,.9,3.)-worldPos;
         float facing=abs(dot(surfaceNormal,normalize(flame+vec3(.001))));
-        lightColor+=outdoorDetail*glow*glow*caveLight*facing*vec3(.24,.114,.036);
+        lightColor+=outdoorDetail*glow*glow*caveLight*facing*vec3(.33,.145,.045);
+        float pool=1.-smoothstep(.2,8.5,length(flame));
+        float ember=.94+.055*sin(worldClock*8.)+.032*sin(worldClock*17.);
+        lightColor+=pool*pool*ember*(.38+.62*facing)*vec3(.42,.177,.04);
+        lightColor*=.84+.16*smoothstep(.04,1.3,worldPos.y)+.16*pool;
       }
     } else {
       float facing=abs(dot(surfaceNormal,vec3(-.62,.68,.39)));
@@ -224,6 +229,10 @@ void main(){
       float luminance=dot(lightColor,vec3(.2126,.7152,.0722));
       lightColor=clamp(mix(vec3(luminance),lightColor,1.14),0.,1.);
     }
+  }
+  if(wildMist>.001){
+    float bank=1.-smoothstep(.3,5.8,worldPos.y+1.26*sin(worldPos.x*.19+worldPos.z*.06+worldClock*.24));
+    lightColor=mix(lightColor,vec3(.81,.86,.87),wildMist*bank*smoothstep(6.,48.,depth));
   }
   gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.28,farPlane,depth)*.90),color.a);
 }`;

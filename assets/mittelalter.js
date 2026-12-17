@@ -334,7 +334,7 @@ function pastureFence(){
 function medievalCountry(){
   for(const side of [-1,1])for(let i=0;i<23;i++){
     const x=side*(38+(i*7%21)),z=5+(i*11%56);
-    if(Math.hypot(x-px,z-pz)<64)tree(x,z);
+    if(Math.hypot(x-px,z-pz)<64)tree(x===45&&z>44?x+7:x,z);
   }
   for(let x=-37;x<=-18;x+=1.15)for(let z=46;z<=55;z+=1.18){
     if(Math.hypot(x-px,z-pz)>45)continue;
@@ -488,7 +488,7 @@ for(let i=0;i<320;i++){
   if(z>21&&z<35||Math.abs(x)<6||Math.abs(z+5)<5||Math.abs(z-36)<5||
      Math.abs(x)<40&&z>-44&&z<21||density<-.27||
      medievalSites.some(site=>Math.hypot(site.x-x,site.z-z)<9)||
-     Math.hypot(x-45,z-50)<8||Math.hypot(x,z-56)<11||
+     Math.hypot(x-45,z-50)<8||Math.abs(x-45)<4&&z>50&&z<66||Math.hypot(x,z-56)<11||
      (x<-35&&x>-83&&z>46&&z<85)||(x>42&&x<82&&z>-38&&z<-17)) continue;
   medievalGrove.push({x,z,style:i%3,scale:.82+.06*(i%9)});
 }
