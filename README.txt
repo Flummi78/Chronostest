@@ -1,3 +1,9 @@
+CHRONOS 5.3.4 – Kalkriese
+Update ab 5.3.3. Dateien im Hauptordner ersetzen. Die Bilder im Ordner assets bleiben bestehen.
+Hinter dem Limes nach Süden gehen. Der Waldweg führt zum Marschzug, dann westwärts zur Engstelle. Beide Wagen sind Hindernisse.
+Über „Effekte“ lassen sich Wind, Regen, Sturm und Kampfgeräusche unabhängig von der Musik schalten. Die kurzen, synthetischen Rufe sind mit Flite erzeugt. Die Lautstärke der Kampfszene nimmt mit dem Abstand zum Engpass ab.
+Die sieben Stationen behalten ihre Namen und ihren eigenen Fortschritt.
+
 CHRONOS 5.3.3 – Kalkriese
 Update ab 5.3.2. Dateien im Hauptordner ersetzen, kalkriese.js ergänzen und die sieben Fotos in assets hinzufügen. Vorhandene Bilder behalten.
 Rom → im Südosten durch das Tor am Limes → dem Weg nach Süden und dann nach Westen folgen. Der Lernweg ist freiwillig und hat einen eigenen Zähler. Zum Rückweg nach Osten und dann nach Norden gehen.

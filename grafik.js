@@ -245,7 +245,7 @@ function paintSky() {
   g.fillRect(0,0,W,H);
   if(hall||cave||castleInside||discoveryInside) return;
   if(examMode){trailSky();return}
-  if(roman&&kBlend()){g.save();g.globalAlpha=kBlend();const skyK=g.createLinearGradient(0,0,0,H*.68);skyK.addColorStop(0,"#515f6b");skyK.addColorStop(.58,"#a3b0b3");skyK.addColorStop(1,"#a3b0b3");g.fillStyle=skyK;g.fillRect(0,0,W,H);g.restore();if(kBlend()>=1)return}const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
+  if(roman&&kBlend()){g.save();g.globalAlpha=kBlend();const skyK=g.createLinearGradient(0,0,0,H*.68);skyK.addColorStop(0,"#515f6b");skyK.addColorStop(.58,"#a3b0b3");skyK.addColorStop(1,"#a3b0b3");g.fillStyle=skyK;g.fillRect(0,0,W,H);g.restore();if(kBlend()>=1)return}g.save();if(roman)g.globalAlpha=1-kBlend();const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
   const aura=g.createRadialGradient(sunX,sunY,2,sunX,sunY,Math.max(14,W*.26));
   aura.addColorStop(0,'#fff2c9b0');
   aura.addColorStop(.24,'#ffe0a648');
@@ -282,7 +282,7 @@ function paintSky() {
     g.fill();
   }
   g.fillStyle=palette.floor;
-  g.fillRect(0,H*.49,W,H);
+  g.fillRect(0,H*.49,W,H);g.restore();
 }
 
 function trackSide() {

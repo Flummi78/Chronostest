@@ -123,8 +123,8 @@ function seedRomanPlants(stations){
   seedRomanGround(72,180,-72,72,12);
   seedRomanGround(-180,-48,-180,-72,12);
   seedRomanGround(84,180,-180,-72,12);
-  seedRomanGround(-48,84,-180,-132,12);
-  seedRomanGround(-48,84,-132,-72,2);
+  seedRomanGround(-48,84,-180,-156,12);
+  seedRomanGround(-48,84,-156,-72,2);
   seedRomanGround(-180,180,96,180,12);
   for(let i=0;i<354;i++){
     const x=Math.sin(i*21.133+.7)*127,z=Math.cos(i*13.437+1.6)*119;
