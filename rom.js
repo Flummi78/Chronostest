@@ -87,6 +87,7 @@ quellenDossiers.Limes={
 
 const romanGroundTiles=[];
 function romanElevation(x,z){
+  if(z<=-72)return kHeight(x,z);
   const outside=Math.max(0,Math.abs(x)-68,Math.abs(z)-67);
   return Math.min(outside/25,1)*(.9+.74*Math.sin(x*.068+z*.097)+1.2*Math.cos(z*.092-x*.05));
 }
@@ -95,9 +96,9 @@ function seedRomanGround(x0,x1,z0,z1,step){
     const e=Math.min(x+step,x1),n=Math.min(z+step,z1),u=(x+e)/2,v=(z+n)/2;
     const field=u>11&&u<34&&v>45&&v<67||u<-31&&u>-60&&v<-38&&v>-60;
     const landscape=Math.sin(u*.066+v*.083)+.46*Math.cos(v*.125-u*.11);
-    const road=z<64&&z>=-64&&e>-65&&x<65&&
+    const road=(v<-54&&v>=-72&&Math.abs(u-48)<=2)||z<64&&z>=-64&&e>-65&&x<65&&
       (weimarRoadXs.some(line=>Math.abs(u-line)<3.15)||weimarRoadZs.some(line=>Math.abs(v-line)<3.35));
-    const color=road?'#b09a80':field?'#a69958':landscape>.40?'#849357':landscape<-.50?'#788852':'#939a67';
+    const color=v<-72&&u>-48&&u<84?kColor(u,v):road?'#b09a80':field?'#a69958':landscape>.40?'#849357':landscape<-.50?'#788852':'#939a67';
     const a=[x,romanElevation(x,z),z],b=[e,romanElevation(e,z),z],c=[e,romanElevation(e,n),n],d=[x,romanElevation(x,n),n];
     romanGroundTiles.push({u,v,road,a,b,c,d,flat:a[1]===0&&b[1]===0&&c[1]===0&&d[1]===0,
       color:shade(color,.97+.055*Math.abs(Math.sin(u*.61+v*.25)))});
@@ -108,7 +109,7 @@ function romanGroundOverlook(){
   for(const {u,v,road,a,b,c,d,flat,color} of romanGroundTiles){
     const dx=u-px,dz=v-pz;
     if(dx*dx+dz*dz>romView**2||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-11) continue;
-    surfaceMaterial=road?1:5;
+    surfaceMaterial=v<-72&&kWet(u,v)?8:road?1:5;
     if(flat) poly([a,b,c,d],color,2);
     else{poly([a,b,c],color,2);poly([a,c,d],color,2);}
   }
@@ -120,7 +121,10 @@ function seedRomanPlants(stations){
   seedRomanGround(-72,72,-72,72,4);
   seedRomanGround(-180,-72,-72,72,12);
   seedRomanGround(72,180,-72,72,12);
-  seedRomanGround(-180,180,-180,-72,12);
+  seedRomanGround(-180,-48,-180,-72,12);
+  seedRomanGround(84,180,-180,-72,12);
+  seedRomanGround(-48,84,-180,-132,12);
+  seedRomanGround(-48,84,-132,-72,2);
   seedRomanGround(-180,180,96,180,12);
   for(let i=0;i<354;i++){
     const x=Math.sin(i*21.133+.7)*127,z=Math.cos(i*13.437+1.6)*119;
@@ -163,7 +167,7 @@ function romanTree({x,z,style,scale},far){
 }
 function romanNature(){
   for(const plant of romanPlants){
-    const dx=plant.x-px,dz=plant.z-pz,squared=dx*dx+dz*dz;
+    if(plant.z<-66&&plant.x>-48)continue;const dx=plant.x-px,dz=plant.z-pz,squared=dx*dx+dz*dz;
     if(squared>romView**2||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-6) continue;
     romanTree(plant,squared>56**2);
   }
@@ -272,7 +276,7 @@ const romePosts=[
  [-10,8,'← Cäsar','← Forum'],[-19,38,'← Palatin','Therme →'],
  [4,38,'Therme →','Legionslager →'],[32,9,'← Kolosseum','Übungsplatz →'],
  [26,-32,'← Gallisches Dorf','Limes →'],[43,-38,'← Dorf','Grenzweg →'],
- [40,-50,'Limes →','Handel →'],[-18,-31,'← Villa rustica','Dorf →'],[-28,-5,'← Stadtviertel','Circus →']
+ [40,-50,'Limes →','Kalkriese ↓'],[-18,-31,'← Villa rustica','Dorf →'],[-28,-5,'← Stadtviertel','Circus →']
 ];
 function romanSigns(){
  for(const [x,z,...labels] of romePosts){

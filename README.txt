@@ -1,3 +1,23 @@
+CHRONOS 5.3.3 – Kalkriese
+Update ab 5.3.2. Dateien im Hauptordner ersetzen, kalkriese.js ergänzen und die sieben Fotos in assets hinzufügen. Vorhandene Bilder behalten.
+Rom → im Südosten durch das Tor am Limes → dem Weg nach Süden und dann nach Westen folgen. Der Lernweg ist freiwillig und hat einen eigenen Zähler. Zum Rückweg nach Osten und dann nach Norden gehen.
+Die Figuren sind durchschreitbare Spielszenen. Die Nachstellung ist keine Karte der Truppenbewegungen. Landschaft und Wetter sind vereinfacht. Der Limes gehört in eine spätere Zeit.
+Quellen für den Unterricht
+https://www.kalkriese-varusschlacht.de/die-varusschlacht.html
+https://www.kalkriese-varusschlacht.de/die-varusschlacht/forschung.html
+https://www.kalkriese-varusschlacht.de/die-varusschlacht/archaeologie-aktuell.html
+https://www.kalkriese-varusschlacht.de/museum-park/ausstellungen/die-ausstellung-zur-varusschlacht.html
+Cassius Dio, Römische Geschichte 56, 18–22 (spätere Darstellung).
+Bildnachweise, Wikimedia Commons, für das Spiel verkleinert und als JPEG gespeichert
+kalk-1.jpg · Stahlkocher · https://creativecommons.org/licenses/by-sa/3.0/deed.de · https://commons.wikimedia.org/wiki/File:Kalkriese_Ort_der_Varusschlacht.jpg?uselang=de
+kalk-2.jpg · Fewskulchor · https://creativecommons.org/licenses/by-sa/3.0/de/deed.de · https://commons.wikimedia.org/wiki/File:Gel%C3%A4ndemodell_Kalkriese.jpg?uselang=de
+kalk-3.jpg · Stahlkocher · https://creativecommons.org/licenses/by-sa/3.0/deed.de · https://commons.wikimedia.org/wiki/File:Roemische_Schleuderbleie_Varus_Kalkriese.jpg?uselang=de
+kalk-4.jpg · Stahlkocher · https://creativecommons.org/licenses/by-sa/3.0/deed.de · https://commons.wikimedia.org/wiki/File:Ausgrabung_bei_Kalkriese.jpg?uselang=de
+kalk-5.jpg · Carole Raddato · https://creativecommons.org/licenses/by-sa/2.0/deed.de · https://commons.wikimedia.org/wiki/File:Cache_of_silver_dinarii_discovered_in_1987_on_the_site_of_the_Battle_of_Teutoburg_Forest%2C_Museum_und_Park_Kalkriese%2C_Germany_%289702930988%29.jpg?uselang=de
+kalk-6.jpg · Carole Raddato · https://creativecommons.org/licenses/by-sa/2.0/deed.de · https://commons.wikimedia.org/wiki/File:Cavalry_Face-Mask_Helmet%2C_Museum_und_Park_Kalkriese%2C_Germany_%289603021153%29.jpg?uselang=de
+kalk-7.jpg · JordiCuber · https://creativecommons.org/licenses/by-sa/4.0/deed.de · https://commons.wikimedia.org/wiki/File:Kalkrieser_Germanenwall_Modell.jpg?uselang=de
+
+Ältere Versionshinweise
 CHRONOS 5.3.2 – Figurenupdate
 Für das Update von 5.3.1 die Dateien im Hauptverzeichnis ersetzen und die drei JPGs in assets hinzufügen. Der Steinzeit-QR-Code bleibt gültig.
 Gehe von der Altsteinzeit nach Osten. Folge den Dorfwegen zum Langhaus und weiter zur Schmiede. Der Eingang zum Bergwerk liegt im Osten der Siedlung.

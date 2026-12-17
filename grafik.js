@@ -14,7 +14,7 @@ const graphScenes = {
 function sceneGraphics() {
   if(examMode)return duskScenes[trailEra()];
   return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? (px>=66?graphScenes.summer:graphScenes.stone) :
-    roman ? graphScenes.roman : graphScenes.weimar;
+    roman ? (kBlend()?{...graphScenes.roman,far:graphScenes.roman.far*(1-kBlend())+43*kBlend(),fog:graphScenes.roman.fog.map((c,i)=>c+([.64,.69,.7][i]-c)*kBlend())}:graphScenes.roman) : graphScenes.weimar;
 }
 
 const chronosVertexSource = `
@@ -245,7 +245,7 @@ function paintSky() {
   g.fillRect(0,0,W,H);
   if(hall||cave||castleInside||discoveryInside) return;
   if(examMode){trailSky();return}
-  const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
+  if(roman&&kBlend()){g.save();g.globalAlpha=kBlend();const skyK=g.createLinearGradient(0,0,0,H*.68);skyK.addColorStop(0,"#515f6b");skyK.addColorStop(.58,"#a3b0b3");skyK.addColorStop(1,"#a3b0b3");g.fillStyle=skyK;g.fillRect(0,0,W,H);g.restore();if(kBlend()>=1)return}const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
   const aura=g.createRadialGradient(sunX,sunY,2,sunX,sunY,Math.max(14,W*.26));
   aura.addColorStop(0,'#fff2c9b0');
   aura.addColorStop(.24,'#ffe0a648');

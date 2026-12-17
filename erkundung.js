@@ -25,7 +25,7 @@ function markerPosition(site){
   const height=anchorHeight??site.height??(hall?7.2:site.kind==='animal'?2.8:
     site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
   const x=site.x+offsetX,z=site.z+offsetZ;
-  return [x,height+(stone&&!cave&&!discoveryInside?terrain(x,z):0),z];
+  return [x,height+(site.kalk?terrain(x,z):0)+(stone&&!cave&&!discoveryInside?terrain(x,z):0),z];
 }
 
 function markerVisible(site){
