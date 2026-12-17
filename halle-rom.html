@@ -198,7 +198,7 @@ body:has(#overlay:not([hidden]) .iceArcade) #musicToggle{visibility:hidden}
 #panel .iceArcade .duck{background:#96e0d1;color:#152f32;font-weight:bold}
 #panel .iceArcade :is(.duck,.jump){touch-action:none;user-select:none;min-height:50px}
 @media(max-width:670px){#panel .iceArcade :is(.duck,.jump){flex:1 1 43%}}
-</style><button id="skipTrip"    hidden onclick="finishTrip()">Überspringen</button><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 5.3.0</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="gameControls"><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><button id="foldActions" aria-label="Seitenmenü ausblenden" aria-expanded="true" aria-controls="actions"><span>❯</span></button><div id="actions"><label id="graphicsControl">Grafik
+</style><button id="skipTrip"    hidden onclick="finishTrip()">Überspringen</button><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 5.3.2</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="gameControls"><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><button id="foldActions" aria-label="Seitenmenü ausblenden" aria-expanded="true" aria-controls="actions"><span>❯</span></button><div id="actions"><label id="graphicsControl">Grafik
 <select id="graphicsChoice">
 <option value="1">Schnell</option>
 <option value="2">Scharf</option>
@@ -2474,13 +2474,25 @@ let caveRoom='gallery';
 function swamp(x,z){return x>5&&x<34&&z>-12&&z<23;}
 const caveEntrances={gallery:{x:-12,z:-48},shelter:{x:-42,z:-28}};
 const iceMouths=[...Object.values(caveEntrances),{x:-28,z:-50}];
+// Local footprint of the entrance arch, rear slope and five boulders on each side.
+function rockAt(x,z){
+ for(const site of iceMouths){
+  const u=Math.abs(x-site.x),v=z-site.z;
+  if(u>8.6||v>4.1||v< -8.2)continue;
+  if(u<7.45&&v<3.56-Math.max(0,u-3.5)*.81)return site;
+  for(let j=0;j<5;j++){
+   if(((u-3.25-j*.68)/(.73+j*.19+.52))**2+((v-1.5+j*.67)/1.87)**2<=1)return site;
+  }
+  if(site===iceMouths[2]&&Math.hypot(u-2.85,v-3.2)<.82)return site;
+ }
+ return null;
+}
 function outdoorCameraDistance(distance,target,pitch){
   const maxRise=Math.tan(pitch),sx=Math.sin(yaw),sz=Math.cos(yaw);
   for(let d=.55;d<=distance;d+=.22){
     const x=px-d*sx,z=pz-d*sz, y=target+d*maxRise;
-    const solidEntrance=iceMouths.some(entry=>
-      Math.abs(x-entry.x)<5.35&&z>entry.z-5&&z<entry.z+3.1&&
-      y<stoneElevation(entry.x,entry.z)+6.65);
+    const outcrop=rockAt(x,z);
+    const solidEntrance=outcrop&&y<stoneElevation(x,z)+7.2;
     if(solidEntrance||y<stoneElevation(x,z)+.43) return Math.max(.55,d-.30);
   }
   return distance;
@@ -2846,9 +2858,9 @@ const travelers={
 };
 travelers.neele={...travelers.mira,name:'Neele',look:'sport',style:'Trainingsanzug und Kamera',legs:'#293144',skin:'#db976f',coat:'#14515a',accent:'#eab459',hair:'#ab6236',camera:true};
 travelers.farid={...travelers.sam,name:'Farid',look:'student',style:'Runde Brille, Strickpullover und Aktentasche',legs:'#202a3a',coat:'#701e30',accent:'#efc15a',skin:'#976349',hair:'#211d1c',glasses:true,briefcase:true};
-travelers.hussein={...travelers.sam,name:'Hussein',style:'Schwarzer Pullover, Baggyhose und Kette',skin:'#915337',hair:'#241c1c',legs:'#23252b',coat:'#25272b',accent:'#cfaa6a',twists:true};
-travelers.murat={...travelers.sam,name:'Murat',style:'Trainingsjacke und graue Jeans',skin:'#cd9269',hair:'#2c211e',legs:'#585759',coat:'#202328',accent:'#aeb4bb',look:'track'};
-travelers.antonia={name:'Antonia',age:'Teenagerin',style:'Strickmütze, New York und schwarze Chucks',female:true,body:'teen',look:'beanie',skin:'#daa482',hair:'#483127',coat:'#74747c',accent:'#080808',legs:'#212129'};
+travelers.hussein={portrait:'victor',...travelers.sam,name:'Victor',style:'Schwarzer Pullover, Baggyhose und Kette',skin:'#915337',hair:'#241c1c',legs:'#23252b',coat:'#25272b',accent:'#cfaa6a',twists:true};
+travelers.murat={portrait:'mahmut',...travelers.sam,name:'Mahmut',style:'Trainingsjacke und graue Jeans',skin:'#cd9269',hair:'#2c211e',legs:'#585759',coat:'#202328',accent:'#aeb4bb',look:'track'};
+travelers.antonia={portrait:'isabella',name:'Isabella',age:'Teenagerin',style:'Strickmütze, New York und schwarze Chucks',female:true,body:'teen',look:'beanie',skin:'#daa482',hair:'#483127',coat:'#74747c',accent:'#080808',legs:'#212129'};
 // Local face dimensions in thousandths. Width, jaw, chin length, eye spacing,
 // eye height, tilt, brow thickness, nose width, projection, mouth width, smile.
 const likeness={
@@ -2860,9 +2872,9 @@ const likeness={
  Otto:   [207,170,237,78,12,2,15,37,48,81,18,'#576261','#ded8ca','#c69070'],
  Neele:  [194,131,222,81,16,6,9,25,36,81,24,'#647052','#b25a2e','#e0a37b'],
  Farid:  [192,137,242,76,19,3,14,30,46,72,16,'#482a1d','#2d201d','#b57c58'],
- Hussein:[202,145,246,79,18,4,12,41,37,76,16,'#40251d','#251c1b','#925837'],
- Murat:  [193,148,243,72,17,2,16,30,44,68,8,'#41281b','#241d1c','#d19a77'],
- Antonia:[196,134,239,79,18,4,11,26,45,68,11,'#746036','#4b3124','#dda282']
+ Victor:[206,151,243,82,18,7,12,41,37,76,16,'#40251d','#251c1b','#925837'],
+ Mahmut:  [191,142,243,70,17,0,15,30,44,68,8,'#41281b','#241d1c','#d19a77'],
+ Isabella:[196,134,239,79,18,4,11,26,45,68,11,'#746036','#4b3124','#dda282']
 };
 for(const p of Object.values(travelers)){
  const vals=likeness[p.name];
@@ -3735,7 +3747,7 @@ function pastureFence(){
 function medievalCountry(){
   for(const side of [-1,1])for(let i=0;i<23;i++){
     const x=side*(38+(i*7%21)),z=5+(i*11%56);
-    if(Math.hypot(x-px,z-pz)<64)tree(x,z);
+    if(Math.hypot(x-px,z-pz)<64)tree(x===45&&z>44?x+7:x,z);
   }
   for(let x=-37;x<=-18;x+=1.15)for(let z=46;z<=55;z+=1.18){
     if(Math.hypot(x-px,z-pz)>45)continue;
@@ -3889,7 +3901,7 @@ for(let i=0;i<320;i++){
   if(z>21&&z<35||Math.abs(x)<6||Math.abs(z+5)<5||Math.abs(z-36)<5||
      Math.abs(x)<40&&z>-44&&z<21||density<-.27||
      medievalSites.some(site=>Math.hypot(site.x-x,site.z-z)<9)||
-     Math.hypot(x-45,z-50)<8||Math.hypot(x,z-56)<11||
+     Math.hypot(x-45,z-50)<8||Math.abs(x-45)<4&&z>50&&z<66||Math.hypot(x,z-56)<11||
      (x<-35&&x>-83&&z>46&&z<85)||(x>42&&x<82&&z>-38&&z<-17)) continue;
   medievalGrove.push({x,z,style:i%3,scale:.82+.06*(i%9)});
 }
@@ -5052,6 +5064,10 @@ function drawCaesar(site){
 let selectedMarker=null;
 let menuOrbit=false;
 
+function isResearchMarker(site){
+  return site.kind==='discovery-door'||site.kind==='discovery-study';
+}
+const researchColors=['#fff1ff','#d29bff','#9848e9','#e9c5ff','#9e5aef','#532389','#c675ff','#7136bc'];
 function isExitMarker(site){
   return site.kind==='exit'||site.kind?.endsWith('-exit');
 }
@@ -5065,6 +5081,7 @@ function markerPosition(site){
     const z=site.z+(site.kind==='discovery-door'?0:3.45);
     return [site.x,stoneElevation(site.x,z)+4.36,z];
   }
+  if(site.kind==='discovery-door')return [site.x,terrain(site.x,site.z)+4.65,site.z+.23];
   const [offsetX,offsetZ,anchorHeight]=site.marker??[0,0,undefined];
   const height=anchorHeight??site.height??(hall?7.2:site.kind==='animal'?2.8:
     site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
@@ -5100,6 +5117,7 @@ function drawWorldMarkers(){
         }
       }
     }else{
+      const special=isResearchMarker(s);
       const y=h+.13*Math.sin(phase*1.35);
       const ring=Array.from({length:4},(_,i)=>{
         const a=phase*.50+i*Math.PI/2;
@@ -5107,8 +5125,8 @@ function drawWorldMarkers(){
       });
       for(let i=0;i<4;i++){
         const a=ring[i],b=ring[(i+1)%4];
-        poly([a,b,[x,y+.56*scale,z]],['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
-        poly([b,a,[x,y-.56*scale,z]],['#5cae44','#285a32','#7bc447','#418543'][i]);
+        poly([a,b,[x,y+.56*scale,z]],special?researchColors[i]:['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
+        poly([b,a,[x,y-.56*scale,z]],special?researchColors[i+4]:['#5cae44','#285a32','#7bc447','#418543'][i]);
       }
     }
   }
@@ -5199,9 +5217,9 @@ function drawPortalPlaques(){
 
 const biographies={
   neele:'Neele (16) läuft nach der Schule am liebsten durch Georgsmarienhütte. Nur für alte Straßenschilder bleibt sie stehen und holt ihre Kamera heraus. Auf einem Foto sieht sie plötzlich eine Straße voller Menschen in Hüten. Als das Bild am nächsten Tag verschwunden ist, sucht sie im Stadtarchiv nach der Straße. Dort trifft sie Helene und wird zur Fotografin des Teams.',
-  hussein:'Hussein besucht die 10. Klasse der Sophie-Scholl-Schule. Für ein Geschichtsprojekt nimmt er mit seinem Freund Murat Geräusche aus Georgsmarienhütte auf. Beim Abspielen hört Hussein zwischen den Autos plötzlich Pferdehufe. Die Aufnahme stammt von einer Straße, auf der seit Jahrzehnten keine Kutschen mehr fahren. Hussein will wissen, in welchem Jahr sein Mikrofon gelandet ist.',
-  antonia:"Als Tochter eines deutschen Vaters und einer kolumbianischen Mutter war Antonia schon immer an Kultur und Geschichte interessiert. Sie hat sich freiwillig für das CHRONOS-Projekt gemeldet, weil sie mehr über die Ursprünge beider Kulturen erfahren möchte.",
-  murat:'Murat zeichnet für das gemeinsame Schulprojekt eine Karte von Georgsmarienhütte. Er markiert jede Stelle, an der Hussein die seltsamen Hufschläge aufgenommen hat. Die Punkte ergeben einen Weg. Er führt zu einer Tür, die auf keiner Karte verzeichnet ist. Als Murat sie öffnet, stehen die beiden Freunde in der Halle der Zeit.',
+  hussein:'Victor besucht die 10. Klasse der Sophie-Scholl-Schule. Für ein Geschichtsprojekt nimmt er mit seinem Freund Mahmut Geräusche aus Georgsmarienhütte auf. Beim Abspielen hört Victor zwischen den Autos plötzlich Pferdehufe. Die Aufnahme stammt von einer Straße, auf der seit Jahrzehnten keine Kutschen mehr fahren. Victor will wissen, in welchem Jahr sein Mikrofon gelandet ist.',
+  antonia:"Als Tochter eines deutschen Vaters und einer kolumbianischen Mutter war Isabella schon immer an Kultur und Geschichte interessiert. Sie hat sich freiwillig für das CHRONOS-Projekt gemeldet, weil sie mehr über die Ursprünge beider Kulturen erfahren möchte.",
+  murat:'Mahmut zeichnet für das gemeinsame Schulprojekt eine Karte von Georgsmarienhütte. Er markiert jede Stelle, an der Victor die seltsamen Hufschläge aufgenommen hat. Die Punkte ergeben einen Weg. Er führt zu einer Tür, die auf keiner Karte verzeichnet ist. Als Mahmut sie öffnet, stehen die beiden Freunde in der Halle der Zeit.',
   farid:'Farid (16) aus Osnabrück tüftelt gern an kniffligen Codes. In der alten Aktentasche seines Opas findet er ein Notenheft. Über einem Lied steht die Jahreszahl 1927. Farid setzt sich ans Klavier. Als er die letzten Takte spielt, antwortet eine Melodie aus der Halle. Er reist mit, um herauszufinden, wer das Lied geschrieben hat.',
   mira:'Mira wohnt in Georgsmarienhütte. Im Geschichtsunterricht fragt sie sich, warum manche Funde in einer Vitrine liegen und andere im Boden bleiben. Bei einem Ausflug nach Kalkriese fotografiert sie die Spuren genauer. Als das Team jemanden sucht, der gute Fragen stellt, meldet sie sich.',
   sam:'Sam fährt oft mit dem Bus nach Osnabrück und dreht kurze Videos mit dem Handy. Auf dem Schulweg entdeckt er am Bucksturm einen Eingang, den er vorher nie bemerkt hat. Er will herausfinden, wie die Stadt früher aussah, und übernimmt die Aufgabe, Beobachtungen für das Team festzuhalten.',
@@ -5729,12 +5747,23 @@ function drawCompletionFlags(){
      }else if(!s.kind){dx=3.86;dz=s.z>0?-3.55:3.55}
      if(s===medievalDoor||s===colosseumDoor){dx=2.3;dz=-1.25}
    }
+   const special=isResearchMarker(s);
+   if(s.kind==='discovery-door'){dx=1.68;dz=1.08}
+   if(stone&&!cave&&(s===stoneSites[6]||s===stoneSites[7]))dz=4.18;
    const x=s.x+dx,z=s.z+dz,y=terrain(x,z);
    box(x,y-.18,z,.074,2.28,.074,'#674329');
    jewel(x,y+2.12,z,.086,.102,.086,'#f8cb75');
-   box(x+.81,y+1.31,z,1.59,.73,.036,'#c31930');
+   box(x+.81,y+1.31,z,1.59,.73,.036,special?'#682ba7':'#c31930');
    box(x+.81,y+1.31,z,1.59,.026,.045,'#ffb354');
    for(const side of [-1,1]){
+     if(special){
+       const point=i=>{
+         const a=i*Math.PI/5,r=i%2?.15:.326;
+         return [x+.81+r*Math.sin(a),y+1.674+r*Math.cos(a),z+side*.031];
+       };
+       for(let i=0;i<10;i++)poly([[x+.81,y+1.674,z+side*.031],point(i),point(i+1)],'#ffdf65');
+       continue;
+     }
      ink(x+.81,y+1.85,z+side*.025,'Aufgabe',1.48,.29,side,15);
      ink(x+.81,y+1.54,z+side*.025,'abgeschlossen',1.52,.26,side,15);
    }
@@ -8448,7 +8477,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.0':medieval?'CHRONOS · MITTELALTER · 5.3.0':(stone?'CHRONOS · STEINZEIT · 5.3.0':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.0':'CHRONOS · 1918–1923 · 5.3.0');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Rom':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.2':medieval?'CHRONOS · MITTELALTER · 5.3.2':(stone?'CHRONOS · STEINZEIT · 5.3.2':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.2':'CHRONOS · 1918–1923 · 5.3.2');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Rom':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -8828,7 +8857,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.0';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.2';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;
@@ -8867,6 +8896,9 @@ function drawMinimap(){
       g.fillStyle='#39ef93';g.strokeStyle='#082f26';g.lineWidth=1.5;
       g.beginPath();g.arc(0,0,6,0,Math.PI*2);g.fill();g.stroke();
       g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(-3,0);g.lineTo(-1,2.4);g.lineTo(3,-2.5);g.stroke();
+    }else if(isResearchMarker(s)){
+      g.rotate(Math.PI/4);g.fillStyle='#ca91ff';g.fillRect(-4,-4,8,8);
+      g.strokeStyle='#f7eaff';g.lineWidth=1.2;g.strokeRect(-4,-4,8,8);
     }else if(!hall&&!lesson.kind){
       g.rotate(Math.PI/4);g.fillStyle='#ffbd36';g.fillRect(-4,-4,8,8);
       g.strokeStyle='#52360c';g.lineWidth=1.3;g.strokeRect(-4,-4,8,8);
@@ -9267,7 +9299,7 @@ function profile(resume=false){
 let menuLast=0;
 function travelerBiography(){
   const person=travelers[travelerId];
-  show(`<article class="traveler-biography"><img src="assets/portraet-${travelerId}.jpg" alt="Porträt von ${esc(person.name)}">
+  show(`<article class="traveler-biography"><img src="assets/portraet-${person.portrait || travelerId}.jpg" alt="Porträt von ${esc(person.name)}">
     <div><h2>${esc(person.name)}</h2><p>${esc(biographies[travelerId])}</p>
     <button id="leaveProfile">${hall?'Halle betreten':'Weiter erkunden'}</button><button type="button" onclick="profile()">Andere Figur wählen</button></div></article>`);
   document.querySelector('#leaveProfile').onclick=()=>{
@@ -9339,6 +9371,8 @@ function loadSave(){let f=document.createElement('input');f.type='file';f.accept
   }
   if(stone&&!hall){campGear.boots=!!p.furBoots;campGear.cloak=!!p.furCloak;}
   if(stone&&!cave&&!hall&&!discoveryInside&&!d.exam?.active){
+    const blocked=rockAt(px,pz);
+    if(blocked){px=blocked.x;pz=blocked.z+5;yaw=heading=Math.PI;}
     if(px>=66&&p.timeLayout!==2){
       if(px>=310)px-=112;
       else if(px>=198)px=132+(px-198)*66/112;
@@ -9544,6 +9578,7 @@ const plants=Array.from({length:460},(_,i)=>({x:Math.sin(i*12.97+1)*100,z:Math.c
 function stonePass(x,z){
   if(cave) return Math.abs(x)<caveBounds.x-.98&&z>caveBounds.minZ+1&&z<caveBounds.maxZ-.98&&Math.hypot(x-4,z-3)>1.05&&
     (caveRoom!=='gallery'||Math.hypot(x-caveDailyLife.x,z-caveDailyLife.z)>1.18);
+  if(rockAt(x,z))return false;
   if(awards.stone&&partyMembers.some(([u,v])=>Math.hypot(x-u,z-v)<.58&&Math.hypot(x-u,z-v)<Math.hypot(px-u,pz-v)))return false;
   for(const item of campFinds){
     if(!item.gear)continue;

@@ -5,13 +5,25 @@ let caveRoom='gallery';
 function swamp(x,z){return x>5&&x<34&&z>-12&&z<23;}
 const caveEntrances={gallery:{x:-12,z:-48},shelter:{x:-42,z:-28}};
 const iceMouths=[...Object.values(caveEntrances),{x:-28,z:-50}];
+// Local footprint of the entrance arch, rear slope and five boulders on each side.
+function rockAt(x,z){
+ for(const site of iceMouths){
+  const u=Math.abs(x-site.x),v=z-site.z;
+  if(u>8.6||v>4.1||v< -8.2)continue;
+  if(u<7.45&&v<3.56-Math.max(0,u-3.5)*.81)return site;
+  for(let j=0;j<5;j++){
+   if(((u-3.25-j*.68)/(.73+j*.19+.52))**2+((v-1.5+j*.67)/1.87)**2<=1)return site;
+  }
+  if(site===iceMouths[2]&&Math.hypot(u-2.85,v-3.2)<.82)return site;
+ }
+ return null;
+}
 function outdoorCameraDistance(distance,target,pitch){
   const maxRise=Math.tan(pitch),sx=Math.sin(yaw),sz=Math.cos(yaw);
   for(let d=.55;d<=distance;d+=.22){
     const x=px-d*sx,z=pz-d*sz, y=target+d*maxRise;
-    const solidEntrance=iceMouths.some(entry=>
-      Math.abs(x-entry.x)<5.35&&z>entry.z-5&&z<entry.z+3.1&&
-      y<stoneElevation(entry.x,entry.z)+6.65);
+    const outcrop=rockAt(x,z);
+    const solidEntrance=outcrop&&y<stoneElevation(x,z)+7.2;
     if(solidEntrance||y<stoneElevation(x,z)+.43) return Math.max(.55,d-.30);
   }
   return distance;

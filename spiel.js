@@ -59,7 +59,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.0':medieval?'CHRONOS · MITTELALTER · 5.3.0':(stone?'CHRONOS · STEINZEIT · 5.3.0':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.0':'CHRONOS · 1918–1923 · 5.3.0');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.2':medieval?'CHRONOS · MITTELALTER · 5.3.2':(stone?'CHRONOS · STEINZEIT · 5.3.2':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.2':'CHRONOS · 1918–1923 · 5.3.2');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -439,7 +439,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.0';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.2';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;
@@ -478,6 +478,9 @@ function drawMinimap(){
       g.fillStyle='#39ef93';g.strokeStyle='#082f26';g.lineWidth=1.5;
       g.beginPath();g.arc(0,0,6,0,Math.PI*2);g.fill();g.stroke();
       g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(-3,0);g.lineTo(-1,2.4);g.lineTo(3,-2.5);g.stroke();
+    }else if(isResearchMarker(s)){
+      g.rotate(Math.PI/4);g.fillStyle='#ca91ff';g.fillRect(-4,-4,8,8);
+      g.strokeStyle='#f7eaff';g.lineWidth=1.2;g.strokeRect(-4,-4,8,8);
     }else if(!hall&&!lesson.kind){
       g.rotate(Math.PI/4);g.fillStyle='#ffbd36';g.fillRect(-4,-4,8,8);
       g.strokeStyle='#52360c';g.lineWidth=1.3;g.strokeRect(-4,-4,8,8);
@@ -878,7 +881,7 @@ function profile(resume=false){
 let menuLast=0;
 function travelerBiography(){
   const person=travelers[travelerId];
-  show(`<article class="traveler-biography"><img src="assets/portraet-${travelerId}.jpg" alt="Porträt von ${esc(person.name)}">
+  show(`<article class="traveler-biography"><img src="assets/portraet-${person.portrait || travelerId}.jpg" alt="Porträt von ${esc(person.name)}">
     <div><h2>${esc(person.name)}</h2><p>${esc(biographies[travelerId])}</p>
     <button id="leaveProfile">${classroomStartPending?'Weimarer Republik betreten':'Mission beginnen'}</button><button type="button" onclick="profile()">Andere Figur wählen</button></div></article>`);
   document.querySelector('#leaveProfile').onclick=()=>{
@@ -954,6 +957,8 @@ function loadSave(){let f=document.createElement('input');f.type='file';f.accept
   }
   if(stone&&!hall){campGear.boots=!!p.furBoots;campGear.cloak=!!p.furCloak;}
   if(stone&&!cave&&!hall&&!discoveryInside&&!d.exam?.active){
+    const blocked=rockAt(px,pz);
+    if(blocked){px=blocked.x;pz=blocked.z+5;yaw=heading=Math.PI;}
     if(px>=66&&p.timeLayout!==2){
       if(px>=310)px-=112;
       else if(px>=198)px=132+(px-198)*66/112;
@@ -1159,6 +1164,7 @@ const plants=Array.from({length:460},(_,i)=>({x:Math.sin(i*12.97+1)*100,z:Math.c
 function stonePass(x,z){
   if(cave) return Math.abs(x)<caveBounds.x-.98&&z>caveBounds.minZ+1&&z<caveBounds.maxZ-.98&&Math.hypot(x-4,z-3)>1.05&&
     (caveRoom!=='gallery'||Math.hypot(x-caveDailyLife.x,z-caveDailyLife.z)>1.18);
+  if(rockAt(x,z))return false;
   if(awards.stone&&partyMembers.some(([u,v])=>Math.hypot(x-u,z-v)<.58&&Math.hypot(x-u,z-v)<Math.hypot(px-u,pz-v)))return false;
   for(const item of campFinds){
     if(!item.gear)continue;

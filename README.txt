@@ -1,5 +1,5 @@
-CHRONOS 5.1.0 – Vom Lager zum Bergwerk
-Vor dem Wechsel Spielstand sichern. Für das Update ab 5.0.13 alle entpackten Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt bestehen.
+CHRONOS 5.3.2 – Figurenupdate
+Für das Update von 5.3.1 die Dateien im Hauptverzeichnis ersetzen und die drei JPGs in assets hinzufügen. Der Steinzeit-QR-Code bleibt gültig.
 Gehe von der Altsteinzeit nach Osten. Folge den Dorfwegen zum Langhaus und weiter zur Schmiede. Der Eingang zum Bergwerk liegt im Osten der Siedlung.
 In der Altsteinzeit stehen die Fellstiefel und das Schulterfell nebeneinander westlich des Sumpfes. An der Lichtkugel „Untersuchen“ und „Anziehen“ wählen. Beim Weltwechsel wird beides abgelegt.
 Schmiedegeräusche sind an die eingeschaltete Musik gekoppelt. Neue Lichtkugeln sind freiwillig.

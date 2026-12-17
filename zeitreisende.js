@@ -10,9 +10,9 @@ const travelers={
 };
 travelers.neele={...travelers.mira,name:'Neele',look:'sport',style:'Trainingsanzug und Kamera',legs:'#293144',skin:'#db976f',coat:'#14515a',accent:'#eab459',hair:'#ab6236',camera:true};
 travelers.farid={...travelers.sam,name:'Farid',look:'student',style:'Runde Brille, Strickpullover und Aktentasche',legs:'#202a3a',coat:'#701e30',accent:'#efc15a',skin:'#976349',hair:'#211d1c',glasses:true,briefcase:true};
-travelers.hussein={...travelers.sam,name:'Hussein',style:'Schwarzer Pullover, Baggyhose und Kette',skin:'#915337',hair:'#241c1c',legs:'#23252b',coat:'#25272b',accent:'#cfaa6a',twists:true};
-travelers.murat={...travelers.sam,name:'Murat',style:'Trainingsjacke und graue Jeans',skin:'#cd9269',hair:'#2c211e',legs:'#585759',coat:'#202328',accent:'#aeb4bb',look:'track'};
-travelers.antonia={name:'Antonia',age:'Teenagerin',style:'Strickmütze, New York und schwarze Chucks',female:true,body:'teen',look:'beanie',skin:'#daa482',hair:'#483127',coat:'#74747c',accent:'#080808',legs:'#212129'};
+travelers.hussein={portrait:'victor',...travelers.sam,name:'Victor',style:'Schwarzer Pullover, Baggyhose und Kette',skin:'#915337',hair:'#241c1c',legs:'#23252b',coat:'#25272b',accent:'#cfaa6a',twists:true};
+travelers.murat={portrait:'mahmut',...travelers.sam,name:'Mahmut',style:'Trainingsjacke und graue Jeans',skin:'#cd9269',hair:'#2c211e',legs:'#585759',coat:'#202328',accent:'#aeb4bb',look:'track'};
+travelers.antonia={portrait:'isabella',name:'Isabella',age:'Teenagerin',style:'Strickmütze, New York und schwarze Chucks',female:true,body:'teen',look:'beanie',skin:'#daa482',hair:'#483127',coat:'#74747c',accent:'#080808',legs:'#212129'};
 // Local face dimensions in thousandths. Width, jaw, chin length, eye spacing,
 // eye height, tilt, brow thickness, nose width, projection, mouth width, smile.
 const likeness={
@@ -24,9 +24,9 @@ const likeness={
  Otto:   [207,170,237,78,12,2,15,37,48,81,18,'#576261','#ded8ca','#c69070'],
  Neele:  [194,131,222,81,16,6,9,25,36,81,24,'#647052','#b25a2e','#e0a37b'],
  Farid:  [192,137,242,76,19,3,14,30,46,72,16,'#482a1d','#2d201d','#b57c58'],
- Hussein:[202,145,246,79,18,4,12,41,37,76,16,'#40251d','#251c1b','#925837'],
- Murat:  [193,148,243,72,17,2,16,30,44,68,8,'#41281b','#241d1c','#d19a77'],
- Antonia:[196,134,239,79,18,4,11,26,45,68,11,'#746036','#4b3124','#dda282']
+ Victor:[206,151,243,82,18,7,12,41,37,76,16,'#40251d','#251c1b','#925837'],
+ Mahmut:  [191,142,243,70,17,0,15,30,44,68,8,'#41281b','#241d1c','#d19a77'],
+ Isabella:[196,134,239,79,18,4,11,26,45,68,11,'#746036','#4b3124','#dda282']
 };
 for(const p of Object.values(travelers)){
  const vals=likeness[p.name];

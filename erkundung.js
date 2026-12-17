@@ -3,6 +3,10 @@
 let selectedMarker=null;
 let menuOrbit=false;
 
+function isResearchMarker(site){
+  return site.kind==='discovery-door'||site.kind==='discovery-study';
+}
+const researchColors=['#fff1ff','#d29bff','#9848e9','#e9c5ff','#9e5aef','#532389','#c675ff','#7136bc'];
 function isExitMarker(site){
   return site.kind==='exit'||site.kind?.endsWith('-exit');
 }
@@ -16,6 +20,7 @@ function markerPosition(site){
     const z=site.z+(site.kind==='discovery-door'?0:3.45);
     return [site.x,stoneElevation(site.x,z)+4.36,z];
   }
+  if(site.kind==='discovery-door')return [site.x,terrain(site.x,site.z)+4.65,site.z+.23];
   const [offsetX,offsetZ,anchorHeight]=site.marker??[0,0,undefined];
   const height=anchorHeight??site.height??(hall?7.2:site.kind==='animal'?2.8:
     site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
@@ -51,6 +56,7 @@ function drawWorldMarkers(){
         }
       }
     }else{
+      const special=isResearchMarker(s);
       const y=h+.13*Math.sin(phase*1.35);
       const ring=Array.from({length:4},(_,i)=>{
         const a=phase*.50+i*Math.PI/2;
@@ -58,8 +64,8 @@ function drawWorldMarkers(){
       });
       for(let i=0;i<4;i++){
         const a=ring[i],b=ring[(i+1)%4];
-        poly([a,b,[x,y+.56*scale,z]],['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
-        poly([b,a,[x,y-.56*scale,z]],['#5cae44','#285a32','#7bc447','#418543'][i]);
+        poly([a,b,[x,y+.56*scale,z]],special?researchColors[i]:['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
+        poly([b,a,[x,y-.56*scale,z]],special?researchColors[i+4]:['#5cae44','#285a32','#7bc447','#418543'][i]);
       }
     }
   }
@@ -150,9 +156,9 @@ function drawPortalPlaques(){
 
 const biographies={
   neele:'Neele (16) läuft nach der Schule am liebsten durch Georgsmarienhütte. Nur für alte Straßenschilder bleibt sie stehen und holt ihre Kamera heraus. Auf einem Foto sieht sie plötzlich eine Straße voller Menschen in Hüten. Als das Bild am nächsten Tag verschwunden ist, sucht sie im Stadtarchiv nach der Straße. Dort trifft sie Helene und wird zur Fotografin des Teams.',
-  hussein:'Hussein besucht die 10. Klasse der Sophie-Scholl-Schule. Für ein Geschichtsprojekt nimmt er mit seinem Freund Murat Geräusche aus Georgsmarienhütte auf. Beim Abspielen hört Hussein zwischen den Autos plötzlich Pferdehufe. Die Aufnahme stammt von einer Straße, auf der seit Jahrzehnten keine Kutschen mehr fahren. Hussein will wissen, in welchem Jahr sein Mikrofon gelandet ist.',
-  antonia:"Als Tochter eines deutschen Vaters und einer kolumbianischen Mutter war Antonia schon immer an Kultur und Geschichte interessiert. Sie hat sich freiwillig für das CHRONOS-Projekt gemeldet, weil sie mehr über die Ursprünge beider Kulturen erfahren möchte.",
-  murat:'Murat zeichnet für das gemeinsame Schulprojekt eine Karte von Georgsmarienhütte. Er markiert jede Stelle, an der Hussein die seltsamen Hufschläge aufgenommen hat. Die Punkte ergeben einen Weg. Er führt zu einer Tür, die auf keiner Karte verzeichnet ist. Als Murat sie öffnet, stehen die beiden Freunde in der Halle der Zeit.',
+  hussein:'Victor besucht die 10. Klasse der Sophie-Scholl-Schule. Für ein Geschichtsprojekt nimmt er mit seinem Freund Mahmut Geräusche aus Georgsmarienhütte auf. Beim Abspielen hört Victor zwischen den Autos plötzlich Pferdehufe. Die Aufnahme stammt von einer Straße, auf der seit Jahrzehnten keine Kutschen mehr fahren. Victor will wissen, in welchem Jahr sein Mikrofon gelandet ist.',
+  antonia:"Als Tochter eines deutschen Vaters und einer kolumbianischen Mutter war Isabella schon immer an Kultur und Geschichte interessiert. Sie hat sich freiwillig für das CHRONOS-Projekt gemeldet, weil sie mehr über die Ursprünge beider Kulturen erfahren möchte.",
+  murat:'Mahmut zeichnet für das gemeinsame Schulprojekt eine Karte von Georgsmarienhütte. Er markiert jede Stelle, an der Victor die seltsamen Hufschläge aufgenommen hat. Die Punkte ergeben einen Weg. Er führt zu einer Tür, die auf keiner Karte verzeichnet ist. Als Mahmut sie öffnet, stehen die beiden Freunde in der Halle der Zeit.',
   farid:'Farid (16) aus Osnabrück tüftelt gern an kniffligen Codes. In der alten Aktentasche seines Opas findet er ein Notenheft. Über einem Lied steht die Jahreszahl 1927. Farid setzt sich ans Klavier. Als er die letzten Takte spielt, antwortet eine Melodie aus der Halle. Er reist mit, um herauszufinden, wer das Lied geschrieben hat.',
   mira:'Mira wohnt in Georgsmarienhütte. Im Geschichtsunterricht fragt sie sich, warum manche Funde in einer Vitrine liegen und andere im Boden bleiben. Bei einem Ausflug nach Kalkriese fotografiert sie die Spuren genauer. Als das Team jemanden sucht, der gute Fragen stellt, meldet sie sich.',
   sam:'Sam fährt oft mit dem Bus nach Osnabrück und dreht kurze Videos mit dem Handy. Auf dem Schulweg entdeckt er am Bucksturm einen Eingang, den er vorher nie bemerkt hat. Er will herausfinden, wie die Stadt früher aussah, und übernimmt die Aufgabe, Beobachtungen für das Team festzuhalten.',

@@ -136,12 +136,23 @@ function drawCompletionFlags(){
      }else if(!s.kind){dx=3.86;dz=s.z>0?-3.55:3.55}
      if(s===medievalDoor||s===colosseumDoor){dx=2.3;dz=-1.25}
    }
+   const special=isResearchMarker(s);
+   if(s.kind==='discovery-door'){dx=1.68;dz=1.08}
+   if(stone&&!cave&&(s===stoneSites[6]||s===stoneSites[7]))dz=4.18;
    const x=s.x+dx,z=s.z+dz,y=terrain(x,z);
    box(x,y-.18,z,.074,2.28,.074,'#674329');
    jewel(x,y+2.12,z,.086,.102,.086,'#f8cb75');
-   box(x+.81,y+1.31,z,1.59,.73,.036,'#c31930');
+   box(x+.81,y+1.31,z,1.59,.73,.036,special?'#682ba7':'#c31930');
    box(x+.81,y+1.31,z,1.59,.026,.045,'#ffb354');
    for(const side of [-1,1]){
+     if(special){
+       const point=i=>{
+         const a=i*Math.PI/5,r=i%2?.15:.326;
+         return [x+.81+r*Math.sin(a),y+1.674+r*Math.cos(a),z+side*.031];
+       };
+       for(let i=0;i<10;i++)poly([[x+.81,y+1.674,z+side*.031],point(i),point(i+1)],'#ffdf65');
+       continue;
+     }
      ink(x+.81,y+1.85,z+side*.025,'Aufgabe',1.48,.29,side,15);
      ink(x+.81,y+1.54,z+side*.025,'abgeschlossen',1.52,.26,side,15);
    }
