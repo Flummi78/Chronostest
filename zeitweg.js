@@ -128,7 +128,7 @@ function timeMap(x,y){
 const shedList=[[78,-13],[73,-27],[101,-25],[120,36],[123,-19],[143,17],[143,31],[155,36],[169,39],[143,-35],[159,-35],[170,-17],[180,10],[183,-8]];
 function summerPass(x,z){
  if(timeSigns.some(([a,b])=>Math.abs(a-x)<4.46&&Math.abs(z-b)<.5))return false;
- if(x<66)return true;
+ if(x<53)return true;
  if(!tunnel(x,z,1.42)||x>252.7||([242,250].some(u=>Math.abs(x-u)<.65)&&Math.abs(Math.abs(z)-7)<.65))return false;
  if(farmPets.some(a=>Math.hypot(x-a.x,z-a.z)<.87&&Math.hypot(px-a.x,pz-a.z)>Math.hypot(x-a.x,z-a.z)))return false;
  if(Math.abs(x-106.8)<.54&&Math.abs(z-15)<2.33)return false;
@@ -323,7 +323,23 @@ const summerWood=(()=>{
    const h=4.4+random()*4.6;
    trees.push({x,z,h,r:h*(.32+.13*random()),i:Math.floor(random()*5),a:random()*6});
  }
- return trees;
+ // Junge Bäume vor dem geschlossenen Bestand. Die Wege und Felder bleiben frei.
+ const fringe=[];
+ for(const side of [-1,1])for(let row=0;row<8;row++){
+  const depth=38+row*3.8;
+  for(let x=55;x<116;x+=3.8){
+   if(random()>.14+.1*row)continue;
+   const X=x+random()*2.7,Z=side*(depth+random()*2.9);
+   if(side<0&&Math.abs(Z)<47&&X>=66||Math.hypot(X-87,Z+41)<3)continue;
+   if(shedList.some(([u,v])=>Math.hypot(X-u,Z-v)<7)||trees.some(t=>Math.hypot(X-t.x,Z-t.z)<3.7))continue;
+   const h=1.5+row*.43+random()*1.5;
+   fringe.push({x:X,z:Z,h,r:h*.37,i:Math.floor(random()*5),a:random()*6});
+  }
+ }
+ return fringe.concat(trees.filter(({x,z,a})=>{
+  const density=Math.min(1,.17+Math.max(0,Math.abs(z)-44)/31+Math.max(0,x-69)/80);
+  return x>117||a/6<density;
+ }));
 })();
 function grove(){
  if(px< -42||px>322)return;
@@ -332,6 +348,23 @@ function grove(){
   const dx=x-px,dz=z-pz,d=dx*dx+dz*dz;
   if(d>119**2||dx*projectedCamera.sy+dz*projectedCamera.cy< -projectedCamera.d-7)continue;
   const y=stoneElevation(x,z),col=palette[i];
+  const forward=dx*projectedCamera.sy+dz*projectedCamera.cy+projectedCamera.d;
+  const lateral=dx*projectedCamera.cy-dz*projectedCamera.sy;
+  if(Math.abs(lateral)>Math.max(0,forward)*W/(2*F)+15)continue;
+  if(d>(quality===1?38:quality===2?55:85)**2){
+   // Compact silhouettes preserve the distant treeline at each resolution.
+   const point=(u,v)=>[x+projectedCamera.cy*u,y+v,z-projectedCamera.sy*u];
+   poly([point(-.24,-.55),point(.24,-.55),point(.17,h),point(-.17,h)],'#624833');
+   if(i===2){
+    for(let n=0;n<2;n++)poly([point(-r*(1-n*.25),h*(.35+.32*n)),point(r*(1-n*.25),h*(.35+.32*n)),point(0,h*(1.06+.34*n))],n?'#527c43':'#43623b');
+   }else{
+    poly([point(-r,h),point(-.72*r,h-.72*r),point(.62*r,h-.83*r),point(r,h),point(.32*r,h+.87*r),point(-.56*r,h+.73*r)],col);
+    poly([point(-r,h),point(-.72*r,h-.72*r),point(.62*r,h-.83*r),point(.86*r,h-.36*r),point(-.42*r,h+.04*r)],palette[(i+2)%5]);
+   }
+   continue;
+  }
+  if(i===2&&d<62**2){pine(x,y,z-.01,h*.29,false);continue}
+  if(i===0&&d<45**2){leafTree(x,y,z,h*.32);continue}
   const crown=(u,b,v,w,c)=>{
     const rim=j=>[u+w*Math.cos(a+j*Math.PI/3),b+w*.18*Math.sin(2*(j%6)+a),v+w*Math.sin(a+j*Math.PI/3)];
     for(let j=0;j<6;j++){
@@ -347,7 +380,7 @@ function grove(){
     crown(x-r*.55,y+h*.86,z-r*.29,r*.71,palette[(i+1)%5]);
     if(i!==3)crown(x+1.1,y+.59,z-.9,1.08,'#799839');
   }
-  if(d<29**2){
+  if(d<(quality===1?17:quality===2?23:29)**2){
     jewel(x+.14*r,y+h+.28*r,z,.84*r,.75*r,.89*r,col,a);
     const frame=localFrame(x,z,Math.sin(a),Math.cos(a));
     for(const s of [-1,1])horseLink(frame,[0,y+h*.36,0],[s*r*.55,y+h*.81,0],.17,'#68472f');
@@ -451,12 +484,28 @@ function highlands(){
  if(px<76)return;
  // Felsband mit durchgehendem Stollen auf Höhe des Zeitwegs
  const rock=['#665c52','#807365','#71675c','#958371','#a99d87'];
+ const edge=v=>199+Math.min(6,(Math.abs(v)-5)*.24)+Math.sin(v*1.6)*Math.min(3,(Math.abs(v)-5)*.17);
+ // Das Gelände endet bei x=196 für |z|<28. Die Böschung folgt denselben
+ // Stützpunkten wie die Felswand und läuft ein Stück in den Stein hinein.
+ surfaceMaterial=5;
+ for(let z=-28;z<28;z+=4){
+   poly([[196,0,z],[199,0,z],[199,0,z+4],[196,0,z+4]],Math.abs(z+2)<4?'#c5a263':worldTint('#97ad50',.97+.04*Math.sin(z)),2);
+ }
+ surfaceMaterial=0;
  for(let i=-13;i<=13;i++){
   const z=i*8,peak=32+11*Math.sin(i*7.7)+7*Math.cos(i*3.4);
   if(px<199)jewel(249+9*Math.sin(i*2),0,z,29,peak,17,rock[(i+15)%5],i);
   if(i===0)continue;
   const u=Math.sign(i),a=u*(5+8*(Math.abs(i)-1)),b=a+8*u;
-  const edge=v=>199+Math.min(6,(Math.abs(v)-5)*.24)+Math.sin(v*1.6)*Math.min(3,(Math.abs(v)-5)*.17);
+  if(Math.abs(a)<45){
+   const foot=v=>[edge(v)+.55,.14+.045*(edge(v)-199),v];
+   const base=v=>[199,0,v];
+   const lip=v=>[Math.abs(v)===5?199:197+1.35*Math.cos(v),.03,v];
+   poly([base(a),base(b),foot(b)],'#93834c',2);
+   poly([base(a),foot(b),foot(a)],'#a39464',2);
+   poly([lip(a),lip(b),base(b),base(a)],'#93834c',2);
+   if(Math.abs(b)===45)poly([base(b),[foot(b)[0],-.15,b],foot(b)],rock[2],2);
+  }
   const pos=(v,r)=>[edge(v)+[0,0,6,16,30][r],[-1,6.6,13+2*Math.cos(v),22+7*Math.sin(v*.35),14][r],v];
   for(let j=0;j<4;j++){
    const A=pos(a,j),B=pos(b,j),C=pos(b,j+1),D=pos(a,j+1);
@@ -467,13 +516,14 @@ function highlands(){
  }
  for(const s of [-1,1]){
   const a=s*5;
+  poly([[199,5.84,0],[199,5.84,a],[199,6.6,a],[199,6.6,0]],rock[1]);
   poly([[199,6.6,a],[199,6.6,0],[205,14,0],[205,13+2*Math.cos(a),a]],rock[3]);
   poly([[205,13+2*Math.cos(a),a],[205,14,0],[215,24,0],[215,22+7*Math.sin(a*.35),a]],rock[1]);
   poly([[215,22+7*Math.sin(a*.35),a],[215,24,0],[229,14,0],[229,14,a]],rock[2]);
  }
  if(px<92)return;
  mineRooms();
- poly([[196,0,-28],[199,0,-28],[199,0,28],[196,0,28]],"#93834c");
+
  box(199,5.31,0,.33,.81,7.3,'#493122');
  ink(198.8,5.69,0,'KUPFERBERGWERK',6.9,.61,1,39,true);
 }

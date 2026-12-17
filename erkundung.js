@@ -3,13 +3,19 @@
 let selectedMarker=null;
 let menuOrbit=false;
 
+function isExitMarker(site){
+  return site.kind==='exit'||site.kind?.endsWith('-exit');
+}
+
 function isInformation(site){
-  return site.kind==='world-return'||site.kind==='stone-info'||site.kind==='world-info'||hall||site.kind?.includes('exit');
+  return site.kind==='world-return'||site.kind==='stone-info'||site.kind==='world-info'||hall||isExitMarker(site);
 }
 
 function markerPosition(site){
-  if(stone&&!cave&&(site===stoneSites[6]||site===stoneSites[7]))
-    return [site.x,terrain(site.x,site.z)+4.55,site.z+3.45];
+  if(stone&&!cave&&!discoveryInside&&(site===stoneSites[6]||site===stoneSites[7]||site.kind==='discovery-door')){
+    const z=site.z+(site.kind==='discovery-door'?0:3.45);
+    return [site.x,stoneElevation(site.x,z)+4.36,z];
+  }
   const [offsetX,offsetZ,anchorHeight]=site.marker??[0,0,undefined];
   const height=anchorHeight??site.height??(hall?7.2:site.kind==='animal'?2.8:
     site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
@@ -18,6 +24,7 @@ function markerPosition(site){
 }
 
 function markerVisible(site){
+  if(colosseumInside&&site===colosseumLesson&&Math.cos(yaw)<-.5&&Math.hypot(px-colosseumExit.x,pz-colosseumExit.z)<interactDistance(colosseumExit))return false;
   if(site.kind==="talk")return false;
   const range=hall?44:isInformation(site)?48:84;
   return Math.hypot(site.x-px,site.z-pz)<range &&
@@ -32,6 +39,7 @@ function drawWorldMarkers(){
     const [x,h,z]=markerPosition(s);
     const distance=Math.hypot(x-px,z-pz);
     const scale=1+Math.min(.65,distance/85);
+    if(isExitMarker(s))continue;
     if(isInformation(s)){
       jewel(x,h,z,.31*scale,.34*scale,.31*scale,'#ffd47242',phase*.45);
       jewel(x,h,z,.21*scale,.23*scale,.21*scale,'#ffec9ce8',phase*.45);
@@ -62,6 +70,22 @@ function registerWorldMarkers(){
   for(const s of interactiveSites()){
     if(!markerVisible(s))continue;
     const [x,y,d]=project(...markerPosition(s));
+    if(isExitMarker(s)){
+      if(d<=.4||x<0||x>W||y<0||y>H)continue;
+      const k=Math.max(.82,Math.min(1.13,15/d));
+      const cy=Math.max(24,Math.min(H-24,y));
+      g.save();g.translate(x,cy);g.scale(k,k);
+      g.shadowColor='#44ff93';g.shadowBlur=hallMotionReduced?8:9+3*Math.sin(sceneTime*2);
+      g.fillStyle='#073e2e';g.strokeStyle='#77ffad';g.lineWidth=2;
+      g.beginPath();g.roundRect(-59,-18,118,36,11);g.fill();g.stroke();
+      g.shadowBlur=0;g.textAlign='center';g.textBaseline='middle';
+      g.font='bold 17px system-ui';g.fillStyle='#f0fff4';g.fillText('Ausgang',13,0);
+      g.fillStyle='#75ff99';g.beginPath();g.moveTo(-44,-11);
+      for(const [u,v] of [[-36,-11],[-36,0],[-28,0],[-40,12],[-52,0],[-44,0]])g.lineTo(u,v);
+      g.closePath();g.fill();g.restore();
+      markers.push({s,x,y:cy,w:118*k});
+      continue;
+    }
     if(d>1&&x>0&&x<W&&y>0&&y<H)markers.push({s,x,y,w:Math.max(28,F*.8/d)});
   }
   if(!selectedMarker||selectedMarker.until<sceneTime)return;

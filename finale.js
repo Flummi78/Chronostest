@@ -20,6 +20,10 @@ function finaleUnlocked(key){
 function restoreFinaleProgress(saved){
   hallRewardsClaimed.clear();
   results=stages.map(({i})=>stageOpen(i)&&Number.isInteger(saved?.results?.[i])&&saved.results[i]>=0?saved.results[i]:awards.stone?0:null);
+  stageDates=stages.map(({i})=>{
+    const stamp=saved?.stageDates?.[i];
+    return results[i]!=null&&typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))?stamp:null;
+  });
   for(const key of Object.keys(eraTitles)){
     if(awards[key]||(Array.isArray(saved?.claimed)&&saved.claimed.includes(key)))hallRewardsClaimed.add(key);
   }
@@ -46,6 +50,7 @@ function stationFinished(s){
 }
 const stages=[49,118,171].map((x,i)=>({x,z:4,i,n:'Prüfung · '+['Altsteinzeit','Jungsteinzeit','Bronzezeit'][i],kind:'stage'}));
 let results=[null,null,null],stageIndex=-1;
+let stageDates=[null,null,null];
 function stageList(i){return worldStations('stone').filter(s=>ageOfX(s.x)===i)}
 function stageOpen(i){const a=stageList(i);return a.length>0&&a.every(s=>writing['stone:'+s.n]?.finished)}
 function stageOutside(){return stone&&!cave&&!discoveryInside&&!examMode&&!hall}
@@ -54,13 +59,14 @@ function stageMenu(){
  const cards=stages.map(({i,x})=>{
    const list=stageList(i),count=list.filter(s=>writing['stone:'+s.n]?.finished).length;
    return '<div class="source"><b>'+timeChapters[i]+' · '+count+' / '+list.length+'</b><br>'+
-    (stageOpen(i)?(results[i]?'✓ Bestanden':'Portal offen')+' · '+['östlich vom Start, vor dem Dorf','östlich vom Langhaus, nahe Ötzi','westlich vom Bergwerk'][i]+'<br><button onclick="beginExam('+i+')">'+(results[i]?'Wiederholen':'Prüfung starten')+'</button>':'Bearbeite die übrigen Hauptstationen.')+'</div>'
+    (stageOpen(i)?(results[i]!=null?'✓ Bestanden':'Portal offen')+' · '+['östlich vom Start, vor dem Dorf','östlich vom Langhaus, nahe Ötzi','westlich vom Bergwerk'][i]+'<br><button onclick="beginExam('+i+')">'+(results[i]!=null?'Wiederholen':'Prüfung starten')+'</button>':'Bearbeite die übrigen Hauptstationen.')+'</div>'
  }).join('');
  show('<h2>Deine drei Prüfungspfade</h2><p>Auf der Karte zeigen violette Torbögen offene Prüfungen. Grün bedeutet bestanden. Du kannst direkt hier starten oder das Portal vor Ort untersuchen.</p>'+cards+'<button onclick="closePanel()">Zurück</button>');
 }
 function passStage(){
  if(!stone||stageIndex<0){award();if(stone)results=stages.map(()=>0);return}
  const i=stageIndex;
+ if(results[i]==null)stageDates[i]=new Date().toISOString();
  results[i]=Math.min(results[i]??Infinity,examErrors);
  if(results.every(v=>v!==null)){
    const current=examErrors;examErrors=results.reduce((a,b)=>a+b,0);award();examErrors=current;
