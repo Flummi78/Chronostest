@@ -1,7 +1,17 @@
-CHRONOS 5.4.0 – Altes Ägypten und iPad-Steuerung
+CHRONOS 5.4.2 – Durch die Weimarer Republik
 
-Installation
-Ab 5.3.9 oder einem der Zwischenupdates 5.3.10 bis 5.3.12 alle Dateien des entpackten Updates zusammen ins Hauptverzeichnis hochladen. Bestehende Dateien ersetzen. Der Ordner assets bleibt bestehen. aegypten.js enthält die neuen Medien. Bei einer Neuinstallation die Komplettversion mit assets nutzen.
+Ab Version 5.4.1 alle Dateien des entpackten Updates ins Hauptverzeichnis kopieren und die bisherigen Fassungen ersetzen. Den Ordner assets behalten. Für eine Neuinstallation die Komplettversion verwenden. Vor dem Neuladen den eigenen Spielstand als Datei sichern.
+
+Die goldenen Nummern 1 bis 5 sind die Hauptstationen. Das Gespräch mit Wilhelm II. neben dem Rathaus ist ein erfundener Rückblick aus dem Exil. Nach fünf abgeschlossenen Hauptstationen erscheint vor dem Rathaus ein Tor mit P auf der Karte. Alternativ den Menüpunkt Prüfungspfad wählen. Die blauen Stationen 6 bis 9 sind freiwillig. In der Bäckerei hat sich die dritte Aufgabe geändert. Bereits eingegebene Antworten bleiben erhalten. Bitte die alte Antwort bei Bedarf überarbeiten.
+
+In Browsern mit unterstützter Dateiauswahl schreibt Speichern nach der ersten Auswahl wieder in dieselbe Datei. Speichern unter … wählt ein neues Ziel. Nach einem Neuladen oder Laden einer Datei wird das Ziel neu ausgewählt. Auf dem iPad sichert die Schnellsicherung einen Zwischenstand pro Tab. Vor dem Schließen oder Gerätewechsel über Speichern unter … und In Dateien sichern nach IServ exportieren und den Speicherort überprüfen. Bei geteilten Geräten den Tab anschließend schließen.
+
+Quellen
+Deutsches Historisches Museum, Abdankung Wilhelms II. https://www.dhm.de/lemo/kapitel/weimarer-republik/revolution-191819/abdankung-wilhelms-ii
+Metropolis, Fritz Lang, 1927. https://www.filmportal.de/film/metropolis_6329d4cc9d134d2386233262b52d274d
+Setfotografien von Horst von Harbou, Wikimedia Commons, Nr. 16, 12 und 15. Bildnachweise direkt im Kino. Fotos in aufbruch.js eingebettet.
+
+Ägypten und iPad-Steuerung aus Version 5.4.1
 Über index.html in die offene Halle gehen. Die Zugänge für Weimar, Rom und Steinzeit bleiben auf ihre Welt beschränkt. Schülerinnen und Schüler sollen vor dem Neuladen ihren Spielstand sichern.
 
 Bedienung
@@ -9,7 +19,7 @@ Stopp neben der Minikarte setzt die aktuellen Bewegungsbefehle zurück. Der Lauf
 Kontrolle am iPad: Joystick länger bewegen, mit zweitem Finger die Kamera drehen, Joystick loslassen. Die Figur muss anhalten. Im Lichtspielhaus beide Texte schreiben, Tastatur schließen, Wissensfrage beantworten, Lösung öffnen und zum Spiel zurückkehren. Die automatische Prüfung erfolgte im mobilen Chromium, nicht auf einem physischen iPad.
 
 Unterricht
-Die Welt fasst mehrere Jahrtausende und große Entfernungen zusammen. Zuerst dem östlichen Ufer nach Norden folgen. Zum Wechsel ans Westufer am Holzsteg „Untersuchen“ und „Übersetzen“ wählen. Im Tagebuch stehen die Entfernungen. Die drei Felder zeigen nacheinander eintretende Phasen im direkten Vergleich. Die Fährfahrt ist ein Ortswechsel ohne Wartezeit. Die Musik wurde für das Spiel komponiert und stellt keine Rekonstruktion dar.
+Die Welt fasst mehrere Jahrtausende und große Entfernungen zusammen. Zuerst dem östlichen Ufer nach Norden folgen. Zum Wechsel ans Westufer am Doppelpfeil „Fähre nehmen“ und „Jetzt zum Westufer fahren“ wählen. Im Tagebuch stehen die Entfernungen. Die drei Felder zeigen nacheinander eintretende Phasen im direkten Vergleich. Die Fährfahrt ist eine kurze Animation, bei reduzierter Bewegung erfolgt der Wechsel direkt. Die Musik wurde für das Spiel komponiert und stellt keine Rekonstruktion dar.
 Nach neun abgeschlossenen Stationen über das Seitenmenü den Prüfungspfad betreten. Die Fragen prüfen den Transfer. Am Ende des neunten Tors weitergehen und Prüfung abschließen. Urkunde und Hallenobjekt werden freigegeben. Das Haus des Lebens bleibt freiwillig.
 
 Grundlage

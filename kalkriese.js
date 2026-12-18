@@ -351,7 +351,7 @@ function kHud(){
  if(!kOutside()){kNotice=false;return}
  const here=pz<-88;
  const h=document.querySelector('#hud b'),d=document.querySelector('#progress');
- const title=here?'Kalkriese · 9 n. Chr.':'CHRONOS · IMPERIUM ROMANUM · 5.4.0';
+ const title=here?'Kalkriese · 9 n. Chr.':'CHRONOS · IMPERIUM ROMANUM · 5.4.2';
  if(h.textContent!==title)h.textContent=title;
  const progress=here?'Spuren · '+kalkLessons.filter(stationFinished).length+' / 7':'Gelöst: '+done.size+' / '+count();
  if(d.textContent!==progress)d.textContent=progress;

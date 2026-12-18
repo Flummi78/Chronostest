@@ -218,6 +218,7 @@ Object.assign(quellenDossiers,{
 });
 
 quellenDossiers.Geldkiste = quellenDossiers.Bäckerei;
+delete quellenDossiers.Bäckerei;
 quellenDossiers['Tierbilder an der Felswand'] = quellenDossiers['Das alltägliche Leben'];
 delete quellenDossiers['Das alltägliche Leben'];
 

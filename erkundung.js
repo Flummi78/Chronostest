@@ -76,6 +76,11 @@ function registerWorldMarkers(){
   for(const s of interactiveSites()){
     if(!markerVisible(s))continue;
     const [x,y,d]=project(...markerPosition(s));
+    if(routeNumber(s)&&d>1&&x>0&&x<W&&y<H&&project(s.x,1,s.z)[1]>0){
+      const offset=Math.min(65,Math.max(20,F*.63/d+13)),u=x+offset>W-16?x-offset:x+offset;
+      const markY=Math.max(22,y);numberSeal(u,markY,routeNumber(s),14);
+      markers.push({s,x:u,y:markY,w:30});
+    }
     if(isExitMarker(s)){
       if(colosseumInside&&(s.x-px)*Math.sin(yaw)+(s.z-pz)*Math.cos(yaw)<-.05)continue;
       if(d<=.4||x<0||x>W||y<0||y>H)continue;

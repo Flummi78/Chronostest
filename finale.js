@@ -37,6 +37,7 @@ function examHint(){
     return s.n+' · Tor '+(i+1)+' · '+Math.round(Math.hypot(px-s.x,pz-s.z))+' m';
   }
   if(hall||examMode||!fixedStationsComplete(era()))return '';
+  if(inWeimar()&&!awards.weimar)return 'Prüfungsportal vor dem Rathaus · P · '+Math.round(Math.hypot(px-republicGate.x,pz-republicGate.z))+' m';
   return awards[era()]?'Prüfung bestanden · Belohnung in der Halle':'Alle Pflichtstationen geschafft! Tippe auf „Prüfungspfad“.';
 }
 function mappedLesson(s){
@@ -54,7 +55,7 @@ let stageDates=[null,null,null];
 function stageList(i){return worldStations('stone').filter(s=>ageOfX(s.x)===i)}
 function stageOpen(i){const a=stageList(i);return a.length>0&&a.every(s=>writing['stone:'+s.n]?.finished)}
 function stageOutside(){return stone&&!cave&&!discoveryInside&&!examMode&&!hall}
-function stageGates(){return stageOutside()?stages.filter(s=>stageOpen(s.i)):[]}
+function stageGates(){if(inWeimar()&&!discoveryInside&&fixedStationsComplete("weimar"))return [republicGate];return stageOutside()?stages.filter(s=>stageOpen(s.i)):[]}
 function stageMenu(){
  const cards=stages.map(({i,x})=>{
    const list=stageList(i),count=list.filter(s=>writing['stone:'+s.n]?.finished).length;
@@ -75,7 +76,7 @@ function passStage(){
 function drawStageGates(){
  const old=surfaceMaterial;
  for(const s of stageGates()){
-   const {x,z,i}=s,base=terrain(x,z),done=results[i]!=null;
+   const {x,z,i}=s,base=terrain(x,z),done=s===republicGate?!!awards.weimar:results[i]!=null;
    if(Math.hypot(x-px,z-pz)>90)continue;
    surfaceMaterial=0;
    const P=(u,y,v)=>[x+u,base+y,z+v];
@@ -95,7 +96,7 @@ function drawStageGates(){
      jewel(x+Math.sin(j*23+f*3)*1.28,base+f*3.35,z+Math.sin(j)*.25,.04,.075,.04,'#fff0bb');
    }
    box(x,base+3.46,z,4.92,.76,.35,'#312440');
-   for(const side of [-1,1])ink(x,base+3.86,z+side*.19,done?'Bestanden · '+timeChapters[i]:s.n,4.65,.53,side,29);
+   for(const side of [-1,1])ink(x,base+3.86,z+side*.19,done?'Bestanden · '+(s===republicGate?'Weimar':timeChapters[i]):s.n,4.65,.53,side,29);
  }
  surfaceMaterial=old;
 }
@@ -103,9 +104,9 @@ function stageSymbols(x,y,left,top,size){
  for(const s of stageGates()){
    const bound=(v,a)=>Math.min(a+size-11,Math.max(a+11,v)),u=bound(x(s.x),left),v=bound(y(s.z),top)+(x(s.x)>left+size-11||x(s.x)<left+11?(s.i-1)*20:0);
    g.save();g.translate(u,v);
-   g.fillStyle=results[s.i]!=null?'#04744e':'#8c38d9';g.strokeStyle='#ffebae';g.lineWidth=2;
+   g.fillStyle=(s===republicGate?awards.weimar:results[s.i]!=null)?'#04744e':'#8c38d9';g.strokeStyle='#ffebae';g.lineWidth=2;
    g.beginPath();g.arc(0,0,8,Math.PI,2*Math.PI);g.lineTo(8,8);g.lineTo(-8,8);g.closePath();g.fill();g.stroke();
-   g.fillStyle='white';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(s.i+1,0,5);g.restore();
+   g.fillStyle='white';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(s===republicGate?'P':s.i+1,0,5);g.restore();
  }
 }
 function pathMap(left,top,size){

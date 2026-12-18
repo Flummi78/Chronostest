@@ -87,20 +87,17 @@ function nilSeasons(k){
  return '<div style="display:flex;flex-wrap:wrap;gap:6px">'+['Achet · Flut','Peret · Aussaat','Schemu · Ernte'].map((v,i)=>'<div style="flex:1;min-width:122px;background:#fff9e9;border:3px solid '+(i===k?'#943e25':'#dccbaa')+';padding:6px"><b>'+v+'</b><svg viewBox="0 0 160 68"><rect width="160" height="68" fill="#ffdfa1"/><circle cx="127" cy="16" r="11" fill="#f69736"/><rect y="38" width="160" height="30" fill="#67412c"/>'+(i?Array.from({length:12},(_,j)=>'<path transform="translate('+j*14+' 0)" d="M7 55V'+(i===1?38:14)+'l-5 -7 M7 48l6 -9" stroke="'+(i===1?'#8bb33e':'#ffce44')+'" stroke-width="3"/>').join(''):'<rect y="27" width="160" height="36" fill="#318ea5"/><path d="M0 39Q20 29 40 39T80 39T120 39T160 39" fill="none" stroke="#adf3ef" stroke-width="3"/>')+'</svg>'+['Wasser bedeckt den Boden.','Im feuchten Schlamm keimt Korn.','Die Halme sind reif.'][i]+'</div>').join('')+'</div><small>Schaubild · Der Zyklus beginnt danach von vorn.</small>'
 }
 function nilStudy(s){return (s.pic===1?'<section class="source"><b>Von Süden nach Norden · vereinfachte Karte</b><svg viewBox="0 0 360 202" style="width:100%;max-height:300px"><rect width="360" height="202" fill="#efcb86"/><path fill="#27849d" d="M0 0H360V25H0ZM247 66L340 200H311Z"/><path fill="#7a9f4b" d="M98 25H212L153 82Z"/><path d="M151 201Q188 152 156 125T155 70L112 24M155 70L196 24" fill="none" stroke="#1b718a" stroke-width="8"/><g font-size="13" fill="#35261d" font-weight="bold"><text x="114" y="17" fill="white">Mittelmeer</text><text x="136" y="43">Delta</text><text x="19" y="102">Sahara</text><text x="184" y="99">Steinwüste</text><text x="254" y="79">Rotes Meer</text><text x="178" y="144">Nil ↑</text><text x="23" y="183">Katarakte →</text><text x="321" y="47">N ↑</text></g></svg></section>':'')+(s.pic===0||s.pic===2||s.pic===4?nilSeasons([0,2,4].indexOf(s.pic)):'')+nilPic(s.pic)+'<a href="'+nilLinks[s.link]+'" rel="noopener" target="_blank">Weiterlesen · '+['Der Nil','Das Alte Ägypten','Pharaonen','Kleopatra','Wie funktioniert ein Schaduf?'][s.link]+' ↗</a>'}
-function nileLog(){show('<h2>Mein Weg am Nil</h2><p>Unser Modell verbindet Orte und Jahrtausende auf engem Raum. Es zeigt keine Stadt zu einem einzigen Zeitpunkt. Die Karte zeigt Norden oben. Gehe am Ostufer flussabwärts. Die goldenen Stege bei den blauen Punkten sind Fähren. Tippe dort auf „Untersuchen“. Das violette Haus am Westufer ist freiwillig.</p>'+egyptSites.map(s=>'<p>'+(egyptDone.has(s.n)?'✓ ':'○ ')+s.n+' · '+(s.x>0?'Ost':'West')+'ufer · '+Math.round(Math.hypot(s.x-px,s.z-pz))+' m</p>').join('')+'<button onclick="closePanel()">Weiter</button>')}
+function nileLog(){show('<h2>Mein Weg am Nil</h2><p>Unser Modell verbindet Orte und Jahrtausende auf engem Raum. Es zeigt keine Stadt zu einem einzigen Zeitpunkt. Die Karte zeigt Norden oben. Gehe am Ostufer flussabwärts. Die goldenen Stege mit dem Doppelpfeil sind Fähren. Tippe dort auf „Fähre nehmen“ und wähle das andere Ufer. Das violette Haus am Westufer ist freiwillig.</p>'+egyptSites.map(s=>'<p>'+(egyptDone.has(s.n)?'✓ ':'○ ')+s.n+' · '+(s.x>0?'Ost':'West')+'ufer · '+Math.round(Math.hypot(s.x-px,s.z-pz))+' m</p>').join('')+'<button onclick="closePanel()">Weiter</button>')}
 const nilExtras=[-23,24].flatMap(z=>[-1,1].map(a=>({n:'Fähre zum '+(a>0?'West':'Ost')+'ufer',x:a*11,z,kind:'world-info',ferry:true,height:2.4})));
-function nilCross(s){
- show('<h2>'+s.n+'</h2><p>Boote brachten Menschen, Korn und Steine über den Nil. Die Strömung trägt Schiffe nach Norden. Wind aus Norden half beim Segeln in Richtung Süden.</p><button id="sail">Übersetzen</button><button onclick="closePanel()">Am Ufer bleiben</button>');
- P.querySelector('#sail').onclick=()=>{px=-Math.sign(s.x)*13;pz=s.z;yaw=heading=-Math.sign(s.x)*1.57;closePanel()}
-}
+
 const nilHouses=[];
 for(const a of [-1,1])for(const x of [38,48,57])for(const z of [-44,-34,-7,4,22,42]){
  if(a>0&&x===38&&z===-34||a<0&&((x===38&&[4,-34,22].includes(z))||(x>=48&&[-7,4].includes(z)))||a>0&&x===38&&z===22)continue;
  nilHouses.push([a*x+Math.sin(z+x),z+1.4*Math.cos(x+z),4+(x+z)%3*.55,3.8+1.3*Math.sin(x*z)])
 }
-const nilTrees=[[13,-37],[13,-16],[12,7],[15,18],[19,31],[-14,-39],[-13,-11],[-15,5],[-13,17],[-16,31],[38,16],[-24,4],[-49,16],[22,-40],[37,-17],[37,39]];
+const nilTrees=[[13,-37],[12,-16],[12,7],[12,18],[19,31],[-12,-39],[-13,-11],[-12,5],[-13,17],[-12,31],[38,16],[-24,4],[-49,16],[22,-40],[37,-17],[37,39]];
 for(let i=0;i<30;i++)nilTrees.push([(i%2?1:-1)*(60+5*Math.sin(i)),-58+i*3.65]);
-const nilBlocks=[...[[27,24],[44,12],[-29,-7],[-46,-40],[-24,26],[28,-43]].map(([x,z])=>[x,z-.53,2.25,.78]),...[-1,1].flatMap(a=>[-23,24].map(z=>[a*18.9,z+1.86,.42,.42])),...[-34,-23].flatMap((x,i)=>(i?[37]:[-36,14]).flatMap(z=>[-1,1].map(a=>[x+a*8.9,z,.8,.8]))),...nilHouses.map(([x,z,w])=>[x,z,w/2+.38,2.88]),...nilTrees.map(([x,z])=>[x,z,.52,.52]),[-34,-31,8.5,4.9],[-34,19,9,6.3],[-23,42,8,4.9],[31,35,6.4,4],[12,-6,.76,.9],[26,-32,8,5.45],...[[-60,-19,12,12],[-58,12,6.4,6.4],[15,-6,4,.72],[-30,42,2,4]]];
+const nilBlocks=[...[[27,24],[44,12],[-29,-7],[-46,-40],[-24,26],[28,-43]].map(([x,z])=>[x,z-.53,2.25,.78]),...[-1,1].flatMap(a=>[-23,24].map(z=>[a*18.9,z+1.86,.42,.42])),...[-34,-23].flatMap((x,i)=>(i?[37]:[-36,14]).flatMap(z=>[-1,1].map(a=>[x+a*8.9,z,.8,.8]))),...nilHouses.map(([x,z,w])=>[x,z,w/2+.38,2.88]),...nilTrees.map(([x,z])=>[x,z,.52,.52]),[-34,-31,8.5,4.9],[-34,19,9,6.3],[-23,42,8,4.9],[31,35,6.4,4],[12,-6,.76,.9],[26.6,-32,8.52,7.63],...[[-60,-19,12,12],[-58,12,6.4,6.4],[11.57,-3.93,1.97,.78],[12,-2,1.43,1.28],[-30,42,2,4]]];
 function nilPass(x,z){return Math.abs(x)>10.36&&Math.abs(x)<62&&z>-58&&z<48&&Math.abs(x)>10.36+Math.max(0,z-40)*1.2&&discoveryPass(x,z)&&!nilBlocks.some(([u,v,w,d])=>Math.abs(x-u)<w&&Math.abs(z-v)<d)}
 function nileCamera(distance){
  const dx=Math.sin(yaw),dz=Math.cos(yaw);
@@ -129,7 +126,7 @@ function nilObelisk(x,z,h){
 function nilPalm(x,z,k=1){
  const h=4.8*k,t=sceneTime;
  box(x,0,z,.37*k,h,.37*k,'#86603b');
- const near=(x-px)**2+(z-pz)**2<1050;
+ if(!nilRide&&Math.hypot(x-px,z-pz)<26){shadow(x,z,.29,.26,2.1);shadow(x+2.18,z+.5,1.58,1.03,.22)}const near=(x-px)**2+(z-pz)**2<1050;
  if(near)for(let i=1;i<8;i++)box(x,h*i/8,z,.41*k,.13,.41*k,'#b18952');
  for(let i=0;i<(near?12:7);i++){
   let a=i*2.4,l=k*(1.9+i%3*.38),u=Math.sin(a),v=Math.cos(a),r=.39*k;
@@ -139,24 +136,97 @@ function nilPalm(x,z,k=1){
  }
  if(near)for(let a of [-1,1])jewel(x+a*.35,h-.27,z,.2,.4,.21,'#b45820')
 }
-function nilLine(a,b,w,c){
- const [x,y,z]=a,[u,v,r]=b;
- const p=(pt,i)=>pt.map((q,j)=>q+(i===j?w/2:0)),m=(pt,i)=>pt.map((q,j)=>q-(i===j?w/2:0));
- for(let k=0;k<3;k++)poly([p(a,k),p(b,k),m(b,k),m(a,k)],c)
-}
-function nilPerson(x,z,act,i,t){
- if((x-px)**2+(z-pz)**2>2800)return;
- const skin=['#a45c36','#81432d','#b87241'][i%3],sl=act===1?.26*Math.sin(5*t+i):0,bend=act===2?.18*(1+Math.sin(t*2+i)):0,h=1.56-bend*.6;
- for(let a of [-1,1]){
-  nilLine([x+a*.115,.79,z],[x+a*.14,.06,z+a*sl],.17,skin);box(x+a*.14,.02,z+a*sl-.04,.17,.1,.29,'#53342a');
-  let u=[x+a*.252,h-.24,z-bend],v=[x+a*.32,h-.57,z-bend-a*sl],r=[x+a*.23,act===3?1.27+.11*Math.cos(3*t):h-.82-bend,z-.25-bend-a*sl];
-  nilLine(u,v,.155,skin);nilLine(v,r,.14,skin)
+let nilRide=null;
+function nilCross(s){
+ if(nilRide)return;
+ show('<h2>'+s.n+'</h2><p>Auf dem Nil reisten Menschen und Waren. Auf kurzen Strecken konnten Bootsleute rudern. Mit einem langen Steuerruder hielten sie das Boot auf Kurs.</p><p>Unser Holzboot ist eine vereinfachte Rekonstruktion nach altägyptischen Bootsmodellen. <a target="_blank" rel="noopener" href="https://www.metmuseum.org/de/art/collection/search/544214">Ein Bootsmodell im Museum ansehen</a></p><button id="sail">Jetzt zum '+(s.x>0?'West':'Ost')+'ufer fahren</button><button onclick="closePanel()">Am Ufer bleiben</button>');
+ P.querySelector('#sail').onclick=()=>{
+  closePanel();resetMovement();controlLayer.inert=true;
+  const a=Math.sign(s.x);
+  nilRide={a,z:s.z,time:0};heading=-a*Math.PI/2;yaw=-a*.92;gait=0;
+  nilStep(hallMotionReduced?5:0);
  }
- box(x,.54,z,.49,.42,.42,'#fff1c8');box(x,.93,z,.51,.092,.43,i%2?'#15818b':'#9e4623');nilLine([x,.98,z],[x,h-.14,z-bend],.43,act===3?'#fff5d5':skin);
- box(x,h-.16,z-bend,.5,.085,.38,act===3?'#1999a4':'#e5ad4f');jewel(x,h+.07,z-bend,.22,.266,.214,skin);box(x,h+.23,z-bend,.43,.13,.43,'#322327');
- if(act===3)box(x,1.2,z-.38,.57,.047,.39,'#fae3aa');
- if(Math.hypot(x-px,z-pz)<17)for(let a of [-1,1])box(x+a*.086,h+.09,z-bend-.206,.043,.038,.03,'#241421')
 }
+function nilStep(dt){
+ let r=nilRide,u=Math.min(1,(r.time+=dt)/4.6);
+ px=r.a*5.7*Math.cos(Math.PI*u);pz=r.z;
+ if(u>=1){px=-r.a*13.4;nilRide=null;controlLayer.inert=false;resetMovement();yaw=heading=-r.a*Math.PI/2}
+}
+function nilLabels(){
+ if(nilRide)return;
+ for(let s of nilExtras){
+  if(px*s.x<0||Math.hypot(s.x-px,s.z-pz)>35)continue;
+  const [x,y,d]=project(s.x,3.55,s.z);if(d<1||x<-60||x>W+60||y<0||y>H)continue;
+  g.save();g.translate(x,y);g.fillStyle='#063c49';g.strokeStyle='#ffda89';g.lineWidth=2;
+  g.beginPath();g.moveTo(-50,-16);for(let p of [[50,-16],[50,15],[7,15],[0,23],[-7,15],[-50,15]])g.lineTo(...p);g.closePath();g.fill();g.stroke();
+  g.font='bold 16px sans-serif';g.textAlign='center';g.fillStyle='#fff4c9';g.fillText('↔ Fähre',0,6);g.restore();markers.unshift({s,x,y,w:102})
+ }
+}
+function nilFerry(z,t){
+ const trip=nilRide?.z===z,a=trip?nilRide.a:Math.sign(px)||1,x=trip?px:a*5.7;
+ if(Math.hypot(x-px,z-pz)>62)return;
+ const y=.32+.032*Math.sin(2*t+z),P=(u,v,w)=>[x-u*a,y+v,z+w*a];
+ for(let i=-6;i<6;i++){
+  const pt=(j,k,b)=>P(j*.5,.014*j*j-.53*b,k*(1.12-.027*j*j)*(1-b*.53));
+  for(let k of [-1,1]){
+   poly([pt(i,k,1),pt(i+1,k,1),pt(i+1,k,0),pt(i,k,0)],i%2?'#8a4529':'#995431');
+   nilLine(pt(i,k,0),pt(i+1,k,0),.09,'#f1b650')
+  }
+  poly([pt(i,-1,0),pt(i,1,0),pt(i+1,1,0),pt(i+1,-1,0)],i%2?'#c78447':'#d69956')
+ }
+ for(let k of [-1,1]){
+  nilLine(P(k*2.85,.33,0),P(k*3.1,.95,0),.21,'#824628');
+  const q=trip?Math.sin(4*t+k*.04):.12*Math.sin(t),u=1.05+.14*q,w=k*.52;
+  box(...P(1,.08,w),.45,.25,.42,'#ede1b9');
+  nilLine(P(1,.32,w),P(u,.85,w),.39,'#9b5431');jewel(...P(u,1.04,w),.175,.226,.183,'#a96239');jewel(...P(u,1.17,w),.19,.13,.19,'#30201e');
+  const grip=P(u-.36+.2*q,.62,k*.78),blade=P(1.05-1.13*q,-.48+(trip?.52*Math.max(0,Math.cos(t*4)):0),k*2.45);
+  nilLine(P(u,.76,k*.68),grip,.12,'#b77141');nilLine(grip,blade,.073,'#6f4027');nilLine(blade,blade.map((v,j)=>v*.78+grip[j]*.22),.19,'#975232')
+ }
+ nilLine(P(-1.48,1.09,.34),P(-2.87,-.57,1.24),.108,'#6b3924');nilLine(P(-2.47,-.09,.98),P(-2.87,-.57,1.24),.25,'#824527');
+ box(...P(-1.42,.09,0),.6,.38,.96,'#965831');jewel(...P(-1.43,.7,0),.26,.32,.28,'#b76239')
+}
+function nilLine(a,b,w,c){
+ const [x,y,z]=b.map((v,i)=>v-a[i]),l=Math.hypot(x,y,z)||1,r=Math.hypot(x,z),u=r?[z/r,0,-x/r]:[1,0,0],v=[y*u[2],z*u[0]-x*u[2],-y*u[0]].map(n=>n/l);
+ const n=quality===1?4:6;
+ let p,q;
+ for(let i=0;i<=n;i++){
+  const theta=i*6.283185/n,h=u.map((m,j)=>w*.5*(m*Math.cos(theta)+v[j]*Math.sin(theta))),s=a.map((m,j)=>m+h[j]),e=b.map((m,j)=>m+h[j]);
+  if(i)poly([p,q,e,s],c);p=s;q=e
+ }
+}
+function nilPerson(x,z,act,i,t,yaw=Math.PI,step=0,hand=null){
+ const d=Math.hypot(x-px,z-pz);if(d>(quality===1?36:55))return;
+ const skin=['#a45c36','#81432d','#bd7747','#743e2b'][i%4],trim=['#12868b','#b84f26','#d39b27','#256278'][i%4],linen=i%2?'#fff3cf':'#f1d59d',c=Math.cos(yaw),s=Math.sin(yaw);
+ const P=(u,y,v)=>[x+u*c+s*v,y,z+v*c-s*u],walk=act===1,lean=act===2?.35+.28*Math.sin(t*1.72+i):walk?.062:.018,hip=.89+(walk?.027*Math.cos(step*2):.009*Math.sin(t*2)),neck=hip+.52*Math.cos(lean),f=.57*Math.sin(lean);
+ if(!nilRide&&d<25)shadow(x,z,.49,.39,.45);if(d>27){box(x,.15,z,.43,.8,.36,linen);box(x,.95,z,.41,.5,.34,skin);box(x,1.45,z,.34,.36,.33,'#513126');return}
+ for(let k of [-1,1]){
+  const stride=walk?k*.32*Math.sin(step):k*.084,lift=walk?.154*Math.max(0,k*Math.cos(step)):0;
+  const knee=P(.113*k,.47+lift*.47,stride*.55+.07+lift),foot=P(k*.122,.091+lift,stride);
+  nilLine(P(.114*k,hip,0),knee,.17,skin);nilLine(knee,foot,.14,skin);nilLine(foot,P(k*.122,.074+lift,stride+.166),.13,'#583324');
+  const shoulder=P(k*.196,neck-.045,f),palm=hand||P(k*.291,act===3?1.13+.05*Math.sin(t*4):neck-.58+.45*stride*stride,f+(act===3?.36:lean*.6+.09-stride));
+  const elbow=shoulder.map((m,j)=>(m+palm[j])*.5+[k*.087*c-.11*s,-.073,-k*.087*s-.11*c][j]);
+  nilLine(shoulder,elbow,.139,skin);nilLine(elbow,palm,.112,skin);jewel(...palm,.071,.085,.075,skin);
+  if(walk&&i%3===0&&k===1){jewel(palm[0]+c*.12,palm[1]-.17,palm[2]-s*.12,.21,.17,.21,'#c38b43')}
+ }
+ jewel(...P(0,hip-.32,0),.274,.067,.274,linen);nilLine(P(0,hip-.34,0),P(0,hip+.07,0),.563,linen);nilLine(P(0,hip,0),P(0,neck,f),.439,act===3||i%3===0?linen:skin);
+ nilLine(P(0,hip,0),P(0,hip+.084,0),.503,trim);
+ jewel(...P(0,neck-.04,f),.265,.088,.251,trim);jewel(...P(0,neck+.012,f),.221,.082,.211,'#eeb94f');
+ const h=neck+.211,head=P(0,h,f+.04);jewel(...head,.19,.243,.193,skin);jewel(...P(0,h+.129,f+.01),.209,.151,.22,i%2?'#2a2022':linen);
+ if(d<15){
+  for(let k of [-1,1])jewel(...P(k*.079,h+.024,f+.218),.029,.018,.02,'#231d24');
+  jewel(...P(0,h-.031,f+.233),.03,.047,.034,skin);
+  if(!(i%2))nilLine(P(0,h+.1,f),P(0,h+.16,f),.463,trim)
+ }
+ if(act===3)box(...P(0,1.12,.39),.58,.042,.28,'#ffecb8')
+}
+function nilRoad(z){return 16.3+1.07*Math.sin(z*.215)+.71*Math.cos(z*.32)}
+function nilWalk(t){
+ for(let i=0;i<10;i++){
+  let a=i%2?1:-1,b=t*(.061+i*.0017)+i*2.36,z=-6+26*Math.sin(b),v=a*(nilRoad(z)+.39*Math.sin(i*42)),dir=Math.cos(b)<0?-1:1;
+  nilPerson(v,z,1,i,t,Math.atan2(a*(nilRoad(z+.1)-nilRoad(z-.1)),.2)+Math.acos(Math.max(-1,Math.min(1,Math.cos(b)*9))),z*3.77*dir+i)
+ }
+}
+
 function nilBoat(x,z,t){
  const y=.12+.08*Math.sin(t*2);
  for(let i=-3;i<=3;i++)box(x,y-.19+.052*i*i,z+i*.96,2.23-.142*i*i,.52,1,'#99532b');
@@ -170,8 +240,25 @@ function nilBoat(x,z,t){
 function nilHome(x,z,w,h){
  let d=Math.hypot(x-px,z-pz);if(d>75)return;
  const col=['#c98e54','#e3b574','#efd198','#d39e65'][Math.floor(Math.abs(x+z))%4];
- box(x,0,z,w,h,4.9,col);box(x,h,z,w+.33,.24,5.18,'#ae7549');
+ surfaceMaterial=2;box(x,0,z,w,h,4.9,col);surfaceMaterial=0;if(!nilRide&&d<43)shadow(x,z,w+.3,5.1,1.3);box(x,h,z,w+.33,.24,5.18,'#ae7549');
  if(d>40)return;
+ box(x,.02,z,w+.14,.26,5.04,'#a46b43');
+ for(let k of [-1,1]){
+  box(x+k*(w/2-.11),h+.21,z,.22,.38,4.76,col);
+  box(x+k*w*.5,h-1.09,z,.09,.13,1.03,'#eacf8a');
+  for(let j of [-1,1])box(x+k*w*.5,h-.9,z+j*.42,.14,.6,.1,'#84532f')
+ }
+ if(d<26){
+  for(let k of [-1,1]){
+   box(x+k*.62,0,z-2.53,.125,2.1,.16,'#85502e');
+   nilLine([x+k*.44,0,z+2.94],[x+k*.44,h+.72,z+2.48],.098,'#704420');
+   for(let j=-1;j<2;j++)box(x+k*w*.36+j*.139,h-.9,z-2.52,.04,.54,.08,'#b9854d');
+  }
+  for(let j=.24;j<h+.66;j+=.32)box(x,j,z+2.94-.46*j/(h+.72),.91,.068,.07,'#915931');
+  for(let j=-3;j<=3;j++)box(x+j*.26,2.22,z-2.81,.259,.07,.87,j%2?'#b45336':'#ffe6b7');
+  for(let j=0;j<3;j++){jewel(x-.78+j*.57,h+.56,z,.26,.38,.26,'#b96238');box(x-.78+j*.57,h+.86,z,.24,.14,.24,'#81482d')}
+  for(let j=0;j<18;j++)box(x+(.5*Math.sin(j*47))*w,.38+(j*17%23)*.08,z-2.459,.31,.098,.021,shade(col,j%2?.91:1.04))
+ }
  for(let a of [-1,1]){
  box(x,h+.2,z+a*2.31,w,.37,.22,col);box(x,0,z+a*2.46,1.12,2.04,.05,'#51312a');box(x,2.04,z+a*2.49,1.38,.2,.18,'#8e552b');
  for(let b of [-1,1])box(x+b*(w*.36),h-.91,z+a*2.46,.48,.54,.07,'#543326');
@@ -181,7 +268,7 @@ function nilHome(x,z,w,h){
 }
 function nilGate(x,z,n){
  const c=n===1?'#e1b573':'#efd099';
- box(x,0,z,13,5.6,7,c);
+ surfaceMaterial=1;box(x,0,z,13,5.6,7,c);surfaceMaterial=0;
  for(let a of [-1,1]){
   let u=x+a*4.9;box(u,0,z-3,5.7,8,3,c);box(u,7.86,z-3,6,.47,3.3,'#236073');box(u,8.34,z-3,6.3,.19,3.5,'#eca737');
   for(let i=-1;i<2;i++){box(u+i*1.34,.4,z-4.55,.79,6.8,.14,i?'#c48c50':'#ad482d');if(!i)for(let j=1;j<=4;j++)box(u,1.4*j,z-4.67,.53,.42,.13,'#fcd572')}
@@ -190,35 +277,111 @@ function nilGate(x,z,n){
  box(x,0,z-3.54,3.8,4.8,.21,'#442d31');box(x,4.69,z-3.81,4.7,1.01,.67,'#176c80');
  jewel(x,5.17,z-4.2,.52,.52,.16,'#fabb46');for(let a of [-1,1])for(let i=0;i<5;i++)box(x+a*(.57+.32*i),4.97+.052*i,z-4.19,.28,.39,.09,i%2?'#ebb743':'#5ec7bf')
 }
-function nilFields(t){
- for(let j=0;j<3;j++){
-  const z=[-32,-15,12][j],c=['#398d99','#543621','#b88028'][j];
-  box(26,-.04,z,16,.09,11,c);box(26,.04,z-5.64,16,.2,.3,'#a87942');
-  for(let i=0;i<16;i++){
-   let x=18.5+i;
-   if(!j){box(x,.062,z+4*Math.sin(i+t*.48),.82,.018,.13,'#85cebf');continue}
-   box(x,.048,z,.79,.07,10.96,j===1?'#735033':'#dba339');
-   const h=j===1?.34:1.04,crop=j===1?'#7fb338':i%3?'#ffd966':'#e5b033';
-   for(let k=0;k<11;k++){
-    let v=z-5+k,u=x+.22*Math.sin(t*1.44+v+x*.28);
-    poly([[x-.4,.1,v],[x+.42,.1,v],[u+.27,h,v],[u,h-.21,v],[u-.26,h+.05,v]],crop)
+function nilLandscape(t,ground){
+ for(let z=-240;z<240;z+=24)for(let x=-240;x<240;x+=24){
+  if(Math.abs(x-px)>184||Math.abs(z-pz)>184)continue;
+  ground(x,z,24.02,24.02,z>=72||x>=96?'#287e92':'#daab67',-.39)
+ }
+ for(let z=-180;z<70;z+=4){
+  if(Math.abs(z-pz)>145)continue;
+  ground(-10,z,20,4.01,'#217e92',-.16);
+  for(let a of [-1,1]){
+   const strip=(f,w,y,c)=>{let p=(b,k)=>[a*(f(b)+w(b)*k),y,b];poly([p(z,0),p(z,1),p(z+4,1),p(z+4,0)],c)};
+   surfaceMaterial=5;strip(()=>10,v=>32+3*Math.sin(.28*v)+4*Math.cos(.14*v),-.084,'#97a550');
+   strip(v=>9.86+.15*Math.sin(.61*v),v=>1.35+.63*Math.cos(.39*v),-.036,'#b49558');
+   strip(v=>nilRoad(v)-1.79,v=>3.58+.29*Math.sin(.44*v),-.023,'#dfba7c');
+   strip(v=>nilRoad(v)-1.35,()=>2.76,-.019,'#ebcc92');
+   surfaceMaterial=0;if(Math.abs(z-pz)<46)for(let j=0;j<7;j++){
+    const u=a*(nilRoad(z)+1.76*Math.sin(j+12*z)),v=z+j*.57;
+    ground(u,v,.16,.08,j%2?'#cfa469':'#fae2ad',.002)
    }
   }
-  if(j)for(let i=0;i<3;i++)nilPerson(20+i*4,z+Math.sin(i+t*.25)*3,2,i,t)
+  for(let j=0;j<8;j++){
+   const x=j*2.5-10;
+   const wave=(u,v)=>[u,-.075+.031*Math.sin(v*.83+u*.36-1.6*t)+.014*Math.cos(u*2+t+v),v];
+   surfaceMaterial=8;poly([wave(x,z),wave(x+2.5,z),wave(x+2.5,z+4),wave(x,z+4)],['#54b1a3','#32999a','#20889a','#197f94','#197f94','#20889a','#32999a','#54b1a3'][j]);
+   surfaceMaterial=0;if(Math.abs(z-pz)<58)for(let k=0;k<3;k++){
+    let b=z+((t*.84+j*3.71+k*1.35+z*13.72+10000)%4),u=x+1.25+.49*Math.sin(5.1*z+j+t*.52+k),w=.44+.32*Math.sin(1.7*t+z+j+k);
+    poly([[u-w,-.019,b],[u+w,-.017,b+.08],[u+w*.4,-.019,b+.14],[u-w*.52,-.019,b+.095]],k?'#74c5be':'#abe1d0')
+   }
+  }
  }
- for(let i=0;i<2;i++){box(14,-.02,-31-i*2,8,.07,1.25,'#348c9d');for(let j=0;j<7;j++)box(13+j*.65,.05,-31-i*2,.59,.08,1.33,'#965e32')}
- box(11,0,-33,.51,2.8,.48,'#eed0a2');for(let j=1;j<11;j++)box(11,j*.24,-33,.53,.066,.52,j%3?'#843e27':'#185364');
- const a=.52*Math.sin(1.12*t),dx=Math.cos(a),dy=Math.sin(a),x=11.56,z=-6;
- box(x,0,z,.3,2.54,.34,'#78442a');
- const end=[x-3.2*dx,2.44-3.2*dy,z],back=[x+1.6*dx,2.44+1.6*dy,z];
- nilLine(end,back,.18,'#79431c');jewel(...back,.41,.38,.35,'#8b6038');
- const bx=end[0]+Math.max(0,-dy)*6.32,by=end[1]-.94;
- nilLine(end,[bx,by,z],.05,'#664522');box(bx,by,z,.56,.51,.52,'#9b5b2b');
- for(let s of [-1,1])box(15.1,.04,z+s*.34,8.5,1.42,.15,'#af7346');
- box(15.1,1.41,z,8.5,.04,.57,'#57bcca');
- if(dy<-.44)box(bx,1.42,z,.14,by-1.4,.15,'#8de6ed');for(let j=0;j<4;j++){box(20+j*.7,.03,z,.52,.15,2.6,'#724827');for(let v=-1;v<=1;v++)jewel(20+j*.7,.31,z+v*.74,.28,.21,.23,'#79ab40')}
- nilPerson(11.13,-5,2,1,t);
+ for(let a of [-1,1]){
+  for(let i=0;i<32;i++){
+   if(Math.abs(pz+64+i*2.9)>85)continue;let x=a*(42+14*Math.sin(i*42)),z=-64-i*2.9;
+   if(i%3)nilPalm(x,z,.85);else nilHome(x,z,5,3+i%2);
+   if(i<14)jewel(a*(104+9*Math.sin(i)),0,-104+i*14,22,10+6*Math.cos(i),19,a<0?'#dca460':'#b77d52')
+  }
+  for(let i=0;i<8;i++)nilPalm(a*(42+i*2.9),54+7*Math.sin(i*12),.88);
+  for(let i=0;i<3;i++){
+   const p=(j,k)=>[a*(j*12+k),.012,40+j*10];
+   poly([p(i,0),p(i,10),p(i+1,10),p(i+1,0)],'#258699')
+  }
+  for(let z of [-23,1,24])for(let i=0;i<9;i++){
+   const p=(j,k)=>[a*(10+j*3),-.01,z+1.29*k+1.44*Math.sin(j*.72)];
+   poly([p(i,-1),p(i,1),p(i+1,1),p(i+1,-1)],'#e5c082')
+  }
+  for(let z of [-23,24]){
+   for(let j=0;j<9;j++)box(a*(8.83+j*.47),.015,z,.46,.085,2.7,j%2?'#b37b44':'#a66a36');
+   for(let b of [-1,1])box(a*9,-.42,z+b*1.27,.17,1.08,.17,'#613c28');
+   nilSign(18.9*a,z+1.86,a>0?'Fähre · Westufer':'Fähre · Ostufer')
+  }
+  for(let i=0;i<94;i++){
+   const z=-60+i*1.12,x=a*(10.3+.38*Math.cos(i));
+   if(Math.min(Math.abs(z-24),Math.abs(z+23),Math.hypot(x-11,z+6))<3||Math.hypot(x-px,z-pz)>(quality===1?22:38))continue;
+   for(let j=0;j<8;j++){
+    const u=x+.19*Math.sin(i+j),v=z+j*.104;
+    poly([[u-.11,-.1,v],[u+.11,-.1,v],[u+.32*Math.sin(i+j+t),.72+.35*Math.sin(j),v+.12]],j%2?'#40773d':'#899b32')
+   }
+   if(i%4===0){const u=x+a*.56;nilLine([u,0,z],[u,1.4,z],.05,"#64843a");for(let j=0;j<8;j++){const h=j*.785;poly([[u,1.4,z],[u+.32*Math.sin(h),1.52,z+.32*Math.cos(h)],[u+.29*Math.sin(h+.65),1.51,z+.29*Math.cos(h+.65)]],"#75a240")}}if(i%3===0){jewel(x-a*.82,-.038,z,.39,.046,.35,'#527d37');jewel(x-a*.82,.065,z,.12,.13,.12,'#ffecdb')}
+  }
+ }
+ for(let z of [-23,24])nilFerry(z,t);
 }
+function nilFields(t){
+ for(let [a,z0,depth,type] of [[1,-32,7,0],[1,-14,7,1],[1,12,8,2],[-1,-48,8,2],[1,-52,5,1],[-1,-15,5,1],[-1,30,3,2]]){
+  const pt=(i,k,y)=>[a*(18.4+i*.86+.48*Math.sin(k*3.6+z0)),y,z0+depth*k+.69*Math.sin(.41*i+z0)+.34*Math.cos(i*.9)];
+  for(let i=0;i<19;i++){
+   const patch=(u,v,y,col)=>poly([pt(i,u,y),pt(i+1,u,y),pt(i+1,v,y),pt(i,v,y)],col);
+   patch(-1,1,.028,[['#439d9f','#429a98'],['#664126','#855335'],['#c59031','#e5ad46']][type][i%2]);
+   for(let k of [-1,1])patch(k,k*1.045,.055,'#b38248');
+   if(Math.abs(z0-pz)>42)continue;
+   for(let j=0;j<depth*2;j++){
+    const [x,,z]=pt(i+.5,(j+.46)/depth-1,0);
+    if(!type){if(j%3===0)poly([[x-.43,.038,z],[x+.43,.038,z],[x+.2,.038,z+.09+.069*Math.sin(t+i+j)]],'#99d6bf');continue}
+    const h=(type===1?.37:1.04)+.09*Math.sin(j*39+i),u=x+.18*Math.sin(t*1.44+z+x*.28);
+    poly([[x-.42,.034,z],[x+.42,.034,z],[u+.33,h,z],[u,h-.21,z],[u-.3,h+.05,z]],type===1?'#8fba42':i%3?'#ffd966':'#edb738');
+    if(Math.hypot(px-x,pz-z)<14)for(let k of [-1,1])poly([[x,.032,z],[x+.1,.032,z+.09],[u+k*.53,h+.09,z+.31*k]],type===1?'#b4d45a':'#ffe99a')
+   }
+  }
+  if(type)for(let i=0;i<3;i++)nilPerson(a*(20+i*4),z0+Math.sin(i)*2,2,i,t)
+ }
+ box(11,0,-33,.51,2.8,.48,'#eed0a2');for(let j=1;j<11;j++)box(11,j*.24,-33,.53,.066,.52,j%3?'#843e27':'#185364');
+ nilLift(t)
+}
+function nilLift(t){
+ const phase=t%9,smooth=(a,b)=>{let v=Math.min(1,Math.max(0,(phase-a)/(b-a)));return v*v*(3-2*v)};
+ const lift=smooth(.6,3.3)-smooth(6.5,8.8),turn=smooth(2.9,4.5)-smooth(5.55,7),pour=smooth(4.5,4.97)-smooth(5.36,5.75);
+ const angle=-.31+.78*lift,az=1.09*turn,arm=l=>[11.56-l*Math.cos(angle)*Math.cos(az),2.37+l*Math.sin(angle),-6+l*Math.cos(angle)*Math.sin(az)];
+ for(let k of [-1,1])nilLine([11.56,0,-6+k*.62],[11.56,2.38,-6+k*.14],.21,'#704026');
+ nilLine([11.56,2.35,-6.32],[11.56,2.35,-5.68],.22,'#ac793e');
+ const tip=arm(2.65),back=arm(-1.23);
+ nilLine(tip,back,.155,'#835025');jewel(...back,.4,.36,.33,'#946541');jewel(...arm(0),.19,.18,.19,'#c79b61');
+ const swing=.035*Math.sin(phase*2*Math.PI/3)*lift,hook=[tip[0]-1.49*Math.sin(swing),tip[1]-1.49*Math.cos(swing),tip[2]];
+ nilLine(tip,hook,.035,'#623d26');
+ const R=(j,h)=>{let r=.223+.15*h,b=j*Math.PI/5,v=Math.cos(b)*r,q=1.37*pour;return [hook[0]+v*Math.cos(q)-h*Math.sin(q),hook[1]+h*Math.cos(q)+v*Math.sin(q),hook[2]+r*Math.sin(b)]};
+ for(let j=0;j<10;j++){poly([R(j,0),R(j+1,0),R(j+1,-.38),R(j,-.38)],j%2?'#a46736':'#bc8347');if(j===0||j===5)nilLine(hook,R(j,0),.036,'#4e301d')}
+ poly(Array.from({length:10},(_,i)=>R(i,-.375)),'#6e472b');
+ if(phase<5)poly(Array.from({length:10},(_,i)=>R(i,-.04)),'#60c3d3');
+ for(let k of [-1,1])box(11.57,0,-3.93+k*.37,3.17,1.46,.135,'#b37e48');
+ box(11.57,0,-3.93,3.17,1.33,.68,'#9b6838');box(11.57,1.34,-3.93,3.17,.026,.64,'#51b7bd');
+ if(pour>.5)nilLine(R(5,0),[10.31,1.36,-3.93],.116,'#96edee');
+ nilLine([13.14,1.34,-3.93],[13.17,.09,-3.93],.09,"#8cdce1");box(13.18,.03,-2.36,.19,.055,3.32,"#4f9aab");for(let j=0;j<4;j++){box(12,.03,-3+j*.68,2.17,.15,.61,'#724827');for(let v=-1;v<=1;v++)jewel(12+v*.74,.31,-3+j*.68,.28,.21,.23,'#79ab40')}
+ const grip=[10.35+.3*turn,1.03+.54*lift,-5.4+.46*turn];
+ nilLine(arm(1.54),grip,.038,'#765031');
+ nilPerson(10.71,-5.24,0,1,t,-1.57,0,grip)
+}
+
 function nilSign(x,z,label){
  box(x,0,z,.16,2.52,.17,'#805131');box(x,1.77,z,4.6,.79,.19,'#195364');
  for(const y of [1.73,2.55])box(x,y,z,4.7,.08,.23,'#f4b64a');
@@ -228,48 +391,7 @@ function nileScene(){
  const t=hallMotionReduced?0:sceneTime;
  surfaceMaterial=0;
  const ground=(x,z,w,d,c,y=-.04)=>poly([[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d]],c);
- for(let z=-110;z<70;z+=10){
-  for(const a of [-1,1]){
-   const X=(x,w)=>a>0?x:-x-w;
-   ground(X(10,95),z,95,10.02,'#dfaf69',-.11);
-   ground(X(10,32),z,32,10.02,'#99a64c',-.066);
-   ground(X(10,3),z,3,10.02,'#99834c',-.04);
-   ground(X(13,4),z,4,10.02,'#e1bc81',-.022);
-   ground(X(10,95),z,95,10.02,'#c59861',-1);
-  }
-  ground(-10,z,20,10.02,'#19748c',-.15)
- }
- for(let z=-84;z<70;z+=2.5){
-  if(Math.abs(z-pz)>80)continue;
-  for(let j=0;j<5;j++){
-   const x=j*4-10;
-   const wave=(u,v)=>[u,-.069+.038*Math.sin(v*.83+u*.36-1.6*t),v];
-   poly([wave(x,z),wave(x+4,z),wave(x+4,z+2.5),wave(x,z+2.5)],['#318e9a','#218395','#197e92','#25879a','#359799'][j]);
-   const b=z+((t*.84+j*3.71+z*13+10000)%2.5);
-   const u=x+1.6+.77*Math.sin(5.1*z+j+t*.52);
-   poly([[u-.8,-.012,b],[u+.92,-.012,b+.08],[u+.4,-.01,b+.14],[u-.52,-.01,b+.095]],(j+z)%2?'#80cec5':'#59afa6')
-  }
- }
- for(const a of [-1,1]){
-  for(let i=0;i<3;i++){
-   const p=(j,k)=>[a*(j*12+k),.012,40+j*10];
-   poly([p(i,0),p(i,10),p(i+1,10),p(i+1,0)],'#258699')
-  }
-  for(let j=0;j<3;j++)for(let v=0;v<2;v++)ground(a<0?-34:10,[-25,0,22][j]+v*1.7,24,1.72,'#e7c487',-.012);
-  for(let z of [-23,24]){
-   for(let j=0;j<10;j++)box(a*(7+j*.55),.015,z,.52,.085,2.76,'#af713d');
-   for(let b of [-1,1])box(a*8,-.42,z+b*1.27,.17,1.08,.17,'#613c28');
-   nilSign(18.9*a,z+1.86,a>0?'Fähre · Westufer':'Fähre · Ostufer')
-  }
-  for(let i=0;i<43;i++){
-   const z=-57+i*2.22,x=a*(10.3+.24*Math.cos(i));
-   if(Math.min(Math.abs(z-24),Math.abs(z+23),Math.hypot(x-11,z+6))<3||Math.hypot(x-px,z-pz)>(quality===1?22:38))continue;
-   for(let j=0;j<7;j++){
-    const u=x+.19*Math.sin(i+j),v=z+j*.104;
-    poly([[u-.11,0,v],[u+.11,0,v],[u+.32*Math.sin(i+j+t),.72+.35*Math.sin(j),v+.12]],j%2?'#40773d':'#899b32')
-   }
-  }
- }
+ nilLandscape(t,ground);
  // Delta islands and reed beds beyond the last accessible stretch.
  for(const a of [-1,1]){
   poly([[0,.025,41],[a*33,.025,70],[0,.025,70]],'#81a448');
@@ -317,11 +439,8 @@ function nileScene(){
   box(x,0,z-.53,3.84,.85,.85,'#a26233');nilPerson(x,z+.56,3,1,t);
   for(let i=-3;i<=3;i++){jewel(x+i*.51,1.02,z-.54,.23,.22,.21,['#e8ae43','#8a4532','#89993f'][i+3>5?0:(i+3)%3]);}
  }
- for(let i=0;i<8;i++){
-  let a=i%2?1:-1,z=-38+i*10+5*Math.sin(.28*t+i),x=a*(15.88+1.04*Math.sin(i*2));
-  nilPerson(x,z,1,i,t)
- }
- for(let i=0;i<3;i++)nilBoat(i===1?-3.2:3.2,((t*1.65+i*32)%96)-58,t+i);
+ nilWalk(t);
+ for(let [i,z] of [-44,0,38].entries())nilBoat(i===1?-2.3:2.3,z+9*Math.sin(t*.096+i),t+i);
  for(let j=0;j<8;j++){
   const x=13*Math.sin(.31*t+j)+j*.66,z=pz+18+9*Math.cos(.31*t+j),y=8+Math.sin(j+t);
   for(let a of [-1,1])poly([[x,y,z],[x+.6*a,y+.27*Math.sin(6*t+j),z-.16],[x,y,z+.25]],'#fff9e4')
