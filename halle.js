@@ -197,13 +197,13 @@ function drawPortalHall(){
 
 const hallCollection = {
   stone: {name:'Mammut-Figur', x:-3.1, z:-4.8, color:'#8a5e46'},
-  rome: {name:'Römische Öllampe', x:3.1, z:-4.8, color:'#b96e4d'},
+  egypt:{name:'Goldene Pyramide',x:6.7,z:-3.3,color:'#e6ab41'},rome: {name:'Römische Öllampe', x:3.1, z:-4.8, color:'#b96e4d'},
   medieval: {name:'Burgmodell', x:5.2, z:-5.5, color:'#9c9790'},
   weimar: {name:'Weimarer Druckerpresse', x:-5.2, z:-5.5, color:'#79543e'}
 };
 
 function hallRewardProgress(){
-  return {stone:stoneDone.size, rome:romanDone.size, medieval:medievalDone.size, weimar:weimarDone.size};
+  return {egypt:egyptDone.size,stone:stoneDone.size, rome:romanDone.size, medieval:medievalDone.size, weimar:weimarDone.size};
 }
 
 function hallRewardPortalPosition(portal){
@@ -311,7 +311,7 @@ function hallKeepsake({key,item:{x,z,color}}){
   rewardPlinth(x,z,1.63,1.50,.99,color);
   if(key==='stone'){
     mammothKeepsake(x,z);
-  }else if(key==='rome'){
+  }else if(key==='egypt'){nilPyramid(x,z,1.35,1.28,.99,'#f6be54')}else if(key==='rome'){
     rewardVessel(x,z,[[.99,.28],[1.08,.44],[1.22,.52],[1.34,.40],[1.37,.19,'#e6aa61'],[1.31,0,'#4e291e']],color);
     for(let i=0;i<16;i++){
       const a=i*Math.PI/8;
@@ -383,7 +383,7 @@ function drawHallRewards(){
       }
     }
     if(won){
-      hallTrophy(x,z,({stone:'#4fadaa',rome:'#ae3836',medieval:'#8465bb',weimar:'#4d8c62'})[display.key]);
+      hallTrophy(x,z,({egypt:'#ebaa38',stone:'#4fadaa',rome:'#ae3836',medieval:'#8465bb',weimar:'#4d8c62'})[display.key]);
       hallKeepsake(display);
     }
   }

@@ -4,7 +4,7 @@ const hallRewardsClaimed=new Set();
 let worldFinale=null;
 
 function worldStations(key){
-  return ({stone:stoneSites,rome:romanSites,medieval:medievalSites,weimar:weimarSites}[key]||[])
+  return ({egypt:egyptSites,stone:stoneSites,rome:romanSites,medieval:medievalSites,weimar:weimarSites}[key]||[])
     .filter(site=>!site.kind);
 }
 
@@ -134,7 +134,7 @@ function drawCompletionFlags(){
        else if(s===forgeLesson){dx=4;dz=-4.2}
        else {dx=2.35;dz=1.85}
      }else if(!s.kind){dx=3.86;dz=s.z>0?-3.55:3.55}
-     if(s===medievalDoor||s===colosseumDoor){dx=2.3;dz=-1.25}
+     if(egypt){dx=1.6;dz=-1.9}if(s===medievalDoor||s===colosseumDoor){dx=2.3;dz=-1.25}
    }
    const special=isResearchMarker(s);
    if(s.kind==='discovery-door'){dx=1.68;dz=1.08}

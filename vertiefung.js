@@ -86,7 +86,7 @@ function discoveryExterior(){
     }
   } else {
     surfaceMaterial=1;
-    box(x,y,z,7.6,4.8,5.8,roman?'#cfa986':'#8c7c75');
+    box(x,y,z,7.6,4.8,5.8,egypt?'#dfb375':roman?'#cfa986':'#8c7c75');
     surfaceMaterial=0;
     const c=z+3;
     for(const k of [-1,1]) {
@@ -95,7 +95,7 @@ function discoveryExterior(){
     }
     box(x,y+3.47,c,7.33,.40,.30,accent);
     box(x,y,c,2.1,2.65,.21,'#433730');
-    for(const k of [-1,1])
+    if(egypt){box(x,4.8,z,8,.35,6.1,"#135866");box(x,5.15,z,8.2,.12,6.3,"#fbca62")}else for(const k of [-1,1])
       poly([[x-4.1,y+4.8,z+k*3.15],[x+4.1,y+4.8,z+k*3.15],[x+4.1,y+6.65,z],[x-4.1,y+6.65,z]],shade(accent,k===1?.93:1.04));
     for(const k of [-1,1]){
       box(x+k*2.57,y+.55,c+.29,.20,.63,.24,accent);
@@ -142,7 +142,7 @@ function openDiscovery(){
     return `<figure><img src="assets/${image.file}" alt="${esc(image.alt)}"><figcaption>${esc(image.title)}. ${esc(image.credit)}. ${license}</figcaption></figure>`;
   }).join('');
   show(`<h2>${esc(room.title)}</h2><p>${esc(room.text)}</p>
-    <div class="source"><h3>Vergleichsmaterial</h3><p>${esc(room.material)}</p><div class="discovery-images">${sourceImages}</div><ul>${sourceLinks}</ul></div>
+    <div class="source"><h3>Vergleichsmaterial</h3><p>${esc(room.material)}</p><div class="discovery-images">${egypt?nilPic(2)+nilPic(4):sourceImages}</div><ul>${sourceLinks}</ul></div>
     <div class="study-material"><h3>Forschungsaufträge</h3><div id="discoveryWriting"></div>
     <p><strong>${esc(room.q)}</strong></p><div id="discoveryQuiz"></div><p id="discoveryFeedback" aria-live="polite"></p></div>
     <button id="discoveryCheck">Antworten vergleichen und Station abschließen</button><div id="discoverySolution"></div>

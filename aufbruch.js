@@ -78,7 +78,7 @@ for(const [z,front,row] of [
   for(const x of row)districtBlocks.push({x,z,front});
 }
 for(const x of [180,195,211])for(const z of [-55,-43,-24,-12,1,23,33,65])districtBlocks.push({x,z,front:1});
-function inWeimar(){return !hall&&!stone&&!roman&&!medieval&&!examMode;}
+function inWeimar(){return !egypt&&!hall&&!stone&&!roman&&!medieval&&!examMode;}
 function inExtension(x,z){return x>=66&&x<168&&z> -60&&z<50;}
 const boulevardTrees=[];
 for(const x of [70,82,106,118,146,158]){

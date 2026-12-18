@@ -1,6 +1,7 @@
 'use strict';
 
 const graphScenes = {
+  egypt:{sky:['#207aaa','#7dccde','#ffe6bd'],sun:[1.1,1.02,.92],ridges:['#dfb989','#ca965b'],floor:'#e7ba77',fog:[.94,.83,.66],far:176},
   medieval:{sky:['#58768e','#9baeb7','#edcfaa'],sun:[1.07,1.00,.87],ridges:['#9da8a3','#748473'],floor:'#7f805f',fog:[.72,.74,.66],far:150},
   castle:{sky:['#373039','#66564d','#957a5d'],sun:[1.02,.91,.77],floor:'#827462',fog:[.41,.36,.33],far:58},
   hall: {sky:['#282532','#494452','#78685b'],sun:[.97,.91,.82], floor:'#6e6258', fog:[.39,.33,.31], far:76},
@@ -13,7 +14,7 @@ const graphScenes = {
 
 function sceneGraphics() {
   if(examMode)return duskScenes[trailEra()];
-  return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? (px>=66?graphScenes.summer:graphScenes.stone) :
+  return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : egypt?graphScenes.egypt:medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? (px>=66?graphScenes.summer:graphScenes.stone) :
     roman ? (kBlend()?{...graphScenes.roman,far:graphScenes.roman.far*(1-kBlend())+43*kBlend(),fog:graphScenes.roman.fog.map((c,i)=>c+([.64,.69,.7][i]-c)*kBlend())}:graphScenes.roman) : graphScenes.weimar;
 }
 

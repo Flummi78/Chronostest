@@ -20,7 +20,7 @@ function markerPosition(site){
     const z=site.z+(site.kind==='discovery-door'?0:3.45);
     return [site.x,stoneElevation(site.x,z)+4.36,z];
   }
-  if(site.kind==='discovery-door')return [site.x,terrain(site.x,site.z)+4.65,site.z+.23];
+  if(egypt&&site.kind==='discovery-door')return [site.x,6.25,site.z];if(site.kind==='discovery-door')return [site.x,terrain(site.x,site.z)+4.65,site.z+.23];
   const [offsetX,offsetZ,anchorHeight]=site.marker??[0,0,undefined];
   const height=anchorHeight??site.height??(hall?7.2:site.kind==='animal'?2.8:
     site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
