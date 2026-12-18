@@ -59,7 +59,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.8':medieval?'CHRONOS · MITTELALTER · 5.3.8':(stone?'CHRONOS · STEINZEIT · 5.3.8':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.8':'CHRONOS · 1918–1923 · 5.3.8');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.9':medieval?'CHRONOS · MITTELALTER · 5.3.9':(stone?'CHRONOS · STEINZEIT · 5.3.9':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.9':'CHRONOS · 1918–1923 · 5.3.9');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -453,7 +453,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.8';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.9';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;
@@ -552,7 +552,7 @@ if(menuOrbit&&!O.hidden){
   if(!hallMotionReduced)yaw+=.052*Math.min(.05,Math.max(0,t-menuLast)/1000);
   menuLast=t;draw();return;
 }
-let dt=Math.min((t-last)/1000,.05)||0;last=t;if(O.hidden){const oldX=px,oldZ=pz;sceneTime+=dt;wildAudio(dt);advanceRift(dt);if(roman&&!colosseumInside&&!examMode&&!discoveryInside)updateRomanPeople(dt);if(stone&&!cave&&!discoveryInside&&!examMode)updateIceAnimals(dt);if(stone&&!hall&&!discoveryInside&&!examMode&&!cave&&px>20&&px<206)herdStep(dt);if(inWeimar()){updateWagon(dt);updateWeimarWalkers(dt);updateWeimarTrain(dt);}yaw+=(!!keys.e-!!keys.q)*dt*1.5;let a=jx+!!keys.d-!!keys.a,b=jy+!!keys.w-!!keys.s;let mag=Math.hypot(a,b);if(mag>1){a/=mag;b/=mag}if(mag>.04){let target=yaw+Math.atan2(a,b);let delta=Math.atan2(Math.sin(target-heading),Math.cos(target-heading));heading+=delta*Math.min(1,dt*14)}const pace = runMode ? 1.65 : 1;
+let dt=Math.min((t-last)/1000,.05)||0;last=t;if(O.hidden){const oldX=px,oldZ=pz;sceneTime+=dt;wildAudio(dt);advanceRift(dt);if(roman&&!colosseumInside&&!examMode&&!discoveryInside)updateRomanPeople(dt);if(stone&&!cave&&!discoveryInside&&!examMode)updateIceAnimals(dt);if(stone&&!hall&&!discoveryInside&&!examMode&&!cave&&px>20&&px<206)herdStep(dt);if(inWeimar()){updateWagon(dt);updateWeimarWalkers(dt);updateWeimarTrain(dt);}yaw+=travelerAxes.lookX*(!!keys.e-!!keys.q)*dt*1.5;let a=travelerAxes.moveX*(jx+!!keys.d-!!keys.a),b=travelerAxes.moveY*(jy+!!keys.w-!!keys.s);let mag=Math.hypot(a,b);if(mag>1){a/=mag;b/=mag}if(mag>.04){let target=yaw+Math.atan2(a,b);let delta=Math.atan2(Math.sin(target-heading),Math.cos(target-heading));heading+=delta*Math.min(1,dt*14)}const pace = runMode ? 1.65 : 1;
 const speed = inMarsh()?2.2:5.2*pace;
 const dx = (a*Math.cos(yaw)+b*Math.sin(yaw))*dt*speed;
 const dz = (-a*Math.sin(yaw)+b*Math.cos(yaw))*dt*speed;
@@ -767,13 +767,43 @@ function toggleRunMode(){
 }
 runButton.addEventListener('click',toggleRunMode);
 
-touchMode.addEventListener('click', () => {
-  resetMovement();
-  pad.hidden = !pad.hidden;
-  cross.hidden = !pad.hidden;
-  touchMode.textContent = pad.hidden ? 'Joystick' : 'Steuerkreuz';
-  touchMode.setAttribute('aria-pressed',String(pad.hidden));
-});
+const axisStore='chronos-axes-v1';
+const travelerAxes={moveX:1,moveY:1,lookX:1,lookY:1};
+try{
+ const saved=JSON.parse(localStorage.getItem(axisStore));
+ for(const k of Object.keys(travelerAxes))if(saved?.[k]===-1)travelerAxes[k]=-1;
+}catch{}
+function controlSettings(){
+ const group=(title,desc,prefix)=>`<fieldset><legend>${title}</legend><small>${desc}</small>
+ <div class="axisPair"><button type="button" data-axis="${prefix}X">Links / rechts</button>
+ <button type="button" data-axis="${prefix}Y">Oben / unten</button></div></fieldset>`;
+ show(`<section class="axisSettings"><h2>Steuerung</h2>
+ <div class="axisPair"><button type="button" id="padMode"></button><button type="button" id="sideMode"></button></div>
+ ${group('Figur bewegen','Joystick, Steuerkreuz, Pfeiltasten und WASD','move')}
+ ${group('Kamera drehen','Wischen sowie Drehtasten und Q / E','look')}
+ <div class="axisPair"><button type="button" id="normalAxes">Richtungen zurücksetzen</button><button id="axesDone" type="button">Zurück zum Spiel</button></div></section>`);
+ const buttons=P.querySelectorAll('[data-axis]'),mode=P.querySelector('#padMode'),side=P.querySelector('#sideMode');
+ function paint(){
+  for(const button of buttons){
+   const key=button.dataset.axis,on=travelerAxes[key]<0;
+   button.setAttribute('aria-pressed',String(on));
+   button.innerHTML=(key.endsWith('X')?'Links / rechts':'Oben / unten')+'<strong>'+(on?'✓ Invertiert':'Normal')+'</strong>';
+  }
+  mode.textContent=pad.hidden?'Zum Joystick wechseln':'Zum Steuerkreuz wechseln';
+  side.textContent=controlLayer.classList.contains('mirror')?'Bedienung nach links':'Bedienung nach rechts';
+ }
+ function save(){paint();try{localStorage.setItem(axisStore,JSON.stringify(travelerAxes))}catch{}}
+ for(const button of buttons)button.onclick=()=>{travelerAxes[button.dataset.axis]*=-1;save()};
+ mode.onclick=()=>{pad.hidden=!pad.hidden;cross.hidden=!pad.hidden;paint()};
+ side.onclick=()=>{
+  const mirrored=controlLayer.classList.toggle('mirror');paint();
+  try{localStorage.setItem('chronos-mirror',String(mirrored))}catch{}
+ };
+ P.querySelector('#normalAxes').onclick=()=>{for(const key in travelerAxes)travelerAxes[key]=1;save()};
+ P.querySelector('#axesDone').onclick=()=>closePanel(false);
+ paint();
+}
+touchMode.addEventListener('click',controlSettings);
 document.querySelectorAll('[data-k]').forEach(button => {
   const key = button.dataset.k;
   button.addEventListener('pointerdown', event => {
@@ -844,7 +874,7 @@ C.addEventListener('pointermove',event=>{
     return;
   }
   if(Math.hypot(pointer.x-pointer.sx,pointer.y-pointer.sy)>8) pointer.moved=true;
-  if(pointer.moved){yaw-=dx*.008;changeCamera(cameraPitch+dy*.004,cameraDistance);}
+  if(pointer.moved){yaw-=travelerAxes.lookX*dx*.008;changeCamera(cameraPitch+travelerAxes.lookY*dy*.004,cameraDistance);}
 });
 C.addEventListener('pointerup',event=>{
   const pointer=cameraPointers.get(event.pointerId);
@@ -873,29 +903,32 @@ document.addEventListener('visibilitychange',() => {
 });
 // Back up touch-action on Safari. Only cancel repeated taps in the same
 // spot; dragging, camera pinching and text-field gestures keep their behavior.
+// Suppress Safari's double tap without taking over scrolling or two-finger gestures.
 let tapStart=null, previousTap=null;
-document.addEventListener('touchstart',event=>{
-  const [touch]=event.touches;
-  tapStart=event.touches.length===1&&event.target===C
-    ? {x:touch.clientX,y:touch.clientY} : null;
-  if(!tapStart)previousTap=null;
-},{passive:true});
-document.addEventListener('touchend',event=>{
-  const [touch]=event.changedTouches;
-  if(!tapStart||event.touches.length||Math.hypot(touch.clientX-tapStart.x,touch.clientY-tapStart.y)>12){
-    tapStart=previousTap=null;
-    return;
-  }
-  const now=event.timeStamp;
-  if(previousTap&&now-previousTap.time<320&&Math.hypot(touch.clientX-previousTap.x,touch.clientY-previousTap.y)<24){
-    if(event.cancelable)event.preventDefault();
-    previousTap=null;
-  }else{
-    previousTap={x:touch.clientX,y:touch.clientY,time:now};
-  }
-  tapStart=null;
-},{passive:false});
-document.addEventListener('touchcancel',()=>{tapStart=previousTap=null;},{passive:true});
+const editableTap=t=>t?.closest?.('input,textarea,select,option,[contenteditable=true]');
+const clearTap=()=>{tapStart=previousTap=null};
+document.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1||editableTap(e.target)){clearTap();return}
+ const t=e.touches[0];
+ tapStart={id:t.identifier,x:t.clientX,y:t.clientY,time:e.timeStamp};
+},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{
+ const t=e.touches[0];
+ if(!tapStart||e.touches.length!==1||Math.hypot(t.clientX-tapStart.x,t.clientY-tapStart.y)>12)clearTap();
+},{capture:true,passive:true});
+document.addEventListener('touchend',e=>{
+ const t=e.changedTouches[0],start=tapStart;
+ tapStart=null;
+ if(!start||e.touches.length||!t||t.identifier!==start.id||e.timeStamp-start.time>400||
+   Math.hypot(t.clientX-start.x,t.clientY-start.y)>12){previousTap=null;return}
+ const repeated=previousTap&&e.timeStamp-previousTap.time<410&&
+  Math.hypot(t.clientX-previousTap.x,t.clientY-previousTap.y)<38;
+ previousTap={x:t.clientX,y:t.clientY,time:e.timeStamp};
+ // Native controls use touch-action:manipulation to retain rapid button taps.
+ if(repeated&&e.cancelable&&!e.target.closest?.('button,a,label,summary,[role=button]'))e.preventDefault();
+},{capture:true,passive:false});
+document.addEventListener('touchcancel',clearTap,{capture:true,passive:true});
+document.addEventListener('dblclick',e=>{if(!editableTap(e.target))e.preventDefault()},true);
 let examMode=false,examStep=0,examList=[],examErrors=0;
 const openedGates=new Map();
 function leavePassedExam(){

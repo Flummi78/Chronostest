@@ -1,3 +1,7 @@
+CHRONOS 5.3.9 – Steuerung und Doppeltipp
+Für das Update von 5.3.8 alle Dateien des entpackten Updatepakets im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
+Im Seitenmenü unter Steuerung die Richtungen für Figur und Kamera einzeln umkehren. Die Einstellungen bleiben lokal im Browser erhalten. Richtungen zurücksetzen stellt alle vier Achsen wieder auf Normal. Der Wechsel zwischen Joystick und Steuerkreuz ist ebenfalls hier zu finden. 
+
 CHRONOS 5.3.8 – Lagerpatrouille und Bildmaterial
 Ab 5.3.7 alle entpackten Dateien im Hauptverzeichnis ersetzen. Im bestehenden Ordner assets die vier neuen Bilder rom-12.jpg, rom-15.jpg, rom-18.jpg und rom-28.jpg ergänzen. Vorhandene Bilder und Audiodateien behalten.
 Die Bank steht abseits der Patrouille. Zwölf Legionäre laufen in drei Gruppen. In den Arkaden des Kolosseums sind stilisierte Zuschauer zu sehen.

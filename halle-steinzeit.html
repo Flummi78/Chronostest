@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CHRONOS – Historische Welten</title><style>*{box-sizing:border-box}html,body{width:100%;height:100%;overscroll-behavior:none;touch-action:manipulation}body{margin:0;background:#202923;color:#fff;font:17px system-ui;overflow:hidden}canvas{width:100%;height:100vh;height:100dvh;display:block;touch-action:none}button{font:inherit;color:white;background:#34443c;border:1px solid #a7ad95;border-radius:12px;padding:12px;touch-action:none}#hud{position:absolute;top:12px;left:12px;background:#202923e8;padding:12px;border-radius:12px;pointer-events:none}#hud b{color:#e8c68b}#pad{position:absolute;bottom:20px;left:20px;display:grid;grid-template-columns:repeat(3,55px);gap:5px}#pad button{height:55px;font-size:25px;padding:0}#actions{position:absolute;bottom:20px;right:20px;display:grid;gap:8px}#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#202923dd;padding:8px;border-radius:8px;max-width:38%;text-align:center;pointer-events:none}#overlay{position:absolute;inset:0;background:#111a;display:grid;place-items:center;padding:15px}#panel{background:#f5eddb;color:#302b24;width:min(900px,100%);max-height:92vh;max-height:92dvh;overflow:auto;padding:24px;border-radius:15px;border-top:7px solid #9c4938}#panel h1,#panel h2{margin:0 0 12px;color:#823e30}#panel button{margin:5px 0;width:100%;text-align:left}#panel p{line-height:1.5}#panel .source{background:#e5d7bb;padding:12px;border-left:4px solid #9c4938}#panel .good{background:#286b43}#panel .bad{background:#a13d35}[hidden]{display:none!important}@media(max-width:600px){#pad{left:8px;bottom:8px;grid-template-columns:repeat(3,43px)}#pad button{height:43px}#actions{right:8px;bottom:8px}#hint{font-size:12px}#hud{font-size:13px}}#pad{display:block;width:144px;height:144px;border-radius:50%;border:2px solid #e8c68b99;background:#20292399;touch-action:none;user-select:none}#stick{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:#e8c68b;border:3px solid #fff4;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 3px 12px #0006}@media(max-width:600px){#pad{width:112px;height:112px}#stick{width:46px;height:46px}}#panel h3{color:#823e30}#panel li{margin:12px 0;line-height:1.5}#panel table{border-collapse:collapse;width:100%}#panel td,#panel th{border:1px solid #a99a80;padding:8px;text-align:left}#panel button{touch-action:manipulation}#panel{touch-action:pan-y} @keyframes float{50%{transform:translateY(-7px)}} @media print{body{background:white;overflow:visible}body>*{display:none!important}#overlay{display:block!important;position:static;background:white;padding:0}#panel{max-height:none;width:100%;padding:0;border:0;overflow:visible}#panel>*{display:none!important}#panel #certImage{display:block!important;width:100%}} #panel:has(#writingTasks){background:#faf6ed;border-top:8px solid #a47743;padding:clamp(16px,3vw,32px)}#panel:has(#writingTasks) h2{font-size:clamp(25px,4vw,36px);letter-spacing:-.03em}#panel:has(#writingTasks) h3{margin-top:28px;border-bottom:1px solid #d6c5a8;padding-bottom:8px}#writingTasks label{background:#fffaf0;border:1px solid #ddcdb3;border-radius:12px;padding:15px;margin:12px 0;font-weight:650}#writingTasks textarea{border:1px solid #b8ab95;border-radius:8px;resize:vertical;font-weight:400!important;margin-bottom:0!important}#learnStatus{padding:12px;background:#eee3cf;border-radius:8px}#solution:not(:empty){background:#e8efdf;border:1px solid #a5b59a;border-radius:12px;padding:16px;margin:12px 0}.learn-art{margin:12px 0 20px;border-radius:14px;overflow:hidden;background:#e8dac0}.learn-art svg{display:block;width:100%;height:auto}.learn-art figcaption{padding:10px 15px;font-size:14px;color:#51432f}.learn-kicker{font-size:12px;letter-spacing:.15em;font-weight:700;color:#866039}.workshop{background:#fffaf0;border:1px solid #d5c3a2;border-radius:16px;padding:20px;margin:20px 0}.workshop-label{font-size:12px;letter-spacing:2px;color:#846238;font-weight:bold}.workshop figure{margin:12px 0}.workshop img{width:100%;max-height:420px;object-fit:contain;background:#e7dfd0;border-radius:10px}.workshop figcaption{font-size:13px;color:#645542}.workshop aside{background:#eee3cc;padding:14px;border-radius:8px}.workshop a{color:#694320} 
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>CHRONOS – Historische Welten</title><style>*{box-sizing:border-box}html,body{width:100%;height:100%;overscroll-behavior:none;touch-action:manipulation}body{margin:0;background:#202923;color:#fff;font:17px system-ui;overflow:hidden}canvas{width:100%;height:100vh;height:100dvh;display:block;touch-action:none}button{font:inherit;color:white;background:#34443c;border:1px solid #a7ad95;border-radius:12px;padding:12px;touch-action:none}#hud{position:absolute;top:12px;left:12px;background:#202923e8;padding:12px;border-radius:12px;pointer-events:none}#hud b{color:#e8c68b}#pad{position:absolute;bottom:20px;left:20px;display:grid;grid-template-columns:repeat(3,55px);gap:5px}#pad button{height:55px;font-size:25px;padding:0}#actions{position:absolute;bottom:20px;right:20px;display:grid;gap:8px}#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#202923dd;padding:8px;border-radius:8px;max-width:38%;text-align:center;pointer-events:none}#overlay{position:absolute;inset:0;background:#111a;display:grid;place-items:center;padding:15px}#panel{background:#f5eddb;color:#302b24;width:min(900px,100%);max-height:92vh;max-height:92dvh;overflow:auto;padding:24px;border-radius:15px;border-top:7px solid #9c4938}#panel h1,#panel h2{margin:0 0 12px;color:#823e30}#panel button{margin:5px 0;width:100%;text-align:left}#panel p{line-height:1.5}#panel .source{background:#e5d7bb;padding:12px;border-left:4px solid #9c4938}#panel .good{background:#286b43}#panel .bad{background:#a13d35}[hidden]{display:none!important}@media(max-width:600px){#pad{left:8px;bottom:8px;grid-template-columns:repeat(3,43px)}#pad button{height:43px}#actions{right:8px;bottom:8px}#hint{font-size:12px}#hud{font-size:13px}}#pad{display:block;width:144px;height:144px;border-radius:50%;border:2px solid #e8c68b99;background:#20292399;touch-action:none;user-select:none}#stick{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;background:#e8c68b;border:3px solid #fff4;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 3px 12px #0006}@media(max-width:600px){#pad{width:112px;height:112px}#stick{width:46px;height:46px}}#panel h3{color:#823e30}#panel li{margin:12px 0;line-height:1.5}#panel table{border-collapse:collapse;width:100%}#panel td,#panel th{border:1px solid #a99a80;padding:8px;text-align:left}#panel button{touch-action:manipulation}#panel{touch-action:pan-y} @keyframes float{50%{transform:translateY(-7px)}} @media print{body{background:white;overflow:visible}body>*{display:none!important}#overlay{display:block!important;position:static;background:white;padding:0}#panel{max-height:none;width:100%;padding:0;border:0;overflow:visible}#panel>*{display:none!important}#panel #certImage{display:block!important;width:100%}} #panel:has(#writingTasks){background:#faf6ed;border-top:8px solid #a47743;padding:clamp(16px,3vw,32px)}#panel:has(#writingTasks) h2{font-size:clamp(25px,4vw,36px);letter-spacing:-.03em}#panel:has(#writingTasks) h3{margin-top:28px;border-bottom:1px solid #d6c5a8;padding-bottom:8px}#writingTasks label{background:#fffaf0;border:1px solid #ddcdb3;border-radius:12px;padding:15px;margin:12px 0;font-weight:650}#writingTasks textarea{border:1px solid #b8ab95;border-radius:8px;resize:vertical;font-weight:400!important;margin-bottom:0!important}#learnStatus{padding:12px;background:#eee3cf;border-radius:8px}#solution:not(:empty){background:#e8efdf;border:1px solid #a5b59a;border-radius:12px;padding:16px;margin:12px 0}.learn-art{margin:12px 0 20px;border-radius:14px;overflow:hidden;background:#e8dac0}.learn-art svg{display:block;width:100%;height:auto}.learn-art figcaption{padding:10px 15px;font-size:14px;color:#51432f}.learn-kicker{font-size:12px;letter-spacing:.15em;font-weight:700;color:#866039}.workshop{background:#fffaf0;border:1px solid #d5c3a2;border-radius:16px;padding:20px;margin:20px 0}.workshop-label{font-size:12px;letter-spacing:2px;color:#846238;font-weight:bold}.workshop figure{margin:12px 0}.workshop img{width:100%;max-height:420px;object-fit:contain;background:#e7dfd0;border-radius:10px}.workshop figcaption{font-size:13px;color:#645542}.workshop aside{background:#eee3cc;padding:14px;border-radius:8px}.workshop a{color:#694320} 
 #pad,#cross{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}
 #actions{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));gap:4px}
 #actions button,#cross button{min-height:44px}
@@ -198,12 +198,27 @@ body:has(#overlay:not([hidden]) .iceArcade) #musicToggle{visibility:hidden}
 #panel .iceArcade .duck{background:#96e0d1;color:#152f32;font-weight:bold}
 #panel .iceArcade :is(.duck,.jump){touch-action:none;user-select:none;min-height:50px}
 @media(max-width:670px){#panel .iceArcade :is(.duck,.jump){flex:1 1 43%}}
-</style><button id="skipTrip"    hidden onclick="finishTrip()">Überspringen</button><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 5.3.2</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="gameControls"><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><button id="foldActions" aria-label="Seitenmenü ausblenden" aria-expanded="true" aria-controls="actions"><span>❯</span></button><div id="actions"><label id="graphicsControl">Grafik
+</style><style>
+html,body,#overlay,#hud,#hint,#turn,#intro button,#panel :is(a,summary,label,button),#gameControls #actions>button{touch-action:manipulation}
+#c,#pad,#cross,#cross button,#turn button{touch-action:none}
+#panel,#intro,#intro article,#gameControls #actions{touch-action:pan-y}
+#panel .iceArcade :is(.jump,.duck){touch-action:none}
+#panel .axisSettings h2{margin:0 0 10px}
+#panel .axisSettings fieldset{margin:12px 0;padding:10px 12px;border:1px solid #beaa86;border-radius:12px;min-width:0}
+#panel .axisSettings legend{color:#773521;font-weight:700}
+#panel .axisSettings small{display:block;color:#494032;margin-bottom:8px}
+#panel .axisPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#panel .axisPair button{margin:0;padding:9px 5px;width:100%;min-height:48px;line-height:1.28;font-size:clamp(15px,2vw,18px);background:#354a45;color:white;border:2px solid transparent;overflow-wrap:anywhere}
+#panel .axisPair button strong{display:block;margin-top:3px}
+#panel .axisPair button[aria-pressed=false],#panel #normalAxes{background:#f5ecda;color:#423521;border-color:#b69869}
+#panel .axisPair button[aria-pressed=true]{background:#854227;color:#fff4d8}
+</style>
+<button id="skipTrip"    hidden onclick="finishTrip()">Überspringen</button><canvas id="c"></canvas><div id="hud"><b>CHRONOS · 5.3.9</b><div id="playerLabel"></div><div id="progress">Entdeckt: 0 / 5</div></div><div id="gameControls"><div id="pad" aria-label="Joystick"><div id="stick" aria-hidden="true"></div></div><div id="cross" aria-label="Steuerkreuz" hidden><button data-k="w" aria-label="Vorwärts">▲</button><button data-k="a" aria-label="Links laufen">◀</button><button data-k="s" aria-label="Rückwärts">▼</button><button data-k="d" aria-label="Rechts laufen">▶</button></div><button id="foldActions" aria-label="Seitenmenü ausblenden" aria-expanded="true" aria-controls="actions"><span>❯</span></button><div id="actions"><label id="graphicsControl">Grafik
 <select id="graphicsChoice">
 <option value="1">Schnell</option>
 <option value="2">Scharf</option>
 <option value="3">Hochauflösend</option>
-</select></label><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button><button id="resetCamera" aria-label="Kamera hinter der Figur ausrichten">Ansicht</button></div><button id="runMode" type="button" aria-pressed="false" aria-keyshortcuts="R">Laufen: aus</button><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Figur</button><button id="touchMode" aria-pressed="false">Steuerkreuz</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><section id="intro" role="dialog" aria-labelledby="introTitle" aria-describedby="introStory" hidden><article>
+</select></label><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button><button id="resetCamera" aria-label="Kamera hinter der Figur ausrichten">Ansicht</button></div><button id="runMode" type="button" aria-pressed="false" aria-keyshortcuts="R">Laufen: aus</button><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Figur</button><button id="touchMode" aria-haspopup="dialog">Steuerung</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><section id="intro" role="dialog" aria-labelledby="introTitle" aria-describedby="introStory" hidden><article>
 <h1 id="introTitle">CHRONOS – Die Halle der Zeit</h1>
 <p id="introStory">Ein Team aus elf Forschenden hat eine Zeitmaschine entdeckt. In der Halle der Zeit öffnet sie Portale in verschiedene Epochen. Jetzt können wir alle in die Vergangenheit reisen und entdecken, wie Menschen früher lebten und wie sich ihre Welt veränderte.</p>
 <button id="iceInvite" type="button" hidden>★ Minispiele der Jägergruppe</button> <button id="introContinue" type="button">Weiter zur Figurenwahl</button>
@@ -8510,7 +8525,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toStone||toRome||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.2':medieval?'CHRONOS · MITTELALTER · 5.3.2':(stone?'CHRONOS · STEINZEIT · 5.3.2':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.2':'CHRONOS · 1918–1923 · 5.3.2');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Klasse 5 · nur Steinzeit':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toStone||toRome||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.3.9':medieval?'CHRONOS · MITTELALTER · 5.3.9':(stone?'CHRONOS · STEINZEIT · 5.3.9':roman?'CHRONOS · IMPERIUM ROMANUM · 5.3.9':'CHRONOS · 1918–1923 · 5.3.9');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Klasse 5 · nur Steinzeit':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -8890,7 +8905,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.2';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.3.9';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;
@@ -8989,7 +9004,7 @@ if(menuOrbit&&!O.hidden){
   if(!hallMotionReduced)yaw+=.052*Math.min(.05,Math.max(0,t-menuLast)/1000);
   menuLast=t;draw();return;
 }
-let dt=Math.min((t-last)/1000,.05)||0;last=t;if(O.hidden){const oldX=px,oldZ=pz;sceneTime+=dt;wildAudio(dt);advanceRift(dt);if(roman&&!colosseumInside&&!examMode&&!discoveryInside)updateRomanPeople(dt);if(stone&&!cave&&!discoveryInside&&!examMode)updateIceAnimals(dt);if(stone&&!hall&&!discoveryInside&&!examMode&&!cave&&px>20&&px<206)herdStep(dt);if(inWeimar()){updateWagon(dt);updateWeimarWalkers(dt);updateWeimarTrain(dt);}yaw+=(!!keys.e-!!keys.q)*dt*1.5;let a=jx+!!keys.d-!!keys.a,b=jy+!!keys.w-!!keys.s;let mag=Math.hypot(a,b);if(mag>1){a/=mag;b/=mag}if(mag>.04){let target=yaw+Math.atan2(a,b);let delta=Math.atan2(Math.sin(target-heading),Math.cos(target-heading));heading+=delta*Math.min(1,dt*14)}const pace = runMode ? 1.65 : 1;
+let dt=Math.min((t-last)/1000,.05)||0;last=t;if(O.hidden){const oldX=px,oldZ=pz;sceneTime+=dt;wildAudio(dt);advanceRift(dt);if(roman&&!colosseumInside&&!examMode&&!discoveryInside)updateRomanPeople(dt);if(stone&&!cave&&!discoveryInside&&!examMode)updateIceAnimals(dt);if(stone&&!hall&&!discoveryInside&&!examMode&&!cave&&px>20&&px<206)herdStep(dt);if(inWeimar()){updateWagon(dt);updateWeimarWalkers(dt);updateWeimarTrain(dt);}yaw+=travelerAxes.lookX*(!!keys.e-!!keys.q)*dt*1.5;let a=travelerAxes.moveX*(jx+!!keys.d-!!keys.a),b=travelerAxes.moveY*(jy+!!keys.w-!!keys.s);let mag=Math.hypot(a,b);if(mag>1){a/=mag;b/=mag}if(mag>.04){let target=yaw+Math.atan2(a,b);let delta=Math.atan2(Math.sin(target-heading),Math.cos(target-heading));heading+=delta*Math.min(1,dt*14)}const pace = runMode ? 1.65 : 1;
 const speed = inMarsh()?2.2:5.2*pace;
 const dx = (a*Math.cos(yaw)+b*Math.sin(yaw))*dt*speed;
 const dz = (-a*Math.sin(yaw)+b*Math.cos(yaw))*dt*speed;
@@ -9204,13 +9219,43 @@ function toggleRunMode(){
 }
 runButton.addEventListener('click',toggleRunMode);
 
-touchMode.addEventListener('click', () => {
-  resetMovement();
-  pad.hidden = !pad.hidden;
-  cross.hidden = !pad.hidden;
-  touchMode.textContent = pad.hidden ? 'Joystick' : 'Steuerkreuz';
-  touchMode.setAttribute('aria-pressed',String(pad.hidden));
-});
+const axisStore='chronos-axes-v1';
+const travelerAxes={moveX:1,moveY:1,lookX:1,lookY:1};
+try{
+ const saved=JSON.parse(localStorage.getItem(axisStore));
+ for(const k of Object.keys(travelerAxes))if(saved?.[k]===-1)travelerAxes[k]=-1;
+}catch{}
+function controlSettings(){
+ const group=(title,desc,prefix)=>`<fieldset><legend>${title}</legend><small>${desc}</small>
+ <div class="axisPair"><button type="button" data-axis="${prefix}X">Links / rechts</button>
+ <button type="button" data-axis="${prefix}Y">Oben / unten</button></div></fieldset>`;
+ show(`<section class="axisSettings"><h2>Steuerung</h2>
+ <div class="axisPair"><button type="button" id="padMode"></button><button type="button" id="sideMode"></button></div>
+ ${group('Figur bewegen','Joystick, Steuerkreuz, Pfeiltasten und WASD','move')}
+ ${group('Kamera drehen','Wischen sowie Drehtasten und Q / E','look')}
+ <div class="axisPair"><button type="button" id="normalAxes">Richtungen zurücksetzen</button><button id="axesDone" type="button">Zurück zum Spiel</button></div></section>`);
+ const buttons=P.querySelectorAll('[data-axis]'),mode=P.querySelector('#padMode'),side=P.querySelector('#sideMode');
+ function paint(){
+  for(const button of buttons){
+   const key=button.dataset.axis,on=travelerAxes[key]<0;
+   button.setAttribute('aria-pressed',String(on));
+   button.innerHTML=(key.endsWith('X')?'Links / rechts':'Oben / unten')+'<strong>'+(on?'✓ Invertiert':'Normal')+'</strong>';
+  }
+  mode.textContent=pad.hidden?'Zum Joystick wechseln':'Zum Steuerkreuz wechseln';
+  side.textContent=controlLayer.classList.contains('mirror')?'Bedienung nach links':'Bedienung nach rechts';
+ }
+ function save(){paint();try{localStorage.setItem(axisStore,JSON.stringify(travelerAxes))}catch{}}
+ for(const button of buttons)button.onclick=()=>{travelerAxes[button.dataset.axis]*=-1;save()};
+ mode.onclick=()=>{pad.hidden=!pad.hidden;cross.hidden=!pad.hidden;paint()};
+ side.onclick=()=>{
+  const mirrored=controlLayer.classList.toggle('mirror');paint();
+  try{localStorage.setItem('chronos-mirror',String(mirrored))}catch{}
+ };
+ P.querySelector('#normalAxes').onclick=()=>{for(const key in travelerAxes)travelerAxes[key]=1;save()};
+ P.querySelector('#axesDone').onclick=()=>closePanel(false);
+ paint();
+}
+touchMode.addEventListener('click',controlSettings);
 document.querySelectorAll('[data-k]').forEach(button => {
   const key = button.dataset.k;
   button.addEventListener('pointerdown', event => {
@@ -9281,7 +9326,7 @@ C.addEventListener('pointermove',event=>{
     return;
   }
   if(Math.hypot(pointer.x-pointer.sx,pointer.y-pointer.sy)>8) pointer.moved=true;
-  if(pointer.moved){yaw-=dx*.008;changeCamera(cameraPitch+dy*.004,cameraDistance);}
+  if(pointer.moved){yaw-=travelerAxes.lookX*dx*.008;changeCamera(cameraPitch+travelerAxes.lookY*dy*.004,cameraDistance);}
 });
 C.addEventListener('pointerup',event=>{
   const pointer=cameraPointers.get(event.pointerId);
@@ -9310,29 +9355,32 @@ document.addEventListener('visibilitychange',() => {
 });
 // Back up touch-action on Safari. Only cancel repeated taps in the same
 // spot; dragging, camera pinching and text-field gestures keep their behavior.
+// Suppress Safari's double tap without taking over scrolling or two-finger gestures.
 let tapStart=null, previousTap=null;
-document.addEventListener('touchstart',event=>{
-  const [touch]=event.touches;
-  tapStart=event.touches.length===1&&event.target===C
-    ? {x:touch.clientX,y:touch.clientY} : null;
-  if(!tapStart)previousTap=null;
-},{passive:true});
-document.addEventListener('touchend',event=>{
-  const [touch]=event.changedTouches;
-  if(!tapStart||event.touches.length||Math.hypot(touch.clientX-tapStart.x,touch.clientY-tapStart.y)>12){
-    tapStart=previousTap=null;
-    return;
-  }
-  const now=event.timeStamp;
-  if(previousTap&&now-previousTap.time<320&&Math.hypot(touch.clientX-previousTap.x,touch.clientY-previousTap.y)<24){
-    if(event.cancelable)event.preventDefault();
-    previousTap=null;
-  }else{
-    previousTap={x:touch.clientX,y:touch.clientY,time:now};
-  }
-  tapStart=null;
-},{passive:false});
-document.addEventListener('touchcancel',()=>{tapStart=previousTap=null;},{passive:true});
+const editableTap=t=>t?.closest?.('input,textarea,select,option,[contenteditable=true]');
+const clearTap=()=>{tapStart=previousTap=null};
+document.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1||editableTap(e.target)){clearTap();return}
+ const t=e.touches[0];
+ tapStart={id:t.identifier,x:t.clientX,y:t.clientY,time:e.timeStamp};
+},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{
+ const t=e.touches[0];
+ if(!tapStart||e.touches.length!==1||Math.hypot(t.clientX-tapStart.x,t.clientY-tapStart.y)>12)clearTap();
+},{capture:true,passive:true});
+document.addEventListener('touchend',e=>{
+ const t=e.changedTouches[0],start=tapStart;
+ tapStart=null;
+ if(!start||e.touches.length||!t||t.identifier!==start.id||e.timeStamp-start.time>400||
+   Math.hypot(t.clientX-start.x,t.clientY-start.y)>12){previousTap=null;return}
+ const repeated=previousTap&&e.timeStamp-previousTap.time<410&&
+  Math.hypot(t.clientX-previousTap.x,t.clientY-previousTap.y)<38;
+ previousTap={x:t.clientX,y:t.clientY,time:e.timeStamp};
+ // Native controls use touch-action:manipulation to retain rapid button taps.
+ if(repeated&&e.cancelable&&!e.target.closest?.('button,a,label,summary,[role=button]'))e.preventDefault();
+},{capture:true,passive:false});
+document.addEventListener('touchcancel',clearTap,{capture:true,passive:true});
+document.addEventListener('dblclick',e=>{if(!editableTap(e.target))e.preventDefault()},true);
 let examMode=false,examStep=0,examList=[],examErrors=0;
 const openedGates=new Map();
 function leavePassedExam(){
