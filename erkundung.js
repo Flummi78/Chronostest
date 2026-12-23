@@ -64,8 +64,8 @@ function drawWorldMarkers(){
       });
       for(let i=0;i<4;i++){
         const a=ring[i],b=ring[(i+1)%4];
-        poly([a,b,[x,y+.56*scale,z]],special?researchColors[i]:['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
-        poly([b,a,[x,y-.56*scale,z]],special?researchColors[i+4]:['#5cae44','#285a32','#7bc447','#418543'][i]);
+        poly([a,b,[x,y+.56*scale,z]],routeBlock(s)?(i%2?"#7a8591":"#ccd1d9"):special?researchColors[i]:['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
+        poly([b,a,[x,y-.56*scale,z]],routeBlock(s)?(i%2?"#7a8591":"#ccd1d9"):special?researchColors[i+4]:['#5cae44','#285a32','#7bc447','#418543'][i]);
       }
     }
   }

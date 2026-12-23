@@ -430,13 +430,7 @@ function siteIntro(site){
   return `<p class="chapter"><b>${category} · ${site.year||'Spurensuche'}</b>
     ${site.source?`<br><a href="${site.source}" target="_blank" rel="noopener">Zum Weiterlesen · Deutsches Historisches Museum</a>`:''}</p>`;
 }
-function districtJournal(){
-  const list=group=>group.map(s=>'<li>'+(writing['weimar:'+s.n]?.finished?'✓ ':'○ ')+s.n+'</li>').join('');
-  return `<section class="district-list"><h3>Dein Weg durch Weimar</h3><p>Beginne am Rathaus. Manche Themen überschneiden sich zeitlich. Die Zahlen sind eine Empfehlung.</p><ol>${republicRoute.slice(0,5).map(s=>'<li>'+(stationFinished(s)?'✓ ':'')+s.n+' · '+s.year+'</li>').join('')}</ol><p>Vor dem Rathaus kannst du mit Wilhelm II. sprechen. Nach Station 1 bis 5 öffnet sich dort das Prüfungsportal.</p><h3>Goldene Zwanziger · freiwillig</h3>
-    <p>Gehe vom Zeitungskiosk über die mittlere Brücke nach Osten. Folge der Straße bis zu den bunten Häusern. Auf der Karte sind diese Lernorte hellblau, Nebenaufträge rosa und fertige Stationen grün.</p>
-    <ol start="6">${list(goldenSites)}</ol><h3>Zeitungsmeldung und Nebenaufträge</h3><ul>${list([fieldReport,...bonusSites])}</ul>
-    <p>Die fünf ursprünglichen Hauptstationen schalten den Prüfungspfad frei. Alle weiteren Aufträge sind freiwillig. Die Gespräche auf der Straße sind erfunden.</p></section>`;
-}
+
 
 const readingContexts={
   'Stadttor und Gründungsrechte':'Stell dir vor, du kommst mit einem Wagen voller Tuch zum Tor. Wer darf von dir eine Abgabe verlangen? Eine Urkunde konnte bestimmen, welche Rechte die Stadt besaß. Wer so eine Urkunde liest, erfährt, welche Regeln gelten sollten. Ob sich alle daran hielten, zeigen erst weitere Zeugnisse, etwa ein Streit vor Gericht.',
@@ -490,13 +484,107 @@ const republicRoute=[...weimarSites.slice(0,5),...goldenSites];
 const empireEcho={n:'Wilhelm II. · Exil',kind:'talk',x:-18.5,z:16.5};
 const republicGate={n:'Prüfung · Weimar',x:-24,z:14.5,i:-1,kind:'stage'};
 function routeNumber(s){return inWeimar()&&!discoveryInside?republicRoute.indexOf(s)+1:0}
-function weimarGuide(){
- const next=republicRoute.slice(0,5).find(s=>!stationFinished(s));
- return next?'Empfehlung · '+routeNumber(next)+' · '+next.n+' · '+Math.round(Math.hypot(next.x-px,next.z-pz))+' m':examHint()
+
+const dates545=[
+[
+["9.11.1918","Die Republik wird ausgerufen","Die Monarchie bricht zusammen. In Berlin rufen Scheidemann und Liebknecht unterschiedliche Formen einer Republik aus."],
+["11.11.1918","Waffenstillstand","An der Westfront endet das Kämpfen. Viele Soldaten kehren zurück. Über die Friedensbedingungen wird noch verhandelt."],
+["19.1.1919","Wahl zur Nationalversammlung","Frauen dürfen erstmals deutschlandweit wählen und gewählt werden. Die Abgeordneten sollen eine Verfassung erarbeiten."],
+["28.6.1919","Vertrag von Versailles","Deutschland unterzeichnet den Friedensvertrag. Gebietsverluste und Reparationspflichten belasten die junge Republik."],
+["11.8.1919","Verfassung unterzeichnet","Friedrich Ebert unterzeichnet die Weimarer Verfassung. Gewählte Vertreter sollen für das Volk politische Entscheidungen treffen."],
+["März 1920","Kapp-Lüttwitz-Putsch","Rechte Gegner wollen die Regierung stürzen. Viele Beschäftigte streiken. Der Generalstreik trägt zum Scheitern des Putsches bei."],
+["Januar 1923","Besetzung des Ruhrgebiets","Französische und belgische Truppen besetzen das Gebiet. Der Staat unterstützt Streikende mit neu gedrucktem Geld. Die Inflation beschleunigt sich."],
+["15.11.1923","Einführung der Rentenmark","Preise sind zuvor schneller als viele Löhne gestiegen. Die neue Währung hilft, die Preise zu stabilisieren. Verlorene Ersparnisse bleiben verloren."]
+],
+[
+["1924","Dawes-Plan","Die Reparationszahlungen werden neu geregelt. Ausländische Kredite helfen Betrieben, Maschinen zu kaufen. Kredite müssen zurückgezahlt werden."],
+["1925","Verträge von Locarno","Deutschland erkennt seine Westgrenzen an. Das schafft Vertrauen bei Frankreich und Belgien. Fragen zu den Ostgrenzen bleiben offen."],
+["1926","Beitritt zum Völkerbund","Deutschland kann in der internationalen Organisation wieder stärker mitreden. Die Verständigung mit Nachbarn hat den Beitritt erleichtert."],
+["1927","Premiere von Metropolis","Der Film zeigt eine erfundene Stadt mit reichen und armen Menschen. Das Kino zieht viele an. Für ärmere Familien ist der Eintritt oft teuer."],
+["Oktober 1929","Börsenkrach in New York","Aktienkurse stürzen ab. In der folgenden Krise ziehen Geldgeber Kredite zurück. Deutsche Betriebe geraten in Schwierigkeiten und entlassen Beschäftigte."]
+]]
+;
+const goldenGate={n:'Prüfung · 1924–1929',kind:'stage',x:112,z:12,i:-2};
+const prescribed=['frei','folge'].find(x=>x===new URLSearchParams(location.search).get('modus'))||'';
+let weimarMode=prescribed||'frei',secondPath=false,chronicles=[[],[]],copied=[false,false];
+const routeNames=['Weimar 1918–1923','Goldene Zwanziger 1924–1929'];
+function goldenReady(){return finaleUnlocked('weimar')}
+function cityOpen(i){return i?goldenReady()&&goldenSites.every(t=>writing['weimar:'+t.n]?.finished===true):fixedStationsComplete('weimar')}
+function pendingCity(){return republicRoute.slice(0,goldenReady()?9:5).find(t=>!stationFinished(t))}
+function routeBlock(s){
+ if(!s||!inWeimar()||discoveryInside)return false;
+ if(s.x>=66&&!goldenReady())return true;
+ const n=routeNumber(s);
+ return weimarMode==='folge'&&n>0&&!stationFinished(s)&&republicRoute.slice(0,n-1).some(t=>!stationFinished(t))
 }
+function guardCity(s){
+ if(!routeBlock(s))return false;
+ show('<h2>Noch gesperrt</h2><p>'+esc(weimarGuide())+'</p><p>Beende die Aufgaben und bestätige den Hefteintrag. Für die Goldenen Zwanziger musst du auch die erste Prüfung bestehen.</p><button onclick="closePanel()">Zurück</button>');return true
+}
+function weimarGuide(){
+ const s=pendingCity();
+ if(s)return (weimarMode==='folge'?'Weiter bei ':'Vorschlag · ')+routeNumber(s)+' · '+s.n+' · '+Math.round(Math.hypot(s.x-px,s.z-pz))+' m';
+ return !goldenReady()?'Prüfung I vor dem Rathaus · P auf der Karte':!awards.golden?'Prüfung II am Boulevard · II auf der Karte':'Beide Prüfungen bestanden · Urkunden im Profil'
+}
+function cityBook(){
+ show('<h2>Dein Weg durch Weimar</h2>'+districtJournal()+'<button onclick="closePanel()">Weiter</button>')
+}
+function districtJournal(){
+ const list=a=>a.map(t=>'<li>'+(stationFinished(t)?'✓ ':routeBlock(t)?'🔒 ':'○ ')+esc(t.n)+(t.year?' · '+t.year:'')+'</li>').join('');
+ return '<section class="district-list"><strong>'+(weimarMode==='folge'?'Folgemodus':'Explorationsmodus')+'</strong> '+(prescribed?' · vorgegeben':'<button onclick="weimarMode=weimarMode===\'folge\'?\'frei\':\'folge\';cityBook()">Modus wechseln</button>')+'<p>'+esc(weimarGuide())+'</p><p>Die Zahlen geben eine Lernreihenfolge an. Manche Themen überschneiden sich zeitlich. Grau bedeutet gesperrt, Grün bedeutet fertig.</p><ol>'+list(republicRoute.slice(0,5))+'</ol><h3>Über die mittlere Brücke nach Osten</h3><p>Bestehe zuerst Prüfung I vor dem Rathaus.</p><ol start="6">'+list(goldenSites)+'</ol><button onclick="cityMenu()">Zeitleisten und Prüfungen</button><h3>Freiwillige Spuren</h3><ul>'+list([fieldReport,...bonusSites])+'</ul><p>Die Gespräche auf der Straße sind erfunden.</p></section>'
+}
+function cityMenu(){
+ show('<h2>Prüfungspfade</h2>'+routeNames.map((name,i)=>'<h3>'+name+'</h3><p>'+(awards[i?'golden':'weimar']?'✓ Bestanden':cityOpen(i)?['Portal vor dem Rathaus','Portal auf dem Boulevard'][i]:i&&!goldenReady()?'Bestehe zuerst Prüfung I.':'Schließe die Stationen '+(i?'6 bis 9':'1 bis 5')+' mit Hefteintrag ab.')+'</p>'+(cityOpen(i)?'<button onclick="timeline('+i+')">Zeitleiste und Prüfung '+(i?'II':'I')+'</button>':'')).join('')+'<button onclick="closePanel()">Zurück</button>')
+}
+function sortedDates(i){return chronicles[i].length===dates545[i].length&&chronicles[i].every((x,j)=>x===j)}
+function timeline(i,msg=''){
+ if(!inWeimar()||!cityOpen(i))return;
+ const a=chronicles[i],rows=dates545[i],correct=sortedDates(i),filled=a.length===rows.length;
+ const items=(correct?rows.map((r,j)=>j):a).map(j=>'<li>'+(correct?'<b>'+rows[j][0]+'</b> · ':'')+rows[j][1]+'</li>').join('');
+ const controls=[3,0,4,1,7,5,2,6].filter(j=>rows[j]).map(j=>`<button style="text-align:left;white-space:normal;height:auto;min-height:48px;${a.includes(j)?'background:#13594c;color:white':''}" onclick="datePick(${i},${j})">${a.includes(j)?(a.indexOf(j)+1)+' · ':''}${rows[j][1]}</button>`).join('');
+ const task=`<h3>Pflichtaufgabe für die Mappe</h3><p>Zeichne die Zeitleiste mit allen Daten und Ereignissen. Verbinde zwei Ereignisse mit einem Pfeil und erkläre in zwei Sätzen, wie sie zusammenhängen. Nutze Papier oder dein digitales Arbeitsblatt.</p><p>Danach warten fünf Tore auf dich. Wähle jeweils eine Deutung und den passenden Beleg.</p><button onclick="copied[${i}]=true;beginExam(${i?-2:-1})">${copied[i]?'✓ Mappeneintrag bestätigt · Zur Prüfung':'Ich habe die Zeitleiste und die Erklärung in der Mappe · Prüfung starten'}</button>`;
+ const html=`<div class="learn-kicker">${routeNames[i]}</div><h2>Deine Zeitleiste</h2>${correct?'<ol>'+items+'</ol>'+task:`<p>Tippe die Ereignisse vom frühesten bis zum spätesten an. Ein erneuter Tipp nimmt die Auswahl ab dieser Nummer zurück.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px">${controls}</div><p role="status">${msg||a.length+' von '+rows.length+' geordnet'}</p>${filled?`<button onclick="timeline(${i},'Prüfe Eintrag ${a.findIndex((v,k)=>v!==k)+1}. Ab hier stimmt die Reihenfolge noch nicht.')">Reihenfolge prüfen</button>`:''}<details><summary>Hilfe · Ereigniskarten mit Daten</summary>${[3,0,4,1,7,5,2,6].filter(j=>rows[j]).map(j=>'<p><b>'+rows[j][0]+' · '+rows[j][1]+'</b><br>'+rows[j][2]+'</p>').join('')}</details>`} <button onclick="closePanel()">Zurück</button>`;
+ const keep=!correct&&P.dataset?.chrono===String(i)?P.scrollTop:0;
+ show(html);P.dataset.chrono=String(i);P.scrollTop=keep
+}
+function datePick(i,j){
+ const a=chronicles[i];copied[i]=false;
+ if(a.includes(j))a.splice(a.indexOf(j));else a.push(j);
+ timeline(i)
+}
+const cityTests=[[
+['Wer entscheidet?','Warum war die Wahl im Januar 1919 mehr als ein Wechsel an der Spitze?','Mehr Menschen bestimmten mit, wer die neue Ordnung ausarbeiten sollte.','Die Bevölkerung stimmte direkt über jeden Artikel der Verfassung ab.','Die Wähler bestimmten unmittelbar den neuen Reichspräsidenten.','Frauen und Männer wählten die Nationalversammlung.','Der Kaiser hatte im November 1918 seine Macht verloren.','Zwei Politiker hatten verschiedene Republiken ausgerufen.','Wer wählte wen und mit welchem Auftrag?'],
+['Kriegsende und Verantwortung','Ein Flugblatt macht die Unterzeichner des Versailler Vertrags für das Ende der Kämpfe verantwortlich. Wie prüfst du diese Behauptung?','Sie verwechselt die zeitliche Reihenfolge von Waffenstillstand und Friedensschluss.','Sie stimmt, weil die Republik bei der Unterzeichnung schon existierte.','Sie stimmt, weil der Frieden Gebietsverluste brachte.','Die Kämpfe endeten im November 1918, der Vertrag folgte im Juni 1919.','Die Wahl fand vor der Unterzeichnung des Vertrags statt.','Der Friedensvertrag legte Deutschland Reparationspflichten auf.','Vergleiche die Daten der beiden Vereinbarungen.'],
+['Streit um Versailles','Warum konnte Kritik an den Friedensbedingungen das Vertrauen in die Demokratie schwächen?','Gegner konnten die neue Staatsform für die Folgen des verlorenen Krieges verantwortlich machen.','Der Vertrag machte die Nationalversammlung für die Kriegsführung seit 1914 zuständig.','Der Vertrag übertrug die Festlegung der Friedensbedingungen den deutschen Wählern.','Die Republik entstand erst am Kriegsende, ihre Vertreter mussten aber den Frieden unterzeichnen.','Die Nationalversammlung tagte in Weimar, die Regierung arbeitete auch in Berlin.','Die Verfassung wurde erst nach dem Vertrag unterzeichnet.','Unterscheide die Verantwortung für den Krieg von der Unterzeichnung des Friedens.'],
+['Macht im Alltag','1920 besetzen Putschisten Regierungsgebäude. Warum kann ein Streik ihre Macht trotzdem begrenzen?','Für die Umsetzung ihrer Befehle brauchen sie die Mitarbeit vieler Menschen.','Durch den Streik wird die Verfassung automatisch durch eine neue ersetzt.','Ein Streik führt rechtlich zu einer sofortigen Neuwahl der Regierung.','Ohne Transport, Strom und Verwaltung lassen sich viele Anordnungen kaum umsetzen.','Die Putschisten wollten die gewählte Regierung verdrängen.','Die Republik hatte bereits eine Verfassung.','Denke an die praktische Umsetzung eines Befehls.'],
+['Der Lohn und das Brot','Rechenbeispiel 1923. Der Wochenlohn steigt auf das Dreifache, der Brotpreis auf das Sechsfache. Was folgt daraus?','Mit dem Wochenlohn lässt sich nur noch halb so viel Brot kaufen.','Mit dem Wochenlohn lässt sich ein Drittel so viel Brot kaufen.','Die Kaufkraft bleibt gleich, weil beide Werte steigen.','Vorher reichten 12 Mark für zwölf Brote. Jetzt reichen 36 Mark bei 6 Mark pro Brot für sechs.','Der Lohn ist um zweihundert Prozent gestiegen.','Die Zahl auf den Geldscheinen ist größer geworden.','Teile den neuen Lohn durch den neuen Preis.']
+],[
+['Kredit und Risiko','Eine Fabrik bezahlt langlebige Maschinen mit kurzfristigen Krediten. Worin liegt die Gefahr?','Die Bank kann Rückzahlung verlangen, bevor die Maschinen genug eingebracht haben.','Der Kredit wird mit dem Kauf automatisch zu einem Anteil am Betrieb.','Steigende Produktion verlängert die vereinbarte Laufzeit des Kredits.','Die Rückzahlung ist nach einem Jahr fällig, der Kauf rechnet sich erst nach fünf Jahren.','Die neuen Maschinen erhöhen die Produktion pro Stunde.','Der Dawes-Plan ordnete Reparationszahlungen neu.','Vergleiche die beiden Fristen.'],
+['Verständigung','Ein Zeitungsartikel nennt Locarno und den Völkerbund einen vollständigen Ausgleich aller Grenzfragen. Wie urteilst du?','Die Annäherung war bedeutsam, aber ihr Umfang war begrenzt.','Der Beitritt bewies, dass alle Grenzfragen verbindlich geregelt waren.','Offene Konflikte bedeuten, dass es keine diplomatische Annäherung gab.','Die Westgrenzen wurden anerkannt, im Osten blieben Fragen offen.','Locarno lag in der Schweiz.','Der Völkerbund nahm Deutschland 1926 auf.','Welchen Teil Europas betraf die Grenzgarantie?'],
+['Film als Quelle','Was kannst du aus dem Film Metropolis von 1927 über seine Entstehungszeit erschließen?','Die Inszenierung zeigt, welche sozialen Konflikte Filmschaffende beschäftigten.','Aus der Zahl der Arbeiter im Film lässt sich ihr Anteil an der Bevölkerung errechnen.','Der Film belegt, wie das Publikum die soziale Ordnung bewertete.','Die erfundene Stadt stellt Luxus und schwere Maschinenarbeit einander gegenüber.','Die Premiere fand 1927 statt.','Im Kino konnte Musik den Stummfilm begleiten.','Unterscheide die Sicht der Filmschaffenden von der des Publikums.'],
+['Krise im Café','Warum konnte ein Café ohne Aktienbesitz nach dem Börsenkrach Gäste verlieren?','Kreditprobleme der Betriebe konnten die Einkommen der Gäste verringern.','Der fallende Aktienkurs senkte automatisch den Preis jeder Tasse Kaffee.','Die Aktienverluste der Banken wurden unmittelbar von den Löhnen aller Gäste abgezogen.','Betriebe kürzten Stellen, betroffene Familien sparten bei Freizeit und Cafébesuchen.','Die Börse befand sich in New York.','Das Café hatte die Einrichtung bereits 1927 modernisiert.','Verfolge den Weg vom Kredit über den Arbeitsplatz zum Konsum.'],
+['Wie golden waren die Jahre?','Welche Aussage hält einem Vergleich von Wirtschaft, Kultur und Alltag stand?','Der Aufschwung eröffnete Chancen, die ungleich verteilt und wirtschaftlich unsicher waren.','Die Krise ab 1929 widerlegt, dass es vorher wirtschaftliche Fortschritte gab.','Die Verbreitung des Kinos zeigt, dass die Einkommen gleichmäßig stiegen.','Neue Betriebe und Kinos boten Möglichkeiten, doch Eintritt kostete Geld und Kredite konnten auslaufen.','Das Kino erreichte in den Städten viele Menschen.','Der Völkerbund bot Deutschland wieder politische Mitsprache.','Wäge Möglichkeiten und Grenzen an konkreten Beispielen ab.']
+]];
+function cityQuestion(){
+ const [n,q,a,b,c,d,e,f,h]=cityTests[+secondPath][examStep],step=examStep;
+ function part(proof){
+ show('<div class="learn-kicker">'+routeNames[+secondPath]+' · Tor '+(step+1)+' / 5 · '+(proof?'2 · Belegen':'1 · Deuten')+'</div><h2>'+n+'</h2><p>'+esc(q)+'</p>'+(proof?'<div class="source">'+esc(a)+'</div><h3>Welche Beobachtung stützt diese Antwort am besten?</h3>':'')+'<div id="examAnswers"></div><p role="status" id="examFeedback"></p><button onclick="closePanel()">Zurück zum Pfad</button>');
+ const opts=proof?[d,e,f]:[a,b,c];
+ for(const item of [...opts].sort(()=>Math.random()-.5)){
+ const btn=document.createElement('button');btn.textContent=item;btn.style.cssText='display:block;width:100%;text-align:left;white-space:normal;height:auto;margin:9px 0';
+ btn.onclick=()=>{if(examStep!==step||btn.disabled===true)return;
+ if(item!==opts[0]){examErrors++;btn.className='bad';btn.disabled=true;document.querySelector('#examFeedback').textContent='Prüfe noch einmal. '+(proof?'Was erklärt genau deine Aussage? ':'')+h;return}
+ if(!proof)return part(true);
+ openedGates.set(examStep++,sceneTime);closePanel();document.querySelector('#progress').textContent='Prüfung: '+examStep+' / 5'
+ };document.querySelector('#examAnswers').append(btn)
+ }
+ }
+ part(false)
+}
+
 function numberSeal(x,y,num,r,finished=false){
- g.save();g.translate(x,y);g.fillStyle=finished?'#115640':num<6?'#542911':'#123e58';
- g.strokeStyle=finished?'#59f2a4':num<6?'#ffd679':'#85edff';g.lineWidth=r>9?2:1.3;
+ const locked=routeBlock(republicRoute[num-1]);g.save();g.translate(x,y);g.fillStyle=locked?'#414953':finished?'#115640':num<6?'#542911':'#123e58';
+ g.strokeStyle=locked?'#adb5c0':finished?'#59f2a4':num<6?'#ffd679':'#85edff';g.lineWidth=r>9?2:1.3;
  g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();g.stroke();
  g.fillStyle='#fff9e2';g.font='800 '+(r>9?16:10)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(num,0,0);g.restore()
 }

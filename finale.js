@@ -66,8 +66,8 @@ function epochNotice(){
  return !missing?'Prüfung bereit · Tippe auf „Prüfungspfad“.':'Noch offen · '+missing+(missing===1?' Hauptstation':' Hauptstationen')+' · danach Prüfungspfad'
 }
 function epochVeil(){
- const x=epochLimit();
- if(!stageOutside()||x-px>66)return;
+ const city=inWeimar(),x=city?66:epochLimit();
+ if((!city&&!stageOutside())||x-px>66)return;
  const mat=surfaceMaterial;
  surfaceMaterial=0;
  const t=hallMotionReduced?0:sceneTime;
@@ -87,8 +87,8 @@ function epochVeil(){
  surfaceMaterial=mat
 }
 function epochCaption(){
- if(!stageOutside()||introActive||worldFinale)return;
- const x=epochLimit(),gap=x-px;
+ const city=inWeimar()&&!discoveryInside;if((!city&&!stageOutside())||introActive||worldFinale)return;
+ const x=city?66:epochLimit(),gap=x-px;
  if(gap>21)return;
  const facing=Math.sin(yaw),target=pz+gap*Math.cos(yaw)/Math.max(.25,facing);
  if(facing<.28||Math.abs(target)>76)return;
@@ -100,14 +100,14 @@ function epochCaption(){
  g.globalAlpha=Math.min(1,(21-gap)/5);g.beginPath();g.roundRect(-215,-67,430,134,18);
  g.fillStyle='#092537ca';g.fill();g.strokeStyle='#ade9e7bd';g.lineWidth=1.5;g.stroke();
  g.textAlign='center';g.textBaseline='middle';
- g.fillStyle='#ffe0a2';g.font='bold 18px system-ui';g.fillText(timeChapters[i+1]+' · gesperrt',0,-43);
+ g.fillStyle='#ffe0a2';g.font='bold 18px system-ui';g.fillText((city?'Goldene Zwanziger':timeChapters[i+1])+' · gesperrt',0,-43);
  g.fillStyle='#fff';g.font='600 17px system-ui';
  g.fillText('Schließe zuerst diese Epoche und ihren',0,-14,401);
  g.fillText('Prüfungspfad ab, um die nächste zu betreten.',0,9,404);
- g.font='600 14px system-ui';g.fillStyle='#a1f2eb';g.fillText(epochNotice(),0,43,400);g.restore()
+ g.font='600 14px system-ui';g.fillStyle='#a1f2eb';g.fillText(city?weimarGuide():epochNotice(),0,43,400);g.restore()
 }
 function epochMap(x,y){
- const limit=epochLimit();if(!Number.isFinite(limit))return;
+ const limit=inWeimar()?66:epochLimit();if(!Number.isFinite(limit))return;
  const u=x(limit),v=y(0);g.save();
  g.fillStyle='#08213680';g.fillRect(u,10,155,153);
  g.fillStyle='#9ff8ed';g.fillRect(u-1,10,2,153);
@@ -119,7 +119,7 @@ function epochMap(x,y){
 
 function stageTasksDone(i){const a=stageList(i);return a.length>0&&a.every(s=>writing['stone:'+s.n]?.finished)}
 function stageOutside(){return stone&&!cave&&!discoveryInside&&!examMode&&!hall}
-function stageGates(){if(inWeimar()&&!discoveryInside&&fixedStationsComplete("weimar"))return [republicGate];return stageOutside()?stages.filter(s=>stageOpen(s.i)):[]}
+function stageGates(){if(inWeimar()&&!discoveryInside&&fixedStationsComplete("weimar"))return cityOpen(1)?[republicGate,goldenGate]:[republicGate];return stageOutside()?stages.filter(s=>stageOpen(s.i)):[]}
 function stageMenu(){
  const cards=stages.map(({i,x})=>{
    const list=stageList(i),count=list.filter(s=>writing['stone:'+s.n]?.finished).length;
@@ -140,7 +140,7 @@ function passStage(){
 function drawStageGates(){
  const old=surfaceMaterial;
  for(const s of stageGates()){
-   const {x,z,i}=s,base=terrain(x,z),done=s===republicGate?!!awards.weimar:results[i]!=null;
+   const {x,z,i}=s,base=terrain(x,z),done=s===goldenGate?!!awards.golden:s===republicGate?!!awards.weimar:results[i]!=null;
    if(Math.hypot(x-px,z-pz)>90)continue;
    surfaceMaterial=0;
    const P=(u,y,v)=>[x+u,base+y,z+v];
@@ -160,7 +160,7 @@ function drawStageGates(){
      jewel(x+Math.sin(j*23+f*3)*1.28,base+f*3.35,z+Math.sin(j)*.25,.04,.075,.04,'#fff0bb');
    }
    box(x,base+3.46,z,4.92,.76,.35,'#312440');
-   for(const side of [-1,1])ink(x,base+3.86,z+side*.19,done?'Bestanden · '+(s===republicGate?'Weimar':timeChapters[i]):s.n,4.65,.53,side,29);
+   for(const side of [-1,1])ink(x,base+3.86,z+side*.19,done?'Bestanden · '+(s===goldenGate?'1924–29':s===republicGate?'Weimar':timeChapters[i]):s.n,4.65,.53,side,29);
  }
  surfaceMaterial=old;
 }
@@ -168,9 +168,9 @@ function stageSymbols(x,y,left,top,size){
  for(const s of stageGates()){
    const bound=(v,a)=>Math.min(a+size-11,Math.max(a+11,v)),u=bound(x(s.x),left),v=bound(y(s.z),top)+(x(s.x)>left+size-11||x(s.x)<left+11?(s.i-1)*20:0);
    g.save();g.translate(u,v);
-   g.fillStyle=(s===republicGate?awards.weimar:results[s.i]!=null)?'#04744e':'#8c38d9';g.strokeStyle='#ffebae';g.lineWidth=2;
+   g.fillStyle=(s===goldenGate?awards.golden:s===republicGate?awards.weimar:results[s.i]!=null)?'#04744e':'#8c38d9';g.strokeStyle='#ffebae';g.lineWidth=2;
    g.beginPath();g.arc(0,0,8,Math.PI,2*Math.PI);g.lineTo(8,8);g.lineTo(-8,8);g.closePath();g.fill();g.stroke();
-   g.fillStyle='white';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(s===republicGate?'P':s.i+1,0,5);g.restore();
+   g.fillStyle='white';g.font='bold 12px sans-serif';g.textAlign='center';g.fillText(s===goldenGate?'II':s===republicGate?'P':s.i+1,0,5);g.restore();
  }
 }
 function pathMap(left,top,size){

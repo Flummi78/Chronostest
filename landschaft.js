@@ -151,7 +151,7 @@ const steppeCells=(()=>{
  return cells;
 })();
 function windMeadow(){
- const q=Number(quality),radius=[0,24,32,41][q],t=hallMotionReduced?0:sceneTime;
+ const q=Number(quality),radius=[0,24,32,41,48][q],t=hallMotionReduced?0:sceneTime;
  const sy=projectedCamera.sy,cy=projectedCamera.cy;
  for(let a=Math.floor((px-radius)/12);a<=Math.floor((px+radius)/12);a++)
  for(let b=Math.floor((pz-radius)/12);b<=Math.floor((pz+radius)/12);b++){
@@ -236,7 +236,7 @@ function caveRelief(bounds){
  }
 }
 function fireShadows(){
- if(+quality!==3)return;
+ if(+quality<3)return;
  const t=hallMotionReduced?0:sceneTime;
  const cast=(x,z,w,h)=>{
   const dx=x-4-.08*Math.sin(6*t),dz=z-3-.07*Math.cos(8*t),r=Math.hypot(dx,dz)||.01;

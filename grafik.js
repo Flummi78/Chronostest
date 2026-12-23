@@ -124,6 +124,11 @@ void main(){
       float grain=noise(uv*8.)-.5;
       float mottling=noise(uv*1.7)-.5;
       float finish=grain*.13+mottling*.27;
+      if(hallQuality>2.5 && depth<22.){
+        float fine=noise(uv*31.)-.5;
+        float fibre=noise(uv*vec2(4.,38.))-.5;
+        finish+=(fine*.092+fibre*.052)*(1.-smoothstep(6.,22.,depth));
+      }
       if(surface>.5 && surface<2.5){
         vec2 mortarUv=uv*mix(vec2(1.16,1.56),vec2(2.15,3.8),step(1.5,surface));
         mortarUv.x+=mod(floor(mortarUv.y),2.)*.5;
@@ -314,7 +319,7 @@ function trackSide() {
   }
 }
 function roundTrainPart(x,y,z,r,length,alongX,color) {
-  const steps=12;
+  const steps=quality===4?24:12;
   const ring=(angle,d)=>alongX ? [x+d,y+r*Math.cos(angle),z+r*Math.sin(angle)] :
     [x+r*Math.cos(angle),y+r*Math.sin(angle),z+d];
   const front=alongX?[x+length/2,y,z]:[x,y,z+length/2];

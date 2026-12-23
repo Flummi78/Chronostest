@@ -1,3 +1,28 @@
+CHRONOS 5.4.5 – Zwei Wege durch Weimar und Ultra-Grafik
+
+Spielstand vor dem Austausch als Datei sichern. Für das Update ab 5.4.4 die ZIP entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Den Ordner assets behalten. Für eine Neuinstallation die Komplettversion mit ihrem assets-Ordner verwenden. Bei unveränderten Dateinamen und gleichem Speicherort bleiben die Zugänge erhalten.
+
+Beim Eintritt in Weimar den Modus auswählen. Im Tagebuch kann er gewechselt werden. Für Unterrichtsgruppen kann die Lehrkraft den Modus in der URL vorgeben, z. B. index.html?welt=weimar&modus=folge oder index.html?welt=weimar&modus=frei. Das blendet den Wechsel im Spiel aus. Die URL kann weiterhin geändert werden.
+
+I   1918–1923
+Die fünf goldenen Stationen mit Hefteintrag beenden. Am Rathaus (P) oder im Menü „Prüfungspfad“ die Zeitleiste ordnen und den Mappenauftrag erledigen. Den Eintrag selbst bestätigen. An fünf Toren jeweils die passende Aussage und den stärksten Beleg wählen. Am Ende des Pfads „Prüfung abschließen“ antippen. Die Urkunde und der bisherige Weimarer Hallenpreis werden vergeben. Die Grenze im Osten öffnet sich in beiden Modi.
+
+II   1924–1929
+Über die mittlere Brücke nach Osten. Die vier blauen Stationen 6–9 abschließen. Am Boulevard (II) oder im Prüfungsmenü die zweite Zeitleiste und den Mappenauftrag bearbeiten. Nach fünf weiteren Toren gibt es die zweite Urkunde. Nebenaufträge bleiben freiwillig.
+
+Alte Abschlüsse bleiben erhalten. Eine noch laufende Prüfung aus 5.4.4 in Weimar beginnt wegen der neuen Anforderungen erneut. Die Phase nach 1929 ist noch nicht enthalten.
+
+Grafik
+Über Grafik die Stufe „Ultra hochauflösend“ wählen. Bis zu 8,4 Millionen Bildpunkte, abhängig von Fenster und Pixeldichte. Höherer Rechen- und Speicherbedarf. Bei Ruckeln wieder auf „Hochauflösend“ oder „Scharf“ wechseln.
+
+Zur Unterrichtsvorbereitung
+Die Arbeitsblätter werden separat bereitgestellt. Die Mappeneinträge kontrolliert die Lehrkraft. Fachlicher Hintergrund im Lebendigen Museum Online des Deutschen Historischen Museums
+https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/verfassung
+https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/waehrungsreform-1923
+https://www.dhm.de/lemo/kapitel/weimarer-republik/aussenpolitik/dawesplan
+https://www.dhm.de/lemo/kapitel/weimarer-republik/industrie-und-wirtschaft/weltwirtschaftskrise
+
+Frühere Änderungen
 CHRONOS 5.4.4 – Am Nil und in der Halle der Zeit
 
 Installation auf GitHub Pages

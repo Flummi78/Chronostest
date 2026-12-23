@@ -219,6 +219,7 @@ html,body,#overlay,#hud,#hint,#turn,#intro button,#panel :is(a,summary,label,but
 <option value="1">Schnell</option>
 <option value="2">Scharf</option>
 <option value="3">Hochauflösend</option>
+<option value="4">Ultra hochauflösend</option>
 </select></label><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button><button id="resetCamera" aria-label="Kamera hinter der Figur ausrichten">Ansicht</button></div><button id="runMode" type="button" aria-pressed="false" aria-keyshortcuts="R">Laufen: aus</button><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Figur</button><button id="touchMode" aria-haspopup="dialog">Steuerung</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><section id="intro" role="dialog" aria-labelledby="introTitle" aria-describedby="introStory" hidden><article>
 <h1 id="introTitle">CHRONOS – Die Halle der Zeit</h1>
 <p id="introStory">Ein Team aus elf Forschenden hat eine Zeitmaschine entdeckt. In der Halle der Zeit öffnet sie Portale in verschiedene Epochen. Jetzt können wir alle in die Vergangenheit reisen und entdecken, wie Menschen früher lebten und wie sich ihre Welt veränderte.</p>
@@ -1283,6 +1284,11 @@ void main(){
       float grain=noise(uv*8.)-.5;
       float mottling=noise(uv*1.7)-.5;
       float finish=grain*.13+mottling*.27;
+      if(hallQuality>2.5 && depth<22.){
+        float fine=noise(uv*31.)-.5;
+        float fibre=noise(uv*vec2(4.,38.))-.5;
+        finish+=(fine*.092+fibre*.052)*(1.-smoothstep(6.,22.,depth));
+      }
       if(surface>.5 && surface<2.5){
         vec2 mortarUv=uv*mix(vec2(1.16,1.56),vec2(2.15,3.8),step(1.5,surface));
         mortarUv.x+=mod(floor(mortarUv.y),2.)*.5;
@@ -1473,7 +1479,7 @@ function trackSide() {
   }
 }
 function roundTrainPart(x,y,z,r,length,alongX,color) {
-  const steps=12;
+  const steps=quality===4?24:12;
   const ring=(angle,d)=>alongX ? [x+d,y+r*Math.cos(angle),z+r*Math.sin(angle)] :
     [x+r*Math.cos(angle),y+r*Math.sin(angle),z+d];
   const front=alongX?[x+length/2,y,z]:[x,y,z+length/2];
@@ -1850,8 +1856,9 @@ function wagonWheel(point,x,z,travel,frontTurn) {
   const phase=travel/.48;
   const ring=(radius,angle,offset)=>point(x+offset*Math.cos(frontTurn)+radius*Math.sin(angle)*Math.sin(frontTurn),
     .48+radius*Math.cos(angle),z-offset*Math.sin(frontTurn)+radius*Math.sin(angle)*Math.cos(frontTurn));
-  for(let i=0;i<12;i++){
-    const a=phase+i*Math.PI/6,b=a+Math.PI/6;
+  const parts=quality===4?24:12;
+  for(let i=0;i<parts;i++){
+    const a=phase+i*Math.PI*2/parts,b=a+Math.PI*2/parts;
     for(const k of [-.055,.055]) {
       poly([ring(.48,a,k),ring(.48,b,k),ring(.405,b,k),ring(.405,a,k)],'#433b36');
     }
@@ -1861,14 +1868,14 @@ function wagonWheel(point,x,z,travel,frontTurn) {
   localBox(point,x,.37,z,.17,.22,.21,'#81634a');
 }
 function horseVolume(point,x,y,z,rx,ry,rz,color) {
-  const rings=[[-1,0],[-.65,.76],[0,1],[.65,.76],[1,0]];
-  const ring=([vertical,radial],i)=>point(x+Math.cos(i*Math.PI/4)*rx*radial,y+vertical*ry,
-    z+Math.sin(i*Math.PI/4)*rz*radial);
-  for(let row=0;row<rings.length-1;row++) for(let i=0;i<8;i++){
+  const div=quality===4?7:4,rings=[[-1,0],[-.65,.76],[0,1],[.65,.76],[1,0]];
+  const ring=([vertical,radial],i)=>point(x+Math.cos(i*Math.PI/div)*rx*radial,y+vertical*ry,
+    z+Math.sin(i*Math.PI/div)*rz*radial);
+  for(let row=0;row<rings.length-1;row++) for(let i=0;i<2*div;i++){
     const corners=[ring(rings[row],i),ring(rings[row],i+1),ring(rings[row+1],i+1),ring(rings[row+1],i)];
     if(row===0) corners.splice(0,1);
     if(row===rings.length-2) corners.pop();
-    poly(corners,shade(color,.76+row*.085+.07*Math.cos(i*.79)));
+    poly(corners,shade(color,.76+row*.085+.07*Math.cos(i*3.16/div)));
   }
 }
 function drawHorse(point,travel) {
@@ -2644,7 +2651,7 @@ const steppeCells=(()=>{
  return cells;
 })();
 function windMeadow(){
- const q=Number(quality),radius=[0,24,32,41][q],t=hallMotionReduced?0:sceneTime;
+ const q=Number(quality),radius=[0,24,32,41,48][q],t=hallMotionReduced?0:sceneTime;
  const sy=projectedCamera.sy,cy=projectedCamera.cy;
  for(let a=Math.floor((px-radius)/12);a<=Math.floor((px+radius)/12);a++)
  for(let b=Math.floor((pz-radius)/12);b<=Math.floor((pz+radius)/12);b++){
@@ -2729,7 +2736,7 @@ function caveRelief(bounds){
  }
 }
 function fireShadows(){
- if(+quality!==3)return;
+ if(+quality<3)return;
  const t=hallMotionReduced?0:sceneTime;
  const cast=(x,z,w,h)=>{
   const dx=x-4-.08*Math.sin(6*t),dz=z-3-.07*Math.cos(8*t),r=Math.hypot(dx,dz)||.01;
@@ -3008,10 +3015,11 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   function face(points,color){emit(points.map(bodyPoint),color)}
   function link(a,b,r,q,color){
     const dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dy,dz)||1;
-    const ring=(p,w,i)=>{const t=i*Math.PI/4,f=w*Math.sin(t);return [p[0]+w*Math.cos(t),p[1]-dz*f/len,p[2]+dy*f/len]};
-    for(let i=0;i<8;i++)face([ring(a,r,i),ring(a,r,i+1),ring(b,q,i+1),ring(b,q,i)],worldTint(color,.81+.023*i));
+    const sides=quality===4?14:8;const ring=(p,w,i)=>{const t=i*2*Math.PI/sides,f=w*Math.sin(t);return [p[0]+w*Math.cos(t),p[1]-dz*f/len,p[2]+dy*f/len]};
+    for(let i=0;i<sides;i++)face([ring(a,r,i),ring(a,r,i+1),ring(b,q,i+1),ring(b,q,i)],worldTint(color,.81+.023*i*8/sides));
   }
   function shells(rings,color,segments=8){
+    if(quality===4)segments=segments>=16?24:segments+4;
     const corner=([x,y,z,rx,rz],i)=>[x+rx*Math.cos(i*2*Math.PI/segments),y,z+rz*Math.sin(i*2*Math.PI/segments)];
     for(let j=1;j<rings.length;j++) for(let i=0;i<segments;i++){
       const n=(i+1)%segments,a=rings[j-1],b=rings[j];
@@ -3022,6 +3030,9 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     }
   }
   function oval(x,y,z,rx,ry,rz,color){
+    if(quality===4 && Math.max(rx,ry,rz)>.052){
+      shells(Array.from({length:8},(_,j)=>{const t=j*Math.PI/7,w=j===0||j===7?0:Math.sin(t);return [x,y-ry*Math.cos(t),z,rx*w,rz*w]}),color);return
+    }
     shells([[x,y-ry,z,0,0],[x,y-ry*.59,z,rx*.83,rz*.83],[x,y+ry*.28,z,rx,rz],[x,y+ry*.78,z,rx*.72,rz*.72],[x,y+ry,z,0,0]],color);
   }
   function band(x,y,z,w,t,d,color) {
@@ -3140,6 +3151,11 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       }
     }
     [hx,hy,hz]=hand;
+    if(quality===4){
+      const offset=hand.map((v,j)=>v+(v-elbow[j])*.19);
+      oval(offset[0]-s*.058,offset[1],offset[2]+.028,.027,.039,.025,person.skin);
+      for(let f=-1;f<=2;f++)oval(offset[0]+s*.035,offset[1]-.018,offset[2]+f*.023,.029,.045-.004*Math.abs(f),.016,worldTint(person.skin,.98-.04*(f%2)));
+    }
     if(watch&&s===1&&act>.005){
       const r=.086*act;
       oval(hx,hy+.112,hz,r,r,.025*act,'#ddaa44');
@@ -3305,6 +3321,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   const blink=1-.94*Math.max(0,1-Math.abs((clock+seed)%4.7-2)/.124)*idle;
   for(const s of [-1,1]){
     oval(s*fw,head-.018,hz-.002,.032,.057,.032,skin);
+    if(quality===4)oval(s*(fw+.012),head-.018,hz+.018,.016,.034,.013,shade);
     const eye=(pts,c)=>mark(pts.map(([u,v,z])=>[s*(spacing+u),.023+v*blink+slant*u/.045,z]),c);
     eye([[-.046,0,0],[-.016,eyeH,0],[.015,eyeH,0],[.046,0,0],[.01,-eyeH*.84,0],[-.019,-eyeH*.65,0]],'#f7e6d6');
     const x=s*spacing;
@@ -4228,6 +4245,12 @@ function romanNature(){
   }
 }
 function amphora(x,z,color){
+ if(quality===4&&Math.hypot(x-px,z-pz)<22){
+  for(const s of [-1,1])for(let i=0;i<=9;i++){
+   const a=i*Math.PI/9;jewel(x+s*(.105+.14*Math.sin(a)),.719+.145*Math.cos(a),z,.035,.038,.033,shade(color,.85))
+  }
+  jewel(x,.945,z,.094,.008,.089,'#523321')
+ }
   jewel(x,.46,z,.26,.43,.25,color);
   box(x,.66,z,.19,.25,.19,shade(color,.9));
   box(x,.87,z,.26,.07,.25,shade(color,.79));
@@ -4630,7 +4653,7 @@ function portalMist(portal,P){
     }
   }
   if(open){
-    const sparks=gpu ? [8,16,24][graphicsProfiles[quality].tier] : 16;
+    const sparks=gpu ? [8,16,24,32][graphicsProfiles[quality].tier] : 16;
     for(let j=0;j<sparks;j++){
       const v=(j*5.36/sparks+time*(.34+(j%3)*.07))%5.36;
       const y=.49+v,u=Math.sin(j*2.39+time*.68)*half(y)*.75;
@@ -4889,7 +4912,7 @@ function rewardPlinth(x,z,width,depth,top,accent){
 
 // Rings share a radial profile so the inside and lip of a vessel are visible.
 function rewardVessel(x,z,profile,metal){
-  const steps=quality===1?12:20;
+  const steps=quality===1?12:quality===4?32:20;
   for(let i=0;i<steps;i++){
     const a=2*Math.PI*i/steps,b=2*Math.PI*(i+1)/steps;
     const point=([y,r],angle)=>[x+r*Math.cos(angle),y,z+r*Math.sin(angle)];
@@ -8741,11 +8764,12 @@ if(i===7){B(u,.77,0,1.45,1.65,.35,'#aaa9a1');for(let j=0;j<3;j++)B(u-.4+j*.4,1.1
 const graphicsProfiles = {
   1: {tier:0, pixels:1100000, detail:.55},
   2: {tier:1, pixels:2800000, detail:1},
-  3: {tier:2, pixels:5200000, detail:1}
+  3: {tier:2, pixels:5200000, detail:1},
+  4: {tier:3, pixels:8400000, detail:1.12}
 };
 
 function normalizeGraphicsQuality(value) {
-  return [1,2,3].includes(value) ? value : 1;
+  return [1,2,3,4].includes(value) ? value : 1;
 }
 
 function storedGraphicsQuality() {
@@ -8767,7 +8791,7 @@ function resize() {
   W=Math.max(1,C.clientWidth);
   H=Math.max(1,C.clientHeight);
   const graphics=graphicsProfiles[quality];
-  const d=Math.min(devicePixelRatio,quality,Math.sqrt(graphics.pixels/(W*H)));
+  const d=Math.min(quality===4?Math.max(1.5,devicePixelRatio*1.25):devicePixelRatio,quality,quality===4?4096/Math.max(W,H):Infinity,Math.sqrt(graphics.pixels/(W*H)));
   C.width=Math.max(1,Math.floor(W*d));
   C.height=Math.max(1,Math.floor(H*d));
   g.setTransform(C.width/W,0,0,C.height/H,0,0);
@@ -8924,7 +8948,10 @@ function renderGPU() {
     return false;
   }
 }
-function jewel(x,y,z,rx,ry,rz,c,turn=0){let rings=[[-.95,.25],[-.48,.88],[.25,1],[.78,.65],[1,0]],n=7;function v(r,i){let a=i*2*Math.PI/n+turn;return [x+Math.cos(a)*rx*r[1],y+r[0]*ry,z+Math.sin(a)*rz*r[1]]}for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++)poly([v(rings[j],i),v(rings[j],i+1),v(rings[j+1],i+1),v(rings[j+1],i)],shade(c,.77+.25*(.5+.5*Math.cos(i*2*Math.PI/n-1))+.12*j/4))}
+function jewel(x,y,z,rx,ry,rz,c,turn=0){let rings=[[-.95,.25],[-.48,.88],[.25,1],[.78,.65],[1,0]],n=7;
+ if(quality===4&&Math.max(rx,ry,rz)>.055&&Math.hypot(x-px,z-pz)<14){
+ n=11;rings=[[-.99,.13],[-.81,.59],[-.48,.88],[0,1],[.34,.95],[.67,.75],[.91,.42],[1,0]]
+ }function v(r,i){let a=i*2*Math.PI/n+turn;return [x+Math.cos(a)*rx*r[1],y+r[0]*ry,z+Math.sin(a)*rz*r[1]]}for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++)poly([v(rings[j],i),v(rings[j],i+1),v(rings[j+1],i+1),v(rings[j+1],i)],shade(c,.77+.25*(.5+.5*Math.cos(i*2*Math.PI/n-1))+.12*j/(rings.length-1)))}
 
 let cameraPitch=.349, cameraDistance=9, projectedCamera;
 function cameraPose(){if(instituteTime())return {d:0,p:cameraPitch,y:instituteEye};
@@ -9010,7 +9037,17 @@ function shadow(x,z,w,d,dx=.7){
   poly([point(x-w/2,z-d/2),point(x+w/2,z-d/2),point(x+w/2+dx,z+d/2+.5),point(x-w/2+dx,z+d/2+.5)],'#30291e38',.5);
 }
 function bench(x,z){shadow(x,z,2,.8);box(x-.7,0,z,.15,.65,.55,'#48433b');box(x+.7,0,z,.15,.65,.55,'#48433b');box(x,.62,z,1.9,.13,.65,'#846344');box(x,1.02,z-.3,1.9,.22,.12,'#846344');}
-function barrel(x,z){shadow(x,z,.8,.8);box(x,0,z,.72,.92,.72,'#896443');for(let y of [.12,.72])box(x,y,z,.77,.09,.77,'#49463e');}
+function barrel(x,z){shadow(x,z,.8,.8);
+ if(quality===4&&Math.hypot(x-px,z-pz)<28){
+ const v=(j,h,r)=>[x+r*Math.cos(j*Math.PI/8),h,z+r*Math.sin(j*Math.PI/8)];
+ const hoops=[[0,.33],[.12,.36],[.16,.36],[.46,.394],[.76,.36],[.80,.36],[.92,.33]];
+ for(let j=0;j<16;j++){
+ for(let k=1;k<hoops.length;k++){
+ const a=hoops[k-1],b=hoops[k];
+ poly([v(j,...a),v(j+1,...a),v(j+1,...b),v(j,...b)],k===2||k===5?'#414249':['#925832','#ac7346','#89502d'][j%3])
+ }
+ poly([[x,.92,z],v(j,.92,.33),v(j+1,.92,.33)],'#b48050')
+ }return}box(x,0,z,.72,.92,.72,'#896443');for(let y of [.12,.72])box(x,y,z,.77,.09,.77,'#49463e');}
 function citizen(x,z,cloth,walker){
   if(Math.hypot(x-px,z-pz)>62)return;
   const still=!walker;

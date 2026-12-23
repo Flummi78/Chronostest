@@ -55,7 +55,7 @@ function portalMist(portal,P){
     }
   }
   if(open){
-    const sparks=gpu ? [8,16,24][graphicsProfiles[quality].tier] : 16;
+    const sparks=gpu ? [8,16,24,32][graphicsProfiles[quality].tier] : 16;
     for(let j=0;j<sparks;j++){
       const v=(j*5.36/sparks+time*(.34+(j%3)*.07))%5.36;
       const y=.49+v,u=Math.sin(j*2.39+time*.68)*half(y)*.75;
@@ -314,7 +314,7 @@ function rewardPlinth(x,z,width,depth,top,accent){
 
 // Rings share a radial profile so the inside and lip of a vessel are visible.
 function rewardVessel(x,z,profile,metal){
-  const steps=quality===1?12:20;
+  const steps=quality===1?12:quality===4?32:20;
   for(let i=0;i<steps;i++){
     const a=2*Math.PI*i/steps,b=2*Math.PI*(i+1)/steps;
     const point=([y,r],angle)=>[x+r*Math.cos(angle),y,z+r*Math.sin(angle)];
