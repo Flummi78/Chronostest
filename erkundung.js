@@ -107,10 +107,10 @@ function registerWorldMarkers(){
   const [x,y,d]=project(anchorX,h+1.03,anchorZ);
   if(d<1||x<0||x>W||y<0||y>H)return;
   g.font='bold 22px system-ui';g.textAlign='center';
-  const w=Math.min(W-15,g.measureText(s.n).width+24);
+  const caption=egypt&&egyptSites.includes(s)?riverTitle(s):s.n;const w=Math.min(W-15,g.measureText(caption).width+24);
   const center=Math.max(w/2+6,Math.min(W-w/2-6,x));
   g.fillStyle='#213129ef';g.fillRect(center-w/2,y-25,w,36);
-  g.fillStyle='#fff0c8';g.fillText(s.n,center,y,w-12);
+  g.fillStyle='#fff0c8';g.fillText(caption,center,y,w-12);
 }
 
 function drawPortalPlaques(){

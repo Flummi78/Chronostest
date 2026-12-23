@@ -1,3 +1,35 @@
+CHRONOS 5.4.4 – Am Nil und in der Halle der Zeit
+
+Installation auf GitHub Pages
+Spielstand vor dem Austausch als Datei sichern. Für das Update ab 5.4.3 alle Dateien entpacken und im bisherigen Hauptverzeichnis ersetzen. Den Ordner assets behalten. Für eine Neuinstallation die Komplettversion mit dem enthaltenen Ordner assets verwenden. Die URL der bisherigen Zugänge bleibt bei gleichbleibendem Speicherort erhalten.
+
+Der Einstieg
+Die Fahrt beginnt im Wald und führt durch das Forschungstor. Bis zur Charakterwahl bewegt sich die Kamera weiter. Die Einstellung zur Bewegungsreduktion bleibt wirksam. Die neuen Bewegungen der Saurier, des Huhns, des Roboters und des Legionärs erscheinen wie bisher zufällig beim Aufenthalt in der spielbaren Halle.
+
+Ägypten
+Neue Starts liegen am Südende des Jahreszeitenwegs. Bei alten Spielständen auf dem Ostufer in Richtung Süden gehen, bis der Anfang des goldenen Weges erreicht ist. Danach nach Norden gehen. Die ersten drei Haltpunkte zeigen Achet, Peret und Schemu als räumliches Modell einer zeitlichen Folge. Unter den Überschriften der Stationen lassen sich drei Erklärschritte in Ruhe öffnen. Es folgen Schaduf, Speicher und Delta. Die Fähren führen zum Westufer.
+Die drei Niveaus sind pro Lernort frei wählbar. Antworten bleiben getrennt. Für jede der neun Stationen genügt ein Niveau. Haus des Lebens und zusätzliche Vertiefungen sind freiwillig. Der Prüfungspfad bleibt gemeinsam. Beim Laden älterer Spielstände werden vorhandene Texte der mittleren Stufe zugeordnet.
+Die Beispiele mit Pegelkerben, Kornmengen und Rollen sind didaktische Modelle. Bildnachweise stehen in den Stationen.
+Kalender und Jahreszeiten
+https://www.uni-muenster.de/IAEK/institut/aegyptologie/kalender_und_festtage.html
+https://literaturlexikon.uni-saarland.de/lexika/lexikon-zu-thomas-manns-joseph-und-seine-brueder/lexikon/datensaetze-a/a-ada/achet
+
+Frühere Änderungen
+CHRONOS 5.4.3 – Epochen, Lernniveaus und Zeitarchiv
+
+Installation
+Vor dem Austausch Spielstand als Datei sichern. Update nur ab 5.4.2 verwenden. ZIP entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Den vorhandenen Ordner assets behalten. Für eine Neuinstallation die Komplettversion mit ihrem assets-Ordner verwenden. Die Adresse halle-steinzeit.html für den Klassenzugang bleibt gleich. Nach dem Hochladen die Seite neu laden.
+
+Altsteinzeit → Jungsteinzeit → Bronzezeit
+Jeweils alle 8, 5 bzw. 4 Hauptstationen auf einer beliebigen Stufe bearbeiten, Wissensfrage lösen, im Heft sichern und bestätigen. Das Prüfungstor öffnet sich. Erst am Ende des bestandenen Pfades fällt die Grenze. Tiere, Entdeckeraufträge und Spurenlabor sind freiwillig. Prüfungsfragen sind für alle Niveaus gemeinsam.
+
+Grün · Basis / Orange · Fortgeschritten / Blau · Experte
+Die Leiste am oberen Rand wechselt das Material. Pro Station und Stufe bleiben Entwürfe im laufenden Spiel getrennt. Zum Mitnehmen den kompletten Stand speichern. Alte Texte werden unter Fortgeschritten eingeordnet. Bereits abgeschlossene Stationen bleiben gültig. Vergleichsfälle sind didaktische Beispiele. Freitexte werden auf Eingabe geprüft und mithilfe der Musterlösung selbst verglichen.
+
+Zeitarchiv
+Spielstand / Pokale → Auf diesem Gerät sichern → Platz wählen. Laden über Spielstand laden. Beim Import einer Datei anschließend bei Bedarf lokal sichern. Die drei Plätze sind an Webadresse und Browserprofil gebunden. Keine Synchronisation. Andere Personen im selben Browserprofil können die Daten lesen und löschen. Für gemeinsam genutzte Schulgeräte IServ-Datei bevorzugen. Beim Löschen von Browserdaten können lokale Plätze verloren gehen.
+
+Vorheriges Update und Quellen
 CHRONOS 5.4.2 – Durch die Weimarer Republik
 
 Ab Version 5.4.1 alle Dateien des entpackten Updates ins Hauptverzeichnis kopieren und die bisherigen Fassungen ersetzen. Den Ordner assets behalten. Für eine Neuinstallation die Komplettversion verwenden. Vor dem Neuladen den eigenen Spielstand als Datei sichern.

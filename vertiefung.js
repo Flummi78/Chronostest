@@ -130,10 +130,26 @@ function discoveryInterior(){
   box(0,.87,6.12,2.37,.13,.61,'#dcc49d');
   box(0,.015,minZ+.07,2.5,2.75,.13,'#504034');
 }
-function openDiscovery(){
-  const room=currentDiscovery();
+function openDiscovery(level){
+  let room=currentDiscovery();
+  if((stone||egypt)&&level==null)return choose543(room.title,openDiscovery);
+  if(stone){
+   room={...room,tasks:[...room.tasks]};
+   if(level===0){
+    room.text='In Lascaux malten Menschen Tiere an die Wand. In Schöningen fanden Forschende Speere aus Holz. Beides verrät etwas über das Können der Menschen.';
+    room.material='A · Ein Tierbild hat Umrisse. B · Ein Speer hat eine Spitze. Schau dir beide Bilder an.';
+    room.tasks=['Was siehst du auf Bild A? Beginne mit „Ich sehe …“.','Wie wurde das Holz in B verändert?'];
+    room.q='Was kann man direkt sehen?';room.a=['Die Spitze am Speer','Den Namen des Jägers','Den Grund für das Malen'];room.correct=0;
+    room.answer='A zeigt Tierumrisse. B zeigt zugespitztes Holz. Wer es wozu benutzte, kann man nicht direkt sehen.';
+   }
+   if(level===2){
+    room.material+=' C · Ein fiktives Museum zeigt beides zusammen mit der Überschrift „So jagte diese Gruppe“. Die Fundorte liegen weit auseinander. Holz bleibt nur unter günstigen Bedingungen erhalten.';
+    room.tasks=['Analysiere, wie die Auswahl der erhaltenen Materialien unsere Vorstellung von Jagd beeinflusst. Nutze A und B.','Beurteile die Überschrift in C. Entwirf eine sachlich haltbare Alternative und begründe, welche zeitlichen und räumlichen Belege fehlen.'];
+    room.answer+=' Erhaltenes Holz ist eine Auswahl. Die gemeinsame Präsentation belegt weder Gleichzeitigkeit noch eine gemeinsame Gruppe. „Tiere im Bild und Werkzeuge aus Holz“ wäre genauer. Eine Verbindung bräuchte passende Datierungen und einen gemeinsamen Fundzusammenhang.';
+   }
+  }
   const key=era()+':'+room.title;
-  const result=writing[key]??={answers:[],quiz:false,finished:false};
+  if(egypt)room=riverLab(room,level);const result=stone||egypt?work543(room.title,level):writing[key]??={answers:[],quiz:false,finished:false};
   const sourceLinks=room.references.map(([label,url])=>`<li><a href="${url}" rel="noopener" target="_blank">${esc(label)}</a></li>`).join('');
   const sourceImages=room.images.map(file=>{
     const image=Object.values(quellenDossiers).find(d=>d.image?.file===file)?.image;
@@ -147,7 +163,7 @@ function openDiscovery(){
     <p><strong>${esc(room.q)}</strong></p><div id="discoveryQuiz"></div><p id="discoveryFeedback" aria-live="polite"></p></div>
     <button id="discoveryCheck">Antworten vergleichen und Station abschließen</button><div id="discoverySolution"></div>
     <button onclick="closePanel()">Zurück in die Werkstatt</button>`);
-  const status=document.querySelector('#discoveryFeedback');
+  if(stone||egypt)frame543(level,openDiscovery);const status=document.querySelector('#discoveryFeedback');
   room.tasks.forEach((task,i)=>{
     const label=document.createElement('label');
     label.className='research-writing';
@@ -175,7 +191,7 @@ function openDiscovery(){
       status.textContent='Beantworte die Wissensfrage richtig und schreibe zu beiden Aufträgen eine Antwort.';
       return;
     }
-    result.finished=true;
+    result.finished=true;if(stone||egypt)credit543(room.title,result);
     reveal();
     status.textContent='Vertiefungsort abgeschlossen.';
   };
