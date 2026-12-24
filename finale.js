@@ -229,6 +229,46 @@ function drawCompletionFlags(){
 function travelEase(x){
   x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);
 }
+// The gate is behind the original spawn. Probe the walk in reverse to keep
+// the final position and the original direction of play on every map.
+function enterWorld549(){
+  if(hall||worldFinale||hallMotionReduced)return;
+  resetMovement();
+  const x=px,z=pz;
+  let length=0,angle=0;
+  try{
+    for(const a of [0,.45,-.45,.9,-.9,1.57,-1.57,Math.PI]){
+      const dx=-Math.sin(a),dz=-Math.cos(a);
+      px=x;pz=z;
+      for(let j=1;j<=20;j++){
+        moveTraveler(.15*dx,.15*dz);
+        if(Math.hypot(px-x-j*.15*dx,pz-z-j*.15*dz)>.025||Math.abs(terrain(px,pz)-terrain(x,z))>.46)break;
+        if(j*.15>length){length=j*.15;angle=a}
+      }
+      if(length>=3)break;
+    }
+  }finally{px=x;pz=z}
+  const r=worldFinale={entering:true,x,z,angle:angle+Math.PI,forward:angle,length,clock:0};
+  document.body.classList.add('returning');
+  document.querySelector('#skipTrip').hidden=false;
+  last=performance.now();
+  arrivalPose549(r);
+}
+function arrivalPose549(r){
+  const t=r.clock,u=Math.min(1,Math.max(0,(t-.67)/1.84));
+  const advance=(r.length+.46)*u*u*(2.5-1.5*u)-.46;
+  const orbit=travelEase((t-1.43)/2.28),settle=travelEase((t-2.27)/1.44);
+  const distance=r.length-advance;
+  px=r.x-Math.sin(r.forward)*distance;pz=r.z-Math.cos(r.forward)*distance;
+  heading=r.forward*(1-settle);
+  walk=advance*3.85;
+  gait=Math.min(1,r.length/1.5)*travelEase(u/.16)*(1-travelEase((u-.8)/.2));
+  restTime=runBlend=neckTurn=0;
+  yaw=(r.forward+Math.PI-.16-.33*travelEase(t/1.6))*(1-orbit);
+  cameraDistance=6.9-2.6*travelEase(t/1.65)+4.7*settle;
+  cameraPitch=.19-.108*travelEase(t/1.6)+.267*orbit;
+}
+
 function startTrip(){
   if(hall||worldFinale)return;
   const gate=portals.find(p=>p.n===eraTitles[era()]);
@@ -264,9 +304,14 @@ function arriveTrip(r){
 }
 function finishTrip(){
   const r=worldFinale;if(!r)return;
-  arriveTrip(r);
-  px=r.gate.x+4*r.nx;pz=r.gate.z+4*r.nz;
-  yaw=heading=r.inward;gait=restTime=neckTurn=0;resetMovement();resetCamera();
+  if(r.entering){
+    px=r.x;pz=r.z;yaw=heading=walk=runBlend=0;
+  }else{
+    arriveTrip(r);
+    px=r.gate.x+4*r.nx;pz=r.gate.z+4*r.nz;
+    yaw=heading=r.inward;
+  }
+  gait=restTime=neckTurn=0;resetMovement();resetCamera();
   document.body.classList.remove('returning');
   document.querySelector('#skipTrip').hidden=true;
   worldFinale=null;last=performance.now();lastDraw=false;
@@ -275,6 +320,10 @@ function travelFrame(now){
   const r=worldFinale,dt=Math.min(.12,Math.max(0,(now-last)/1000));
   last=now;sceneTime+=dt;r.clock+=dt;
   const t=r.clock,lerpAngle=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+  if(r.entering){
+    if(t>=3.71)finishTrip();else arrivalPose549(r);
+    draw();return
+  }
   if(t>=5.95){finishTrip();draw();return}
   if(t<3.36){
     const focus=travelEase(t/.75),step=travelEase((t-2.06)/1.31);
@@ -301,13 +350,13 @@ function travelFrame(now){
 }
 function travelMist(){
   const r=worldFinale,t=r.clock;
-  if(hall||t<1.17)return;
+  if(hall||(!r.entering&&t<1.17))return;
   const dx=Math.sin(r.angle),dz=Math.cos(r.angle);
   const x=r.x+dx*r.length,z=r.z+dz*r.length,y=terrain(x,z)+.04;
-  const P=localFrame(x,z,dx,dz),size=travelEase((t-1.39)/.72),spin=3*t;
+  const P=localFrame(x,z,dx,dz),size=r.entering?travelEase(t/.77)*(1-travelEase((t-1.77)/.79)):travelEase((t-1.39)/.72),spin=3*t;
   const pt=(a,radius,v=0)=>P(Math.cos(a)*radius*size,y+size*(1.26+Math.sin(a)*radius*1.25),v);
   const saved=surfaceMaterial;surfaceMaterial=-1;
-  if(t<1.89){
+  if(!r.entering&&t<1.89){
     const [a,b,c]=r.tip||[-.33,1.21,.70];
     const tip=P(a,terrain(px,pz)+b-(inMarsh()?.14:0),c-r.length),focus=P(0,y+.04,0);
     poly([tip,P(-.07,y+.05,0),P(.07,y+.05,0)],'#a5ffffaa');

@@ -365,9 +365,8 @@ function wagonWheel(point,x,z,travel,frontTurn) {
   const phase=travel/.48;
   const ring=(radius,angle,offset)=>point(x+offset*Math.cos(frontTurn)+radius*Math.sin(angle)*Math.sin(frontTurn),
     .48+radius*Math.cos(angle),z-offset*Math.sin(frontTurn)+radius*Math.sin(angle)*Math.cos(frontTurn));
-  const parts=quality===4?24:12;
-  for(let i=0;i<parts;i++){
-    const a=phase+i*Math.PI*2/parts,b=a+Math.PI*2/parts;
+  for(let i=0;i<12;i++){
+    const a=phase+i*Math.PI/6,b=a+Math.PI/6;
     for(const k of [-.055,.055]) {
       poly([ring(.48,a,k),ring(.48,b,k),ring(.405,b,k),ring(.405,a,k)],'#433b36');
     }
@@ -377,14 +376,14 @@ function wagonWheel(point,x,z,travel,frontTurn) {
   localBox(point,x,.37,z,.17,.22,.21,'#81634a');
 }
 function horseVolume(point,x,y,z,rx,ry,rz,color) {
-  const div=quality===4?7:4,rings=[[-1,0],[-.65,.76],[0,1],[.65,.76],[1,0]];
-  const ring=([vertical,radial],i)=>point(x+Math.cos(i*Math.PI/div)*rx*radial,y+vertical*ry,
-    z+Math.sin(i*Math.PI/div)*rz*radial);
-  for(let row=0;row<rings.length-1;row++) for(let i=0;i<2*div;i++){
+  const rings=[[-1,0],[-.65,.76],[0,1],[.65,.76],[1,0]];
+  const ring=([vertical,radial],i)=>point(x+Math.cos(i*Math.PI/4)*rx*radial,y+vertical*ry,
+    z+Math.sin(i*Math.PI/4)*rz*radial);
+  for(let row=0;row<rings.length-1;row++) for(let i=0;i<8;i++){
     const corners=[ring(rings[row],i),ring(rings[row],i+1),ring(rings[row+1],i+1),ring(rings[row+1],i)];
     if(row===0) corners.splice(0,1);
     if(row===rings.length-2) corners.pop();
-    poly(corners,shade(color,.76+row*.085+.07*Math.cos(i*3.16/div)));
+    poly(corners,shade(color,.76+row*.085+.07*Math.cos(i*.79)));
   }
 }
 function drawHorse(point,travel) {

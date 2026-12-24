@@ -29,6 +29,14 @@ function outdoorCameraDistance(distance,target,pitch){
   return distance;
 }
 function stoneLandRaw(x,z){
+ if(x>=68&&x<=164&&z< -46){
+  const u=Math.abs(x-112),v=-z,clamp=t=>Math.max(0,Math.min(1,t));
+  const edge=clamp((44-u)/23),bench=clamp((v-46)/14)*clamp((23-u)/16);
+  const old=clamp((v-46)/16)*(2.5+1.6*Math.sin(x*.17)+1.2*Math.cos(z*.27));
+  const peak=Math.max(...[[108,96,39],[92,88,24],[132,92,32],[120,116,43],[84,112,29]].map(([a,b,h])=>h-1.25*Math.hypot(x-a,v-b)));
+  const crag=clamp((v-74)/10)*edge*Math.max(0,peak+1.8*Math.sin(x*.53+v*.34)+1.6*Math.cos(v*.42));
+  return old*(1-bench)+3.6*bench+crag
+ }
   if(x>=64)return Math.max(0,Math.min(1,(Math.abs(z)-46)/16))*(2.5+1.6*Math.sin(x*.17)+1.2*Math.cos(z*.27));
   const hills=1.15*Math.sin(x*.107)+.96*Math.sin(z*.11+x*.033)+.93*Math.sin((x-z)*.076);
   const ridge=-49+10*Math.sin(x*.072)+3*Math.cos(x*.15);
@@ -66,9 +74,14 @@ for(let x=-144;x<352;x+=4) for(let z=-144;z<144;z+=4){
     const y=vertices.reduce((sum,p)=>sum+p[1],0)/3;
     const tx=vertices.reduce((sum,p)=>sum+p[0],0)/3,tz=vertices.reduce((sum,p)=>sum+p[2],0)/3;
     const steep=Math.max(...vertices.map(p=>p[1]))-Math.min(...vertices.map(p=>p[1]));
-    const color=tx>=64?(Math.abs(tz)<3&&(tx<70||tx>190)?"#c5a263":Math.abs(tz)>44?"#749641":"#97ad50"):snowField(tx,tz,y)&&(steep<2.8||y>10)?'#d8e1df':
+    const color=tx>69&&tx<154&&tz< -53&&y>2.6?(y>17+steep*1.7||Math.abs(tx-112)<7&&tz< -60?'#e4f0ef':steep>2||y>6?'#737982':'#a2a192'):tx>=64?(Math.abs(tz)<3&&(tx<70||tx>190)?"#c5a263":Math.abs(tz)>44?"#749641":"#97ad50"):snowField(tx,tz,y)&&(steep<2.8||y>10)?'#d8e1df':
       steep>1.8||y>5.7?'#888176':swamp(tx,tz)?'#526b4c':tx>22?'#a29a68':'#75845d';
-    stoneTiles.push({x:tx,z:tz,vertices,color:worldTint(color,.93+.11*Math.abs(Math.sin(tx*.78+tz*.6)))});
+    // Blend meadow tiles once at load time. Preserve snow, paths and rock.
+    let grass=color;
+    if(tx>41&&tx<91&&y<2.6&&['#75845d','#97ad50','#749641'].includes(color)){
+      grass=villageColor('#75845d',Math.abs(tz)>44?'#749641':'#97ad50',villageWarmth(tx));
+    }
+    stoneTiles.push({x:tx,z:tz,vertices,color:worldTint(grass,.93+.11*Math.abs(Math.sin(tx*.78+tz*.6)))});
   }
 }
 function iceTerrain(){
@@ -151,7 +164,7 @@ const steppeCells=(()=>{
  return cells;
 })();
 function windMeadow(){
- const q=Number(quality),radius=[0,24,32,41,48][q],t=hallMotionReduced?0:sceneTime;
+ const q=Number(quality),radius=[0,24,32,41][q],t=hallMotionReduced?0:sceneTime;
  const sy=projectedCamera.sy,cy=projectedCamera.cy;
  for(let a=Math.floor((px-radius)/12);a<=Math.floor((px+radius)/12);a++)
  for(let b=Math.floor((pz-radius)/12);b<=Math.floor((pz+radius)/12);b++){
@@ -236,7 +249,7 @@ function caveRelief(bounds){
  }
 }
 function fireShadows(){
- if(+quality<3)return;
+ if(+quality!==3)return;
  const t=hallMotionReduced?0:sceneTime;
  const cast=(x,z,w,h)=>{
   const dx=x-4-.08*Math.sin(6*t),dz=z-3-.07*Math.cos(8*t),r=Math.hypot(dx,dz)||.01;
@@ -252,7 +265,7 @@ function fireShadows(){
 }
 let wildBus=null,windWait=4,echoWait=9,callIndex=0;
 function iceWeather(){
- return stone&&!hall&&!cave&&!discoveryInside&&!examMode&&!worldFinale&&px<65?Math.min(1,(65-px)/22):0;
+ return stone&&!hall&&!cave&&!discoveryInside&&!examMode&&!worldFinale?1-villageWarmth(px):0;
 }
 function wildAudio(dt){
  const strength=iceWeather();

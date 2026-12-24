@@ -272,7 +272,7 @@ function nilFerry(z,t){
 }
 function nilLine(a,b,w,c){
  const [x,y,z]=b.map((v,i)=>v-a[i]),l=Math.hypot(x,y,z)||1,r=Math.hypot(x,z),u=r?[z/r,0,-x/r]:[1,0,0],v=[y*u[2],z*u[0]-x*u[2],-y*u[0]].map(n=>n/l);
- const n=quality===1?4:quality===4?10:6;
+ const n=quality===1?4:6;
  let p,q;
  for(let i=0;i<=n;i++){
   const theta=i*6.283185/n,h=u.map((m,j)=>w*.5*(m*Math.cos(theta)+v[j]*Math.sin(theta))),s=a.map((m,j)=>m+h[j]),e=b.map((m,j)=>m+h[j]);

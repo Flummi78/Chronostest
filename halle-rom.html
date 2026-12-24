@@ -199,6 +199,60 @@ body:has(#overlay:not([hidden]) .iceArcade) #musicToggle{visibility:hidden}
 #panel .iceArcade :is(.duck,.jump){touch-action:none;user-select:none;min-height:50px}
 @media(max-width:670px){#panel .iceArcade :is(.duck,.jump){flex:1 1 43%}}
 body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none}body :is(input,textarea,[contenteditable=true]){-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}#stick{pointer-events:none}#pad,#pad *{touch-action:none!important}body:has(#overlay:not([hidden])) #stopMovement,body:has(#intro:not([hidden])) #stopMovement{display:none}
+#overlay:has(.crew546){padding:0;background:linear-gradient(180deg,#071d222b,#061a22a6)}
+#overlay:has(.deck546){background:radial-gradient(ellipse at 50% 40%,#214746a8,#051719f5)}
+#panel:has(.crew546){border:0;padding:0;box-shadow:none;background:none;width:100%;max-height:100dvh;border-radius:0;color:#ffefcf;overflow-x:hidden}
+#panel:has(.welcome546){align-self:end;margin-bottom:6dvh;width:min(92%,450px)}
+#panel .crew546{text-align:center;font:16px/1.35 system-ui;color:#fff4d8;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#panel .crew546 button{cursor:pointer;min-height:44px;text-align:center;margin:0;width:auto;padding:10px 16px;color:#ffedc5;background:#0d302f;border:1px solid #cfb67e99}
+#panel .welcome546{padding:21px;border-radius:19px;border:1px solid #ddb972;background:#102829ed}
+#panel .crew546 .primary546,.choose546{background:linear-gradient(110deg,#f9df9f,#e6b968);border:1px solid #fff1cd;color:#212a26;font-weight:750}
+#panel .welcome546 .primary546{display:block;width:100%;font-size:21px;margin:12px auto}
+#panel .deck546{display:grid;justify-items:center;gap:12px;padding:clamp(16px,4vh,42px) 0;--cw:min(74vw,800px,110dvh);--ch:clamp(364px,57dvh,520px)}
+#panel .crew546 .eyebrow546{font:700 12px system-ui;letter-spacing:.23em;text-transform:uppercase;color:#f2d394}
+#panel .deck546 h2{color:#fff3d4;font:normal clamp(25px,4vh,38px) Georgia,serif;margin:4px 0;border:none;padding:0}
+#panel .crew546 .top546{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap}
+#panel .crew546 .rail546{position:relative;width:100vw;height:calc(var(--ch) + 10px);touch-action:pan-y;overflow:hidden;isolation:isolate}
+#panel .rail546 .hero546{display:grid;grid-template-columns:44% 56%;position:absolute;left:50%;top:5px;width:var(--cw);height:var(--ch);background:#faf1d9;padding:0;border:2px solid #e6c483;border-radius:21px;overflow:hidden;color:#163637;text-align:left;touch-action:pan-y;transition:transform .39s cubic-bezier(.22,.74,.24,1),filter .36s,opacity .36s;box-shadow:0 12px 40px #0006;transform-origin:center}
+#panel .hero546 .frame546{position:relative;display:block;min-height:0;background:#233737;overflow:hidden}
+.frame546 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 21%;pointer-events:none}
+.frame546:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 62%,#091e24d9)}
+.frame546 b{position:absolute;z-index:1;bottom:15px;left:18px;color:#ffe4ae;letter-spacing:.17em;font:700 12px system-ui}
+.bio546{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(10px,2vh,22px);padding:clamp(18px,2.4vw,36px);background:linear-gradient(125deg,#fffaf0,#f6e5c4);outline:1px solid #ba954267;outline-offset:-9px}
+.bio546 .role546{color:#8a4228;font:750 12px/1.35 system-ui;letter-spacing:.12em;text-transform:uppercase}
+.bio546 strong{font:700 clamp(33px,4vw,54px)/1 Georgia,serif}
+.story546{font:clamp(16px,1.52vw,20px)/1.44 system-ui}
+.choose546{display:block;font:750 16px system-ui;padding:11px 15px;border-radius:10px;box-shadow:0 2px 6px #83512020}
+#panel .deck546 .nav546{display:flex;gap:12px;align-items:center;justify-content:center}
+#panel .deck546 .nav546 button{font:22px Georgia;border-radius:50%;width:48px;height:48px;padding:0}
+#panel .deck546 .nav546 output{min-width:105px;color:#ffebbe;font-variant-numeric:tabular-nums}
+#panel .crew546 .tools546{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#panel .deck546 details{width:min(94vw,560px);color:#fff6dd}
+#panel .deck546 summary{padding:10px;cursor:pointer}
+#panel .deck546 .prefs546{background:#102e2e;border-radius:15px;padding:15px;display:grid;gap:12px;text-align:left}
+#panel .crew546 #pn{margin:5px auto 0;color:#162727;background:#fffcf2;user-select:text;-webkit-user-select:text}
+#panel .crew546 .fur546{display:block;padding:10px;background:#1a4141;border-radius:10px}
+#panel .crew546 .fur546 input{width:20px;height:20px;vertical-align:middle}
+@media(max-width:930px),(max-height:580px){#panel .deck546{--cw:min(80vw,680px);--ch:390px;padding:12px 0;gap:6px}.story546{font-size:16px;line-height:1.32}.bio546{gap:10px}}
+@media(max-width:710px),(orientation:portrait){
+#panel .deck546{--cw:min(81vw,465px);--ch:auto;gap:7px;padding:15px 0}
+#panel .crew546 .rail546{height:calc(var(--ph) + 328px);--ph:clamp(185px,34dvh,410px)}
+#panel .rail546 .hero546{grid-template-columns:1fr;grid-template-rows:var(--ph) 318px;height:calc(var(--ph) + 318px)}
+.bio546{padding:18px 22px;gap:10px}
+.bio546 strong{font-size:34px}.story546{font-size:16px;line-height:1.33}
+.frame546 img{object-position:center 18%}
+}
+@media(max-width:390px){#panel .deck546{--cw:84vw}.bio546{padding:14px;gap:7px}.story546{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#panel .rail546 .hero546{transition:none}}
+#panel:has(.crew546){min-width:0;max-width:100vw}
+#panel .deck546 .hero546:focus-visible{outline:2px solid #fff4bd;outline-offset:2px}
+#panel .deck546 .rail546{perspective:1400px}
+#panel .deck546 .hero546{cursor:pointer;white-space:normal;letter-spacing:normal}
+#panel .deck546 .frame546 img{max-height:none;max-width:none;border:0;border-radius:0;margin:0}
+#panel .deck546 .story546{overflow-wrap:anywhere}
+#panel .crew546 #pn{touch-action:manipulation}
+@media(min-width:711px) and (orientation:landscape) and (max-width:850px){.bio546{padding:16px}.story546{font-size:15px}}
+@media(max-width:350px){#panel .crew546 .rail546{height:calc(var(--ph) + 381px)}#panel .rail546 .hero546{grid-template-rows:var(--ph) 371px;height:calc(var(--ph) + 371px)}}
 </style><style>
 html,body,#overlay,#hud,#hint,#turn,#intro button,#panel :is(a,summary,label,button),#gameControls #actions>button{touch-action:manipulation}
 #c,#pad,#cross,#cross button,#turn button{touch-action:none}
@@ -219,11 +273,10 @@ html,body,#overlay,#hud,#hint,#turn,#intro button,#panel :is(a,summary,label,but
 <option value="1">Schnell</option>
 <option value="2">Scharf</option>
 <option value="3">Hochauflösend</option>
-<option value="4">Ultra hochauflösend</option>
-</select></label><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button><button id="resetCamera" aria-label="Kamera hinter der Figur ausrichten">Ansicht</button></div><button id="runMode" type="button" aria-pressed="false" aria-keyshortcuts="R">Laufen: aus</button><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Figur</button><button id="touchMode" aria-haspopup="dialog">Steuerung</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><section id="intro" role="dialog" aria-labelledby="introTitle" aria-describedby="introStory" hidden><article>
+</select></label><div id="turn"><button data-k="q" aria-label="Nach links drehen">↶</button> <button data-k="e" aria-label="Nach rechts drehen">↷</button><button id="resetCamera" aria-label="Kamera hinter der Figur ausrichten">Ansicht</button></div><button id="runMode" type="button" aria-pressed="false" aria-keyshortcuts="R">Laufen: aus</button><button id="use">Untersuchen</button><button id="returnHall" hidden>Zur Halle</button><button id="exam" hidden>Prüfungspfad</button><button id="profile">Charakterwahl</button><button id="outfit547" hidden>Outfit</button><button id="touchMode" aria-haspopup="dialog">Steuerung</button><button id="journal">Tagebuch</button><button id="saveMenu">Spielstand / Pokale</button></div><div id="hint"></div></div><div id="overlay"><div id="panel"><h1>CHRONOS</h1><p>Das Spiel wird geladen. Öffne die veröffentlichte Seite in Safari, falls dieser Hinweis stehen bleibt.</p></div></div><section id="intro" role="dialog" aria-labelledby="introTitle" aria-describedby="introStory" hidden><article>
 <h1 id="introTitle">CHRONOS – Die Halle der Zeit</h1>
 <p id="introStory">Ein Team aus elf Forschenden hat eine Zeitmaschine entdeckt. In der Halle der Zeit öffnet sie Portale in verschiedene Epochen. Jetzt können wir alle in die Vergangenheit reisen und entdecken, wie Menschen früher lebten und wie sich ihre Welt veränderte.</p>
-<button id="iceInvite" type="button" hidden>★ Minispiele der Jägergruppe</button> <button id="introContinue" type="button">Weiter zur Figurenwahl</button>
+<button id="costume550" hidden type="button" style="background:#136058;color:#fff4d5;border:1px solid #e8c68b;min-height:44px;margin:4px 2px">Historische Kleidung</button> <button id="iceInvite" type="button" hidden>★ Minispiele der Jägergruppe</button> <button id="introContinue" type="button">Weiter zur Figurenwahl</button>
 </article></section><audio id="musicPlayer" preload="none" loop playsinline hidden></audio><button id="riftAudio" type="button" aria-label="Geräusche der Zeitportale">Effekte an</button><button id="musicToggle" type="button" aria-pressed="false">Musik mit Tipp starten</button><script>'use strict';
 
 const chronosTracks={
@@ -1172,9 +1225,32 @@ const graphScenes = {
   weimar: {sky:['#476f99','#a1bdcc','#efd0a9'],sun:[1.10,1.02,.92],ridges:['#a6b0b0','#829389'], floor:'#908569', fog:[.73,.76,.72], far:137}
 };
 
+// One footfall every pi radians at normal walking cadence.
+function villageWarmth(x){
+  const half=10*Math.PI*5.2/6.65;
+  const t=Math.max(0,Math.min(1,.5+(x-66)/(2*half)));
+  return t*t*(3-2*t);
+}
+function villageColor(a,b,t){
+  const from=parseInt(a.slice(1),16),to=parseInt(b.slice(1),16);
+  const channel=shift=>Math.round(((from>>shift)&255)*(1-t)+((to>>shift)&255)*t);
+  return '#'+((channel(16)<<16)|(channel(8)<<8)|channel(0)).toString(16).padStart(6,'0');
+}
+let lastVillageX, lastVillagePalette;
+function villageLight(x){
+  const a=graphScenes.stone,b=graphScenes.summer,t=villageWarmth(x);
+  if(t===0)return a;
+  if(t===1)return b;
+  if(x===lastVillageX)return lastVillagePalette;
+  const colors=k=>a[k].map((v,i)=>villageColor(v,b[k][i],t));
+  const vector=k=>a[k].map((v,i)=>v+(b[k][i]-v)*t);
+  lastVillageX=x;
+  return lastVillagePalette={sky:colors('sky'),ridges:colors('ridges'),
+    floor:villageColor(a.floor,b.floor,t),sun:vector('sun'),fog:vector('fog'),far:a.far+(b.far-a.far)*t};
+}
 function sceneGraphics() {
   if(examMode)return duskScenes[trailEra()];
-  return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? (px>=66?graphScenes.summer:graphScenes.stone) :
+  return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? villageLight(px) :
     roman ? (kBlend()?{...graphScenes.roman,far:graphScenes.roman.far*(1-kBlend())+43*kBlend(),fog:graphScenes.roman.fog.map((c,i)=>c+([.64,.69,.7][i]-c)*kBlend())}:graphScenes.roman) : graphScenes.weimar;
 }
 
@@ -1248,7 +1324,8 @@ void main(){
       float wave=sin(worldPos.x*.83+worldPos.z*2.15+worldClock*1.35);
       float crossWave=sin(worldPos.x*2.71-worldPos.z*1.48-worldClock*.91);
       float sheen=smoothstep(.78,1.70,wave*.76+crossWave);
-      lightColor=lightColor*(.89+.10*wave)+sheen*vec3(.16,.21,.23);
+      vec3 waterHue=mix(vec3(.64,.93,1.09),vec3(1.09,1.12,.91),.5+.5*crossWave);
+      lightColor=lightColor*waterHue*(.90+.10*wave)+sheen*vec3(.19,.23,.24);
       if(outdoorDetail>.01){
         float ripple=sin(worldPos.x*4.8+worldPos.z*6.4+worldClock*2.7+crossWave);
         vec3 viewDir=normalize(hallEye-worldPos);
@@ -1284,11 +1361,6 @@ void main(){
       float grain=noise(uv*8.)-.5;
       float mottling=noise(uv*1.7)-.5;
       float finish=grain*.13+mottling*.27;
-      if(hallQuality>2.5 && depth<22.){
-        float fine=noise(uv*31.)-.5;
-        float fibre=noise(uv*vec2(4.,38.))-.5;
-        finish+=(fine*.092+fibre*.052)*(1.-smoothstep(6.,22.,depth));
-      }
       if(surface>.5 && surface<2.5){
         vec2 mortarUv=uv*mix(vec2(1.16,1.56),vec2(2.15,3.8),step(1.5,surface));
         mortarUv.x+=mod(floor(mortarUv.y),2.)*.5;
@@ -1298,6 +1370,7 @@ void main(){
         float block=hash(floor(mortarUv))-.5;
         float lip=smoothstep(.024,.068,cell.y)*(1.-smoothstep(.068,.106,cell.y));
         finish+=block*.25-joint*.25+lip*.14*(1.-joint);
+        lightColor+=nearDetail*(1.-joint)*block*vec3(.088,.022,-.074);
       } else if(surface>2.5 && surface<3.5){
         finish+=.07*sin(uv.x*33.+noise(uv*2.7)*3.)+.11*mottling;
       } else if(surface>3.5 && surface<4.5){
@@ -1305,6 +1378,8 @@ void main(){
       } else if(surface>4.5 && surface<5.5){
         finish+=.26*(noise(uv*.49)-.5)+.14*(noise(uv*.15)-.5);
       }
+      vec3 fleck=surface>4.5?vec3(.082,.037,-.066):vec3(.065,.015,-.047);
+      lightColor+=fleck*mottling*nearDetail;
       lightColor*=1.+finish*nearDetail;
     }
     if(outdoorDetail>.01 && surface>.5 && surface<5.5){
@@ -1313,7 +1388,8 @@ void main(){
       if(surface>4.5){
         if(worldLook<1.5){
           float frost=smoothstep(.50,.79,broad*.64+grain*.36);
-          lightColor+=outdoorDetail*(frost*.118-.031)*vec3(.72,.89,1.);
+          float summer=smoothstep(41.43,90.57,worldPos.x);
+          lightColor+=outdoorDetail*mix((frost*.118-.031)*vec3(.72,.89,1.),vec3(.052,.048,.014)*(broad+grain*.36-.68),summer);
         } else {
           vec3 earth=worldLook<2.5?vec3(.087,.043,.018):
             worldLook<3.5?vec3(.047,.065,.028):vec3(.068,.056,.038);
@@ -1396,6 +1472,12 @@ void main(){
       lightColor=clamp(mix(vec3(luminance),lightColor,1.14),0.,1.);
     }
   }
+  if(color.a>.98 && surface>=0.){
+    float l=dot(lightColor,vec3(.2126,.7152,.0722));
+    float warmth=smoothstep(.15,.83,l);
+    vec3 split=mix(vec3(-.018,.001,.038),vec3(.034,.009,-.019),warmth);
+    lightColor=clamp(mix(vec3(l),lightColor,1.085)+split*4.*l*max(0.,1.-l),0.,1.);
+  }
   if(wildMist>.001){
     float bank=1.-smoothstep(.3,5.8,worldPos.y+1.26*sin(worldPos.x*.19+worldPos.z*.06+worldClock*.24));
     lightColor=mix(lightColor,vec3(.81,.86,.87),wildMist*bank*smoothstep(6.,48.,depth));
@@ -1407,15 +1489,22 @@ function paintSky() {
   const palette = sceneGraphics();
   const sky = g.createLinearGradient(0,0,0,H*.58);
   palette.sky.forEach((color,index)=>sky.addColorStop(index*.5,color));
+  if(!examMode&&palette.sky.length===3){
+    const tones=palette.sky;
+    sky.addColorStop(.24,villageColor(tones[0],tones[1],.36));
+    const haze=hall||castleInside||cave||discoveryInside?'#e59261':typeof egypt!=='undefined'&&egypt?'#ffcd83':roman?'#ffbd91':stone?villageColor('#c1dcf3','#ffe595',villageWarmth(px)):medieval?'#efb89c':'#f4c4a4';
+    sky.addColorStop(.81,villageColor(villageColor(tones[1],tones[2],.54),haze,.24));
+  }
   g.fillStyle=sky;
   g.fillRect(0,0,W,H);
   if(hall||cave||castleInside||discoveryInside) return;
   if(examMode){trailSky();return}
   if(roman&&kBlend()){g.save();g.globalAlpha=kBlend();const skyK=g.createLinearGradient(0,0,0,H*.68);skyK.addColorStop(0,"#515f6b");skyK.addColorStop(.58,"#a3b0b3");skyK.addColorStop(1,"#a3b0b3");g.fillStyle=skyK;g.fillRect(0,0,W,H);g.restore();if(kBlend()>=1)return}g.save();if(roman)g.globalAlpha=1-kBlend();const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
   const aura=g.createRadialGradient(sunX,sunY,2,sunX,sunY,Math.max(14,W*.26));
-  aura.addColorStop(0,'#fff2c9b0');
-  aura.addColorStop(.24,'#ffe0a648');
-  aura.addColorStop(1,'#ffe0a600');
+  const glow=stone?villageWarmth(px):1;
+  aura.addColorStop(0,villageColor('#e5efff','#fff2c9',glow)+'b0');
+  aura.addColorStop(.24,villageColor('#cbdff5','#ffe0a6',glow)+'48');
+  aura.addColorStop(1,villageColor('#cbdff5','#ffe0a6',glow)+'00');
   g.fillStyle=aura;
   g.fillRect(0,0,W,H*.6);
   // Wide, overlapping cloud patches retain a clear view of the horizon.
@@ -1479,7 +1568,7 @@ function trackSide() {
   }
 }
 function roundTrainPart(x,y,z,r,length,alongX,color) {
-  const steps=quality===4?24:12;
+  const steps=12;
   const ring=(angle,d)=>alongX ? [x+d,y+r*Math.cos(angle),z+r*Math.sin(angle)] :
     [x+r*Math.cos(angle),y+r*Math.sin(angle),z+d];
   const front=alongX?[x+length/2,y,z]:[x,y,z+length/2];
@@ -1856,9 +1945,8 @@ function wagonWheel(point,x,z,travel,frontTurn) {
   const phase=travel/.48;
   const ring=(radius,angle,offset)=>point(x+offset*Math.cos(frontTurn)+radius*Math.sin(angle)*Math.sin(frontTurn),
     .48+radius*Math.cos(angle),z-offset*Math.sin(frontTurn)+radius*Math.sin(angle)*Math.cos(frontTurn));
-  const parts=quality===4?24:12;
-  for(let i=0;i<parts;i++){
-    const a=phase+i*Math.PI*2/parts,b=a+Math.PI*2/parts;
+  for(let i=0;i<12;i++){
+    const a=phase+i*Math.PI/6,b=a+Math.PI/6;
     for(const k of [-.055,.055]) {
       poly([ring(.48,a,k),ring(.48,b,k),ring(.405,b,k),ring(.405,a,k)],'#433b36');
     }
@@ -1868,14 +1956,14 @@ function wagonWheel(point,x,z,travel,frontTurn) {
   localBox(point,x,.37,z,.17,.22,.21,'#81634a');
 }
 function horseVolume(point,x,y,z,rx,ry,rz,color) {
-  const div=quality===4?7:4,rings=[[-1,0],[-.65,.76],[0,1],[.65,.76],[1,0]];
-  const ring=([vertical,radial],i)=>point(x+Math.cos(i*Math.PI/div)*rx*radial,y+vertical*ry,
-    z+Math.sin(i*Math.PI/div)*rz*radial);
-  for(let row=0;row<rings.length-1;row++) for(let i=0;i<2*div;i++){
+  const rings=[[-1,0],[-.65,.76],[0,1],[.65,.76],[1,0]];
+  const ring=([vertical,radial],i)=>point(x+Math.cos(i*Math.PI/4)*rx*radial,y+vertical*ry,
+    z+Math.sin(i*Math.PI/4)*rz*radial);
+  for(let row=0;row<rings.length-1;row++) for(let i=0;i<8;i++){
     const corners=[ring(rings[row],i),ring(rings[row],i+1),ring(rings[row+1],i+1),ring(rings[row+1],i)];
     if(row===0) corners.splice(0,1);
     if(row===rings.length-2) corners.pop();
-    poly(corners,shade(color,.76+row*.085+.07*Math.cos(i*3.16/div)));
+    poly(corners,shade(color,.76+row*.085+.07*Math.cos(i*.79)));
   }
 }
 function drawHorse(point,travel) {
@@ -2529,6 +2617,14 @@ function outdoorCameraDistance(distance,target,pitch){
   return distance;
 }
 function stoneLandRaw(x,z){
+ if(x>=68&&x<=164&&z< -46){
+  const u=Math.abs(x-112),v=-z,clamp=t=>Math.max(0,Math.min(1,t));
+  const edge=clamp((44-u)/23),bench=clamp((v-46)/14)*clamp((23-u)/16);
+  const old=clamp((v-46)/16)*(2.5+1.6*Math.sin(x*.17)+1.2*Math.cos(z*.27));
+  const peak=Math.max(...[[108,96,39],[92,88,24],[132,92,32],[120,116,43],[84,112,29]].map(([a,b,h])=>h-1.25*Math.hypot(x-a,v-b)));
+  const crag=clamp((v-74)/10)*edge*Math.max(0,peak+1.8*Math.sin(x*.53+v*.34)+1.6*Math.cos(v*.42));
+  return old*(1-bench)+3.6*bench+crag
+ }
   if(x>=64)return Math.max(0,Math.min(1,(Math.abs(z)-46)/16))*(2.5+1.6*Math.sin(x*.17)+1.2*Math.cos(z*.27));
   const hills=1.15*Math.sin(x*.107)+.96*Math.sin(z*.11+x*.033)+.93*Math.sin((x-z)*.076);
   const ridge=-49+10*Math.sin(x*.072)+3*Math.cos(x*.15);
@@ -2566,9 +2662,14 @@ for(let x=-144;x<352;x+=4) for(let z=-144;z<144;z+=4){
     const y=vertices.reduce((sum,p)=>sum+p[1],0)/3;
     const tx=vertices.reduce((sum,p)=>sum+p[0],0)/3,tz=vertices.reduce((sum,p)=>sum+p[2],0)/3;
     const steep=Math.max(...vertices.map(p=>p[1]))-Math.min(...vertices.map(p=>p[1]));
-    const color=tx>=64?(Math.abs(tz)<3&&(tx<70||tx>190)?"#c5a263":Math.abs(tz)>44?"#749641":"#97ad50"):snowField(tx,tz,y)&&(steep<2.8||y>10)?'#d8e1df':
+    const color=tx>69&&tx<154&&tz< -53&&y>2.6?(y>17+steep*1.7||Math.abs(tx-112)<7&&tz< -60?'#e4f0ef':steep>2||y>6?'#737982':'#a2a192'):tx>=64?(Math.abs(tz)<3&&(tx<70||tx>190)?"#c5a263":Math.abs(tz)>44?"#749641":"#97ad50"):snowField(tx,tz,y)&&(steep<2.8||y>10)?'#d8e1df':
       steep>1.8||y>5.7?'#888176':swamp(tx,tz)?'#526b4c':tx>22?'#a29a68':'#75845d';
-    stoneTiles.push({x:tx,z:tz,vertices,color:worldTint(color,.93+.11*Math.abs(Math.sin(tx*.78+tz*.6)))});
+    // Blend meadow tiles once at load time. Preserve snow, paths and rock.
+    let grass=color;
+    if(tx>41&&tx<91&&y<2.6&&['#75845d','#97ad50','#749641'].includes(color)){
+      grass=villageColor('#75845d',Math.abs(tz)>44?'#749641':'#97ad50',villageWarmth(tx));
+    }
+    stoneTiles.push({x:tx,z:tz,vertices,color:worldTint(grass,.93+.11*Math.abs(Math.sin(tx*.78+tz*.6)))});
   }
 }
 function iceTerrain(){
@@ -2651,7 +2752,7 @@ const steppeCells=(()=>{
  return cells;
 })();
 function windMeadow(){
- const q=Number(quality),radius=[0,24,32,41,48][q],t=hallMotionReduced?0:sceneTime;
+ const q=Number(quality),radius=[0,24,32,41][q],t=hallMotionReduced?0:sceneTime;
  const sy=projectedCamera.sy,cy=projectedCamera.cy;
  for(let a=Math.floor((px-radius)/12);a<=Math.floor((px+radius)/12);a++)
  for(let b=Math.floor((pz-radius)/12);b<=Math.floor((pz+radius)/12);b++){
@@ -2736,7 +2837,7 @@ function caveRelief(bounds){
  }
 }
 function fireShadows(){
- if(+quality<3)return;
+ if(+quality!==3)return;
  const t=hallMotionReduced?0:sceneTime;
  const cast=(x,z,w,h)=>{
   const dx=x-4-.08*Math.sin(6*t),dz=z-3-.07*Math.cos(8*t),r=Math.hypot(dx,dz)||.01;
@@ -2752,7 +2853,7 @@ function fireShadows(){
 }
 let wildBus=null,windWait=4,echoWait=9,callIndex=0;
 function iceWeather(){
- return stone&&!hall&&!cave&&!discoveryInside&&!examMode&&!worldFinale&&px<65?Math.min(1,(65-px)/22):0;
+ return stone&&!hall&&!cave&&!discoveryInside&&!examMode&&!worldFinale?1-villageWarmth(px):0;
 }
 function wildAudio(dt){
  const strength=iceWeather();
@@ -2949,11 +3050,15 @@ const motionProfiles={
 function movementFor(person){return motionProfiles[person.twists?'hussein':person.look]}
 let restTime=0;
 function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,seconds=0,gear=null,portrait=false) {
+  const period=portrait?'':costume550(),legion=period==='rome',gown=period==='egypt'&&person.female;
   const teen=person.body==='teen',older=person.body==='older';
   const hus=!!person.twists,mur=person.look==='track';
-  const [h,widthScale,depthScale,slim,,stepScale,liftScale,armScale,posture]=movementFor(person);
+  const [h,widthScale,depthScale,baseSlim,,stepScale,liftScale,armScale,posture]=movementFor(person);
   const run=mud?0:running*(older?.48:1),casual=hus?(1-run*.8)*amount:0;
   // Ease gestures out as the first step takes over. Portraits use seconds=0.
+  const [armFit,legFit,torso,palm,waistFit]=({
+ Mira:[.82,.9,.95,.89,.95],Sam:[1.03,1,1,1,.99],Clara:[.74,.81,.94,.82,.86],Emil:[1.01,.96,1.04,1,.95],Helene:[.9,.95,.99,.94,1.04],Otto:[.96,.97,1,.98,1.08],Neele:[.91,1,.97,.94,.94],Farid:[1.12,1.04,1.07,1.03,.96],Victor:[1.13,1.06,1.01,1.09,1.05],Mahmut:[1.15,1.08,1.07,1.04,.95],Isabella:[.87,.98,.98,.9,.94]})[person.name]||[1,1,1,1,1];
+  const slim=baseSlim*torso;
   const seed=person.name.charCodeAt(0)*.37+person.name.length;
   const idle=(1-amount)**2*Math.min(1,seconds*1.6);
   const clock=seconds*(.98+.055*Math.sin(seed));
@@ -2995,7 +3100,8 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   const shift=-.109*curl+balance-.027*dir*tap+Math.cos(rhythm)*(.025*amount+.037*casual);
   const twist=.105*scan-sway*(.09+.075*run);
   const roll=.082*curl+.23*lean+(hus?.057*act*Math.cos(4*clock):0)-.44*balance+.061*casual*Math.cos(rhythm+.45);
-  const nod=.022*breath+(watch||farid||clara?.29*act:hus?.09*act*beat:0)+.033*amount*Math.sin(2*rhythm-.58)-tilt*.46;
+  const nibble=mur?windowAt(5.1,5.82,6.14,6.85)+windowAt(7.11,7.77,8.08,8.78):0;
+  const nod=(mur?.15*(act-nibble):0)+.022*breath+(watch||farid||clara?.29*act:hus?.09*act*beat:0)+.033*amount*Math.sin(2*rhythm-.58)-tilt*.46;
   const turn=(.59*scan+look)*(1-.83*(curl+adjust))*(1-.9*act)+(watch||farid?.32*act:0)-twist*.65+.028*sway;
   let upper=false,headPart=false;
   function bodyPoint([x,y,z]){
@@ -3014,12 +3120,19 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   }
   function face(points,color){emit(points.map(bodyPoint),color)}
   function link(a,b,r,q,color){
-    const dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dy,dz)||1;
-    const sides=quality===4?14:8;const ring=(p,w,i)=>{const t=i*2*Math.PI/sides,f=w*Math.sin(t);return [p[0]+w*Math.cos(t),p[1]-dz*f/len,p[2]+dy*f/len]};
-    for(let i=0;i<sides;i++)face([ring(a,r,i),ring(a,r,i+1),ring(b,q,i+1),ring(b,q,i)],worldTint(color,.81+.023*i*8/sides));
+    const d=b.map((v,i)=>v-a[i]),len=Math.hypot(...d);if(len<.00001)return;
+    const [dx,dy,dz]=d.map(v=>v/len);
+    const l=Math.hypot(dy,dz),u=l>.0001?[0,-dz/l,dy/l]:[0,1,0];
+    const v=[dy*u[2]-dz*u[1],-dx*u[2],dx*u[1]];
+    const count=Math.max(r,q)<.04?6:11;
+    const ring=(p,w,i)=>{const t=i*2*Math.PI/count;return p.map((c,k)=>c+w*(u[k]*Math.sin(t)+v[k]*Math.cos(t)))};
+    for(let i=0;i<count;i++)face([ring(a,r,i),ring(a,r,i+1),ring(b,q,i+1),ring(b,q,i)],worldTint(color,.91+.092*Math.cos(i*2*Math.PI/count)));
   }
-  function shells(rings,color,segments=8){
-    if(quality===4)segments=segments>=16?24:segments+4;
+  function muscle(a,b,start,peak,finish,c,f=.42){
+    const mid=a.map((x,j)=>x+(b[j]-x)*f);
+    link(a,mid,start,peak,c);link(mid,b,peak,finish,c)
+  }
+  function shells(rings,color,segments=9){
     const corner=([x,y,z,rx,rz],i)=>[x+rx*Math.cos(i*2*Math.PI/segments),y,z+rz*Math.sin(i*2*Math.PI/segments)];
     for(let j=1;j<rings.length;j++) for(let i=0;i<segments;i++){
       const n=(i+1)%segments,a=rings[j-1],b=rings[j];
@@ -3030,17 +3143,14 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     }
   }
   function oval(x,y,z,rx,ry,rz,color){
-    if(quality===4 && Math.max(rx,ry,rz)>.052){
-      shells(Array.from({length:8},(_,j)=>{const t=j*Math.PI/7,w=j===0||j===7?0:Math.sin(t);return [x,y-ry*Math.cos(t),z,rx*w,rz*w]}),color);return
-    }
     shells([[x,y-ry,z,0,0],[x,y-ry*.59,z,rx*.83,rz*.83],[x,y+ry*.28,z,rx,rz],[x,y+ry*.78,z,rx*.72,rz*.72],[x,y+ry,z,0,0]],color);
   }
   function band(x,y,z,w,t,d,color) {
     shells([[x,y,z,0,0],[x,y,z,w,d],[x,y+t,z,w,d],[x,y+t,z,0,0]],color);
   }
   const dress=person.look==='dress',skirt=person.look==='skirt',suit=person.look==='suit',baggy=anti||person.look==='baggy';
-  const longSkirt=person.look==='long-skirt', wearsSkirt=skirt||dress||longSkirt;
-  const waist=1.05+bob,hem=(longSkirt?.285:skirt?.58:.45)+bob;
+  const longSkirt=person.look==='long-skirt', wearsSkirt=!!period||skirt||dress||longSkirt;
+  const waist=1.05+bob,hem=period?(gown?.265:.565)+bob:(longSkirt?.285:skirt?.58:.45)+bob;
   const flare=skirt?.375:longSkirt?.318:.295;
   const skirtDepth=(longSkirt?.247:.259)+.065*run*amount;
   for(const side of [-1,1]){
@@ -3049,8 +3159,8 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     const stride=(longSkirt?.138:wearsSkirt?.218:.295)+(wearsSkirt?.055:.13)*run;
     const z=(side===dir?.066*tap:0)+stepScale*stride*Math.sin(t)*amount*(mud?.73:1)*(1+side*.095*casual);
     const lift=(side===dir?.044*tap:0)+((longSkirt?.065:wearsSkirt?.095:.126)+(wearsSkirt?.052:.177)*run)*liftScale*swing*amount*(mud?1.5:1)*(1+side*.21*casual);
-    const x=side*((wearsSkirt?.126:.15)+(mur?.135*idle:0)),ankle=.13+lift;
-    const width=baggy?.145:person.female?.088:.108;
+    const x=side*((wearsSkirt?.126:.15)),ankle=.13+lift;
+    const width=legFit*(period?.094:baggy?.145:person.female?.088:.108);
     const leg=.85+bob-lift,d=Math.hypot(leg,z);
     const bend=Math.sqrt(Math.max(.002,.438**2-d*d/4));
     const knee=[x,ankle+leg/2+bend*z/d,z/2+bend*leg/d],foot=[x,ankle,z],hip=[mur?side*.15:x,.98+bob,0];
@@ -3058,11 +3168,11 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       const top=hem+.025,offset=z*(longSkirt?.36:.26);
       const rings=[[x,ankle,z,width*.72,.082]];
       if(knee[1]<top-.055)rings.push([x,knee[1],Math.min(.106,knee[2]),width*.86,.081]);
-      rings.push([x,top,offset,width*.80,.078]);
-      shells(rings,skirt?person.skin:dress?'#a57d72':person.legs);
+      rings.push([x,ankle+.47*(top-ankle),z*.53+offset*.47,width*.91,.087*legFit],[x,top,offset,width*.80,.078]);rings.sort((a,b)=>a[1]-b[1]);
+      shells(rings,period?person.skin:skirt?person.skin:dress?'#a57d72':person.legs);
     }else{
-      link(hip,knee,width*1.07,width,person.legs);
-      link(knee,foot,width,width*.85,person.legs);
+      muscle(hip,knee,width*1.06,width*1.12,width,person.legs);
+      muscle(knee,foot,width,width*1.04,width*(baggy?.94:.77),person.legs,.32);
       oval(...knee,width,width,width,person.legs);
       if(hus){
         for(const [a,b] of [[hip,knee],[knee,foot]])for(let j=0;j<6;j++){
@@ -3071,6 +3181,12 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
         }
       }
     }
+    if(period){
+      band(x,lift+.018,z+.08,.111,.038,.203,'#63402c');
+      oval(x,lift+.085,z+.083,.098,.056,.177,person.skin);
+      for(let j=0;j<(legion?4:2);j++)band(x,lift+.09,z+.044+j*.046,.104,.05,.021,'#7c4427');
+      band(x,ankle+.025,z,.088,.034,.093,'#69341f');
+    }else{
     const sole=mur?'#191a1d':teen?'#e1ddc9':'#403632',upperShoe=anti?'#17171b':mur?'#25272c':hus?'#faf8ed':teen?(skirt?'#ece2d4':'#485e64'):'#563f34';
     band(x,lift+.018,z+.08,.113,.047,.205,sole);
     oval(x,lift+.092,z+.088,.106,.07,.191,upperShoe);
@@ -3083,7 +3199,8 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       const zz=z+.085+i*.033;
       face([[x-.062,lift+.145-i*.004,zz],[x+.062,lift+.145-i*.004,zz],[x+.058,lift+.144-i*.004,zz+.012],[x-.058,lift+.144-i*.004,zz+.012]],mur?'#414247':'#e4e0ce');
     }
-    if(gear?.boots){
+    }
+    if(!period&&gear?.boots){
       oval(x,lift+.116,z+.074,.139,.111,.24,'#79523b');
       const top=Math.max(.083,Math.min(.24,hem-ankle-.043));
       band(x,ankle,z,.155,top,.157,'#865739');
@@ -3135,8 +3252,25 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       if(s===-1)pose([-.34,1.23,.20],[-.077,1.65+.018*beat,.286]);
       else pose([.49,1.265,.164],[.39+.114*Math.cos(4*clock),1.368+.159*beat,.4]);
     }
-    if(mur)pose([s*.54,1.234,.015],[s*.605,.95,.126],.93*idle);
-    if(!portrait&&worldFinale&&!hall&&side===-1){
+    if(mur){
+      const bag=windowAt(3.55,4.52,9.12,10.05);
+      if(s===-1){
+        pose([-.354,1.172,.092],[-.12,1.189,.359],bag);
+        if(bag>.02){
+          const X=hand[0]+.03,Y=hand[1]+.016,Z=hand[2]+.07;
+          band(X,Y-.108*bag,Z,.098*bag,.21*bag,.067*bag,'#ad6325');
+          band(X,Y+.082*bag,Z,.102*bag,.028*bag,.071*bag,'#f3d9a1');
+          band(X,Y+.111*bag,Z,.085*bag,.003*bag,.056*bag,'#3f2b1c');
+          for(let j=0;j<5;j++)oval(X+.045*Math.cos(j*2.5)*bag,Y+.118*bag,Z+.028*Math.sin(j*2.5)*bag,.012*bag,.016*bag,.01*bag,j%2?'#332b22':'#dfbc81');
+          oval(X,Y,Z+.066*bag,.041*bag,.043*bag,.009*bag,'#ffd458');
+        }
+      }else{
+        pose([.34,1.188,.162],[.041,1.334,.387],windowAt(4.25,4.99,8.87,9.54));
+        pose([.28,1.397,.294],[.052,1.653,.278],nibble);
+        if(nibble>.06&&nibble<.92)oval(hand[0]-.058,hand[1]+.044,hand[2]-.033,.012,.021,.012,'#f2cd88')
+      }
+    }
+    if(!portrait&&worldFinale&&!worldFinale.entering&&!hall&&side===-1){
       const t=worldFinale.clock,reach=ease(t/.45),aim=ease((t-.45)/.62),release=1-ease((t-1.65)/.54);
       const press=Math.exp(-((t-1.22)**2)/.005);
       pose([-.42,1.18+.15*aim,.02+.24*aim],[-.31,.91+.34*aim-.045*press,.10+.45*aim],reach*release);
@@ -3151,11 +3285,6 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       }
     }
     [hx,hy,hz]=hand;
-    if(quality===4){
-      const offset=hand.map((v,j)=>v+(v-elbow[j])*.19);
-      oval(offset[0]-s*.058,offset[1],offset[2]+.028,.027,.039,.025,person.skin);
-      for(let f=-1;f<=2;f++)oval(offset[0]+s*.035,offset[1]-.018,offset[2]+f*.023,.029,.045-.004*Math.abs(f),.016,worldTint(person.skin,.98-.04*(f%2)));
-    }
     if(watch&&s===1&&act>.005){
       const r=.086*act;
       oval(hx,hy+.112,hz,r,r,.025*act,'#ddaa44');
@@ -3163,23 +3292,35 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       for(const [a,b] of [[.55,.23],[-.27,.68]])link([hx,hy+.112,hz+.036*act],[hx+r*a,hy+.112+b*r,hz+.036*act],r*.07,r*.06,'#342719');
       for(let i=0;i<10;i++){const f=i/10;oval(.12+(hx-.12)*f,1.15+bob+(hy-1.15-bob)*f-.145*Math.sin(Math.PI*f),.196+(hz-.196)*f,.012*act,.013*act,.012*act,'#dab45c')}
     }
-    if(anti){
+    if(period){
+      const onArm=f=>joint.map((v,i)=>v+(elbow[i]-v)*f);
+      const fore=f=>elbow.map((v,i)=>v+(hand[i]-v)*f);
+      muscle(joint,elbow,.092*armFit,.095*armFit,.069*armFit,person.skin);
+      oval(...elbow,.072*armFit,.074*armFit,.073*armFit,person.skin);
+      muscle(elbow,hand,.071*armFit,.078*armFit,.052*armFit,person.skin);
+      oval(...joint,.115*armFit,.095*armFit,.116*armFit,legion?'#aa3032':'#f6ead1');
+      link(joint,onArm(.57),.114*armFit,.106*armFit,legion?'#aa3032':'#f6ead1');
+      link(fore(.73),fore(.89),.071*armFit,.069*armFit,legion?'#75462e':'#dfaa43')
+    }else if(anti){
       const cuff=joint.map((v,i)=>v+.59*(elbow[i]-v));
       link(joint,cuff,.11,.099,person.coat);
       link(cuff,elbow,.086,.079,person.skin);
       oval(...elbow,.08,.08,.08,person.skin);
       link(elbow,hand,.079,.059,person.skin);
     }else{
-    link(joint,elbow,.109,.089,person.coat);oval(...elbow,.09,.09,.09,person.coat);
-    link(elbow,hand,.089,.073,person.coat);
+    muscle(joint,elbow,.108*armFit,(mur||farid?.117:.109)*armFit,.089*armFit,person.coat);oval(...elbow,.09*armFit,.09*armFit,.09*armFit,person.coat);
+    muscle(elbow,hand,.089*armFit,.093*armFit,.065*armFit,person.coat,.31);
     }
     const flick=.016*amount*Math.cos(t-.42)+(hus?.025*beat*act:0);
-    oval(hx+(hand[0]-elbow[0])*.13,hy+(hy-elbow[1])*.145,hz+(hz-elbow[2])*.145+flick,.072,.081,.072,person.skin);
-    if(person.look==='sport'||mur)for(const [a,b,r,q] of [[joint,elbow,.111,.092],[elbow,hand,.092,.075]]){
-      const pt=(p,w,d)=>[p[0]+side*w,p[1],p[2]+d];
+    oval(hx+(hand[0]-elbow[0])*.13,hy+(hy-elbow[1])*.145,hz+(hz-elbow[2])*.145+flick,.067*palm,.078*palm,.058*palm,person.skin);
+    const finger=(j,t)=>hand.map((v,k)=>v+(v-elbow[k])*t+(k===0?j:0)*palm);
+    for(let j=-1;j<=1;j++)link(finger(j*.028,.21),finger(j*.027,j?.39:.42),.023*palm,.016*palm,person.skin);
+    oval(...finger(-side*.058,.14),.026*palm,.043*palm,.032*palm,person.skin);
+    if(!period&&(person.look==='sport'||mur))for(const [a,b,r,q] of [[joint,elbow,.111,.092],[elbow,hand,.092,.075]]){
+      const pt=(p,w,d)=>[p[0]+side*w*armFit,p[1],p[2]+d];
       face([pt(a,r,-.015),pt(a,r,.015),pt(b,q,.015),pt(b,q,-.015)],mur?'#51535a':'#f6e8cb');
     }
-    if(person.briefcase&&side===1){
+    if(!period&&person.briefcase&&side===1){
       function leather(x,y,z,w,h,d,color){
         const pts=Array.from({length:8},(_,i)=>[hx+x+(i&1?w:-w),hy+y+(i&2?h:-h),hz+z+(i&4?d:-d)]);
         for(const f of [[0,2,3,1],[4,5,7,6],[0,1,5,4],[2,6,7,3],[0,4,6,2],[1,3,7,5]])face(f.map(i=>pts[i]),color);
@@ -3208,7 +3349,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     }
   }
   upper=false;
-  if(tail>.003){
+  if(!period&&tail>.003){
     const fur=[];
     for(let k=0;k<=12;k++){
       const f=k/12,r=tail*(.052+.094*Math.sin(f*Math.PI)-.048*f);
@@ -3216,6 +3357,49 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     }
     shells(fur.slice(0,5),'#4c4542');shells(fur.slice(4,10),'#8e837a');shells(fur.slice(9),'#ede1ce');
   }
+  if(period){
+    const linen='#f6ead1',blue='#116d80',gold='#e4ad43',iron='#88959e';
+    const bottom=hem,top=waist+.025,r=slim*.258;
+    // Wide pleats follow the moving ankles; narrower at the sash.
+    const pleat=(i,t)=>{
+      const a=i*Math.PI/12,k=1-t,w=i%2?.985:1.025;
+      return [Math.cos(a)*w*(.335*k+r*t),bottom+(top-bottom)*t+.017*k*Math.cos(a*2+phase)*amount,
+       Math.sin(a)*w*((.252+.15*amount)*k+.19*t)+.06*k*amount*Math.cos(a)*Math.sin(phase)]
+    };
+    for(let i=0;i<24;i++){
+      const panel=(a,b,c)=>face([pleat(i,a),pleat(i+1,a),pleat(i+1,b),pleat(i,b)],worldTint(c,i%2?.88:1));
+      panel(0,.045,legion?'#d6964d':gold);panel(.045,.09,legion?'#792131':blue);
+      panel(.09,1,legion?'#ad3331':linen);
+    }
+    upper=true;
+    shells([[0,1.015+bob,0,r,.19],[0,1.18+bob,0,r,.184],[0,1.47+bob,0,.329*slim,.198],[0,1.577+bob,0,.137,.129]],legion?'#922629':linen,16);
+    if(legion){
+      for(let j=0;j<6;j++){
+        const w=(.274+j*.011)*slim,y=1.066+bob+.067*j;
+        band(0,y,0,w,.066,.213,iron);
+        band(0,y+.004,0,w+.003,.013,.217,'#475865');
+        for(const s of [-1,1])oval(s*.06,y+.034,.215,.014,.015,.008,gold)
+      }
+      for(const s of [-1,1]){
+        for(let i=0;i<3;i++)oval(s*(.18+.078*i)*slim,1.524+bob-i*.028,0,.121,.085,.202-i*.012,i===1?'#616d76':'#acb8bb');
+        for(const f of [-1,1])link([s*.13,1.105+bob,f*.204],[s*.165,1.52+bob,f*.181],.021,.028,'#75452b');
+      }
+      band(0,1.014+bob,0,.295*slim,.079,.226,'#693522');
+      for(let i=-2;i<=2;i++){
+        const x=i*.062,y=.784+bob+.018*Math.sin(i+phase)*amount;
+        link([x,1.045+bob,.238],[x,y,.285],.029,.025,'#64351f');
+        oval(x,y,.304,.024,.026,.008,gold);
+      }
+      oval(0,1.056+bob,.237,.065,.044,.014,gold)
+    }else{
+      band(0,1.026+bob,0,r+.01,.079,.202,blue);
+      band(0,1.052+bob,0,r+.014,.021,.206,gold);
+      for(const j of [-1,1])face([[.06,1.046+bob,j*.217],[.163,1.046+bob,j*.21],[.085,bottom+.066,j*.32],[-.045,bottom+.066,j*.32]],'#ca8834');
+      const colors=[gold,blue,'#2fb7ac','#be5437',gold,'#153f63',gold];
+      colors.forEach((c,j)=>band(0,1.56+bob-j*.028,0,.155+j*.034,.03,.164+j*.015,c));
+      for(const side of [-1,1])oval(0,1.335+bob,side*.227,.05,.066,.017,gold)
+    }
+  }else{
   if(wearsSkirt){
     const color=longSkirt?'#795644':skirt?person.accent:person.coat;
     const mid=hem+(waist-hem)*.59;
@@ -3232,7 +3416,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     band(0,waist-.027,0,.23,.041,.178,longSkirt?'#644632':person.accent);
   }
   upper=true;
-  shells([[0,wearsSkirt?1.00+bob:.90+bob,0,.275*slim,.181],[0,1.24+bob,0,.260*slim,.18],
+  shells([[0,wearsSkirt?1.00+bob:.90+bob,0,.275*slim,.181],[0,1.10+bob,0,.25*slim*waistFit,.173],[0,1.24+bob,0,.260*slim*waistFit,.18],[0,1.406+bob,0,.302*slim,.178],
     [0,1.48+bob,0,.31*slim,.162],[0,1.57+bob,0,.15,.13],[0,1.58+bob,0,0,0]],person.coat);
   if(longSkirt){
     face([[-.028,1.49+bob,.185],[.032,1.49+bob,.185],[.029,1.06+bob,.19],[-.025,1.06+bob,.19]],'#bd9b90');
@@ -3286,6 +3470,31 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     for(const side of [-1,1]) face([[side*.14,1.53+bob,.165],[side*.21,1.49+bob,.171],
       [side*.18,1.02+bob,.187],[side*.13,1.02+bob,.19]],person.accent);
   }
+  if(!portrait&&worn547&&!gear?.cloak){
+    const {color,trim}=garments547[worn547],cy=1.49+bob;
+    const bead=(a,r,y,size,c)=>oval(Math.cos(a)*r,cy+y,Math.sin(a)*.222,size,size,size,c);
+    if(worn547==='stone'){
+      for(let j=0;j<20;j++){const a=j*Math.PI/10;bead(a,.239,-.143*Math.sin(a)**2,.027,j%2?trim:color)}
+      oval(0,cy-.194,.229,.043,.063,.029,color);
+    }else if(worn547==='egypt'){
+      for(let j=0;j<5;j++)band(0,cy+.064-j*.033,0,.19+j*.046,.036,.197+.013*j,j%2?color:trim)
+      for(let j=0;j<12;j++)bead(j*Math.PI/6,.354,-.084,.022,'#183b65');
+    }else if(worn547==='weimar'){
+      band(0,cy+.012,0,.204,.102,.213,color);band(0,cy+.04,0,.208,.016,.218,trim);
+      for(const side of [-1,1]){
+        const end=(a,i)=>[side*.105+a+.024*Math.sin(i*.48+seconds*2)*amount,cy+.05-i*.055,side*(.218+i*.008)];
+        for(let i=0;i<10;i++)face([end(-.054,i),end(.054,i),end(.054,i+1),end(-.054,i+1)],i===7||i===9?trim:color);
+        for(let k=-2;k<=2;k++)link(end(k*.022,10),end(k*.022,11),.008,.005,trim)
+      }
+    }else{
+      const green=worn547==='medieval';
+      shells([[0,cy-(green?.15:.04),0,.41,.254],[0,cy+.03,0,.37,.242],[0,cy+.103,0,.17,.148]],color,16);
+      if(green)oval(0,cy-.102,-.214,.196,.225,.112,color);
+      const cloth=(j,k)=>{let a=j/5;return [a*(.305+.017*k),cy-.128*k+.068*a*a,-.27-.022*Math.cos(j*2)-k*(.01+.028*amount)+.007*k*Math.sin(phase+seconds*2+a)]};
+      for(let j=-5;j<5;j++)for(let k=0;k<(green?3:7);k++)face([cloth(j,k),cloth(j+1,k),cloth(j+1,k+1),cloth(j,k+1)],k===(green?2:6)?trim:worldTint(color,.94+.08*Math.sin(j*2)));
+      oval(.112,cy+.005,.241,.052,.054,.024,trim);
+    }
+  }
   if(gear?.cloak){
     oval(0,1.495+bob,-.225,.25,.115,.113,'#a4744b');
     shells([[0,1.406+bob,0,.443,.243],[0,1.506+bob,0,.43,.239],[0,1.591+bob,0,.19,.175]],'#a4744b',12);
@@ -3304,6 +3513,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     oval(0,1.476+bob,.27,.055,.055,.026,'#b17f41');
     oval(0,1.476+bob,.293,.031,.031,.018,'#5d9998');
   }
+  }
   const head=1.80+bob, hz=older?.075:0;
   band(0,1.55+bob,hz,.10,.14,.106,person.skin);
   headPart=true;
@@ -3311,9 +3521,9 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   const skin=person.skin,hair=person.hair,shade=worldTint(skin,.77);
   // Raised cheekbones, narrower temples, curved jaw and projecting chin.
   shells([[0,head-chin,hz+.066,0,0],[0,head-chin+.028,hz+.05,jaw*.61,.104],
-    [0,head-.138,hz+.017,jaw,.161],[0,head-.055,hz,fw*.98,.194],
+    [0,head-.138,hz+.017,jaw,.161],[0,head-.098,hz+.008,(jaw+fw)*.49,.18],[0,head-.055,hz,fw*.98,.194],
     [0,head+.038,hz,fw,.19],[0,head+.134,hz-.009,fw*.93,.168],
-    [0,head+.225,hz-.021,fw*.61,.107],[0,head+.264,hz,0,0]],skin,16);
+    [0,head+.225,hz-.021,fw*.61,.107],[0,head+.264,hz,0,0]],skin,20);
   const mark=(pts,color)=>face(pts.map(([x,y,d=0])=>[x,head+y,hz+.197-2.6*x*x+d]),color);
   function patch(x,y,w,h,d,c){
     mark(Array.from({length:8},(_,i)=>[x+w*Math.cos(i*Math.PI/4),y+h*Math.sin(i*Math.PI/4),d]),c);
@@ -3321,7 +3531,8 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   const blink=1-.94*Math.max(0,1-Math.abs((clock+seed)%4.7-2)/.124)*idle;
   for(const s of [-1,1]){
     oval(s*fw,head-.018,hz-.002,.032,.057,.032,skin);
-    if(quality===4)oval(s*(fw+.012),head-.018,hz+.018,.016,.034,.013,shade);
+    oval(s*(fw+.012),head-.018,hz+.018,.016,.034,.013,shade);
+    if(dress||longSkirt)oval(s*fw,head-.073,hz+.016,.018,.023,.019,dress?'#fff5df':'#deb454');
     const eye=(pts,c)=>mark(pts.map(([u,v,z])=>[s*(spacing+u),.023+v*blink+slant*u/.045,z]),c);
     eye([[-.046,0,0],[-.016,eyeH,0],[.015,eyeH,0],[.046,0,0],[.01,-eyeH*.84,0],[-.019,-eyeH*.65,0]],'#f7e6d6');
     const x=s*spacing;
@@ -3330,6 +3541,8 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     patch(x-.005,.023+.005*blink,.004,.004*blink,.012,'#fffae9');
     const ink=older?'#726055':worldTint(hair,.66);
     eye([[-.045,0,.013],[-.014,eyeH+.006,.013],[.017,eyeH+.006,.013],[.05,0,.013],[.013,eyeH-.002,.013],[-.014,eyeH-.002,.013]],ink);
+    eye([[-.038,-.003,.009],[.011,-eyeH*.84,.009],[.043,-.004,.009],[.013,-eyeH-.003,.009]],shade);
+    patch(x+.007,.021-.39*eyeH*blink,.003,.002*blink,.012,'#d7c197');
     const arch=.071+slant+(dress?.008:0);
     mark([[s*.027,.06],[s*.036,.06+brow],[s*.092,arch+brow],[s*.142,arch-.012],[s*.095,arch-.002]],ink);
     if(older||suit){
@@ -3341,11 +3554,24 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     mark([[s*nw,-.046,.003],[0,-.038,projection],[0,-.062,.003]],shade);
   }
   const lip=dress?'#92363a':hus?'#673327':worldTint(skin,.61);
-  const my=-chin*.49;
+  const my=-chin*.49-(mur?.004*windowAt(6,6.2,9,9.6)*(1+Math.sin(14*clock)):0);
   for(const s of [-1,1]){
     mark([[0,my+.007],[s*.023,my+.012],[s*mw,my+smile],[s*mw*.63,my-.005],[0,my-(hus?.018:.012)]],lip);
     if(smile>.017)mark([[0,my+.005,.006],[s*mw*.77,my+smile*.65,.006],[s*.027,my-.004,.006],[0,my-.005,.006]],'#fff0d9');
   }
+  if(legion){
+    shells([[0,head+.104,hz,.252,.252],[0,head+.22,hz-.017,.235,.22],[0,head+.31,hz-.027,.158,.15],[0,head+.357,hz,0,0]],'#97a6af',18);
+    band(0,head+.101,hz,.265,.035,.267,'#dac07a');
+    band(0,head+.14,hz,.255,.026,.248,'#566370');
+    oval(0,head+.024,hz-.213,.245,.039,.127,'#748594');
+    for(const s of [-1,1]){
+      const cheek=(x,y,z)=>[x*s,head+y,hz+z];
+      face([cheek(.224,.12,.102),cheek(.168,.05,.156),cheek(.127,-.154,.159),cheek(.206,-.112,.048)],'#a2acb0');
+      oval(...cheek(.189,.033,.15),.017,.02,.018,'#e7b553');
+    }
+    if(otto)oval(0,head-.184,hz+.097,.129,.11,.092,hair);
+    if(mur)for(const s of [-1,1])mark([[0,-.074,.003],[s*.052,-.077,.003],[s*.081,-.091,.003],[s*.018,-.085,.003]],'#664430');
+  }else{
   // Hairline, temples and nape stay on the rotating head.
   oval(0,head+.173,hz-.024,fw+.023,.14,.218,hair);
   oval(0,head+.046,hz-.109,fw+.008,.197,.12,hair);
@@ -3382,6 +3608,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       }
       shells(locks,j%2?'#593829':'#422b21',5);
     }
+    if(!period){
     oval(0,head+.205,-.038,.251,.201,.244,'#1b1b20');
     band(0,head+.1,-.025,.263,.116,.249,'#26262b');
     for(let i=0;i<24;i++){
@@ -3398,6 +3625,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       }
     }
   }
+  }
   if(hus)for(let i=0;i<16;i++){
     const a=i*Math.PI/8+.17,r=.238;if(Math.sin(a)>.85)continue;
     const tip=[r*Math.cos(a)+.022*sway,head-.117+.102*Math.sin(a)-.022*Math.cos(i*4),r*Math.sin(a)-.008];
@@ -3410,7 +3638,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     for(const s of [-1,1])mark([[0,-.074,.003],[s*.052,-.077,.003],[s*.081,-.091,.003],[s*.018,-.085,.003]],'#664430');
   }
   if(person.look==='skirt') oval(0,head-.011,hz-.146,.222,.217,.132,person.hair);
-  if(suit||dress||person.look==='tweed'){
+  if(!period&&(suit||dress||person.look==='tweed')){
     const hat=dress?person.coat:suit?'#574d40':'#766655';
     if(dress)for(let i=0;i<5;i++)oval(-.199+.036*Math.cos(i*1.257),head+.185+.035*Math.sin(i*1.257),.143,.031,.029,.024,'#c38b54');
     const hatLift=.035*hatMove;
@@ -3425,6 +3653,11 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
   if(person.glasses)for(let i=0;i<8;i++){
     const a=i*Math.PI/4;
     oval(.165*Math.cos(a),head+.179+.033*Math.sin(i*2),.135*Math.sin(a),.089,.099,.085,person.hair);
+  }
+  if(period){
+    band(0,head+.126,hz,.257,.038,.24,'#dfb04d');
+    oval(0,head+.143,hz+.243,.035,.041,.018,'#0e8389');
+  }
   }
   if(otto||person.glasses){
     for(const s of [-1,1])face([[s*.137,head+.034,hz+.215],[s*.204,head+.024,hz],[s*.204,head+.011,hz],[s*.137,head+.023,hz+.215]],'#514338');
@@ -4461,12 +4694,6 @@ function romanNature(){
   }
 }
 function amphora(x,z,color){
- if(quality===4&&Math.hypot(x-px,z-pz)<22){
-  for(const s of [-1,1])for(let i=0;i<=9;i++){
-   const a=i*Math.PI/9;jewel(x+s*(.105+.14*Math.sin(a)),.719+.145*Math.cos(a),z,.035,.038,.033,shade(color,.85))
-  }
-  jewel(x,.945,z,.094,.008,.089,'#523321')
- }
   jewel(x,.46,z,.26,.43,.25,color);
   box(x,.66,z,.19,.25,.19,shade(color,.9));
   box(x,.87,z,.26,.07,.25,shade(color,.79));
@@ -4861,7 +5088,7 @@ function portalMist(portal,P){
     }
   }
   if(open){
-    const sparks=gpu ? [8,16,24,32][graphicsProfiles[quality].tier] : 16;
+    const sparks=gpu ? [8,16,24][graphicsProfiles[quality].tier] : 16;
     for(let j=0;j<sparks;j++){
       const v=(j*5.36/sparks+time*(.34+(j%3)*.07))%5.36;
       const y=.49+v,u=Math.sin(j*2.39+time*.68)*half(y)*.75;
@@ -4947,7 +5174,7 @@ function instituteIntro(on){
   title.innerHTML=band+'CHRONOS'+band.replace('display:block','transform:scaleY(-1);display:block');intro.append(title)
  }
  title.hidden=!on;introStory.style.opacity='1';introStory.style.transition='opacity .22s';
- if(on){introContinue.textContent='Weiter zur Charakterwahl';if(!weimarClassMode)introTitle.textContent='Die Halle der Zeit';if(!weimarClassMode)introStory.textContent='Tief im Wald verbirgt sich ein Forschungszentrum. Elf Forschende haben hier eine Zeitmaschine entdeckt. Hinter jedem Portal wartet eine andere Epoche. Welche Spuren wirst du finden?'}
+ if(on){introContinue.textContent='Weiter zur Halle';if(!weimarClassMode)introTitle.textContent='Die Halle der Zeit';if(!weimarClassMode)introStory.textContent='Tief im Wald verbirgt sich ein Forschungszentrum. Elf Forschende haben hier eine Zeitmaschine entdeckt. Hinter jedem Portal wartet eine andere Epoche. Welche Spuren wirst du finden?'}
 }
 
 function hallArchitecture(){
@@ -5120,7 +5347,7 @@ function rewardPlinth(x,z,width,depth,top,accent){
 
 // Rings share a radial profile so the inside and lip of a vessel are visible.
 function rewardVessel(x,z,profile,metal){
-  const steps=quality===1?12:quality===4?32:20;
+  const steps=quality===1?12:20;
   for(let i=0;i<steps;i++){
     const a=2*Math.PI*i/steps,b=2*Math.PI*(i+1)/steps;
     const point=([y,r],angle)=>[x+r*Math.cos(angle),y,z+r*Math.sin(angle)];
@@ -5575,13 +5802,13 @@ function drawPortalPlaques(){
 }
 
 const biographies={
-  neele:'Neele (16) läuft nach der Schule am liebsten durch Georgsmarienhütte. Nur für alte Straßenschilder bleibt sie stehen und holt ihre Kamera heraus. Auf einem Foto sieht sie plötzlich eine Straße voller Menschen in Hüten. Als das Bild am nächsten Tag verschwunden ist, sucht sie im Stadtarchiv nach der Straße. Dort trifft sie Helene und wird zur Fotografin des Teams.',
-  hussein:'Victor besucht die 10. Klasse der Sophie-Scholl-Schule. Für ein Geschichtsprojekt nimmt er mit seinem Freund Mahmut Geräusche aus Georgsmarienhütte auf. Beim Abspielen hört Victor zwischen den Autos plötzlich Pferdehufe. Die Aufnahme stammt von einer Straße, auf der seit Jahrzehnten keine Kutschen mehr fahren. Victor will wissen, in welchem Jahr sein Mikrofon gelandet ist.',
-  antonia:"Als Tochter eines deutschen Vaters und einer kolumbianischen Mutter war Isabella schon immer an Kultur und Geschichte interessiert. Sie hat sich freiwillig für das CHRONOS-Projekt gemeldet, weil sie mehr über die Ursprünge beider Kulturen erfahren möchte.",
-  murat:'Mahmut zeichnet für das gemeinsame Schulprojekt eine Karte von Georgsmarienhütte. Er markiert jede Stelle, an der Victor die seltsamen Hufschläge aufgenommen hat. Die Punkte ergeben einen Weg. Er führt zu einer Tür, die auf keiner Karte verzeichnet ist. Als Mahmut sie öffnet, stehen die beiden Freunde in der Halle der Zeit.',
-  farid:'Farid (16) aus Osnabrück tüftelt gern an kniffligen Codes. In der alten Aktentasche seines Opas findet er ein Notenheft. Über einem Lied steht die Jahreszahl 1927. Farid setzt sich ans Klavier. Als er die letzten Takte spielt, antwortet eine Melodie aus der Halle. Er reist mit, um herauszufinden, wer das Lied geschrieben hat.',
-  mira:'Mira wohnt in Georgsmarienhütte. Im Geschichtsunterricht fragt sie sich, warum manche Funde in einer Vitrine liegen und andere im Boden bleiben. Bei einem Ausflug nach Kalkriese fotografiert sie die Spuren genauer. Als das Team jemanden sucht, der gute Fragen stellt, meldet sie sich.',
-  sam:'Sam fährt oft mit dem Bus nach Osnabrück und dreht kurze Videos mit dem Handy. Auf dem Schulweg entdeckt er am Bucksturm einen Eingang, den er vorher nie bemerkt hat. Er will herausfinden, wie die Stadt früher aussah, und übernimmt die Aufgabe, Beobachtungen für das Team festzuhalten.',
+  neele:"Neele läuft nach der Schule gern mit der Kamera im Rucksack los. Auf einem ihrer Fotos tragen plötzlich alle Menschen Hüte. Am nächsten Tag ist die Straße auf dem Bild leer. Im Archiv bittet sie Helene um Hilfe.",
+  hussein:"Victor liebt Musik. In seiner Freizeit nimmt er Alltagsgeräusche auf und baut daraus eigene Beats. In einer Aufnahme für ein Schulprojekt hört er plötzlich Hufschläge zwischen den Autos. Mit seinem Freund Mahmut folgt er dem Rhythmus.",
+  antonia:"Isabella möchte die deutschen und kolumbianischen Wurzeln ihrer Familie erforschen. In ihrer Freizeit bastelt sie für ihr Therian-Hobby Wolfsohren und einen flauschigen Wolfsschwanz. Beides hat sie auch auf ihren Zeitreisen dabei.",
+  murat:"Mahmut zeichnet eine Karte und markiert die Stellen, an denen Victor die Hufschläge aufgenommen hat. Die Punkte führen zu einer Tür, die auf keinem Plan steht. Als die Freunde sie öffnen, blicken sie in die Halle der Zeit.",
+  farid:"In der Aktentasche seines Opas findet Farid ein Notenheft von 1927. Er setzt sich ans Klavier. Als er die letzten Takte spielt, antwortet eine Melodie aus der Halle der Zeit. Wer spielt dort die zweite Stimme?",
+  mira:"Bei einer Ausgrabung entdeckt Mira eine dunkle Spur im Boden. „Woher wisst ihr, dass hier einmal ein Haus stand?“ Mit dieser Frage beginnt ihre erste Reise. Sie will sehen, was von einem Zuhause nach Tausenden von Jahren übrig bleibt.",
+  sam:"Sam filmt auf dem Schulweg einen alten Turm. Erst beim Schneiden bemerkt er eine Tür, die im nächsten Bild fehlt. Am nächsten Morgen hält er die Kamera wieder an dieselbe Stelle. Diesmal steht die Tür offen.",
   clara:'Clara restauriert alte Stoffe. Unter dem Futter eines Kleides aus den 1920er-Jahren findet sie einen handschriftlichen Zettel. Seitdem interessiert sie, was Alltagsgegenstände erzählen. Auf der Mission schaut sie besonders auf Dinge, die andere übersehen.',
   emil:'Emil ist Vermessungstechniker. Er zeichnet alte Wege nach und vergleicht sie mit heutigen Karten. Beim Ordnen seiner Pläne entdeckt er ein Zeichen, das auch auf den Portalen zu sehen ist. Das Team nimmt ihn mit, weil er sich in unbekanntem Gelände gut zurechtfindet.',
   helene:'Helene hat viele Jahre in einem Archiv gearbeitet und sammelt Erinnerungen aus Familien. Sie kennt das Gefühl, wenn zwei Menschen dasselbe Ereignis unterschiedlich erzählen. Auf der Mission prüft sie, welche Spuren eine Geschichte stützen.',
@@ -6223,6 +6450,46 @@ function drawCompletionFlags(){
 function travelEase(x){
   x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);
 }
+// The gate is behind the original spawn. Probe the walk in reverse to keep
+// the final position and the original direction of play on every map.
+function enterWorld549(){
+  if(hall||worldFinale||hallMotionReduced)return;
+  resetMovement();
+  const x=px,z=pz;
+  let length=0,angle=0;
+  try{
+    for(const a of [0,.45,-.45,.9,-.9,1.57,-1.57,Math.PI]){
+      const dx=-Math.sin(a),dz=-Math.cos(a);
+      px=x;pz=z;
+      for(let j=1;j<=20;j++){
+        moveTraveler(.15*dx,.15*dz);
+        if(Math.hypot(px-x-j*.15*dx,pz-z-j*.15*dz)>.025||Math.abs(terrain(px,pz)-terrain(x,z))>.46)break;
+        if(j*.15>length){length=j*.15;angle=a}
+      }
+      if(length>=3)break;
+    }
+  }finally{px=x;pz=z}
+  const r=worldFinale={entering:true,x,z,angle:angle+Math.PI,forward:angle,length,clock:0};
+  document.body.classList.add('returning');
+  document.querySelector('#skipTrip').hidden=false;
+  last=performance.now();
+  arrivalPose549(r);
+}
+function arrivalPose549(r){
+  const t=r.clock,u=Math.min(1,Math.max(0,(t-.67)/1.84));
+  const advance=(r.length+.46)*u*u*(2.5-1.5*u)-.46;
+  const orbit=travelEase((t-1.43)/2.28),settle=travelEase((t-2.27)/1.44);
+  const distance=r.length-advance;
+  px=r.x-Math.sin(r.forward)*distance;pz=r.z-Math.cos(r.forward)*distance;
+  heading=r.forward*(1-settle);
+  walk=advance*3.85;
+  gait=Math.min(1,r.length/1.5)*travelEase(u/.16)*(1-travelEase((u-.8)/.2));
+  restTime=runBlend=neckTurn=0;
+  yaw=(r.forward+Math.PI-.16-.33*travelEase(t/1.6))*(1-orbit);
+  cameraDistance=6.9-2.6*travelEase(t/1.65)+4.7*settle;
+  cameraPitch=.19-.108*travelEase(t/1.6)+.267*orbit;
+}
+
 function startTrip(){
   if(hall||worldFinale)return;
   const gate=portals.find(p=>p.n===eraTitles[era()]);
@@ -6258,9 +6525,14 @@ function arriveTrip(r){
 }
 function finishTrip(){
   const r=worldFinale;if(!r)return;
-  arriveTrip(r);
-  px=r.gate.x+4*r.nx;pz=r.gate.z+4*r.nz;
-  yaw=heading=r.inward;gait=restTime=neckTurn=0;resetMovement();resetCamera();
+  if(r.entering){
+    px=r.x;pz=r.z;yaw=heading=walk=runBlend=0;
+  }else{
+    arriveTrip(r);
+    px=r.gate.x+4*r.nx;pz=r.gate.z+4*r.nz;
+    yaw=heading=r.inward;
+  }
+  gait=restTime=neckTurn=0;resetMovement();resetCamera();
   document.body.classList.remove('returning');
   document.querySelector('#skipTrip').hidden=true;
   worldFinale=null;last=performance.now();lastDraw=false;
@@ -6269,6 +6541,10 @@ function travelFrame(now){
   const r=worldFinale,dt=Math.min(.12,Math.max(0,(now-last)/1000));
   last=now;sceneTime+=dt;r.clock+=dt;
   const t=r.clock,lerpAngle=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
+  if(r.entering){
+    if(t>=3.71)finishTrip();else arrivalPose549(r);
+    draw();return
+  }
   if(t>=5.95){finishTrip();draw();return}
   if(t<3.36){
     const focus=travelEase(t/.75),step=travelEase((t-2.06)/1.31);
@@ -6295,13 +6571,13 @@ function travelFrame(now){
 }
 function travelMist(){
   const r=worldFinale,t=r.clock;
-  if(hall||t<1.17)return;
+  if(hall||(!r.entering&&t<1.17))return;
   const dx=Math.sin(r.angle),dz=Math.cos(r.angle);
   const x=r.x+dx*r.length,z=r.z+dz*r.length,y=terrain(x,z)+.04;
-  const P=localFrame(x,z,dx,dz),size=travelEase((t-1.39)/.72),spin=3*t;
+  const P=localFrame(x,z,dx,dz),size=r.entering?travelEase(t/.77)*(1-travelEase((t-1.77)/.79)):travelEase((t-1.39)/.72),spin=3*t;
   const pt=(a,radius,v=0)=>P(Math.cos(a)*radius*size,y+size*(1.26+Math.sin(a)*radius*1.25),v);
   const saved=surfaceMaterial;surfaceMaterial=-1;
-  if(t<1.89){
+  if(!r.entering&&t<1.89){
     const [a,b,c]=r.tip||[-.33,1.21,.70];
     const tip=P(a,terrain(px,pz)+b-(inMarsh()?.14:0),c-r.length),focus=P(0,y+.04,0);
     poly([tip,P(-.07,y+.05,0),P(.07,y+.05,0)],'#a5ffffaa');
@@ -6648,7 +6924,7 @@ const streetVoices=[
 ];
 const directions=[
  ['Über die Brücke nach Osten kommst du zum Kino.','Die Zeitungstafel steht westlich vom Kiosk.','Zum Bahnhof geht es nach Nordwesten.'],
- ['Fülle alle Schreibfelder aus. Prüfe dann deine Antworten.','Im Menü Figur / Grafik kannst du die Seiten tauschen.','Suche am Markt nach einem Lohnumschlag.']
+ ['Fülle alle Schreibfelder aus. Prüfe dann deine Antworten.','Im Menü Charakterwahl kannst du die Seiten tauschen.','Suche am Markt nach einem Lohnumschlag.']
 ];
 streetVoices.push(['1927 · Im Kino spielt heute eine Pianistin!','Für den Tanzabend habe ich lange gespart.'],['1929 · Seit der Krise kommen weniger Gäste.','Mein Bruder findet keine Arbeit mehr.']);
 directions.push(['Beim Kino kannst du über die Freizeit schreiben.','Hinter der Bank steht im Park ein Radio.'],['Das Postamt liegt auf der anderen Straßenseite.','Nach Westen über die Brücke geht es zurück.']);
@@ -6944,6 +7220,10 @@ function timeMap(x,y){
  g.fillStyle='#ba8960';g.fillRect(x(94),y(35),15,26);
  g.fillStyle='#dfb747';g.fillRect(x(94),y(-32),25,13);
  g.fillStyle='#70994d';g.fillRect(x(69),y(41),23,20);
+ if(epochAllowed(1)){
+  g.save();g.lineWidth=2;g.strokeStyle='#e3bc85';g.beginPath();g.moveTo(x(108),y(0));g.lineTo(x(108),y(-17));g.lineTo(x(112),y(-27));g.lineTo(x(112),y(-66));g.stroke();
+  g.fillStyle='#cedde3';g.font='bold 11px sans-serif';g.textAlign='right';g.fillText('Ötzi',x(104),y(-67));g.restore()
+ }
 }
 const shedList=[[78,-13],[73,-27],[101,-25],[120,36],[123,-19],[143,17],[143,31],[155,36],[169,39],[143,-35],[159,-35],[170,-17],[180,10],[183,-8]];
 function summerPass(x,z){
@@ -6971,6 +7251,7 @@ function farmCamera(d,target,pitch){
  const dx=-Math.sin(yaw),dz=-Math.cos(yaw);
  for(let t=.28;t<d;t+=.15){
   const x=px+dx*t,z=pz+dz*t,y=target+t*Math.tan(pitch),u=Math.abs(x-101);
+  if(z< -45&&x>68&&x<164&&y<stoneElevation(x,z)+.42)return Math.max(.45,t-.25);
   if(x>=198.65&&(!tunnel(x,z,1.13)||x>252.74||y>pitY(x,z)+4.67))return Math.max(.45,t-.25);
   if(x>152&&x<165&&Math.abs(z-14.5)<4.6&&y>5.28-.45*Math.abs(z-14.5))return Math.max(.45,t-.25);
   if((u<7.38&&z>8.6&&z<35.4&&(u>6.56||((z<9.44||z>34.56)&&(u>1.63||y>3.1))||y>6.94-u*.55))||
@@ -7032,12 +7313,28 @@ function littleRoof(x,z){
  localBox(p,0,4.95,0,9.33,.23,.22,timber);
 }
 function farmNature(){
+ if(Math.hypot(px-112,pz+50)<87){
+  const trail=(i,k)=>{
+    const z=-2-i,x=108+4*Math.max(0,Math.min(1,(i-15)/10))+k*(1.22+.12*Math.sin(i*.7));
+    return [x,stoneElevation(x,z)+.044,z]
+  };
+  for(let i=0;i<62;i++)poly([trail(i,-1),trail(i,1),trail(i+1,1),trail(i+1,-1)],i<46?'#b99b6d':'#ac9f85');
+  for(const z of [-5,-29,-48]){
+   const x=z===-5?105:109,y=stoneElevation(x,z);
+   box(x,y,z,.16,2.4,.16,'#65432e');box(x,y+1.6,z,4.2,.87,.17,'#513929');
+   for(const side of [-1,1])ink(x,y+2.035,z+.094*side,side>0?'Ötzi · Alpen ↑':'Dorf ↑',3.76,.59,side,32)
+  }
+  for(let i=0;i<15;i++){
+   const x=112+(i%2?1:-1)*(2.1+.65*Math.sin(i)),z=-31-2.1*i;
+   jewel(x,stoneElevation(x,z)+.13,z,.4,.29,.39,i%3?'#817868':'#bcb7a6')
+  }
+ }
  grove();
  for(const [x,z] of [[69,13],[89,17],[114,29],[123,12],[99,-8],[131,-22],[137,40],[154,26],[175,16],[182,-15],[188,39],[155,-25],[87,-41]])leafTree(x,0,z,1.08);
  for(const [a,b] of [[94,-45],[68,-46]]){
   if(Math.hypot(px-a-13,pz-b-14)>91)continue;
   for(let i=0;i<13;i++){
-   const x=a+i*2;
+   const x=a+i*2;if(a===94&&Math.abs(x-112)<=2)continue;
    box(x,.014,b+6,1.96,.6,12,i%2?'#e4b53b':'#d7a236');
    if(Math.abs(x-px)>38)continue;
    for(let j=0;j<14;j++){
@@ -7159,7 +7456,7 @@ const summerWood=(()=>{
  return fringe.concat(trees.filter(({x,z,a})=>{
   const density=Math.min(1,.17+Math.max(0,Math.abs(z)-44)/31+Math.max(0,x-69)/80);
   return x>117||a/6<density;
- }));
+ })).filter(t=>!(t.z< -43&&Math.abs(t.x-112)<(t.z< -56?11:5))&&stoneElevation(t.x,t.z)<6);
 })();
 function grove(){
  if(px< -42||px>322)return;
@@ -7466,13 +7763,7 @@ const campFinds=[
 ].map(s=>({...s,kind:'stone-info',height:2.24}));
 timeExtras.push(...campFinds);
 function gearPanel(s){
- const k=s.gear;
- if(wearingStoneOutfit){
-   show('<h2>'+s.n+'</h2><p>'+s.text+'</p><p>Du trägst dein Steinzeit-Outfit. Unter „Figur“ kannst du es wechseln.</p><button onclick="closePanel()">Zurück</button>');
-   return;
- }
- show('<h2>'+s.n+'</h2><p>'+s.text+'</p><p>Beim Verlassen der Steinzeit legst du die Felle ab.</p><button id="wearFur">'+(campGear[k]?'Ablegen':'Anziehen')+'</button><button onclick="closePanel()">Zurück</button>');
- document.getElementById('wearFur').onclick=()=>{campGear[k]=!campGear[k];closePanel()};
+ show('<h2>'+s.n+'</h2><p>'+s.text+'</p><p>'+(awards.stone?'Dein Steinzeit-Outfit ist freigeschaltet.':'Bestehe alle drei Prüfungspfade dieser Welt, um Fell und Stiefel zu verdienen.')+' In der Halle kannst du unter „Outfit“ deine Kleidung wechseln.</p><button onclick="closePanel()">Zurück</button>');
 }
 const herd=[
  [74,34,2,0],[82,32,2.7,0],[87,36,1.3,1],[78,26,2,1],[85,29,0,2],[74,22,0,3],
@@ -8943,7 +9234,7 @@ weimarSites.push(...discoveries); const coords=[[-24,20],[-56,49.2],[20,20],[56,
 function prop(s){if(additions.includes(s))return;let x=s.x,z=s.z;if(s.kind==='person'){citizen(x,z,'#444950');}else if(s.kind==='poster'){box(x,0,z,1.1,.2,1.1,'#615c51');box(x,.2,z,.85,2.5,.85,'#b8a78a');box(x,.75,z+.45,.76,1.45,.04,'#e8d6ac');box(x,1.75,z+.48,.65,.25,.04,'#8e3f36');box(x,2.7,z,1.1,.15,1.1,'#635b4b');}else{box(x,0,z,1.1,.65,.65,'#795638');box(x,.15,z+.34,.95,.08,.04,'#c5a36d');box(x,.55,z,.15,.2,.3,'#493a2e');}}
 
 const stoneSites=[{"n": "Die ersten Menschen", "x": -25, "z": 18, "year": "Altsteinzeit", "color": "#8c7961", "text": "Menschen entwickelten sich über Millionen Jahre in Afrika. Unsere Art Homo sapiens entstand vor ungefähr 300.000 Jahren. Menschen gingen aufrecht und lebten in Gruppen. In einer Gruppe konnten Menschen gesammelte Nahrung teilen, auf Kinder aufpassen und einander vor Gefahren warnen.", "material": "Lies den Abschnitt über das Zusammenleben. Markiere gedanklich die Beispiele für Hilfe in der Gruppe.", "q": "Warum war die Gruppe hilfreich?", "a": ["Gemeinsam Schutz und Nahrung finden", "Weil es schon Städte gab", "Weil alle allein lebten"], "correct": 0, "task": "Nenne zwei Vorteile des Zusammenlebens. Nutze dafür Beispiele aus dem Sachtext.", "extra": ["Die Spielwelt verbindet Beispiele aus verschiedenen Zeiten der Altsteinzeit; sie ist keine Rekonstruktion eines einzigen Ortes.", "", ["Nenne zwei Vorteile des Zusammenlebens. Nutze dafür Beispiele aus dem Sachtext."]], "icon": "🪨"}, {"n": "Die ersten Werkzeuge", "x": -40, "z": 35, "year": "Altsteinzeit", "color": "#8c7961", "text": "Frühe Menschen schlugen Steine so, dass scharfe Kanten entstanden. Damit konnten sie schneiden und Holz bearbeiten. Auch Holz und Knochen wurden genutzt.", "material": "Vergleiche in der Zeichnung die breite Fläche des Faustkeils und die dünne Schneide des Abschlags.", "q": "Wozu diente eine scharfe Steinkante?", "a": ["Zum Schreiben am Computer", "Zum Schneiden", "Zum Pflügen mit Traktoren"], "correct": 1, "task": "Nenne ein Werkzeug aus der Zeichnung. Beschreibe, wie seine Kante aussieht und wozu sie dienen konnte.", "extra": ["Beim Bearbeiten eines Steinkerns lösen sich flache Stücke. Man nennt sie Abschläge. Bearbeitungsspuren sind in der Zeichnung als einzelne Flächen am Stein sichtbar.", "", ["Nenne ein Werkzeug aus der Zeichnung. Beschreibe, wie seine Kante aussieht und wozu sie dienen konnte."]], "icon": "🪨"}, {"n": "Nomadentum", "x": 20, "z": 35, "year": "Altsteinzeit", "color": "#8c7961", "text": "Viele Gruppen der Altsteinzeit wechselten ihren Lagerplatz, wenn Nahrung knapp wurde oder Tiere weiterzogen. Sie nutzten Zelte, Hütten und geschützte Felsplätze. Ein leichtes Zelt konnte man abbauen und tragen. Taschen fassten Werkzeuge und Vorräte. Trockene Zweige für ein Feuer konnte die Gruppe an einem neuen Lagerplatz sammeln.", "material": "Suche am Modell das Zelt, das Gepäck und die Feuerstelle. Überlege, welche Dinge man tragen konnte.", "q": "Warum wechselten Gruppen ihren Lagerplatz?", "a": ["Wegen der Schulferien", "Wegen der Eisenbahn", "Um Nahrung zu finden"], "correct": 2, "task": "Nenne zwei Gründe, warum eine Gruppe ihren Lagerplatz wechselte.", "extra": ["Die Spielwelt verbindet Beispiele aus verschiedenen Zeiten der Altsteinzeit; sie ist keine Rekonstruktion eines einzigen Ortes.", "", ["Nenne zwei Gründe, warum eine Gruppe ihren Lagerplatz wechselte.", "Stell dir vor, du ziehst mit deiner Gruppe weiter. Du kannst nur wenige Dinge tragen. Wähle zwei Gegenstände aus dem Modell und erkläre, warum du sie mitnimmst."]], "icon": "🪨"}, {"n": "Tiere der Steinzeit", "x": 43, "z": 42, "year": "Altsteinzeit", "color": "#8c7961", "text": "In kalten Phasen lebten in Europa Mammuts, Rentiere und Wollnashörner. In wärmeren Phasen gab es andere Tiergemeinschaften. Entdecke auf deinen Wegen auch Wisent, Höhlenbär, Höhlenlöwe und Riesenhirsch. Die Spielwelt stellt Tiere aus verschiedenen Zeiten und Lebensräumen nebeneinander.", "material": "Betrachte das Mammutmodell oben. Achte auf Ohren, Fell, Rüssel und Stoßzähne.", "q": "Welches Tier war an Kälte angepasst?", "a": ["Mammut", "Krokodil", "Papagei"], "correct": 0, "task": "Beschreibe zwei Merkmale des Mammuts. Erkläre an Fell oder Ohren, wie das Tier Wärme halten konnte.", "extra": ["Die Spielwelt verbindet Beispiele aus verschiedenen Zeiten der Altsteinzeit; sie ist keine Rekonstruktion eines einzigen Ortes.", "", ["Beschreibe zwei Merkmale des Mammuts. Erkläre an Fell oder Ohren, wie das Tier Wärme halten konnte."]], "icon": "🪨"}, {"n": "Die Jagd", "x": 45, "z": -20, "year": "Altsteinzeit", "color": "#8c7961", "text": "Jagd erforderte Wissen über Tiere, Spuren und Landschaft. Menschen nutzten je nach Zeit Holzspeere und später weitere Jagdgeräte. Jagd war gefährlich und gelang nicht immer. Bei einer gemeinsamen Jagd konnte eine Person Spuren suchen, eine andere die Tiere aus der Ferne beobachten. Frische Abdrücke konnten Hinweise auf die Richtung geben, in die die Tiere gegangen waren.", "material": "Lies das Beispiel zur gemeinsamen Jagd. Achte darauf, welche Aufgaben verschiedene Personen übernehmen.", "q": "Was half bei der Jagd?", "a": ["Spuren lesen", "Straßenlaternen", "Autos"], "correct": 0, "task": "Nenne zwei Aufgaben, die Menschen bei der gemeinsamen Jagd übernehmen konnten.", "extra": ["Die Spielwelt verbindet Beispiele aus verschiedenen Zeiten der Altsteinzeit; sie ist keine Rekonstruktion eines einzigen Ortes.", "", ["Nenne zwei Aufgaben, die Menschen bei der gemeinsamen Jagd übernehmen konnten.", "Stell dir vor, du findest im weichen Boden frische Tierspuren. Erkläre, was du der Gruppe zeigen würdest und warum."]], "icon": "🪨"}, {"n": "Jäger und Sammler", "x": 12, "z": -35, "year": "Altsteinzeit", "color": "#8c7961", "text": "Menschen sammelten je nach Jahreszeit Beeren, Nüsse, Wurzeln und andere essbare Pflanzen. Fischfang und Jagd ergänzten die Nahrung. Im Herbst konnten Gruppen zum Beispiel Nüsse sammeln. In der kalten Jahreszeit fanden sie vielerorts weniger frische Pflanzen als im Sommer.", "material": "Lies zur Nahrung im Jahreslauf. Suche nach pflanzlichen und tierischen Beispielen.", "q": "Was sammelten Menschen?", "a": ["Plastikflaschen", "Nüsse", "Konservendosen"], "correct": 1, "task": "Nenne drei Dinge, die Menschen sammeln konnten. Nenne außerdem eine andere Möglichkeit, Nahrung zu beschaffen.", "extra": ["Die Spielwelt verbindet Beispiele aus verschiedenen Zeiten der Altsteinzeit; sie ist keine Rekonstruktion eines einzigen Ortes.", "", ["Nenne drei Dinge, die Menschen sammeln konnten. Nenne außerdem eine andere Möglichkeit, Nahrung zu beschaffen."]], "icon": "🪨"}, {"n": "Neandertaler", "x": -42, "z": -28, "year": "Altsteinzeit", "color": "#8c7961", "text": "Neandertaler lebten in Europa und Westasien. Sie nutzten Feuer und Werkzeuge und versorgten auch verletzte Gruppenmitglieder. Vor rund 40.000 Jahren verschwanden sie als eigenständige Population. Einige ihrer Gene leben in heutigen Menschen weiter. Wer verletzt war, konnte im Lager am Feuer bleiben. Andere konnten Nahrung teilen und beim Gehen helfen.", "material": "Lies über Feuer, Werkzeuge und Hilfe für Verletzte. Suche im Felsunterstand nach der Feuerstelle und den Steinabschlägen.", "q": "Welche Aussage stimmt?", "a": ["Sie kannten keine Werkzeuge", "Sie waren Dinosaurier", "Sie nutzten Feuer"], "correct": 2, "task": "Nenne zwei Gemeinsamkeiten von Neandertalern und Homo sapiens.", "extra": ["Die Spielwelt verbindet Beispiele aus verschiedenen Zeiten der Altsteinzeit; sie ist keine Rekonstruktion eines einzigen Ortes.", "", ["Nenne zwei Gemeinsamkeiten von Neandertalern und Homo sapiens.", "Stell dir vor, jemand aus deiner Gruppe hat sich am Bein verletzt. Beschreibe zwei Möglichkeiten, wie die Gruppe helfen könnte."]], "icon": "🪨"}, {"n": "Das alltägliche Leben", "x": -12, "z": -48, "year": "Altsteinzeit", "color": "#8c7961", "text": "Feuer spendete Wärme und Licht. Menschen fertigten Kleidung aus Tierhäuten und erzählten vermutlich Geschichten. Höhlenbilder zeigen unter anderem Tiere; ihre genaue Bedeutung ist oft unbekannt.", "material": "Beobachte die didaktische Nachbildung in der Spielwelt.", "q": "Was wissen wir über Höhlenbilder?", "a": ["Ihre Bedeutung ist immer sicher", "Viele zeigen Tiere", "Sie wurden mit Kameras gemacht"], "correct": 1, "task": "Betritt die Höhle, beschreibe die Malerei und zeichne ein eigenes Tierbild im Heft.", "extra": ["Die Spielwelt verbindet Beispiele aus verschiedenen Zeiten der Altsteinzeit; sie ist keine Rekonstruktion eines einzigen Ortes.", "", ["Betritt die Höhle, beschreibe die Malerei und zeichne ein eigenes Tierbild im Heft."]], "icon": "🪨"}, {"n": "Ötzi – der Mann aus dem Eis", "x": 48, "z": -48, "year": "Kupferzeit · um 3300 v. Chr.", "color": "#aab9bd", "text": "Ötzi lebte vor rund 5300 Jahren. 1991 wurde seine Mumie in den Alpen entdeckt. Er trug Kleidung aus Fell und Leder und hatte ein Kupferbeil, einen Bogen und Pfeile bei sich. Der Beilkopf bestand aus Kupfer. Der Stiel war aus Holz. Im Köcher konnten Pfeile getragen werden.", "material": "Zoome bei Bedarf in die Zeichnung. Suche Beil, Bogen und Köcher. Lies die Beschriftung am Beilkopf.", "q": "Was zeigt Ötzis Kupferbeil?", "a": ["Menschen kannten bereits Metall", "Ötzi lebte mit Mammuts", "Es gab schon Autos"], "correct": 0, "task": "Nenne drei Ausrüstungsstücke aus der großen Abbildung.", "extra": ["Ötzi lebte viel später als die Menschen der Altsteinzeit. In seiner Zeit gab es bereits Ackerbau und Viehzucht.", "", ["Nenne drei Ausrüstungsstücke aus der großen Abbildung.", "Beschreibe, aus welchen Materialien das Beil bestand. Nutze die Beschriftung in der Zeichnung."]], "icon": "🪓"}]; const iceMan=stoneSites.pop();
-Object.assign(iceMan,{x:125,z:-6,context:'Ötzi lebte um 3300 v. Chr. in den Alpen. Dort nennt man diese Zeit Kupferzeit. In unserem Zeitweg gehört sie zur späten Jungsteinzeit. Bis zur Bronzezeit um 2200 v. Chr. vergingen noch rund 1100 Jahre. Das Eis am Fundort ist kein Beweis für eine Eiszeit.'});
+Object.assign(iceMan,{x:112,z:-66,height:2.9,context:'Ötzi lebte um 3300 v. Chr. in den Alpen. Dort nennt man diese Zeit Kupferzeit. In unserem Zeitweg gehört sie zur späten Jungsteinzeit. Bis zur Bronzezeit um 2200 v. Chr. vergingen noch rund 1100 Jahre. Das Eis am Fundort ist kein Beweis für eine Eiszeit.'});
 stoneSites.push(...fieldLessons.slice(0,4),iceMan,...fieldLessons.slice(4));
 for(const [i,q,...a] of [
 [0,'Wie half die Gruppe bei der Versorgung?','Arbeiten aufteilen und Nahrung teilen','Mehr Nahrung durch längere Wege verbrauchen','Vorräte nach Fundorten trennen'],
@@ -8957,7 +9248,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.4.0':medieval?'CHRONOS · MITTELALTER · 5.4.0':(stone?'CHRONOS · STEINZEIT · 5.4.0':roman?'CHRONOS · IMPERIUM ROMANUM · 5.4.0':'CHRONOS · 1918–1923 · 5.4.0');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Rom':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;if(hall)loan550='';document.querySelector('#outfit547').hidden=!hall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.4.0':medieval?'CHRONOS · MITTELALTER · 5.4.0':(stone?'CHRONOS · STEINZEIT · 5.4.0':roman?'CHRONOS · IMPERIUM ROMANUM · 5.4.0':'CHRONOS · 1918–1923 · 5.4.0');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Rom':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -8985,12 +9276,11 @@ if(i===7){B(u,.77,0,1.45,1.65,.35,'#aaa9a1');for(let j=0;j<3;j++)B(u-.4+j*.4,1.1
 const graphicsProfiles = {
   1: {tier:0, pixels:1100000, detail:.55},
   2: {tier:1, pixels:2800000, detail:1},
-  3: {tier:2, pixels:5200000, detail:1},
-  4: {tier:3, pixels:8400000, detail:1.12}
+  3: {tier:2, pixels:5200000, detail:1}
 };
 
 function normalizeGraphicsQuality(value) {
-  return [1,2,3,4].includes(value) ? value : 1;
+  return Number(value)===4?3:[1,2,3].includes(value) ? value : 1;
 }
 
 function storedGraphicsQuality() {
@@ -9012,7 +9302,7 @@ function resize() {
   W=Math.max(1,C.clientWidth);
   H=Math.max(1,C.clientHeight);
   const graphics=graphicsProfiles[quality];
-  const d=Math.min(quality===4?Math.max(1.5,devicePixelRatio*1.25):devicePixelRatio,quality,quality===4?4096/Math.max(W,H):Infinity,Math.sqrt(graphics.pixels/(W*H)));
+  const d=Math.min(devicePixelRatio,quality,Math.sqrt(graphics.pixels/(W*H)));
   C.width=Math.max(1,Math.floor(W*d));
   C.height=Math.max(1,Math.floor(H*d));
   g.setTransform(C.width/W,0,0,C.height/H,0,0);
@@ -9169,10 +9459,7 @@ function renderGPU() {
     return false;
   }
 }
-function jewel(x,y,z,rx,ry,rz,c,turn=0){let rings=[[-.95,.25],[-.48,.88],[.25,1],[.78,.65],[1,0]],n=7;
- if(quality===4&&Math.max(rx,ry,rz)>.055&&Math.hypot(x-px,z-pz)<14){
- n=11;rings=[[-.99,.13],[-.81,.59],[-.48,.88],[0,1],[.34,.95],[.67,.75],[.91,.42],[1,0]]
- }function v(r,i){let a=i*2*Math.PI/n+turn;return [x+Math.cos(a)*rx*r[1],y+r[0]*ry,z+Math.sin(a)*rz*r[1]]}for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++)poly([v(rings[j],i),v(rings[j],i+1),v(rings[j+1],i+1),v(rings[j+1],i)],shade(c,.77+.25*(.5+.5*Math.cos(i*2*Math.PI/n-1))+.12*j/(rings.length-1)))}
+function jewel(x,y,z,rx,ry,rz,c,turn=0){let rings=[[-.95,.25],[-.48,.88],[.25,1],[.78,.65],[1,0]],n=7;function v(r,i){let a=i*2*Math.PI/n+turn;return [x+Math.cos(a)*rx*r[1],y+r[0]*ry,z+Math.sin(a)*rz*r[1]]}for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++)poly([v(rings[j],i),v(rings[j],i+1),v(rings[j+1],i+1),v(rings[j+1],i)],shade(c,.77+.25*(.5+.5*Math.cos(i*2*Math.PI/n-1))+.12*j/4))}
 
 let cameraPitch=.349, cameraDistance=9, projectedCamera;
 function cameraPose(){if(instituteTime())return {d:0,p:cameraPitch,y:instituteEye};
@@ -9186,7 +9473,7 @@ function cameraPose(){if(instituteTime())return {d:0,p:cameraPitch,y:instituteEy
    }
   }
   if(examMode&&!worldFinale){const d=Math.min(5.95,distance);return {d,p:.14,y:1.38+d*Math.tan(.14)}}
-  const target=(worldFinale?1.13:1.42)+terrain(px,pz);
+  const target=(worldFinale?.entering?1.13+.29*travelEase((worldFinale.clock-2.27)/1.44):worldFinale?1.13:1.42)+terrain(px,pz);
   if(discoveryInside||castleInside||cave||hall||colosseumInside){
     const limit=colosseumInside?{x:18.7,zMin:-15.55,zMax:15.55}:discoveryInside?{x:discoveryBounds.x-.45,zMin:discoveryBounds.minZ+.45,zMax:discoveryBounds.maxZ-.45}:castleInside?{x:castleBounds.x-.48,zMin:castleBounds.z0+.45,zMax:castleBounds.z1-.45}:cave?{x:caveBounds.x-.60,zMin:caveBounds.minZ+.52,zMax:caveBounds.maxZ-.52}:{x:22.45,zMin:-22.45,zMax:22.45};
     const backX=-Math.sin(yaw),backZ=-Math.cos(yaw);
@@ -9222,6 +9509,19 @@ function project(x,y,z){
   const depth=zz*c-yy*s,v=yy*c+zz*s;
   return [W/2+F*xx/depth,H*.49-F*v/depth,depth];
 }
+const colorCache549=new Map();
+function canvasTone549(c){
+  if(surfaceMaterial<0||c.length!==7||c[0]!=='#')return c;
+  const cached=colorCache549.get(c);
+  if(cached)return cached;
+  const rgb=parseInt(c.slice(1),16),r=rgb>>16,g=(rgb>>8)&255,b=rgb&255;
+  const l=.213*r+.715*g+.072*b;
+  const a=4*(l/255)*(1-l/255),warm=travelEase((l-38)/174);
+  const channel=(v,lo,hi)=>Math.max(0,Math.min(255,Math.round(l+1.1*(v-l)+a*(lo+(hi-lo)*warm))));
+  const out='#'+((channel(r,-5,9)<<16)|(channel(g,0,2)<<8)|channel(b,10,-5)).toString(16).padStart(6,'0');
+  if(colorCache549.size>=4096)colorCache549.clear();
+  colorCache549.set(c,out);return out;
+}
 let previewFaces=null;
 function poly(vertices,color,layer,sortDepth) {
   if(riftClip){vertices=clipVisitor(vertices);if(vertices.length<3)return}
@@ -9242,7 +9542,7 @@ function poly(vertices,color,layer,sortDepth) {
   }
   if(points.length<3||points.every(p=>p[0]<0)||points.every(p=>p[0]>W)||
       points.every(p=>p[1]<0)||points.every(p=>p[1]>H)) return;
-  faces.push({p:points,col:color,ground:layer??(vertices.every(p=>p[1]===0)?2:vertices.every(p=>p[1]<=.02)?1:0),
+  faces.push({p:points,col:canvasTone549(color),ground:layer??(vertices.every(p=>p[1]===0)?2:vertices.every(p=>p[1]<=.02)?1:0),
     d:sortDepth??points.reduce((sum,p)=>sum+p[2],0)/points.length});
 }
 function shade(c,k){if(!/^#[0-9a-f]{6}$/i.test(c))return c;return '#'+[1,3,5].map(i=>Math.round(Math.min(255,parseInt(c.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('')}
@@ -9272,17 +9572,7 @@ function shadow(x,z,w,d,dx=.7){
   poly([point(x-w/2,z-d/2),point(x+w/2,z-d/2),point(x+w/2+dx,z+d/2+.5),point(x-w/2+dx,z+d/2+.5)],'#30291e38',.5);
 }
 function bench(x,z){shadow(x,z,2,.8);box(x-.7,0,z,.15,.65,.55,'#48433b');box(x+.7,0,z,.15,.65,.55,'#48433b');box(x,.62,z,1.9,.13,.65,'#846344');box(x,1.02,z-.3,1.9,.22,.12,'#846344');}
-function barrel(x,z){shadow(x,z,.8,.8);
- if(quality===4&&Math.hypot(x-px,z-pz)<28){
- const v=(j,h,r)=>[x+r*Math.cos(j*Math.PI/8),h,z+r*Math.sin(j*Math.PI/8)];
- const hoops=[[0,.33],[.12,.36],[.16,.36],[.46,.394],[.76,.36],[.80,.36],[.92,.33]];
- for(let j=0;j<16;j++){
- for(let k=1;k<hoops.length;k++){
- const a=hoops[k-1],b=hoops[k];
- poly([v(j,...a),v(j+1,...a),v(j+1,...b),v(j,...b)],k===2||k===5?'#414249':['#925832','#ac7346','#89502d'][j%3])
- }
- poly([[x,.92,z],v(j,.92,.33),v(j+1,.92,.33)],'#b48050')
- }return}box(x,0,z,.72,.92,.72,'#896443');for(let y of [.12,.72])box(x,y,z,.77,.09,.77,'#49463e');}
+function barrel(x,z){shadow(x,z,.8,.8);box(x,0,z,.72,.92,.72,'#896443');for(let y of [.12,.72])box(x,y,z,.77,.09,.77,'#49463e');}
 function citizen(x,z,cloth,walker){
   if(Math.hypot(x-px,z-pz)>62)return;
   const still=!walker;
@@ -9782,7 +10072,7 @@ function aqueductPass(x,z){
   return Math.abs(z+123-7*Math.round((z+123)/7))>1.03;
 }
 function romanArchitecture(){for(let x of [-23,-5,4]){let z=23;box(x,0,z,5,8,5,'#cda77c');for(let y of [2.4,4.7,6.8]){box(x,y,z,5.15,.13,5.15,'#e3c9a0');for(let a of [-1.4,1.4]){box(x+a,y+.25,z+2.55,.8,1.05,.1,'#584838');box(x+a,y+.17,z+2.62,1,.12,.25,'#b89970');}}box(x,8,z,5.5,.4,5.5,'#9b5539');shadow(x,z,5,5,3);}for(let x of [-20,-8])for(let z of [8,11]){box(x,0,z,.9,.3,.9,'#bba98b');box(x,.3,z,.48,3.4,.48,'#e4d6b7');box(x,3.7,z,.85,.25,.85,'#d0bfa1');}}
-function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p),s:Math.sin(cam.p),cy:Math.cos(yaw),sy:Math.sin(yaw)};paintSky();const accelerated=Boolean(gpu);surfaceMaterial=0;faces=[];markers=[];mesh.length=0;translucent.length=0;if(examMode){examScene()}else if(discoveryInside){discoveryInterior()}else if(hall){drawPortalHall();drawRift()}else if(medieval){if(castleInside)medievalInterior();else medievalOutside()}else if(stone){if(cave)enlargedCave();else {updateIceAnimals();stoneScene()}}else if(roman){surfaceMaterial=1;if(colosseumInside)drawColosseumInside();else romanScene();surfaceMaterial=0}else{landscape();drawWeimarHorizon();nature();wildDecor();sites.forEach(s=>{shadow(s.x,s.z,s.kind?1:6,s.kind?1:5,2);s.kind?prop(s):s.n==='Rathaus'?weimarTownHall(s):house(s)});surfaceMaterial=-1;life();surfaceMaterial=0;details();drawWeimarRailway();drawBoulevard();weimarBlocks.forEach(weimarBuilding);for(let x of [-25,25])for(let z of [-25,-12,0,25])tree(x,z);for(let x of [-19,19])for(let z of [-17,0,17])tree(x,z);for(let x of [-6,6])for(let z of [-10,0,10])lamp(x,z);}if(!hall&&!examMode){if(!discoveryInside&&!colosseumInside)discoveryExterior();}drawCompletionFlags();drawStageGates();drawWorldMarkers();if(!introActive&&!menuOrbit&&(!colosseumInside||cam.d>1.8)){shadow(px,pz,.8,.65,.45);surfaceMaterial=-1;drawTraveler();surfaceMaterial=0;}if(worldFinale)travelMist();if(!renderGPU()){if(accelerated){draw();return;}faces.sort((a,b)=>Number(b.ground)-Number(a.ground)||b.d-a.d);for(let f of faces){g.beginPath();f.p.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=f.col;g.fill();if(f.ground!==2){g.strokeStyle='#302b240d';g.stroke()}}}if(worldFinale)return;if(examMode)trailGlow();if(stone)driftingSnow();if(roman)kWeather();registerWorldMarkers();if(hall){let vignette=g.createRadialGradient(W/2,H*.45,Math.min(W,H)*.18,W/2,H*.45,Math.max(W,H)*.72);vignette.addColorStop(0,'#e8bd6810');vignette.addColorStop(1,'#16130f65');g.fillStyle=vignette;g.fillRect(0,0,W,H);}if(hall&&(!instituteTime()||pz>-23))drawPortalPlaques();if(introActive||worldFinale)return;if(hall)drawHallRewardLabels();if(inWeimar())streetOverlay();else if(roman&&!examMode&&!colosseumInside&&!discoveryInside)romanChat();
+function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p),s:Math.sin(cam.p),cy:Math.cos(yaw),sy:Math.sin(yaw)};paintSky();const accelerated=Boolean(gpu);surfaceMaterial=0;faces=[];markers=[];mesh.length=0;translucent.length=0;if(examMode){examScene()}else if(discoveryInside){discoveryInterior()}else if(hall){drawPortalHall();drawRift()}else if(medieval){if(castleInside)medievalInterior();else medievalOutside()}else if(stone){if(cave)enlargedCave();else {updateIceAnimals();stoneScene()}}else if(roman){surfaceMaterial=1;if(colosseumInside)drawColosseumInside();else romanScene();surfaceMaterial=0}else{landscape();drawWeimarHorizon();nature();wildDecor();sites.forEach(s=>{shadow(s.x,s.z,s.kind?1:6,s.kind?1:5,2);s.kind?prop(s):s.n==='Rathaus'?weimarTownHall(s):house(s)});surfaceMaterial=-1;life();surfaceMaterial=0;details();drawWeimarRailway();drawBoulevard();weimarBlocks.forEach(weimarBuilding);for(let x of [-25,25])for(let z of [-25,-12,0,25])tree(x,z);for(let x of [-19,19])for(let z of [-17,0,17])tree(x,z);for(let x of [-6,6])for(let z of [-10,0,10])lamp(x,z);}if(!hall&&!examMode){if(!discoveryInside&&!colosseumInside)discoveryExterior();}drawCompletionFlags();drawStageGates();drawFind547();drawWorldMarkers();if(!introActive&&!menuOrbit&&(!worldFinale?.entering||worldFinale.clock>.68)&&(!colosseumInside||cam.d>1.8)){shadow(px,pz,.8,.65,.45);surfaceMaterial=-1;drawTraveler();surfaceMaterial=0;}if(worldFinale)travelMist();if(!renderGPU()){if(accelerated){draw();return;}faces.sort((a,b)=>Number(b.ground)-Number(a.ground)||b.d-a.d);for(let f of faces){g.beginPath();f.p.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=f.col;g.fill();if(f.ground!==2){g.strokeStyle='#302b240d';g.stroke()}}}if(worldFinale)return;if(examMode)trailGlow();if(stone)driftingSnow();if(roman)kWeather();registerWorldMarkers();if(hall){let vignette=g.createRadialGradient(W/2,H*.45,Math.min(W,H)*.18,W/2,H*.45,Math.max(W,H)*.72);vignette.addColorStop(0,'#e8bd6810');vignette.addColorStop(1,'#16130f65');g.fillStyle=vignette;g.fillRect(0,0,W,H);}if(hall&&(!instituteTime()||pz>-23))drawPortalPlaques();if(introActive||worldFinale)return;if(hall)drawHallRewardLabels();if(inWeimar())streetOverlay();else if(roman&&!examMode&&!colosseumInside&&!discoveryInside)romanChat();
   kHud();let near=nearest();
   const useButton=document.querySelector('#use');
   const label=examMode&&examStep===examList.length?'Prüfung abschließen':near?.kind==='stage'?'Prüfungsportal':near?.kind==='talk'?'Ansprechen':'Untersuchen';
@@ -9851,7 +10141,7 @@ function drawMinimap(){
   g.restore();
 }
 function interactiveSites(){
-  const accessible=worldInteractiveSites();
+  const accessible=[...worldInteractiveSites()];const find=activeFind547();if(find)accessible.push(find);
   return accessible;
 }
 function worldInteractiveSites(){
@@ -10040,7 +10330,7 @@ function show(html){
   O.hidden=false;
   P.focus({preventScroll:true});
   P.scrollTop=0;
-}function closePanel(allowFinale=true){if(menuOrbit){menuOrbit=false;px=0;pz=-7;yaw=heading=0;resetCamera();last=0;}resetMovement();O.hidden=true;selectMusic(hall?'hall':era(),inWeimar()&&px>=66?'Boulevard':'');}function oldOpenSite(s){if(s.caveAction){s.caveAction();return;}if(stone&&!cave&&s.n==='Das alltägliche Leben'){enterCave();return;}if(!hall&&!s.kind){visited.add(s.n);if(visited.size===count())document.querySelector('#progress').textContent=(roman?'🏆 Romanus – alle Lernorte besucht!':'🏆 Zeitforscher – alle Lernorte besucht!');}if(s.kind){explored.add(s.n);show(`<h2>${s.n} · ${s.year}</h2><p>${s.text}</p><p>${s.background||'Didaktische Nachbildung.'}</p><h3>Schreibmission</h3><p><b>${s.task}</b></p><button id="back">Weiter erkunden</button>`);document.querySelector('#back').onclick=closePanel;return;}if(hall){
+}function closePanel(allowFinale=true){if(menuOrbit){menuOrbit=false;px=0;pz=-7;yaw=heading=0;resetCamera();last=0;}resetMovement();document.querySelector('#outfit547').hidden=!hall;O.hidden=true;selectMusic(hall?'hall':era(),inWeimar()&&px>=66?'Boulevard':'');}function oldOpenSite(s){if(s.caveAction){s.caveAction();return;}if(stone&&!cave&&s.n==='Das alltägliche Leben'){enterCave();return;}if(!hall&&!s.kind){visited.add(s.n);if(visited.size===count())document.querySelector('#progress').textContent=(roman?'🏆 Romanus – alle Lernorte besucht!':'🏆 Zeitforscher – alle Lernorte besucht!');}if(s.kind){explored.add(s.n);show(`<h2>${s.n} · ${s.year}</h2><p>${s.text}</p><p>${s.background||'Didaktische Nachbildung.'}</p><h3>Schreibmission</h3><p><b>${s.task}</b></p><button id="back">Weiter erkunden</button>`);document.querySelector('#back').onclick=closePanel;return;}if(hall){
   const open=portalIsOpen(s);
   show(`<h2>${esc(s.n)}</h2><p>${open?'Historische Welt mit Lernorten und Schreibaufträgen.':weimarClassMode?'Dieses Portal ist für diese Unterrichtsrunde gesperrt. Du kannst das Römische Reich erkunden.':'Dieses Zeitportal ist noch verschlossen.'}</p>${open?'<button id="enter">Zeitportal betreten</button>':''}<button id="back">Zurück zur Halle</button>`);
   document.querySelector('#back').onclick=closePanel;
@@ -10372,85 +10662,171 @@ return;}if(Math.abs(pz-(examStep*6+5))>2.5){show('<p>Gehe näher zum nächsten T
 document.querySelector('#exam').onclick=()=>{if(hall||examMode||introActive||worldFinale)return;if(stone){stageMenu();return}beginExam(-1)};
 function beginExam(i){if(hall||examMode||worldFinale||introActive)return;if(stone?!stages[i]||!stageOpen(i):!fixedStationsComplete(era())){show('<h2>Prüfungspfad</h2><p>Bearbeite zuerst alle Hauptlernorte einschließlich Schreibaufgaben und Heftsicherung.</p><button onclick="closePanel()">Weiter</button>');return;}stageIndex=stone?i:-1;examList=stone?stageList(i):worldStations(era());examStep=examErrors=0;
  document.querySelector('#hud b').textContent='Prüfungspfad · '+(stone?timeChapters[i]:eraTitles[era()]);openedGates.clear();resetCamera();examMode=true;cave=false;castleInside=false;discoveryInside=false;colosseumInside=false;px=yaw=heading=0;pz=0;document.querySelector('#progress').textContent='Prüfung: 0 / '+examList.length;closePanel();};
+// Keepsakes use the existing inventory in the save file. No account-wide unlocks.
+const garments547={
+ stone:{n:'Bernsteinkette',x:-6,z:8,color:'#e39d37',trim:'#ffe097',note:'Eine Kette aus honigfarbenen Perlen.'},
+ rome:{n:'Roter Reisemantel',x:7,z:9,color:'#a52f36',trim:'#f4c778',note:'Der rote Umhang wird von einer goldfarbenen Fibel gehalten.'},
+ medieval:{n:'Grüne Gugel',x:-5,z:-5,color:'#24563f',trim:'#b2c987',note:'Die grüne Kapuze liegt auf dem Rücken. Der breite Kragen schützt die Schultern.'},
+ egypt:{n:'Breiter Schmuckkragen',x:17,z:-134,color:'#10889a',trim:'#f4bf55',note:'Türkisfarbene und goldene Reihen schmücken den Hals.'},
+ weimar:{n:'Gestreifter Schal',x:-8,z:6,color:'#273e75',trim:'#efcd91',note:'Ein dunkelblauer Schal mit hellen Streifen und Fransen.'}
+};
+for(const [id,t] of Object.entries(garments547))Object.assign(t,{kind:'world-info',findId:id,height:1.75});
+let wardrobe547=new Set(),worn547='';
+function activeFind547(){
+ if(hall||examMode||cave||castleInside||discoveryInside||colosseumInside)return null;
+ const t=garments547[era()];return t&&!wardrobe547.has(t.findId)?t:null
+}
+function drawFind547(){
+ const t=activeFind547();if(!t||Math.hypot(px-t.x,pz-t.z)>62)return;
+ const {x,z,color,trim}=t,y=terrain(x,z),old=surfaceMaterial;
+ surfaceMaterial=0;shadow(x,z,1.3,1,.4);
+ box(x,y,z,1.06,.53,.74,'#673c26');box(x,y+.51,z,1.12,.09,.79,'#c38d51');
+ for(const k of [-1,1])box(x+k*.37,y+.02,z,.07,.61,.8,'#d9aa5c');
+ for(const k of [-1,1])box(x,y+.31,z+k*.389,.15,.23,.04,'#f3c269');
+ for(let i=0;i<3;i++)box(x,y+.604+i*.072,z,.73-i*.045,.075,.49,i===1?trim:color);
+ surfaceMaterial=old
+}
+function takeFind547(t){
+ if(t!==activeFind547()||Math.hypot(t.x-px,t.z-pz)>3.1)return;
+ wardrobe547.add(t.findId);
+ show(`<div class="learn-kicker">Fundstück · ${wardrobe547.size} von 5</div><h2>${t.n}</h2><p>${t.note}</p><p>In deiner Sammlung! Über „Outfit“ in der Halle kannst du es anlegen. Speichere deinen Spielstand, damit dein Fund erhalten bleibt.</p><button onclick="closePanel()">Weiter erkunden</button>`)
+}
+function wardrobeReady547(){return hall&&!introActive&&!worldFinale&&!menuOrbit&&!!travelers[travelerId]}
+function outfitMenu547(){
+ if(!wardrobeReady547())return;
+ const choices=[['','Alltagskleidung','Das ursprüngliche Outfit von '+travelers[travelerId].name]];
+ if(awards.stone)choices.push(['fur','Steinzeit-Outfit','Fellumhang und gefütterte Stiefel']);
+ for(const [key,item] of Object.entries(historic550))if(unlocked550(key))choices.push(['kit-'+key,item.name,item.description]);
+ for(const id of wardrobe547)choices.push([id,garments547[id].n,garments547[id].note]);
+ const current=equipped550?'kit-'+equipped550:wearingStoneOutfit?'fur':worn547;
+ const missing=Object.keys(garments547).filter(k=>!wardrobe547.has(k)).map(k=>({stone:'Steinzeit',rome:'Rom',egypt:'Ägypten',weimar:'Weimar',medieval:'Mittelalter'})[k]);
+ show(`<div class="learn-kicker">Halle der Zeit · ${travelers[travelerId].name}</div><h2>Outfit wählen</h2><p>Deine Wahl gilt bis zum nächsten Wechsel in der Halle.</p>
+ ${choices.map(([id,n,note],i)=>`<button id="wear547_${i}" aria-pressed="${id===current}" style="display:block;width:100%;margin:7px 0;text-align:left;padding:14px;white-space:normal;height:auto;color:#fff9e7;background:${id===current?'#13574b':'#243638'};border:2px solid #c69b58;border-radius:12px"><strong>${id===current?'✓ ':''}${n}</strong><br><span style="font-size:16px">${note}</span></button>`).join('')}
+ <p>${missing.length?'Suche in diesen Welten nach einer Truhe mit Lichtkugel – '+missing.join(', ')+'.':'Alle fünf Truhen entdeckt!'}</p>
+ ${awards.stone?'':'<p>Für das Fell-Outfit brauchst du die drei bestandenen Prüfungen der Steinzeitwelt.</p>'}<button onclick="closePanel()">Zurück</button>`);
+ const panel=P;
+ choices.forEach(([id],i)=>panel.querySelector('#wear547_'+i).onclick=()=>{
+ if(!wardrobeReady547()||panel!==P||O.hidden)return;
+ equipped550=id.startsWith('kit-')&&unlocked550(id.slice(4))?id.slice(4):'';
+ wearingStoneOutfit=id==='fur'&&!!awards.stone;worn547=wardrobe547.has(id)?id:'';
+ campGear.cloak=campGear.boots=false;closePanel()
+ })
+}
+document.querySelector('#outfit547').onclick=outfitMenu547;
+const historic550={
+ rome:{name:'Legionärsausrüstung',description:'Rote Tunika, Schienenpanzer, Helm und Riemensandalen'},
+ egypt:{name:'Ägyptisches Leinengewand',description:'Leinenkleid oder Wickelschurz mit Leinenoberteil, Schmuckkragen und Sandalen'}
+};
+let equipped550='',loan550='';
+function unlocked550(k){return (k==='egypt'||k==='rome')&&!!awards[k]}
+function costume550(){
+ return !hall&&loan550===era()?loan550:unlocked550(equipped550)?equipped550:''
+}
+function offer550(key){
+ const button=document.querySelector('#costume550'),kit=historic550[key];
+ button.hidden=!kit||key===equipped550;
+ button.onclick=null;
+ if(button.hidden)return;
+ introStory.textContent+=' '+(unlocked550(key)?'Dieses Outfit gehört schon zu deiner Sammlung.':'Probiere die Kleidung auf dieser Reise aus. Bestehe den Prüfungspfad, um sie für die Halle zu gewinnen.');
+ button.textContent=key==='rome'?'Mit Legionärsausrüstung starten':'Mit Leinengewand starten';
+ introContinue.textContent='Aktuelles Outfit behalten';
+ button.onclick=()=>{
+  if(!introActive||hall||era()!==key)return;
+  loan550=key;finishIntro()
+ };
+}
 let wearingStoneOutfit=false;
 const stoneOutfit={boots:true,cloak:true};
 
-function profile(resume=false){
-  if(!resume&&hall&&!menuOrbit){menuOrbit=true;menuLast=last;px=0;pz=-4.5;}
-  show(`<h1>CHRONOS</h1><h2>Wer reist durch die Zeit?</h2>
-  ${awards.stone?`<fieldset class="wardrobe">
-    <legend>Outfit für alle Epochen</legend>
-    <label><input type="radio" name="outfit" value="normal" ${wearingStoneOutfit?'':'checked'}> Alltagskleidung</label>
-    <label><input type="radio" name="outfit" value="stone" ${wearingStoneOutfit?'checked':''}> Steinzeit · Fellumhang und Stiefel</label>
-  </fieldset><button id="applyOutfit">${resume?'Spielstand fortsetzen':'Auswahl übernehmen'}</button>`:
-  '<p>Wähle eine Figur. Kleidung und Aussehen begleiten dich durch alle Epochen.</p>'}
-  <fieldset class="traveler-picks"><legend>Spielfigur</legend><div class="traveler-grid">
-  ${Object.entries(travelers).map(([id,person])=>`<label class="traveler-card">
-    <input type="radio" name="traveler" value="${id}" ${id===travelerId?'checked':''}>
-    <canvas id="portrait-${id}" width="116" height="135" aria-hidden="true"></canvas>
-    <strong>${person.name}</strong><span>${person.age}</span><small>${person.style}</small>
-  </label>`).join('')}</div></fieldset>
-  <label>Spielname (freiwillig)<input id="pn" maxlength="30" autocomplete="off"></label>
-  <button type="button" id="mirrorChoice"></button>
-  <button id="start">Weiter zur Zeitreise</button><button onclick="loadSave()">Vorhandenen Spielstand laden</button><small style="display:block">iPad · IServ → Files → CHRONOS</small>`);
-  const mirror=document.querySelector('#mirrorChoice');
-  function showSide(){
-    const right=controlLayer.classList.contains('mirror');
-    mirror.textContent=right?'Joystick rechts · Nach links wechseln':'Joystick links · Nach rechts wechseln';
-    mirror.setAttribute('aria-pressed',String(right));
-  }
-  mirror.onclick=()=>{
-    resetMovement();controlLayer.classList.toggle('mirror');showSide();
-    try{localStorage.setItem('chronos-mirror',String(controlLayer.classList.contains('mirror')));}catch{}
-  };
-  showSide();
-  const wantsFur=()=>P.querySelector('input[name="outfit"]:checked')?.value==='stone';
-  function previewOutfit(){
-    const gear=wantsFur()?stoneOutfit:null;
-    for(const [id,person] of Object.entries(travelers)){
-      travelerPortrait(document.querySelector('#portrait-'+id),person,gear);
-    }
-  }
-  previewOutfit();
-  P.querySelectorAll('input[name="outfit"]').forEach(input=>input.onchange=previewOutfit);
-  document.querySelector('#pn').value=playerName;
-  function applyProfile(){
-    if(awards.stone){
-      wearingStoneOutfit=wantsFur();
-      campGear.boots=campGear.cloak=false;
-    }
-    playerName=document.querySelector('#pn').value.trim();
-    const choice=document.querySelector('input[name="traveler"]:checked');
-    if(choice&&Object.hasOwn(travelers,choice.value)) travelerId=choice.value;
-    document.querySelector('#playerLabel').textContent=playerName;
-    resize();
-  }
-  if(awards.stone){
-    document.querySelector('#applyOutfit').onclick=()=>{
-      applyProfile();
-      closePanel();
-    };
-  }
-  document.querySelector('#start').onclick=()=>{
-    applyProfile();
-    travelerBiography();
-  };
-}
 let menuLast=0;
-function travelerBiography(){
-  const person=travelers[travelerId];
-  show(`<article class="traveler-biography"><img src="assets/portraet-${person.portrait || travelerId}.jpg" alt="Porträt von ${esc(person.name)}">
-    <div><h2>${esc(person.name)}</h2><p>${esc(biographies[travelerId])}</p>
-    <button id="leaveProfile">${hall?'Halle betreten':'Weiter erkunden'}</button><button type="button" onclick="profile()">Andere Figur wählen</button></div></article>`);
-  document.querySelector('#leaveProfile').onclick=()=>{
-    closePanel();
-  };
+function profile(resume=false){
+ if(resume)return crewDeck(false);
+ if(hall&&!menuOrbit){menuOrbit=true;menuLast=last;px=0;pz=-4.5}
+ show(`<section class="crew546 welcome546"><div class="eyebrow546">✦　Halle der Zeit　✦</div><button class="primary546" id="start">Charakterwahl</button><button onclick="loadSave()">Spielstand laden</button>${typeof tabAvailable==='function'&&tabAvailable()?'<button onclick="tabLoad()">Schnellsicherung laden</button>':''}</section>`);
+ P.querySelector('#start').onclick=()=>crewDeck(true)
+}
+function crewDeck(first){
+ const ids=Object.keys(travelers),n=ids.length;
+ const roles={mira:'Spurenleserin',sam:'Filmreporter',clara:'Textilrestauratorin',emil:'Vermessungstechniker',helene:'Archivarin',otto:'Mechaniker',neele:'Fotografin',farid:'Rätsellöser',hussein:'Klangforscher',murat:'Kartograf',antonia:'Kulturforscherin'};
+ let current=Math.max(0,ids.indexOf(travelerId)),drag=null,wait=false,block=0;
+ show(`<section class="crew546 deck546" role="dialog" aria-label="Charakterwahl">
+ <header><span class="eyebrow546">CHRONOS　✦　Zeitreisende</span><h2>Wer reist durch die Zeit?</h2></header>
+ <div class="rail546">${ids.map((id,i)=>{
+ const person=travelers[id];
+ return `<button class="hero546" type="button" aria-label="${person.name} wählen"><span class="frame546"><img alt="" draggable="false" decoding="async" src="assets/portraet-${person.portrait||id}.jpg"><b>✦　${String(i+1).padStart(2,'0')} / ${n}</b></span><span class="bio546"><span class="role546">${roles[id]}</span><strong>${person.name}</strong><span class="story546">${esc(biographies[id])}</span><span class="choose546">${person.name} wählen　→</span></span></button>`
+ }).join('')}</div>
+ <div class="nav546"><button aria-label="Vorherige Karte" id="prev546">←</button><output aria-live="polite"></output><button aria-label="Nächste Karte" id="next546">→</button></div>
+ <div class="tools546"><button id="leave546">${first?'Zurück':'Abbrechen'}</button><button id="prefs546">Spielname & Steuerung</button></div>
+ <div class="prefs546" hidden><label>Spielname (freiwillig)<input id="pn" maxlength="30" autocomplete="off"></label><button id="mirrorChoice"></button><button onclick="loadSave()">Spielstand laden</button></div></section>`);
+ const panel=P,rail=P.querySelector('.rail546'),cards=Array.from(rail.children),name=P.querySelector('#pn'),settings=P.querySelector('.prefs546'),mirror=P.querySelector('#mirrorChoice');
+ name.value=playerName;
+ const side=()=>mirror.textContent=controlLayer.classList.contains('mirror')?'Joystick rechts · Nach links wechseln':'Joystick links · Nach rechts wechseln';
+ side();mirror.onclick=()=>{controlLayer.classList.toggle('mirror');side();try{localStorage.setItem('chronos-mirror',String(controlLayer.classList.contains('mirror')))}catch{}};
+ P.querySelector('#prefs546').onclick=()=>{settings.hidden=!settings.hidden;if(!settings.hidden)settings.scrollIntoView({block:'end'})};
+ function layout(offset=0,live=false){
+ cards.forEach((card,i)=>{
+ let k=(i-current+n)%n;if(k>n/2)k-=n;
+ const front=k===0,show=Math.abs(k)<=2;
+ card.style.visibility=show?'visible':'hidden';
+ card.style.transitionDuration=live||!show?'0s':'';
+ card.style.zIndex=String(5-Math.abs(k));
+ card.style.opacity=front?1:Math.abs(k)===1?.59:0;
+ card.style.filter=front?'none':'blur(2px) saturate(.72)';
+ card.style.transform='translateX(calc('+(-50+k*99)+'% + '+offset+'px)) scale('+(front?1:.88)+')';
+ card.tabIndex=front?0:-1;card.setAttribute('aria-hidden',String(!front));
+ });
+ panel.querySelector('output').textContent=(current+1)+' von '+n;
+ }
+ const shift=k=>{if(wait)return;current=(current+k+n)%n;layout()};
+ const leave=()=>{if(!wait){if(first)profile();else closePanel()}};
+ panel.querySelector('#leave546').onclick=leave;
+ panel.querySelector('#prev546').onclick=()=>shift(-1);
+ panel.querySelector('#next546').onclick=()=>shift(1);
+ async function select(){
+ if(wait||P!==panel||O.hidden)return;wait=true;drag=null;
+ const card=cards[current],id=ids[current];
+ document.activeElement?.blur();panel.inert=true;
+ const finish=()=>{
+ if(P!==panel||O.hidden)return;
+ if(playerName!==name.value.trim()&&typeof forgetTarget==='function')forgetTarget();
+ playerName=name.value.trim();travelerId=id;
+ document.querySelector('#playerLabel').textContent=playerName;
+ panel.inert=false;closePanel();resize();
+ if(classroomStartPending){classroomStartPending=false;switchWorld(false);beginIntro('weimar')}
+ };
+ try{
+ if(!hallMotionReduced&&card.animate){
+ cards.forEach(c=>{if(c!==card)c.style.opacity=0});
+ await card.animate([{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(.91) rotateY(175deg) rotateZ(-8deg)',offset:.38},{transform:'translateX(-50%) scale(.69) rotateY(360deg) rotateZ(9deg)',offset:.68},{transform:'translateX(-50%) scale(.09) rotateY(720deg) rotateZ(-22deg)',opacity:0}],{duration:880,easing:'ease-in-out',fill:'forwards'}).finished
+ }
+ }finally{finish()}
+ }
+ cards.forEach((c,i)=>c.onclick=e=>{if(e.detail&&performance.now()<block)return;if(i===current)select();else shift((i-current+n)%n===1?1:-1)});
+ rail.onpointerdown=e=>{if(wait||!e.isPrimary||e.button!==0)return;block=0;drag={x:e.clientX,y:e.clientY,id:e.pointerId}};
+ rail.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const x=e.clientX-drag.x,y=e.clientY-drag.y;
+ if(!drag.active&&Math.abs(x)>8&&Math.abs(x)>Math.abs(y)){drag.active=true;rail.setPointerCapture(e.pointerId)}
+ if(drag.active)layout(Math.max(-210,Math.min(210,x*.75)),true)
+ };
+ function end(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const dx=e.clientX-drag.x,swipe=drag.active;drag=null;
+ if(swipe){block=performance.now()+320;shift(e.type==='pointerup'&&Math.abs(dx)>36?Math.sign(-dx):0)}
+ }
+ rail.onpointerup=rail.onpointercancel=rail.onlostpointercapture=end;
+ panel.onkeydown=e=>{
+ if(wait||P!==panel||O.hidden||e.target===name)return;
+ if(e.key==='Escape')leave();
+ if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();shift(e.key==='ArrowRight'?1:-1);cards[current].focus({preventScroll:true})}
+ };
+ layout();cards[current].focus({preventScroll:true})
 }
 const eraKeys=['stone','rome','weimar','egypt','medieval','industry','ww1','ns','future'];
 const eraTitles={stone:'Die Steinzeit',rome:'Römisches Reich',weimar:'Weimarer Republik',medieval:'Mittelalter'};
 let awards={},otherWorlds={};
 function award(){let k=era();hallRewardsClaimed.add(k);if(!awards[k])awards[k]={date:new Date().toISOString(),errors:examErrors};}
-function snapshot(){return {iceScores:iceGames.scores(),writing,format:'CHRONOS',version:1,player:{name:playerName,female:!!travelers[travelerId].female,quality,traveler:travelerId,stoneOutfit:wearingStoneOutfit},world:hall?'hall':era(),position:{kLayout:2,timeLayout:2,furBoots:stone&&campGear.boots,furCloak:stone&&campGear.cloak,px,pz,yaw,heading,cave,caveRoom,castleInside,discoveryInside,colosseumInside},exam:{stage:stageIndex,active:examMode,step:examStep,errors:examErrors},worlds:{...otherWorlds,medieval:{done:[...medievalDone],visited:[...medievalVisited]},stone:{done:[...stoneDone],visited:[...stoneVisited]},rome:{done:[...romanDone],visited:[...romanVisited]},weimar:{done:[...weimarDone],visited:[...weimarVisited],explored:[...explored]}},awards,finales:{results:[...results],stageDates:[...stageDates],claimed:[...hallRewardsClaimed]}};}
+function snapshot(){return {closet547:{equipped550,loan550,items:[...wardrobe547],worn:worn547},iceScores:iceGames.scores(),writing,format:'CHRONOS',version:1,player:{name:playerName,female:!!travelers[travelerId].female,quality,traveler:travelerId,stoneOutfit:wearingStoneOutfit},world:hall?'hall':era(),position:{kLayout:2,timeLayout:2,furBoots:stone&&campGear.boots,furCloak:stone&&campGear.cloak,px,pz,yaw,heading,cave,caveRoom,castleInside,discoveryInside,colosseumInside},exam:{stage:stageIndex,active:examMode,step:examStep,errors:examErrors},worlds:{...otherWorlds,medieval:{done:[...medievalDone],visited:[...medievalVisited]},stone:{done:[...stoneDone],visited:[...stoneVisited]},rome:{done:[...romanDone],visited:[...romanVisited]},weimar:{done:[...weimarDone],visited:[...weimarVisited],explored:[...explored]}},awards,finales:{results:[...results],stageDates:[...stageDates],claimed:[...hallRewardsClaimed]}};}
 function downloadFile(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 function safeName(){return (playerName||'Zeitforscher').replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,30);}
 let savingGame=false;
@@ -10497,7 +10873,10 @@ function loadSave(){let f=document.createElement('input');f.type='file';f.accept
   d.world='rome';
   d.position={};
   d.exam=null;
-}classroomStartPending=false;let fill=(set,arr,allowed)=>{set.clear();if(Array.isArray(arr))arr.filter(x=>allowed.includes(x)).forEach(x=>set.add(x));};fill(medievalDone,d.worlds.medieval?.done,medievalSites.map(s=>s.n));fill(medievalVisited,d.worlds.medieval?.visited,medievalSites.map(s=>s.n));fill(stoneDone,d.worlds.stone?.done,stoneSites.map(s=>s.n));fill(stoneVisited,d.worlds.stone?.visited,stoneSites.map(s=>s.n));let r=d.worlds.rome||{},w=d.worlds.weimar||{};fill(romanDone,r.done,romanSites.map(s=>s.n));fill(romanVisited,r.visited,romanSites.map(s=>s.n));fill(weimarDone,w.done,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(weimarVisited,w.visited,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(explored,w.explored,[...discoveries,...additions].map(s=>s.n));writing=cleanWriting(d.writing);otherWorlds={...d.worlds};awards={};for(let k of eraKeys){let a=d.awards?.[k];if(a&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date)))awards[k]={date:a.date,errors:Math.max(0,Number(a.errors)||0)};}restoreFinaleProgress(d.finales);iceGames.restore(awards.stone?d.iceScores:null);wearingStoneOutfit=!!awards.stone&&d.player.stoneOutfit===true;playerName=typeof d.player.name==='string'?d.player.name.slice(0,30):'';travelerId=savedTraveler(d.player);setGraphicsQuality(d.player.quality);switchWorld(d.world==='hall',d.world==='rome',d.world==='stone',d.world==='medieval');let p=d.position||{},num=(v,max)=>Number.isFinite(v)?Math.max(-max,Math.min(max,v)):0;if(roman&&!d.exam?.active&&!p.discoveryInside&&Math.abs(p.px-26)<4&&Math.abs(p.pz+53)<3.1){p.pz=-48;}
+}classroomStartPending=false;let fill=(set,arr,allowed)=>{set.clear();if(Array.isArray(arr))arr.filter(x=>allowed.includes(x)).forEach(x=>set.add(x));};fill(medievalDone,d.worlds.medieval?.done,medievalSites.map(s=>s.n));fill(medievalVisited,d.worlds.medieval?.visited,medievalSites.map(s=>s.n));fill(stoneDone,d.worlds.stone?.done,stoneSites.map(s=>s.n));fill(stoneVisited,d.worlds.stone?.visited,stoneSites.map(s=>s.n));let r=d.worlds.rome||{},w=d.worlds.weimar||{};fill(romanDone,r.done,romanSites.map(s=>s.n));fill(romanVisited,r.visited,romanSites.map(s=>s.n));fill(weimarDone,w.done,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(weimarVisited,w.visited,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(explored,w.explored,[...discoveries,...additions].map(s=>s.n));writing=cleanWriting(d.writing);otherWorlds={...d.worlds};awards={};for(let k of eraKeys){let a=d.awards?.[k];if(a&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date)))awards[k]={date:a.date,errors:Math.max(0,Number(a.errors)||0)};}restoreFinaleProgress(d.finales);iceGames.restore(awards.stone?d.iceScores:null);wearingStoneOutfit=!!awards.stone&&d.player.stoneOutfit===true;wardrobe547=new Set((Array.isArray(d.closet547?.items)?d.closet547.items:[]).filter(id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(garments547,id)));worn547=!wearingStoneOutfit&&wardrobe547.has(d.closet547?.worn)?d.closet547.worn:'';playerName=typeof d.player.name==='string'?d.player.name.slice(0,30):'';travelerId=savedTraveler(d.player);setGraphicsQuality(d.player.quality);switchWorld(d.world==='hall',d.world==='rome',d.world==='stone',d.world==='medieval');equipped550=unlocked550(d.closet547?.equipped550)?d.closet547.equipped550:'';
+ loan550=!hall&&['rome','egypt'].includes(era())&&d.closet547?.loan550===era()?era():'';
+ if(equipped550){wearingStoneOutfit=false;worn547=''}
+ let p=d.position||{},num=(v,max)=>Number.isFinite(v)?Math.max(-max,Math.min(max,v)):0;if(roman&&!d.exam?.active&&!p.discoveryInside&&Math.abs(p.px-26)<4&&Math.abs(p.pz+53)<3.1){p.pz=-48;}
  if(roman&&!d.exam?.active&&p.pz>=-66&&kWallBlocked(p.px,p.pz))p.pz=-62.5;
  if(roman&&!d.exam?.active&&p.pz<-66){
  if(p.kLayout!==2)p.pz-=Math.min(24,(-66-p.pz)*3);
@@ -10515,7 +10894,7 @@ function loadSave(){let f=document.createElement('input');f.type='file';f.accept
     }
     if(!placed){px=0;pz=0;}
   }
-  if(stone&&!hall){campGear.boots=!!p.furBoots;campGear.cloak=!!p.furCloak;}
+  campGear.boots=campGear.cloak=false;
   if(stone&&!cave&&!hall&&!discoveryInside&&!d.exam?.active){
     const blocked=rockAt(px,pz);
     if(blocked){px=blocked.x;pz=blocked.z+5;yaw=heading=Math.PI;}
@@ -10529,7 +10908,7 @@ function loadSave(){let f=document.createElement('input');f.type='file';f.accept
   }
   if(hall&&Math.hypot(px,pz)<3.1){px=0;pz=-7;}stageIndex=stone&&Number.isInteger(d.exam?.stage)&&stages[d.exam.stage]?d.exam.stage:-1;
  if(!hall&&d.exam?.active&&(stageIndex>=0?stageOpen(stageIndex):fixedStationsComplete(era()))){openedGates.clear();examList=stageIndex>=0?stageList(stageIndex):worldStations(era());
- document.querySelector('#hud b').textContent='Prüfungspfad · '+(stageIndex>=0?timeChapters[stageIndex]:eraTitles[era()]);examStep=Math.max(0,Math.min(examList.length,Math.floor(Number(d.exam.step)||0)));examErrors=Math.max(0,Math.floor(Number(d.exam.errors)||0));examMode=true;px=num(px,2.5);pz=Math.max(0,Math.min(examStep*6+5,num(p.pz,examList.length*6+5)));document.querySelector('#progress').textContent='Prüfung: '+examStep+' / '+examList.length;}document.querySelector('#playerLabel').textContent=playerName;resize();closePanel();if(awards.stone)profile(true);}catch(e){alert('Spielstand konnte nicht geladen werden. Bitte eine gültige CHRONOS-Datei auswählen.');}};f.click();}
+ document.querySelector('#hud b').textContent='Prüfungspfad · '+(stageIndex>=0?timeChapters[stageIndex]:eraTitles[era()]);examStep=Math.max(0,Math.min(examList.length,Math.floor(Number(d.exam.step)||0)));examErrors=Math.max(0,Math.floor(Number(d.exam.errors)||0));examMode=true;px=num(px,2.5);pz=Math.max(0,Math.min(examStep*6+5,num(p.pz,examList.length*6+5)));document.querySelector('#progress').textContent='Prüfung: '+examStep+' / '+examList.length;}document.querySelector('#playerLabel').textContent=playerName;resize();closePanel();}catch(e){alert('Spielstand konnte nicht geladen werden. Bitte eine gültige CHRONOS-Datei auswählen.');}};f.click();}
 function schoolSaveCard(full=false){
  return `<section class="schoolSave">
  <strong>Dein Spielstand auf dem iPad</strong>
@@ -10635,7 +11014,7 @@ function certificate(k,completed=false){
  }
  const progress=chapter&&!awards.stone?`${results.filter(v=>v!=null).length} von 3 Prüfungspfaden bestanden.`:
    k==='all'?'':`In der Halle wartet dein Erinnerungsstück „${esc(hallCollection[chapter?'stone':k].name)}“.`;
- const actions=completed?`<p>${progress}</p>${stone&&awards.stone?'<p>Pokal, Mammut, Steinzeit-Outfit und beide Minispiele sind freigeschaltet.</p>':''}
+ const actions=completed?`<p>${progress}</p>${unlocked550(k)?`<p><b>Outfit gewonnen · ${historic550[k].name}</b><br>In der Halle unter „Outfit“ verfügbar. Speichere jetzt deinen Fortschritt.</p>`:''}${stone&&awards.stone?'<p>Pokal, Mammut, Steinzeit-Outfit und beide Minispiele sind freigeschaltet.</p>':''}
  ${chapter&&awards.stone?`<button onclick="certificate('stone',true)">Gesamturkunde ansehen und speichern</button>`:''}
  <button onclick="leavePassedExam()">Zur Welt</button><button onclick="closePanel();confirmHallReturn()">Zur Halle</button>`:
  '<button onclick="saveMenu()">Zurück zum Profil</button>';
@@ -10826,7 +11205,7 @@ function materialGraphic(site,lesson){
     ?`<ol class="study-timeline">${steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>`
     :`<p>${esc(info)}</p>`}</section>`;
 }
-function openSite(s){
+function openSite(s){if(s.findId)return takeFind547(s);
   if(s===huntingParty){iceGames.menu();return;}
   if(s.kind==='stage'){show('<h2>'+s.n+'</h2><p>'+stageList(s.i).length+' Tore · Beantworte an jedem Tor eine Frage.</p><button onclick="beginExam('+s.i+')">Prüfung starten</button><button onclick="closePanel()">Zurück</button>');return;}
   if(s.kind==="talk"){talkTo(s);return;}
@@ -10987,10 +11366,10 @@ function beginIntro(key='hall'){
     introStory.textContent = introViews[key].story;
     introContinue.textContent = 'Welt erkunden';
   }
-  instituteIntro(key==='hall');
+  offer550(key);instituteIntro(key==='hall');
   const invite=document.querySelector('#iceInvite');
   invite.hidden=key!=='stone'||!awards.stone;
-  invite.onclick=()=>{finishIntro();iceGames.menu();};
+  invite.onclick=()=>{finishIntro(true);iceGames.menu();};
   introContinue.onclick = finishIntro;
   introContinue.focus({preventScroll:true});
 }
@@ -11008,7 +11387,8 @@ function advanceIntro(timestamp){
   draw();
 }
 
-function finishIntro(){
+function finishIntro(direct=false){
+  if(!introActive)return;
   introActive = false;
   intro.hidden = true;
   px = yaw = heading = walk = gait = 0;
@@ -11017,7 +11397,7 @@ function finishIntro(){
   last = 0;
   lastDraw = false;
   selectMusic.resume();
-  if(currentIntro==='hall')profile();
+  if(currentIntro==='hall')profile();else if(direct!==true)enterWorld549();
 
 }
 

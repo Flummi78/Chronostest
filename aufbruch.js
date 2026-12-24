@@ -313,7 +313,7 @@ const streetVoices=[
 ];
 const directions=[
  ['Über die Brücke nach Osten kommst du zum Kino.','Die Zeitungstafel steht westlich vom Kiosk.','Zum Bahnhof geht es nach Nordwesten.'],
- ['Fülle alle Schreibfelder aus. Prüfe dann deine Antworten.','Im Menü Figur / Grafik kannst du die Seiten tauschen.','Suche am Markt nach einem Lohnumschlag.']
+ ['Fülle alle Schreibfelder aus. Prüfe dann deine Antworten.','Im Menü Charakterwahl kannst du die Seiten tauschen.','Suche am Markt nach einem Lohnumschlag.']
 ];
 streetVoices.push(['1927 · Im Kino spielt heute eine Pianistin!','Für den Tanzabend habe ich lange gespart.'],['1929 · Seit der Krise kommen weniger Gäste.','Mein Bruder findet keine Arbeit mehr.']);
 directions.push(['Beim Kino kannst du über die Freizeit schreiben.','Hinter der Bank steht im Park ein Radio.'],['Das Postamt liegt auf der anderen Straßenseite.','Nach Westen über die Brücke geht es zurück.']);

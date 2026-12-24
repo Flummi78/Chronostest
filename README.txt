@@ -1,3 +1,34 @@
+CHRONOS 5.5.0 – Gewänder der Zeit
+Update ab 5.4.9 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
+Wähle beim Eintritt in Rom oder Ägypten zwischen deinem aktuellen Outfit und der historischen Kleidung. Die Leihgabe gilt bis zur Rückkehr in die Halle. Innerhalb der Welt bleibt deine Wahl auch beim Speichern und Laden bestehen.
+Nach dem bestandenen Prüfungspfad ist die Kleidung in der Halle unter „Outfit“ für alle Figuren und Welten freigeschaltet. Speichere nach der Prüfung und nach einem Wechsel erneut. Vorhandene Auszeichnungen werden beim Laden anerkannt.
+Die Kleidung ist für das Spiel stilisiert. Der Schmuckkragen und der Reisemantel aus den Fundtruhen bleiben separate Sammelstücke.
+
+CHRONOS 5.4.9 – Ankunft durch das Zeitportal
+Update ab 5.4.8 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
+Nach der Weltvorschau öffnet sich ein Portal. Die Kamera begleitet die ausgewählte Figur und schwenkt hinter sie. „Überspringen“ setzt die Figur sofort am normalen Startpunkt ab. Bei reduzierter Bewegung entfällt die Szene. Geladene Spielstände behalten ihre Position.
+Die Farbverläufe für Himmel, Wasser, Gelände und Materialien wurden erweitert.
+
+CHRONOS 5.4.8 – Vom Eis zum Sommer
+Update für 5.4.7 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
+Auf dem Weg ins Dorf verändert sich die Beleuchtung über rund 20 normale Gehschritte. Die Mitte liegt an der Epochengrenze. Zum Prüfen vor und hinter der Grenze anhalten und dann zurückgehen. Die Freischaltung bleibt unverändert.
+
+CHRONOS 5.4.7 – Alpenpfad und Garderobe
+
+Im Dorf der Jungsteinzeit südlich an „Ton und Fäden“ vorbei den Schildern zu Ötzi folgen. Der Fundplatz liegt auf einem Plateau vor der Gebirgskette. Der Weg ist nach der ersten Prüfung erreichbar. Die Station zählt weiter zur Jungsteinzeit.
+
+Nach der Charakterwahl öffnet „Outfit“ in der Halle die Garderobe. In jeder der fünf Welten steht eine Truhe mit Lichtkugel. Gehe nah heran und wähle „Untersuchen“. Das Fundstück wandert in deine Sammlung. Speichere den Spielstand nach dem Fund und nach einem Wechsel, um die Auswahl zu behalten. Du kannst ein Fundstück, das verdiente Fell-Outfit oder die Alltagskleidung auswählen. In einer Welt ist kein Wechsel möglich.
+
+Alle elf Modelle nutzen die neuen Proportionen und Gesichtsdetails auf jeder Grafikstufe. Ultra-Einstellungen wechseln zu „Hochauflösend“.
+
+Charakterwahl
+
+Update ab 5.4.5 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Den Ordner assets mit allen elf vorhandenen Porträts unverändert lassen. Für eine Neuinstallation die Komplettversion mit ihrem assets-Ordner verwenden.
+
+Nach dem Intro in der Halle „Charakterwahl“ öffnen. Zum Blättern wischen oder die Pfeile benutzen. Ein Tipp auf die mittlere Karte übernimmt die Figur und schließt die Auswahl. Mit der Tastatur funktionieren Pfeiltasten und Eingabe. Bei reduzierter Bewegung entfällt die Drehung. „Spielname & Steuerung“ öffnet die Namenseingabe, die Joystick-Seitenwahl und den Zugriff auf Spielstände. Der Weimarer Direktzugang startet wie zuvor die Unterrichtswelt. Alte Spielstände verwenden weiterhin die bisherigen Figurenkennungen.
+
+Frühere Änderungen
+
 CHRONOS 5.4.5 – Zwei Wege durch Weimar und Ultra-Grafik
 
 Spielstand vor dem Austausch als Datei sichern. Für das Update ab 5.4.4 die ZIP entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Den Ordner assets behalten. Für eine Neuinstallation die Komplettversion mit ihrem assets-Ordner verwenden. Bei unveränderten Dateinamen und gleichem Speicherort bleiben die Zugänge erhalten.
@@ -13,7 +44,7 @@ II   1924–1929
 Alte Abschlüsse bleiben erhalten. Eine noch laufende Prüfung aus 5.4.4 in Weimar beginnt wegen der neuen Anforderungen erneut. Die Phase nach 1929 ist noch nicht enthalten.
 
 Grafik
-Über Grafik die Stufe „Ultra hochauflösend“ wählen. Bis zu 8,4 Millionen Bildpunkte, abhängig von Fenster und Pixeldichte. Höherer Rechen- und Speicherbedarf. Bei Ruckeln wieder auf „Hochauflösend“ oder „Scharf“ wechseln.
+Über Grafik die Stufe „frühere vierte Stufe (entfernt)“ wählen. Bis zu 8,4 Millionen Bildpunkte, abhängig von Fenster und Pixeldichte. Höherer Rechen- und Speicherbedarf. Bei Ruckeln wieder auf „Hochauflösend“ oder „Scharf“ wechseln.
 
 Zur Unterrichtsvorbereitung
 Die Arbeitsblätter werden separat bereitgestellt. Die Mappeneinträge kontrolliert die Lehrkraft. Fachlicher Hintergrund im Lebendigen Museum Online des Deutschen Historischen Museums

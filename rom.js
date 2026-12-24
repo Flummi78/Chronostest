@@ -395,12 +395,6 @@ function romanNature(){
   }
 }
 function amphora(x,z,color){
- if(quality===4&&Math.hypot(x-px,z-pz)<22){
-  for(const s of [-1,1])for(let i=0;i<=9;i++){
-   const a=i*Math.PI/9;jewel(x+s*(.105+.14*Math.sin(a)),.719+.145*Math.cos(a),z,.035,.038,.033,shade(color,.85))
-  }
-  jewel(x,.945,z,.094,.008,.089,'#523321')
- }
   jewel(x,.46,z,.26,.43,.25,color);
   box(x,.66,z,.19,.25,.19,shade(color,.9));
   box(x,.87,z,.26,.07,.25,shade(color,.79));
