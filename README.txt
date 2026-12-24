@@ -1,3 +1,7 @@
+CHRONOS 5.5.2 – Drei Vorlesetempi
+Update ab 5.5.1 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Die Aufnahme bleibt eingebettet.
+Steinzeit → Die ersten Menschen → Basis → Tempo. Normal (1,25-fach) ist voreingestellt. Langsam entspricht der Originalaufnahme, Zügig spielt sie 1,45-fach ab. Die Auswahl gilt bis zum Neuladen der Seite.
+
 CHRONOS 5.5.1 – Vorlesen und Wischgesten
 Update ab 5.5.0 entpacken und die enthaltenen Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
 Charakterwahl öffnen, über Bild oder Text nach links oder rechts wischen und die gewünschte Karte antippen.

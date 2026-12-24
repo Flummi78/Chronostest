@@ -9671,7 +9671,7 @@ function illustration(s){if(roman||stone)return `<div style="background:#e5d0a6;
  O.addEventListener('touchend',e=>{if(tap?.id==='touch'&&!e.touches.length&&e.changedTouches.length)stop(e,e.changedTouches[0],'touch')},{capture:true,passive:false});
 })();
 
-let stopReader551=null;
+let tempo552=1.25,stopReader551=null;
 function removeReader551(){if(stopReader551)stopReader551()}
 function addReader551(panel,duck){
  const starts=[0,2.85,5.9,8.52,11.18,15.08,18.3,21.6,24.85,28.7,31.65];
@@ -9679,7 +9679,7 @@ function addReader551(panel,duck){
  const bar=document.createElement('section');
  bar.className='reader551';
  bar.setAttribute('aria-label','Hörversion');
- bar.innerHTML=`<div class="readRow"><button data-read="play">▶ Vorlesen</button><button data-read="stop">■ Stopp</button><button data-read="rate" aria-pressed="false">Langsamer</button></div>
+ bar.innerHTML=`<div class="readRow"><button data-read="play">▶ Vorlesen</button><button data-read="stop">■ Stopp</button><label style="display:inline-flex;align-items:center;gap:6px;color:white;font:600 16px system-ui;margin:0">Tempo <select data-read="rate" aria-label="Vorlesetempo" style="min-height:44px;font:600 16px system-ui;padding:6px;border-radius:10px;background:#ffde9f;color:#202e24;width:auto"><option value="1">Langsam</option><option value="1.25" selected>Normal</option><option value="1.45">Zügig</option></select></label></div>
  <div class="readRow"><button data-read="0">Text</button><button data-read="5">Aufgabe</button><button data-read="7">Quiz</button></div>
  <p class="now551">Höre alles oder wähle einen Abschnitt.</p>`;
  const nav=panel.querySelector('nav');
@@ -9709,7 +9709,7 @@ function addReader551(panel,duck){
  split(panel.querySelector('#writingTasks label'),5,2);
  const quiz=panel.querySelector('#learnQuiz');
  if(quiz){marks[7]=quiz.previousElementSibling;Array.from(quiz.children).forEach((b,j)=>marks[8+j]=b)}
- let current=-1,end=Infinity,slow=false,closed=false,seq=0,raf=0,ready=false;
+ let current=-1,end=Infinity,closed=false,seq=0,raf=0,ready=false;
  function highlight(i){
    if(i===current)return;
    marks[current]?.classList.remove('hear551');
@@ -9738,14 +9738,26 @@ function addReader551(panel,duck){
      const j=index||0;
      a.onloadedmetadata=null;if(a.readyState)a.currentTime=starts[j];else a.onloadedmetadata=()=>{if(!closed&&ready)a.currentTime=starts[j]};highlight(j);ready=true;
    }
-   a.playbackRate=slow?.82:1;a.preservesPitch=true;
+   applyTempo552();
    button('play').textContent='Ⅱ Pause';duck(true);
    const fail=()=>{if(!closed&&id===seq){stop();status.textContent='Ton konnte nicht starten. Tippe erneut auf Vorlesen.'}};
    try{a.play().then(()=>{if(!closed&&id===seq)sync()}).catch(fail)}catch(e){fail()}
  }
  button('play').onclick=()=>a.paused?play():pause();
  button('stop').onclick=stop;
- button('rate').onclick=()=>{slow=!slow;a.playbackRate=slow?.82:1;button('rate').textContent=slow?'✓ Langsamer':'Langsamer';button('rate').setAttribute('aria-pressed',String(slow))};
+ const tempoSelect=button('rate');
+ tempoSelect.value=String(tempo552);
+ function applyTempo552(){
+   a.preservesPitch=true;
+   if('webkitPreservesPitch' in a)a.webkitPreservesPitch=true;
+   a.defaultPlaybackRate=tempo552;
+   a.playbackRate=tempo552;
+ }
+ tempoSelect.onchange=()=>{
+   const value=Number(tempoSelect.value);
+   if([1,1.25,1.45].includes(value)){tempo552=value;applyTempo552()}
+ };
+ applyTempo552();
  for(const k of [0,5,7])button(k).onclick=()=>play(k);
  const hide=()=>{if(document.hidden&&!a.paused)pause()};
  document.addEventListener('visibilitychange',hide);

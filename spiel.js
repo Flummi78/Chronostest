@@ -59,7 +59,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false,toEgypt=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval||toEgypt))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;egypt=!toHall&&toEgypt;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;if(hall)loan550='';document.querySelector('#outfit547').hidden=!hall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:egypt?egyptSites:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=egypt?egyptDone:medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=egypt?egyptVisited:medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;if(egypt){px=15;pz=-146;}document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.5.1':egypt?'CHRONOS · ALTES ÄGYPTEN · 5.5.1':medieval?'CHRONOS · MITTELALTER · 5.5.1':(stone?'CHRONOS · STEINZEIT · 5.5.1':roman?'CHRONOS · IMPERIUM ROMANUM · 5.5.1':'CHRONOS · 1918–1923 · 5.5.1');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'5 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false,toEgypt=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval||toEgypt))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;egypt=!toHall&&toEgypt;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;if(hall)loan550='';document.querySelector('#outfit547').hidden=!hall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:egypt?egyptSites:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=egypt?egyptDone:medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=egypt?egyptVisited:medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;if(egypt){px=15;pz=-146;}document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.5.2':egypt?'CHRONOS · ALTES ÄGYPTEN · 5.5.2':medieval?'CHRONOS · MITTELALTER · 5.5.2':(stone?'CHRONOS · STEINZEIT · 5.5.2':roman?'CHRONOS · IMPERIUM ROMANUM · 5.5.2':'CHRONOS · 1918–1923 · 5.5.2');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'5 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -466,7 +466,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.5.1';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.5.2';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;
@@ -706,7 +706,7 @@ function illustration(s){if(roman||stone)return `<div style="background:#e5d0a6;
  O.addEventListener('touchend',e=>{if(tap?.id==='touch'&&!e.touches.length&&e.changedTouches.length)stop(e,e.changedTouches[0],'touch')},{capture:true,passive:false});
 })();
 
-let stopReader551=null;
+let tempo552=1.25,stopReader551=null;
 function removeReader551(){if(stopReader551)stopReader551()}
 function addReader551(panel,duck){
  const starts=[0,2.85,5.9,8.52,11.18,15.08,18.3,21.6,24.85,28.7,31.65];
@@ -714,7 +714,7 @@ function addReader551(panel,duck){
  const bar=document.createElement('section');
  bar.className='reader551';
  bar.setAttribute('aria-label','Hörversion');
- bar.innerHTML=`<div class="readRow"><button data-read="play">▶ Vorlesen</button><button data-read="stop">■ Stopp</button><button data-read="rate" aria-pressed="false">Langsamer</button></div>
+ bar.innerHTML=`<div class="readRow"><button data-read="play">▶ Vorlesen</button><button data-read="stop">■ Stopp</button><label style="display:inline-flex;align-items:center;gap:6px;color:white;font:600 16px system-ui;margin:0">Tempo <select data-read="rate" aria-label="Vorlesetempo" style="min-height:44px;font:600 16px system-ui;padding:6px;border-radius:10px;background:#ffde9f;color:#202e24;width:auto"><option value="1">Langsam</option><option value="1.25" selected>Normal</option><option value="1.45">Zügig</option></select></label></div>
  <div class="readRow"><button data-read="0">Text</button><button data-read="5">Aufgabe</button><button data-read="7">Quiz</button></div>
  <p class="now551">Höre alles oder wähle einen Abschnitt.</p>`;
  const nav=panel.querySelector('nav');
@@ -744,7 +744,7 @@ function addReader551(panel,duck){
  split(panel.querySelector('#writingTasks label'),5,2);
  const quiz=panel.querySelector('#learnQuiz');
  if(quiz){marks[7]=quiz.previousElementSibling;Array.from(quiz.children).forEach((b,j)=>marks[8+j]=b)}
- let current=-1,end=Infinity,slow=false,closed=false,seq=0,raf=0,ready=false;
+ let current=-1,end=Infinity,closed=false,seq=0,raf=0,ready=false;
  function highlight(i){
    if(i===current)return;
    marks[current]?.classList.remove('hear551');
@@ -773,14 +773,26 @@ function addReader551(panel,duck){
      const j=index||0;
      a.onloadedmetadata=null;if(a.readyState)a.currentTime=starts[j];else a.onloadedmetadata=()=>{if(!closed&&ready)a.currentTime=starts[j]};highlight(j);ready=true;
    }
-   a.playbackRate=slow?.82:1;a.preservesPitch=true;
+   applyTempo552();
    button('play').textContent='Ⅱ Pause';duck(true);
    const fail=()=>{if(!closed&&id===seq){stop();status.textContent='Ton konnte nicht starten. Tippe erneut auf Vorlesen.'}};
    try{a.play().then(()=>{if(!closed&&id===seq)sync()}).catch(fail)}catch(e){fail()}
  }
  button('play').onclick=()=>a.paused?play():pause();
  button('stop').onclick=stop;
- button('rate').onclick=()=>{slow=!slow;a.playbackRate=slow?.82:1;button('rate').textContent=slow?'✓ Langsamer':'Langsamer';button('rate').setAttribute('aria-pressed',String(slow))};
+ const tempoSelect=button('rate');
+ tempoSelect.value=String(tempo552);
+ function applyTempo552(){
+   a.preservesPitch=true;
+   if('webkitPreservesPitch' in a)a.webkitPreservesPitch=true;
+   a.defaultPlaybackRate=tempo552;
+   a.playbackRate=tempo552;
+ }
+ tempoSelect.onchange=()=>{
+   const value=Number(tempoSelect.value);
+   if([1,1.25,1.45].includes(value)){tempo552=value;applyTempo552()}
+ };
+ applyTempo552();
  for(const k of [0,5,7])button(k).onclick=()=>play(k);
  const hide=()=>{if(document.hidden&&!a.paused)pause()};
  document.addEventListener('visibilitychange',hide);
