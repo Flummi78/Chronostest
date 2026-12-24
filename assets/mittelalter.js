@@ -35,20 +35,20 @@ const medievalHallSite={...medievalSites[6],x:0,z:6,height:3.1};
 const accessibleMedievalSites=[...medievalSites.filter(s=>s!==medievalSites[6]),medievalDoor];
 const medievalInteriorSites=[medievalExit,medievalHallSite];
 const kcMittelalter='https://cuvo.nibis.de/index.php?p=download&upload=191#page=22';
-const freiburg='https://www.schule-bw.de/faecher-und-schularten/gesellschaftswissenschaftliche-und-philosophische-faecher/landeskunde-landesgeschichte/module/bp_2016/europa_im_mittelalter/stadt-buerger/freiburg/AB3-E-Konrad%20von%20Zaehringen.pdf/@@download/file/AB3-E-Konrad%20von%20Zaehringen.pdf#page=2';
+const freiburg='https://www.osa.uni-freiburg.de/geographie/aufgaben/stadtgeographie/hochmittelalter/';
 Object.assign(quellenDossiers,{
   'Stadttor und Gründungsrechte':{
     title:'Ein Stadtherr richtet einen Markt ein',type:'Schriftquelle · Freiburger Gründungsprivileg, auf 1120 datiert',
     context:'In der schulischen Übertragung erklärt Konrad von Zähringen, dass er auf seinem Besitz einen Markt einrichtet. Streitfälle sollten sich am Recht der Kaufleute orientieren. Die spielbare Stadt ist ein Modell. Die Urkunde stammt aus Freiburg.',
-    textUrl:freiburg,textLabel:'Gründungsprivileg in deutscher Bearbeitung',
+    textUrl:freiburg,textLabel:'Universität Freiburg zur Gründungsphase',
     task:'Wer spricht in der Urkunde? Erkläre, wessen Interessen man daran gut erkennen kann.',
     solution:'Konrad spricht als Stadtherr. Die Urkunde zeigt die Rechte, die er gewährt, und seine Absicht, einen Markt einzurichten.'
   },
   'Werkstatt und Zunft':{
     title:'Mitgliedschaft und Handwerksregeln',type:'Schriftquelle · Freiburger Zunftordnung in deutscher Bearbeitung',
     context:'Die Freiburger Ordnung der Schmiedezunft zum Ross nennt verschiedene Berufe, die zu dieser Zunft gehören mussten. Sie zeigt die Regeln aus Sicht der Zunft, deren Mitglieder über den Zugang zum Handwerk mitentschieden.',
-    textUrl:'https://www.schule-bw.de/faecher-und-schularten/gesellschaftswissenschaftliche-und-philosophische-faecher/landeskunde-landesgeschichte/module/bp_2016/europa_im_mittelalter/stadt-buerger/freiburg/AB18a-G-Aufgaben%20Zunft-Erg..pdf#page=1',
-    textLabel:'Zunftordnung beim Landesbildungsserver Baden-Württemberg',
+    textUrl:'https://unterrichten.zum.de/wiki/Stadt_im_Mittelalter/Z%C3%BCnfte',
+    textLabel:'ZUM-Unterrichten zu mittelalterlichen Zünften',
     task:'Erkläre, was die Pflicht zur Mitgliedschaft für jemanden bedeutete, der das Handwerk selbstständig ausüben wollte.',
     solution:'Der Handwerker musste die Mitgliedschaft und die Regeln akzeptieren. Wer ausgeschlossen blieb, hatte geringere Chancen auf eine eigene Werkstatt.'
   },

@@ -71,9 +71,9 @@ const weimarSites = [
       '',[
         'Du hast morgens und abends je 4 Millionen Mark. Berechne mit der Tabelle, wie viele Brote du zu beiden Zeiten kaufen kannst. Schreibe beide Rechnungen auf.',
         'Erkläre am Brotbeispiel, was sinkende Kaufkraft für eine Familie mit gleichbleibendem Lohn bedeutet.',
-        'Lies den Wert auf dem abgebildeten Geldschein ab. Welche Information brauchst du zusätzlich, um zu wissen, wie viele Brote man dafür kaufen konnte?'
+        'Eine Familie braucht abends vier Brote. Wie viel Geld fehlt ihr bei einem Lohn von 4 Millionen Mark? Zeige deinen Rechenweg.'
       ]],
-    sample:['Morgens 4 Mio. ÷ 1 Mio. = 4 Brote. Abends 4 Mio. ÷ 2 Mio. = 2 Brote.','Für den gleichen Lohn bekommt die Familie weniger Brot, weil der Brotpreis steigt.','Auf dem Schein steht eine Milliarde Mark. Man braucht zusätzlich den damaligen Brotpreis am selben Ort.']
+    sample:['Morgens 4 Mio. ÷ 1 Mio. = 4 Brote. Abends 4 Mio. ÷ 2 Mio. = 2 Brote.','Für den gleichen Lohn bekommt die Familie weniger Brot, weil der Brotpreis steigt.','Vier Brote kosten abends 4 × 2 Millionen = 8 Millionen Mark. Nach Abzug des Lohns fehlen 4 Millionen Mark.']
   }
 ];
 
@@ -184,6 +184,7 @@ function makeWeimarBlocks(stations) {
   const blocks=[];
   let index=0;
   function place(x,z,faceX,faceZ) {
+    if(Math.abs(x+24)<8&&z>0&&z<18)return;
     if(Math.abs(x)<11&&Math.abs(z)<18) return;
     const seed=index++,w=5.1+((seed*5)%7)*.12+(seed%3)*.35,d=4.2;
     const hx=(faceX?d:w)/2,hz=(faceX?w:d)/2;

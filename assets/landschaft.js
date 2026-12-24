@@ -29,6 +29,14 @@ function outdoorCameraDistance(distance,target,pitch){
   return distance;
 }
 function stoneLandRaw(x,z){
+ if(x>=68&&x<=164&&z< -46){
+  const u=Math.abs(x-112),v=-z,clamp=t=>Math.max(0,Math.min(1,t));
+  const edge=clamp((44-u)/23),bench=clamp((v-46)/14)*clamp((23-u)/16);
+  const old=clamp((v-46)/16)*(2.5+1.6*Math.sin(x*.17)+1.2*Math.cos(z*.27));
+  const peak=Math.max(...[[108,96,39],[92,88,24],[132,92,32],[120,116,43],[84,112,29]].map(([a,b,h])=>h-1.25*Math.hypot(x-a,v-b)));
+  const crag=clamp((v-74)/10)*edge*Math.max(0,peak+1.8*Math.sin(x*.53+v*.34)+1.6*Math.cos(v*.42));
+  return old*(1-bench)+3.6*bench+crag
+ }
   if(x>=64)return Math.max(0,Math.min(1,(Math.abs(z)-46)/16))*(2.5+1.6*Math.sin(x*.17)+1.2*Math.cos(z*.27));
   const hills=1.15*Math.sin(x*.107)+.96*Math.sin(z*.11+x*.033)+.93*Math.sin((x-z)*.076);
   const ridge=-49+10*Math.sin(x*.072)+3*Math.cos(x*.15);
@@ -66,9 +74,14 @@ for(let x=-144;x<352;x+=4) for(let z=-144;z<144;z+=4){
     const y=vertices.reduce((sum,p)=>sum+p[1],0)/3;
     const tx=vertices.reduce((sum,p)=>sum+p[0],0)/3,tz=vertices.reduce((sum,p)=>sum+p[2],0)/3;
     const steep=Math.max(...vertices.map(p=>p[1]))-Math.min(...vertices.map(p=>p[1]));
-    const color=tx>=64?(Math.abs(tz)<3&&(tx<70||tx>190)?"#c5a263":Math.abs(tz)>44?"#749641":"#97ad50"):snowField(tx,tz,y)&&(steep<2.8||y>10)?'#d8e1df':
+    const color=tx>69&&tx<154&&tz< -53&&y>2.6?(y>17+steep*1.7||Math.abs(tx-112)<7&&tz< -60?'#e4f0ef':steep>2||y>6?'#737982':'#a2a192'):tx>=64?(Math.abs(tz)<3&&(tx<70||tx>190)?"#c5a263":Math.abs(tz)>44?"#749641":"#97ad50"):snowField(tx,tz,y)&&(steep<2.8||y>10)?'#d8e1df':
       steep>1.8||y>5.7?'#888176':swamp(tx,tz)?'#526b4c':tx>22?'#a29a68':'#75845d';
-    stoneTiles.push({x:tx,z:tz,vertices,color:worldTint(color,.93+.11*Math.abs(Math.sin(tx*.78+tz*.6)))});
+    // Blend meadow tiles once at load time. Preserve snow, paths and rock.
+    let grass=color;
+    if(tx>41&&tx<91&&y<2.6&&['#75845d','#97ad50','#749641'].includes(color)){
+      grass=villageColor('#75845d',Math.abs(tz)>44?'#749641':'#97ad50',villageWarmth(tx));
+    }
+    stoneTiles.push({x:tx,z:tz,vertices,color:worldTint(grass,.93+.11*Math.abs(Math.sin(tx*.78+tz*.6)))});
   }
 }
 function iceTerrain(){
@@ -252,7 +265,7 @@ function fireShadows(){
 }
 let wildBus=null,windWait=4,echoWait=9,callIndex=0;
 function iceWeather(){
- return stone&&!hall&&!cave&&!discoveryInside&&!examMode&&!worldFinale&&px<65?Math.min(1,(65-px)/22):0;
+ return stone&&!hall&&!cave&&!discoveryInside&&!examMode&&!worldFinale?1-villageWarmth(px):0;
 }
 function wildAudio(dt){
  const strength=iceWeather();
@@ -348,19 +361,31 @@ function marchingLegion(){
   surfaceMaterial=-1;
   for(let i=0;i<poses.length;i++){
     const {x,z,fx,fz}=poses[i];
-    const frame=localFrame(x,z,fx,fz);
+    const phase=time*6.65+.19*(i%4)+Math.floor(i/4)*.68;
+    const gait=.31*Math.sin(phase),rise=.042*Math.sin(phase)**2;
+    const base=localFrame(x,z,fx,fz);
+    const frame=(u,y,v)=>base(u+.028*Math.sin(phase)*y,y+rise*Math.min(1,y),v);
     const b=(...a)=>localBox(frame,...a);
     const v=(...a)=>horseVolume(frame,...a);
-    const gait=.23*Math.sin(time*7+(i%2)*.24);
     shadow(x,z,.70,.60);
     for(const side of [-1,1]){
-      b(side*.15,.06,side*gait,.20,.63,.24,'#b58662');
-      b(side*.15,.03,side*gait+.07,.22,.11,.34,'#674b35');
+      const lift=.15*Math.max(0,side*Math.cos(phase));
+      const knee=[side*.15,.42+lift*.52,side*gait*.52+lift];
+      horseLink(frame,[side*.15,.83,0],knee,.2,'#9b4535');
+      horseLink(frame,knee,[side*.15,.1+lift,side*gait],.165,'#bc906a');
+      b(side*.15,.012+lift,side*gait+.07,.22,.12,.34,'#674b35');
     }
     v(0,.91,0,.32,.28,.23,'#934b42');
     v(0,1.22,0,.33,.31,.25,'#918f89');
     for(let n=0;n<4;n++) b(0,1.04+n*.086,.221,.51,.04,.055,n%2?'#b9b4a1':'#a7a699');
-    b(.36,.86,gait*.47,.17,.57,.20,'#a37b63');
+    const elbow=[.39,1.08,-gait*.76],hand=[.4,.84+Math.abs(gait)*.44,.15-gait];
+    horseLink(frame,[.32,1.4,0],elbow,.18,'#8e3c2c');
+    horseLink(frame,elbow,hand,.14,'#b38360');
+    if(i%4===0){
+      b(.4,hand[1]-.65,hand[2],.052,2.14,.052,'#704328');
+      v(.4,hand[1]+1.54,hand[2],.071,.19,.071,'#b7b7aa');
+      b(0,1.94,.014,.61,.16,.12,'#b63220');
+    }
     b(-.35,.93,.12,.17,.55,.18,'#a37b63');
     b(-.47,.65,.31,.36,.78,.13,'#7f4036');
     v(-.47,1.06,.40,.093,.083,.045,'#b9a47e');

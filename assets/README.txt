@@ -1,218 +1,136 @@
-CHRONOS 5.1.0 – Vom Lager zum Bergwerk
-Vor dem Wechsel Spielstand sichern. Für das Update ab 5.0.13 alle entpackten Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt bestehen.
-Gehe von der Altsteinzeit nach Osten. Folge den Dorfwegen zum Langhaus und weiter zur Schmiede. Der Eingang zum Bergwerk liegt im Osten der Siedlung.
-In der Altsteinzeit stehen die Fellstiefel und das Schulterfell nebeneinander westlich des Sumpfes. An der Lichtkugel „Untersuchen“ und „Anziehen“ wählen. Beim Weltwechsel wird beides abgelegt.
-Schmiedegeräusche sind an die eingeschaltete Musik gekoppelt. Neue Lichtkugeln sind freiwillig.
+CHRONOS 5.5.1 – Vorlesen und Wischgesten
+Update ab 5.5.0 entpacken und die enthaltenen Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
+Charakterwahl öffnen, über Bild oder Text nach links oder rechts wischen und die gewünschte Karte antippen.
+Steinzeit → Die ersten Menschen → Basis → Vorlesen. Die Aufnahme ist direkt eingebettet. Text, Schreibauftrag und Quiz können einzeln abgespielt werden.
 
-CHRONOS 5.0.7 – Bewegungen im Stand
-Update ab 5.0.6 entpacken und im Hauptverzeichnis ersetzen. Zum Testen die Spielfigur 16 Sekunden stehen lassen.
+CHRONOS 5.5.0 – Gewänder der Zeit
+Update ab 5.4.9 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
+Wähle beim Eintritt in Rom oder Ägypten zwischen deinem aktuellen Outfit und der historischen Kleidung. Die Leihgabe gilt bis zur Rückkehr in die Halle. Innerhalb der Welt bleibt deine Wahl auch beim Speichern und Laden bestehen.
+Nach dem bestandenen Prüfungspfad ist die Kleidung in der Halle unter „Outfit“ für alle Figuren und Welten freigeschaltet. Speichere nach der Prüfung und nach einem Wechsel erneut. Vorhandene Auszeichnungen werden beim Laden anerkannt.
+Die Kleidung ist für das Spiel stilisiert. Der Schmuckkragen und der Reisemantel aus den Fundtruhen bleiben separate Sammelstücke.
 
-CHRONOS 5.0.6 – Bewegung und neue Zeitreisende
-Update ab 5.0.5 entpacken. Dateien im Hauptverzeichnis ersetzen. Die beiden neuen Bilder in assets hinzufügen. Vorher Spielstand sichern. Gehen und Laufen mit der Lauftaste wechseln. Auf dem iPad bitte beide Gangarten testen.
+CHRONOS 5.4.9 – Ankunft durch das Zeitportal
+Update ab 5.4.8 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
+Nach der Weltvorschau öffnet sich ein Portal. Die Kamera begleitet die ausgewählte Figur und schwenkt hinter sie. „Überspringen“ setzt die Figur sofort am normalen Startpunkt ab. Bei reduzierter Bewegung entfällt die Szene. Geladene Spielstände behalten ihre Position.
+Die Farbverläufe für Himmel, Wasser, Gelände und Materialien wurden erweitert.
 
-CHRONOS 5.0.5 – Dorf und Kupferbergwerk
-Update ab 5.0.4 entpacken. Dateien im Hauptverzeichnis ersetzen. Die fünf neuen Bilder dem vorhandenen Ordner assets hinzufügen. Vorher Spielstand sichern. Das Bergwerk ist jetzt die 17. Pflichtstation. Die vier Tierstationen und alle Lichtkugeln bleiben freiwillig. Im Osten führt der Hauptweg direkt in den Berg. Helle Pfeile zeigen zum Ausgang.
+CHRONOS 5.4.8 – Vom Eis zum Sommer
+Update für 5.4.7 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
+Auf dem Weg ins Dorf verändert sich die Beleuchtung über rund 20 normale Gehschritte. Die Mitte liegt an der Epochengrenze. Zum Prüfen vor und hinter der Grenze anhalten und dann zurückgehen. Die Freischaltung bleibt unverändert.
 
-CHRONOS 5.0.4 – Waldrand, Feuer und Bärenecke
-Update ab 5.0.3 vollständig entpacken und die Dateien im Hauptverzeichnis ersetzen. Der bestehende assets-Ordner bleibt unverändert.
+CHRONOS 5.4.7 – Alpenpfad und Garderobe
 
-CHRONOS 5.0.3 – Zeitweg durch die Vorgeschichte
+Im Dorf der Jungsteinzeit südlich an „Ton und Fäden“ vorbei den Schildern zu Ötzi folgen. Der Fundplatz liegt auf einem Plateau vor der Gebirgskette. Der Weg ist nach der ersten Prüfung erreichbar. Die Station zählt weiter zur Jungsteinzeit.
 
-Einstieg über index.html und das Steinzeitportal. Nach Osten gehen. Unterrichtshinweise und Bildnachweise in Quellen-Zeitweg.txt.
+Nach der Charakterwahl öffnet „Outfit“ in der Halle die Garderobe. In jeder der fünf Welten steht eine Truhe mit Lichtkugel. Gehe nah heran und wähle „Untersuchen“. Das Fundstück wandert in deine Sammlung. Speichere den Spielstand nach dem Fund und nach einem Wechsel, um die Auswahl zu behalten. Du kannst ein Fundstück, das verdiente Fell-Outfit oder die Alltagskleidung auswählen. In einer Welt ist kein Wechsel möglich.
 
-CHRONOS 5.0.2 – Weimar und die Goldenen Zwanziger
+Alle elf Modelle nutzen die neuen Proportionen und Gesichtsdetails auf jeder Grafikstufe. Ultra-Einstellungen wechseln zu „Hochauflösend“.
 
-Neu in 5.0.2 sind feste Schilder, freie Straßen, der erweiterte Boulevard und eine angepasste Kamera.
-Neu in 5.0.1 sind die Porträts und überarbeiteten Spielfiguren von Neele und Farid.
-Das ZIP entpacken. HTML- und JS-Dateien ins Hauptverzeichnis, Bilder und Musik in assets/ hochladen.
-Der Unterrichtszugang weimar.html öffnet die Weimarer Republik einschließlich des neuen Viertels.
-Vom Zeitungskiosk führt die mittlere Brücke nach Osten. Die Karte zeigt Norden oben.
-Die fünf bisherigen Pflichtorte zählen für das Abschlussportal. Das Tagebuch führt vier zusätzliche
-Lernorte und drei Nebenaufträge sowie eine Meldung über den Hitlerputsch auf.
-Straßengespräche, Briefe und Alltagsszenen sind didaktisch erfunden. Die Karte ist ein Zeitmodell.
-Beide neuen Musikstücke sind eigene, synthetisch eingespielte Kompositionen.
-Gustav Stresemann, Bundesarchiv, Bild 146-1989-040-27, CC BY-SA 3.0 DE
-https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_146-1989-040-27,_Gustav_Stresemann.jpg?uselang=de
-https://creativecommons.org/licenses/by-sa/3.0/de/deed.de
-Weitere Nachweise
-https://www.historisches-lexikon-bayerns.de/Lexikon/Feldherrnhalle
-https://www.dhm.de/lemo/biografie/adolf-hitler
+Charakterwahl
+
+Update ab 5.4.5 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Den Ordner assets mit allen elf vorhandenen Porträts unverändert lassen. Für eine Neuinstallation die Komplettversion mit ihrem assets-Ordner verwenden.
+
+Nach dem Intro in der Halle „Charakterwahl“ öffnen. Zum Blättern wischen oder die Pfeile benutzen. Ein Tipp auf die mittlere Karte übernimmt die Figur und schließt die Auswahl. Mit der Tastatur funktionieren Pfeiltasten und Eingabe. Bei reduzierter Bewegung entfällt die Drehung. „Spielname & Steuerung“ öffnet die Namenseingabe, die Joystick-Seitenwahl und den Zugriff auf Spielstände. Der Weimarer Direktzugang startet wie zuvor die Unterrichtswelt. Alte Spielstände verwenden weiterhin die bisherigen Figurenkennungen.
+
+Frühere Änderungen
+
+CHRONOS 5.4.5 – Zwei Wege durch Weimar und Ultra-Grafik
+
+Spielstand vor dem Austausch als Datei sichern. Für das Update ab 5.4.4 die ZIP entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Den Ordner assets behalten. Für eine Neuinstallation die Komplettversion mit ihrem assets-Ordner verwenden. Bei unveränderten Dateinamen und gleichem Speicherort bleiben die Zugänge erhalten.
+
+Beim Eintritt in Weimar den Modus auswählen. Im Tagebuch kann er gewechselt werden. Für Unterrichtsgruppen kann die Lehrkraft den Modus in der URL vorgeben, z. B. index.html?welt=weimar&modus=folge oder index.html?welt=weimar&modus=frei. Das blendet den Wechsel im Spiel aus. Die URL kann weiterhin geändert werden.
+
+I   1918–1923
+Die fünf goldenen Stationen mit Hefteintrag beenden. Am Rathaus (P) oder im Menü „Prüfungspfad“ die Zeitleiste ordnen und den Mappenauftrag erledigen. Den Eintrag selbst bestätigen. An fünf Toren jeweils die passende Aussage und den stärksten Beleg wählen. Am Ende des Pfads „Prüfung abschließen“ antippen. Die Urkunde und der bisherige Weimarer Hallenpreis werden vergeben. Die Grenze im Osten öffnet sich in beiden Modi.
+
+II   1924–1929
+Über die mittlere Brücke nach Osten. Die vier blauen Stationen 6–9 abschließen. Am Boulevard (II) oder im Prüfungsmenü die zweite Zeitleiste und den Mappenauftrag bearbeiten. Nach fünf weiteren Toren gibt es die zweite Urkunde. Nebenaufträge bleiben freiwillig.
+
+Alte Abschlüsse bleiben erhalten. Eine noch laufende Prüfung aus 5.4.4 in Weimar beginnt wegen der neuen Anforderungen erneut. Die Phase nach 1929 ist noch nicht enthalten.
+
+Grafik
+Über Grafik die Stufe „frühere vierte Stufe (entfernt)“ wählen. Bis zu 8,4 Millionen Bildpunkte, abhängig von Fenster und Pixeldichte. Höherer Rechen- und Speicherbedarf. Bei Ruckeln wieder auf „Hochauflösend“ oder „Scharf“ wechseln.
+
+Zur Unterrichtsvorbereitung
+Die Arbeitsblätter werden separat bereitgestellt. Die Mappeneinträge kontrolliert die Lehrkraft. Fachlicher Hintergrund im Lebendigen Museum Online des Deutschen Historischen Museums
+https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/verfassung
+https://www.dhm.de/lemo/kapitel/weimarer-republik/innenpolitik/waehrungsreform-1923
 https://www.dhm.de/lemo/kapitel/weimarer-republik/aussenpolitik/dawesplan
-https://www.dhm.de/lemo/kapitel/weimarer-republik/alltagsleben
 https://www.dhm.de/lemo/kapitel/weimarer-republik/industrie-und-wirtschaft/weltwirtschaftskrise
 
-Hinweise früherer Versionen
+Frühere Änderungen
+CHRONOS 5.4.4 – Am Nil und in der Halle der Zeit
+
+Installation auf GitHub Pages
+Spielstand vor dem Austausch als Datei sichern. Für das Update ab 5.4.3 alle Dateien entpacken und im bisherigen Hauptverzeichnis ersetzen. Den Ordner assets behalten. Für eine Neuinstallation die Komplettversion mit dem enthaltenen Ordner assets verwenden. Die URL der bisherigen Zugänge bleibt bei gleichbleibendem Speicherort erhalten.
+
+Der Einstieg
+Die Fahrt beginnt im Wald und führt durch das Forschungstor. Bis zur Charakterwahl bewegt sich die Kamera weiter. Die Einstellung zur Bewegungsreduktion bleibt wirksam. Die neuen Bewegungen der Saurier, des Huhns, des Roboters und des Legionärs erscheinen wie bisher zufällig beim Aufenthalt in der spielbaren Halle.
+
+Ägypten
+Neue Starts liegen am Südende des Jahreszeitenwegs. Bei alten Spielständen auf dem Ostufer in Richtung Süden gehen, bis der Anfang des goldenen Weges erreicht ist. Danach nach Norden gehen. Die ersten drei Haltpunkte zeigen Achet, Peret und Schemu als räumliches Modell einer zeitlichen Folge. Unter den Überschriften der Stationen lassen sich drei Erklärschritte in Ruhe öffnen. Es folgen Schaduf, Speicher und Delta. Die Fähren führen zum Westufer.
+Die drei Niveaus sind pro Lernort frei wählbar. Antworten bleiben getrennt. Für jede der neun Stationen genügt ein Niveau. Haus des Lebens und zusätzliche Vertiefungen sind freiwillig. Der Prüfungspfad bleibt gemeinsam. Beim Laden älterer Spielstände werden vorhandene Texte der mittleren Stufe zugeordnet.
+Die Beispiele mit Pegelkerben, Kornmengen und Rollen sind didaktische Modelle. Bildnachweise stehen in den Stationen.
+Kalender und Jahreszeiten
+https://www.uni-muenster.de/IAEK/institut/aegyptologie/kalender_und_festtage.html
+https://literaturlexikon.uni-saarland.de/lexika/lexikon-zu-thomas-manns-joseph-und-seine-brueder/lexikon/datensaetze-a/a-ada/achet
+
+Frühere Änderungen
+CHRONOS 5.4.3 – Epochen, Lernniveaus und Zeitarchiv
+
+Installation
+Vor dem Austausch Spielstand als Datei sichern. Update nur ab 5.4.2 verwenden. ZIP entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Den vorhandenen Ordner assets behalten. Für eine Neuinstallation die Komplettversion mit ihrem assets-Ordner verwenden. Die Adresse halle-steinzeit.html für den Klassenzugang bleibt gleich. Nach dem Hochladen die Seite neu laden.
+
+Altsteinzeit → Jungsteinzeit → Bronzezeit
+Jeweils alle 8, 5 bzw. 4 Hauptstationen auf einer beliebigen Stufe bearbeiten, Wissensfrage lösen, im Heft sichern und bestätigen. Das Prüfungstor öffnet sich. Erst am Ende des bestandenen Pfades fällt die Grenze. Tiere, Entdeckeraufträge und Spurenlabor sind freiwillig. Prüfungsfragen sind für alle Niveaus gemeinsam.
+
+Grün · Basis / Orange · Fortgeschritten / Blau · Experte
+Die Leiste am oberen Rand wechselt das Material. Pro Station und Stufe bleiben Entwürfe im laufenden Spiel getrennt. Zum Mitnehmen den kompletten Stand speichern. Alte Texte werden unter Fortgeschritten eingeordnet. Bereits abgeschlossene Stationen bleiben gültig. Vergleichsfälle sind didaktische Beispiele. Freitexte werden auf Eingabe geprüft und mithilfe der Musterlösung selbst verglichen.
+
+Zeitarchiv
+Spielstand / Pokale → Auf diesem Gerät sichern → Platz wählen. Laden über Spielstand laden. Beim Import einer Datei anschließend bei Bedarf lokal sichern. Die drei Plätze sind an Webadresse und Browserprofil gebunden. Keine Synchronisation. Andere Personen im selben Browserprofil können die Daten lesen und löschen. Für gemeinsam genutzte Schulgeräte IServ-Datei bevorzugen. Beim Löschen von Browserdaten können lokale Plätze verloren gehen.
+
+Vorheriges Update und Quellen
+CHRONOS 5.4.2 – Durch die Weimarer Republik
+
+Ab Version 5.4.1 alle Dateien des entpackten Updates ins Hauptverzeichnis kopieren und die bisherigen Fassungen ersetzen. Den Ordner assets behalten. Für eine Neuinstallation die Komplettversion verwenden. Vor dem Neuladen den eigenen Spielstand als Datei sichern.
+
+Die goldenen Nummern 1 bis 5 sind die Hauptstationen. Das Gespräch mit Wilhelm II. neben dem Rathaus ist ein erfundener Rückblick aus dem Exil. Nach fünf abgeschlossenen Hauptstationen erscheint vor dem Rathaus ein Tor mit P auf der Karte. Alternativ den Menüpunkt Prüfungspfad wählen. Die blauen Stationen 6 bis 9 sind freiwillig. In der Bäckerei hat sich die dritte Aufgabe geändert. Bereits eingegebene Antworten bleiben erhalten. Bitte die alte Antwort bei Bedarf überarbeiten.
+
+In Browsern mit unterstützter Dateiauswahl schreibt Speichern nach der ersten Auswahl wieder in dieselbe Datei. Speichern unter … wählt ein neues Ziel. Nach einem Neuladen oder Laden einer Datei wird das Ziel neu ausgewählt. Auf dem iPad sichert die Schnellsicherung einen Zwischenstand pro Tab. Vor dem Schließen oder Gerätewechsel über Speichern unter … und In Dateien sichern nach IServ exportieren und den Speicherort überprüfen. Bei geteilten Geräten den Tab anschließend schließen.
+
+Quellen
+Deutsches Historisches Museum, Abdankung Wilhelms II. https://www.dhm.de/lemo/kapitel/weimarer-republik/revolution-191819/abdankung-wilhelms-ii
+Metropolis, Fritz Lang, 1927. https://www.filmportal.de/film/metropolis_6329d4cc9d134d2386233262b52d274d
+Setfotografien von Horst von Harbou, Wikimedia Commons, Nr. 16, 12 und 15. Bildnachweise direkt im Kino. Fotos in aufbruch.js eingebettet.
+
+Ägypten und iPad-Steuerung aus Version 5.4.1
+Über index.html in die offene Halle gehen. Die Zugänge für Weimar, Rom und Steinzeit bleiben auf ihre Welt beschränkt. Schülerinnen und Schüler sollen vor dem Neuladen ihren Spielstand sichern.
+
+Bedienung
+Stopp neben der Minikarte setzt die aktuellen Bewegungsbefehle zurück. Der Laufmodus bleibt gewählt. Der obere Rückweg verlässt das Aufgabenfenster und erhält die Texte im laufenden Spiel. Das ist keine dauerhafte Dateisicherung. In Texteingaben kann weiterhin markiert werden.
+Kontrolle am iPad: Joystick länger bewegen, mit zweitem Finger die Kamera drehen, Joystick loslassen. Die Figur muss anhalten. Im Lichtspielhaus beide Texte schreiben, Tastatur schließen, Wissensfrage beantworten, Lösung öffnen und zum Spiel zurückkehren. Die automatische Prüfung erfolgte im mobilen Chromium, nicht auf einem physischen iPad.
+
 Unterricht
-Die Modellwelt orientiert sich am niedersächsischen Kerncurriculum Geschichte
-für die Hauptschule, Jahrgänge 5/6, „Leben im Mittelalter“, S. 22:
-https://cuvo.nibis.de/index.php?p=download&upload=191#page=22
+Die Welt fasst mehrere Jahrtausende und große Entfernungen zusammen. Zuerst dem östlichen Ufer nach Norden folgen. Zum Wechsel ans Westufer am Doppelpfeil „Fähre nehmen“ und „Jetzt zum Westufer fahren“ wählen. Im Tagebuch stehen die Entfernungen. Die drei Felder zeigen nacheinander eintretende Phasen im direkten Vergleich. Die Fährfahrt ist eine kurze Animation, bei reduzierter Bewegung erfolgt der Wechsel direkt. Die Musik wurde für das Spiel komponiert und stellt keine Rekonstruktion dar.
+Nach neun abgeschlossenen Stationen über das Seitenmenü den Prüfungspfad betreten. Die Fragen prüfen den Transfer. Am Ende des neunten Tors weitergehen und Prüfung abschließen. Urkunde und Hallenobjekt werden freigegeben. Das Haus des Lebens bleibt freiwillig.
 
-Acht Pflichtlernorte behandeln Stadtgründung, Markt, Zunft, Stadtrat,
-Grundherrschaft, Kirche und Klerus, Lehnswesen und die Folgen einer Belagerung.
-Quellen stammen aus unterschiedlichen Regionen und Jahrhunderten. Sie sind mit
-Herkunft und Datierung gekennzeichnet. Die begehbare Welt ist ein norddeutscher
-Modellraum um 1400. Die Texte und Modellantworten sind auf Deutsch.
+Grundlage
+Niedersachsen, KC Geschichte Hauptschule 5–10, S. 20, Wahlthema 1. https://cuvo.nibis.de/index.php?p=download&upload=191#page=20
+1–4 · Abhängigkeit von der Nilflut, Jahreszeiten, Bewässerung, Anbau, Bilder untersuchen.
+5 · Abgaben, Vorräte, Schrift und Verteilung. Die Sackzahlen sind ein Rechenmodell.
+6 · Kartenarbeit und Gegenwartsvergleich. Die Gewässer und Wege sind schematisch und nicht maßstäblich.
+7–8 · Staat, Herrschaft, Mitwirkung, Religion und Wirtschaft.
+9 · Zusatzthema als neunte Pflichtstation. Plutarch, Leben des Cäsar, 49, 1–2, eigene Nacherzählung. Comicvergleich mit Goscinny und Uderzo, Asterix und Kleopatra. Keine Comicabbildungen.
+Haus des Lebens · Bildvergleich und begründetes Urteil über die Hochkultur.
 
-Route
-Die Erkundung beginnt in der Stadt. Durch das nördliche Stadttor und über die
-Brücke gelangt man zu Hof, Kloster und Burg. Der Burgsaal ist über „Burg betreten“
-erreichbar. Ein Lichtstrahl markiert einen abgeschlossenen Lernort.
-
-Abschluss und Spielstand
-An jedem Lernort die Wissensfrage lösen, den Schreibauftrag bearbeiten und die
-Antwort mit der Musterlösung vergleichen. Anschließend den Abschluss bestätigen.
-Nach allen acht Stationen wird der Prüfungspfad zugänglich. Jede richtige
-Antwort hebt ein Gitter. Hinter dem letzten Tor wartet der Mittelalter-Pokal.
-Das bisherige JSON-Spielstandformat unterstützt zusätzlich die neue Welt.
-
-3.8 – Römische Welt
-Alle acht römischen Lernstationen haben eine beschriftete Schaugrafik,
-eine aufklappbare Animation, einen Bildauftrag und einen Lösungshinweis.
-Fotos der Kapitolinischen Wölfin und der Saalburg sind im Paket enthalten.
-Die Quellen- und Lizenznachweise stehen in den Lernstationen.
-Die Rom-Welt rendert entfernte Bäume vereinfacht und zeigt mehr Uferlandschaft,
-Baumgruppen, Straßenmobiliar, Brunnen, Amphoren und bewirtschaftete Flächen.
-
-3.9 – Lernatelier
-
-Freiwillige Entdecker-Orte
-Steinzeit: Spurenhöhle – für Entdecker
-Römisches Reich: Roms Spurenschatz – für Entdecker
-Mittelalter: Zeitwerkstatt – für Entdecker
-Öffne am Eingang „Untersuchen“ und gehe im Innenraum zum Arbeitstisch.
-Die Entdecker-Orte sind Zusatzstationen und zählen für den Prüfungspfad nicht mit.
-
-In Weimar folgen zwei Fuhrwerke dem Straßenrundkurs. Entfernte Häuserzeilen
-und auslaufende Straßen bilden die bebaute Stadtkulisse.
-
-4.0 – Mittelalter: Stadt und Umland
-Die Stadt umfasst zusätzliche Viertel und Ausgänge im Süden, Osten und Westen.
-Wälder, Felder, Auen und Hügel setzen die Landschaft über die unsichtbare
-Spielgrenze hinaus fort. Die Belagerungsstation zeigt ein detaillierteres
-unbewegliches Trebuchet-Modell.
-Alle acht Mittelalterstationen enthalten Sachtexte in einfacher Sprache mit
-nummerierten Worterklärungen. Originalquellen stehen in aufklappbaren Bereichen.
-
-4.1 – Halle der Zeit
-Die Halle hat ein Steinrippengewölbe, ein eingelassenes Bodenornament und einen
-Brunnen mit bewegter Wasseroberfläche. Feuerschalen, Pflanzenkübel und warme
-Lichtinseln helfen bei der Orientierung. Die vier zugänglichen Portale zeigen
-farbigen, aufsteigenden Nebel und kleine Lichtpartikel. Bei aktivierter
-Systemeinstellung für reduzierte Bewegung bleibt die Hallendekoration ruhig.
-
-4.2 – Einführung, Figuren und Druckausgabe
-Eine kurze Kamerafahrt führt in die Halle der Zeit. Der Einführungstext bleibt
-bis zur Figurenwahl sichtbar. Bei der Systemeinstellung für reduzierte Bewegung
-zeigt das Intro eine feste Kameraperspektive. Miras Gehbewegung wurde an den Rock
-angepasst. Helene trägt zur Knopfbluse einen langen braunen Rock.
-Die Arbeitsblätter werden in separaten Epochen-PDFs bereitgestellt.
-
-4.3 – Erinnerungsstücke in der Halle
-Jeder abgeschlossene Hauptlernort fügt dem Portal einen Pflanztopf hinzu.
-Ein bestandener Prüfungspfad schaltet einen beschrifteten Pokal beim Portal
-und ein Erinnerungsstück am Ankunftsbereich frei. Beides erscheint beim Laden
-auch für frühere Spielstände, die den passenden Fortschritt enthalten.
-
-4.4 – Laufmodus
-Über „Laufen: aus/an“ neben den übrigen Spielaktionen oder die Taste R
-lässt sich ein rund 65 Prozent höheres Bewegungstempo ein- und ausschalten.
-Der Modus funktioniert mit Joystick, Steuerkreuz und Tastatur.
-
-4.5 – Musik, Kamerafahrten und Steinzeittiere
-Die Weltportale führen zu einer kurzen Panoramafahrt mit Einführungstext.
-„Welt erkunden“ endet am regulären Einstieg. Ist reduzierte Bewegung
-aktiviert, erscheint eine feste Panoramaansicht mit demselben Text.
-„Musik aus/an“ ist auch in Aufgabenfenstern sichtbar. Beim Start ist
-die Musik aus. Die Instrumentalmotive entstehen im Browser und sind
-von der jeweiligen Epoche inspiriert.
-Himmel, Licht und Materialwirkung wurden überarbeitet. Im WebGL-Modus
-erhalten Flüsse bewegte Lichtreflexe und die Hallenportale farbige Lichtzonen.
-Wisent, Höhlenbär, Höhlenlöwe und Riesenhirsch laufen als untersuchbare
-Tiermodelle in der Steinzeitwelt. Jeder Tierlernort enthält eine Illustration,
-einen deutschen Sachtext und Schreibaufgaben. Das Druckblatt ist separat.
-
-4.6 – Höhlenwerkplatz, Tiersteckbriefe und Circus Maximus
-Der Arbeitsplatz am Höhlenboden markiert „Das alltägliche Leben“. Wandkunst,
-Feuerstelle und Werkplatz haben jeweils eigene Aufgaben.
-Die Tierstationen zeigen Größe, Lebenszeit und Beziehung zum Menschen.
-Die römische Rennbahn hat eine Mittelmauer und zwei bewegte Pferdegespanne.
-Nahe dem Forum steht Gaius Julius Cäsar als ansprechbare Figur.
-Die Minikarte erscheint vergrößert oben links. Musik läuft über MP3-Dateien
-in assets/, sobald der Schalter betätigt wird. Das Paket enthält sie bereits.
-
-4.7 – Längere Musikschleifen
-Die vier Epochen haben 40 bis 60 Sekunden lange Stücke mit mehreren
-Abschnitten. Das Hallenthema behält sein Arrangement. Im Web-Audio-Modus
-liegen die Wiederholungsmarken innerhalb der Audiodatei. Beim Wechsel der
-Station werden die Stücke sanft überblendet.
-
-4.8 – Steinzeit überarbeitet
-Steinzeit: neue Stationsmodelle, unterscheidbare Höhlenobjekte, vier freiwillige
-Kurzfunde und anstrengenderes Gehen im Sumpf. Die Tierstationen nutzen dasselbe
-3D-Modell wie die Welt, mit Anhalten, Drehen und gegebenenfalls Tierwechsel.
-Faustkeil und Abschlag sind beschriftet. Der Zeichenauftrag wird in der
-Geschichtsmappe erledigt. Ötzis Ausrüstung ist in einem großen Schaubild zu sehen.
-Forscherfragen sind mündliche Denkaufgaben. Die Epochenmusik der Steinzeit ist
-leiser und weicher abgemischt. Abschlusslichter und das kurze Bodenfeuerwerk
-gelten für alle Welten. Bei reduzierter Bewegung bleiben sie statisch bzw. aus.
-
-4.9 – Erkundungsmarker und ausgebaute Welten
-Die Eingangshalle dreht nach der Kamerafahrt und hinter der Figurenwahl
-langsam weiter. Für sechs Reisende gibt es Porträts und Vorgeschichten.
-Aufgabenorte nutzen grüne Kristalle. Über Fundstücken, dem Zug und
-anderen reinen Info-Orten schweben kleine gelbe Lichtkugeln.
-Abgeschlossene Aufgabenorte haben einen dauerhaften Beacon. Nach
-Rückkehr in die Welt läuft die rund zehnsekündige Feier am Boden.
-Reduzierte Bewegung wird bei Kameradrehung und Partikeleffekten beachtet.
-In Weimar hält der Dampfzug am Bahnhof und fährt dann über die Karte.
-In Rom gibt es am Stadtrand einen Aquädukt mit Verteilerbecken, eine
-Therme und ein begehbares Modell des Kolosseums mit einer inszenierten
-Schau. Wagenrennen bleiben im Circus Maximus. Die Weide am mittelalterlichen
-Bauernhof hat ein offenes Tor und feste Zäune. Lerninhalte, Türen und
-Begegnungen werden über „Untersuchen“ geöffnet.
-
-GitHub Pages
-index.html und die JavaScript-Dateien liegen im Hauptordner. Die Bilder
-und Audiodateien gehören in assets/. Bei einer Installation von 4.8
-sind in assets nur die sechs portraet-*.jpg und abschluss.mp3 neu.
-
-4.9.1 – Portalbeschriftung, Bedienfelder und Beacons
-Goldgerahmte Schilder benennen die sichtbaren Portale der Zeithalle.
-Der Beacon ist jetzt ein transparenter, hellgelber Strahl. Die
-Bodeneffekte und der dazugehörige Ton wurden entfernt.
-Die Steuerung folgt dem sichtbaren Bildbereich und ordnet ihre Tasten
-bei geringer Höhe in zwei Spalten an. Bei eingeschalteter Musik wird
-das mitgelieferte Rom-Thema direkt beim Betreten ausgewählt.
-
-4.9.2 – Abschlussportal
-Sobald alle festen Lernstationen einer Epoche vollständig bearbeitet sind,
-neigen sich ihre Lichtstrahlen zur Kartenmitte. Dort öffnet sich ein Portal
-im Stil der Zeithalle. Nach einem Abschluss im Innenraum beginnt die Szene
-beim Hinausgehen. Die Szene lässt sich überspringen, und bei reduzierter
-Bewegung erscheint das Portal direkt. Tiere und andere Entdeckungen bleiben
-freiwillig. Erst die Rückkehr durch dieses Portal schaltet die Belohnung in
-der Halle frei. Prüfungspfad und Urkunde bleiben eigenständig. Portal und
-Belohnung werden im Spielstand gespeichert.
-
-4.9.3 – Musik, Touch-Bedienung und Marker
-Der Musikschalter startet nach einem Tipp auch dann, wenn der Browser
-Web Audio blockiert oder verzögert. Die Musikauswahl bleibt nach
-erneutem Öffnen gespeichert. Nach einem Doppeltipp bleibt die Ansicht in
-der normalen Größe. Aufgabenmarker sind größer und kontrastreicher,
-Entdeckungen haben hellere und früher sichtbare Lichtkugeln.
-
-4.9.4 – Weimarer Republik
-Die Minikarte ist 20 Prozent größer. Ein weißer Pfeil zeigt, in welche
-Richtung die Spielfigur schaut. Die Aufgabenkristalle in Weimar sitzen
-über den Dachspitzen beziehungsweise dem Rathausturm.
-Die Hallenmusik startet beim ersten Tipp. Abgewählte Musik bleibt aus.
-Die neue Farbgebung und Fassadendetails sind bereits im Paket enthalten.
-Der Zug fährt sanft an und ist in der Spitze 40 Prozent langsamer.
-Die fünf Hauptstationen und die freiwilligen Fundaufträge sind geprüft
-und überarbeitet. Bei mehreren Geräten hat jeder Browser sein eigenes Spiel.
-
-4.9.5 – Unterrichtszugang Weimar
-weimar.html öffnet die Weimar-Unterrichtsrunde. Nach der Figurenwahl
-beginnt die Reise direkt in Weimar. Die Halle bleibt erreichbar und alle
-übrigen Portale sind dort gesperrt. index.html ohne Weltparameter
-öffnet die reguläre Fassung.
+Bildquellen und Lizenzen sind zusätzlich unter den Stationsbildern angegeben. Die Fotos stehen unter ihren jeweiligen Lizenzen. Änderungen betreffen Größe und JPEG-Kodierung.
+Ägypten aus dem All · heutige Landschaft, Norden oben. Suche den schmalen grünen Streifen. NASA · MODIS, 2003 https://commons.wikimedia.org/wiki/File:Nile_River_and_delta_from_orbit.jpg?uselang=de gemeinfrei
+Satellitenaufnahme von 2003 · Wo wird das grüne Band zum Dreieck? NASA · MODIS https://commons.wikimedia.org/wiki/File:Nile_River_and_delta_from_orbit.jpg?uselang=de gemeinfrei
+Bildquelle A · Pflügen im Grab des Sennedjem, Deir el-Medina, Neues Reich. Wikimedia Commons · The Yorck Project https://commons.wikimedia.org/wiki/File:Maler_der_Grabkammer_des_Sennudem_001.jpg?uselang=de gemeinfrei
+Vergleichsfoto · Schaduf in Kom Ombo, 2001. Wo sind Eimer und Gewicht? Hajor https://commons.wikimedia.org/wiki/File:Egypt.KomOmbo.Shaduf.01.jpg?uselang=de CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/deed.de
+Bildquelle B · Ernteszene aus dem Grab des Nacht in Theben, Neues Reich. Wikimedia Commons · The Yorck Project https://commons.wikimedia.org/wiki/File:Maler_der_Grabkammer_des_Nacht_002.jpg?uselang=de gemeinfrei
+Sachquelle · Amenhotep, Sohn des Hapu, als Schreiber. Achte auf seinen Schoß. Jerzy Strzelecki https://commons.wikimedia.org/wiki/File:Amenhotep_(js).jpg?uselang=de CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/deed.de
+Bildquelle · Vorder- und Rückseite der Narmer-Palette. Vergleiche die Größen. Wikimedia Commons https://commons.wikimedia.org/wiki/File:Narmer_Palette.jpg?uselang=de gemeinfrei
+Bildquelle · Osiris im Totenbuch. Suche den Thron und den Kopfschmuck. Wikimedia Commons https://commons.wikimedia.org/wiki/File:Osiris_bookofthedead.JPG?uselang=de gemeinfrei
+Sachquelle · Kleopatra VII. zugeschriebener Porträtkopf, Altes Museum Berlin. Phyrexian https://commons.wikimedia.org/wiki/File:Berlin_-_Altes_Museum_7922.jpg?uselang=de CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.de

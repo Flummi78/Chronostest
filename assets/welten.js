@@ -83,9 +83,17 @@ function promenade(distance) {
 const romanCivilianClocks=[0,19,38,57,76];
 let legionClock=0;
 function legionPoses(time=legionClock){
-  const phase=time%22,sign=phase<11?1:-1;
-  const center=27+(phase<11?phase:22-phase)*.93;
-  return Array.from({length:6},(_,i)=>({x:48+(i%2===0?-.63:.63),z:center+(Math.floor(i/2)-1)*1.45,fx:0,fz:sign}));
+  // A continuous drill circuit with two semicircular turns and spaced squads.
+  const R=1.57,L=11.2,A=Math.PI*R,T=2*(L+A);
+  return Array.from({length:12},(_,i)=>{
+    const u=(time*1.52+Math.floor(i/4)*T/3+i%4*1.92)%T;
+    let x,z,angle;
+    if(u<L){x=-R;z=25+u;angle=0}
+    else if(u<L+A){angle=(u-L)/R;x=-R*Math.cos(angle);z=25+L+R*Math.sin(angle)}
+    else if(u<2*L+A){angle=Math.PI;x=R;z=25+2*L+A-u}
+    else{angle=Math.PI+(u-2*L-A)/R;x=-R*Math.cos(angle);z=25+R*Math.sin(angle)}
+    return {x:x+48,z,fx:Math.sin(angle),fz:Math.cos(angle)};
+  });
 }
 function borderMerchantPositions(){
   const stride=hallMotionReduced?0:Math.sin(sceneTime*.85);
@@ -146,8 +154,8 @@ function tiber() {
     const x=-103+((i*6+sceneTime*.61)%204),z=73+(i*7%21);
     poly([[x,.01,z],[x+2.3,.01,z],[x+2.3,.01,z+.08],[x,.01,z+.08]],'#ccdfda70',1);
   }
-  const theta=sceneTime*.065,x=Math.sin(theta)*32,z=82.5+3*Math.cos(theta);
-  const dx=32*Math.cos(theta),dz=-3*Math.sin(theta),speed=Math.hypot(dx,dz);
+  const theta=sceneTime*.065,x=Math.sin(theta)*28,z=82.5+3*Math.cos(theta);
+  const dx=28*Math.cos(theta),dz=-3*Math.sin(theta),speed=Math.hypot(dx,dz);
   const frame=localFrame(x,z,dx/speed,dz/speed);
   const b=(...args)=>localBox(frame,...args);
   b(0,.15,0,2.6,.65,9.1,'#674335');

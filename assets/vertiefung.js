@@ -10,11 +10,11 @@ const discoveryRooms={
     q:'Welche Aussage unterscheidet Beobachtung und Deutung?',
     a:['Jede Darstellung zeigt ein einzelnes Ereignis genau.','Holzgeräte und Bilder können ohne Quellenvergleich alles erklären.','Ein zugespitztes Holzgerät ist ein Befund. Sein genauer Einsatz muss erschlossen werden.'],correct:2,
     answer:'In A zeigen Umrisse und Farben gestaltete Tierbilder. B belegt gezielte Holzbearbeitung. Aus Tierbildern lässt sich ein bestimmter Jagdablauf nicht sicher erschließen. Werkzeugspuren und Tierknochen könnten ergänzende Hinweise geben.',
-    references:[['Lascaux auf Deutsch','https://archeologie.culture.gouv.fr/lascaux/de/der-aufbau-der-panneaus'],['Schöninger Speere','https://fmw.iza.uni-goettingen.de/de/631309.html']],
+    references:[['Lascaux auf Deutsch','https://www.lascaux-dordogne.com/de/a-voir-a-faire/decouvrir/les-grottes/lascaux/la-grotte-de-lascaux/'],['Schöninger Speere','https://kulturerbe.niedersachsen.de/sammlung/slg0244/']],
     images:['lascaux.jpg','schoeningen.jpg']
   },
   rome:{
-    x:27,z:-60,name:'Roms Spurenschatz – für Entdecker',accent:'#a35c49',title:'Quellenlabor des Römischen Reichs',
+    x:26,z:-53,name:'Roms Spurenschatz – für Entdecker',accent:'#a35c49',title:'Quellenlabor des Römischen Reichs',
     text:'Das Forum Romanum war ein öffentlicher Ort. Eine Ruine und eine Rekonstruktion können beide beim Lernen helfen, aber ihre Aussagekraft ist unterschiedlich.',
     material:'Material A: Das moderne Foto zeigt Ruinen am Forum Romanum. Material B: Auf der Saalburg wurde ein Teil eines römischen Kastells wieder aufgebaut. Das Foto zeigt den modernen Wiederaufbau.',
     tasks:['Beschreibe für beide Fotos ein sichtbares Merkmal. Erkläre, was jeweils erhalten und was rekonstruiert ist.',
@@ -34,7 +34,7 @@ const discoveryRooms={
     q:'Was zeigt die Gründungsurkunde am unmittelbarsten?',
     a:['Die Meinung aller bäuerlichen Familien','Die Rechte und Absichten desjenigen, der die Urkunde ausstellte','Die Gefühlslage aller Zugezogenen'],correct:1,
     answer:'Konrad will einen Markt einrichten. Eine Bauernfamilie könnte zuerst nach Abgaben und Absatzmöglichkeiten fragen. Bedingungen für Freiheit und Bürgerrecht unterschieden sich örtlich. B zeigt Arbeit, aber weder persönlich empfundene Freiheit noch die Höhe einer Abgabe.',
-    references:[['Freiburger Gründungsprivileg (deutsche Bearbeitung)','https://www.schule-bw.de/faecher-und-schularten/gesellschaftswissenschaftliche-und-philosophische-faecher/landeskunde-landesgeschichte/module/bp_2016/europa_im_mittelalter/stadt-buerger/freiburg/AB3-E-Konrad%20von%20Zaehringen.pdf/@@download/file/AB3-E-Konrad%20von%20Zaehringen.pdf#page=2'],
+    references:[['Universität Freiburg zur Stadtgründung','https://www.osa.uni-freiburg.de/geographie/aufgaben/stadtgeographie/hochmittelalter/'],
     ['Oktoberblatt','https://commons.wikimedia.org/wiki/File:Les_Tr%C3%A8s_Riches_Heures_du_duc_de_Berry_octobre.jpg?uselang=de']],
     images:['oktober.jpg']
   }
@@ -86,7 +86,7 @@ function discoveryExterior(){
     }
   } else {
     surfaceMaterial=1;
-    box(x,y,z,7.6,4.8,5.8,roman?'#cfa986':'#8c7c75');
+    box(x,y,z,7.6,4.8,5.8,egypt?'#dfb375':roman?'#cfa986':'#8c7c75');
     surfaceMaterial=0;
     const c=z+3;
     for(const k of [-1,1]) {
@@ -95,7 +95,7 @@ function discoveryExterior(){
     }
     box(x,y+3.47,c,7.33,.40,.30,accent);
     box(x,y,c,2.1,2.65,.21,'#433730');
-    for(const k of [-1,1])
+    if(egypt){box(x,4.8,z,8,.35,6.1,"#135866");box(x,5.15,z,8.2,.12,6.3,"#fbca62")}else for(const k of [-1,1])
       poly([[x-4.1,y+4.8,z+k*3.15],[x+4.1,y+4.8,z+k*3.15],[x+4.1,y+6.65,z],[x-4.1,y+6.65,z]],shade(accent,k===1?.93:1.04));
     for(const k of [-1,1]){
       box(x+k*2.57,y+.55,c+.29,.20,.63,.24,accent);
@@ -130,10 +130,26 @@ function discoveryInterior(){
   box(0,.87,6.12,2.37,.13,.61,'#dcc49d');
   box(0,.015,minZ+.07,2.5,2.75,.13,'#504034');
 }
-function openDiscovery(){
-  const room=currentDiscovery();
+function openDiscovery(level){
+  let room=currentDiscovery();
+  if((stone||egypt)&&level==null)return choose543(room.title,openDiscovery);
+  if(stone){
+   room={...room,tasks:[...room.tasks]};
+   if(level===0){
+    room.text='In Lascaux malten Menschen Tiere an die Wand. In Schöningen fanden Forschende Speere aus Holz. Beides verrät etwas über das Können der Menschen.';
+    room.material='A · Ein Tierbild hat Umrisse. B · Ein Speer hat eine Spitze. Schau dir beide Bilder an.';
+    room.tasks=['Was siehst du auf Bild A? Beginne mit „Ich sehe …“.','Wie wurde das Holz in B verändert?'];
+    room.q='Was kann man direkt sehen?';room.a=['Die Spitze am Speer','Den Namen des Jägers','Den Grund für das Malen'];room.correct=0;
+    room.answer='A zeigt Tierumrisse. B zeigt zugespitztes Holz. Wer es wozu benutzte, kann man nicht direkt sehen.';
+   }
+   if(level===2){
+    room.material+=' C · Ein fiktives Museum zeigt beides zusammen mit der Überschrift „So jagte diese Gruppe“. Die Fundorte liegen weit auseinander. Holz bleibt nur unter günstigen Bedingungen erhalten.';
+    room.tasks=['Analysiere, wie die Auswahl der erhaltenen Materialien unsere Vorstellung von Jagd beeinflusst. Nutze A und B.','Beurteile die Überschrift in C. Entwirf eine sachlich haltbare Alternative und begründe, welche zeitlichen und räumlichen Belege fehlen.'];
+    room.answer+=' Erhaltenes Holz ist eine Auswahl. Die gemeinsame Präsentation belegt weder Gleichzeitigkeit noch eine gemeinsame Gruppe. „Tiere im Bild und Werkzeuge aus Holz“ wäre genauer. Eine Verbindung bräuchte passende Datierungen und einen gemeinsamen Fundzusammenhang.';
+   }
+  }
   const key=era()+':'+room.title;
-  const result=writing[key]??={answers:[],quiz:false,finished:false};
+  if(egypt)room=riverLab(room,level);const result=stone||egypt?work543(room.title,level):writing[key]??={answers:[],quiz:false,finished:false};
   const sourceLinks=room.references.map(([label,url])=>`<li><a href="${url}" rel="noopener" target="_blank">${esc(label)}</a></li>`).join('');
   const sourceImages=room.images.map(file=>{
     const image=Object.values(quellenDossiers).find(d=>d.image?.file===file)?.image;
@@ -142,12 +158,12 @@ function openDiscovery(){
     return `<figure><img src="assets/${image.file}" alt="${esc(image.alt)}"><figcaption>${esc(image.title)}. ${esc(image.credit)}. ${license}</figcaption></figure>`;
   }).join('');
   show(`<h2>${esc(room.title)}</h2><p>${esc(room.text)}</p>
-    <div class="source"><h3>Vergleichsmaterial</h3><p>${esc(room.material)}</p><div class="discovery-images">${sourceImages}</div><ul>${sourceLinks}</ul></div>
+    <div class="source"><h3>Vergleichsmaterial</h3><p>${esc(room.material)}</p><div class="discovery-images">${egypt?nilPic(2)+nilPic(4):sourceImages}</div><ul>${sourceLinks}</ul></div>
     <div class="study-material"><h3>Forschungsaufträge</h3><div id="discoveryWriting"></div>
     <p><strong>${esc(room.q)}</strong></p><div id="discoveryQuiz"></div><p id="discoveryFeedback" aria-live="polite"></p></div>
     <button id="discoveryCheck">Antworten vergleichen und Station abschließen</button><div id="discoverySolution"></div>
     <button onclick="closePanel()">Zurück in die Werkstatt</button>`);
-  const status=document.querySelector('#discoveryFeedback');
+  if(stone||egypt)frame543(level,openDiscovery);const status=document.querySelector('#discoveryFeedback');
   room.tasks.forEach((task,i)=>{
     const label=document.createElement('label');
     label.className='research-writing';
@@ -175,7 +191,7 @@ function openDiscovery(){
       status.textContent='Beantworte die Wissensfrage richtig und schreibe zu beiden Aufträgen eine Antwort.';
       return;
     }
-    result.finished=true;
+    result.finished=true;if(stone||egypt)credit543(room.title,result);
     reveal();
     status.textContent='Vertiefungsort abgeschlossen.';
   };

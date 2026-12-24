@@ -5,7 +5,7 @@ let colosseumInside=false,showEntranceTime=0;
 const colosseumDoor={n:'Kolosseum betreten',kind:'amphitheatre-door',x:22,z:12.3,height:2.5};
 const colosseumExit={n:'Ausgang zum Stadtplatz',kind:'amphitheatre-exit',x:0,z:-14.9,height:2.15};
 const colosseumLesson={
-  n:'Kolosseum',x:0,z:-9.75,height:2.6,year:'Eröffnung 80 n. Chr.',
+  n:'Kolosseum',x:0,z:-9.75,height:2.6,marker:[-2.6,0,2.4],year:'Eröffnung 80 n. Chr.',
   text:'Das Kolosseum war ein ovales Amphitheater. Die Zuschauer saßen rings um die Arena. Hier fanden Gladiatorenspiele und Tierhetzen statt. Körperliche Gewalt gehörte im antiken Rom zur öffentlichen Unterhaltung.',
   q:'Wie konnten viele Zuschauer die Arena sehen?',a:['Von ansteigenden Sitzreihen ringsum','Von einem einzigen ebenerdigen Platz','Von einer Bühne nebenan'],correct:0,
   extra:['Im Spiel siehst du einen nachgestellten Einzug und eine kurze Schauvorführung. Wachposten und Zuschauer machen sichtbar, wer wo stand oder saß.',
@@ -34,9 +34,9 @@ const romanFinds=[
 
 const colosseumStarted=()=>sceneTime-showEntranceTime;
 function enterColosseum(){
-  colosseumInside=true;showEntranceTime=sceneTime;
+  colosseumInside=true;drawColosseumInside.lastBeat=-1;showEntranceTime=sceneTime;
   px=0;pz=-10.7;yaw=heading=walk=gait=0;
-  resetCamera();cameraDistance=5.5;closePanel();
+  resetCamera();cameraPitch=.15;cameraDistance=5.5;closePanel();
 }
 function leaveColosseum(){
   colosseumInside=false;
@@ -48,12 +48,13 @@ function colosseumInteriorPass(x,z){
 }
 
 const romanTown=[
-  [-34,10,5.1,4.7,4.9],[-33,23,4.9,4.4,6.2],[-30,32,5.6,5.0,6.7],[-39,52,6.6,5.3,5.3],
-  [-29,60,5.6,4.6,4.7],[-10,52,5.7,4.9,6.0],[-10,64,5.5,4.7,5.3],
-  [-4,62,5.0,5.2,5.5],[24,56,5.5,4.7,5.4],[32,56,6.3,5.2,4.8],
+  [-34,10,5.1,4.7,4.9],[-59,32,4.9,4.4,6.2],[-60,49,4.1,5.0,6.7],[-53,49,6.6,5.3,5.3],
+  [-26,50,5.6,4.6,4.7],[-10,52,5.7,4.9,6.0],[-20,54,5.5,4.7,5.3],
+  [-3,54,5.0,5.2,5.5],[24,56,5.5,4.7,5.4],[32,56,6.3,5.2,4.8],
   [40,4,6.4,4.9,5.8],[34,-4,4.8,4.9,5.0],[-43,-16,5.9,4.6,5.8],
   [-26,-15,6.2,4.9,4.9],[-19,-23,5.2,4.6,5.3],[-35,-26,4.8,4.6,5.5]];
 function romanExpansionPass(x,z){
+  if(Math.abs(x-42)<1.36&&Math.abs(z-34)<.69)return false;
   const u=x-colosseum.x,v=z-colosseum.z;
   if((u/13.6)**2+(v/10.9)**2<1)return false;
   if(x>4.6&&x<21.4&&z>48&&z<57)return false;
@@ -85,7 +86,19 @@ function drawColosseumExterior(){
       }
       poly([at(a,y+2.69,1.017),at(b,y+2.69,1.017),at(b,y+2.83,1.017),at(a,y+2.83,1.017)],'#e0cba6');
       if(row&&i%2===0){const p=at(m,y,1.01);box(p[0],y,p[2],.22,.55,.23,'#c7af86');}
-      if(row===0&&i!==14&&i!==15)poly([at(a,0,.92),at(b,0,.92),at(b,2.1,.92),at(a,2.1,.92)],'#70604c');
+      // Recessed gallery, fabric and silhouetted groups visible through the arches.
+      surfaceMaterial=-1;
+      const panel=(l,h,c,d=.80)=>poly([at(a,y+l,d),at(b,y+l,d),at(b,y+h,d),at(a,y+h,d)],c);
+      panel(-.1,2.86,'#493531');panel(0,.52,'#806045',.84);
+      panel(.43,.5,'#c7a77b',.85);
+      if((i+row)%3===0){panel(1.81,2.48,'#983f2c',.85);panel(1.79,1.85,'#dca95e',.86)}
+      for(let j=0;j<3;j++){
+       const k=i*7+j*3+row*11,t=a+(b-a)*(.22+j*.27),H=y+.91+.1*Math.sin(k);
+       const patch=(h,w,lo,c)=>poly([at(t-w,lo,.885),at(t+w,lo,.885),at(t+w,h,.885),at(t-w,h,.885)],c);
+       patch(H,.029,y+.27,['#d5af79','#984637','#7a8171','#bd9067','#d6c3a2'][k%5]);
+       patch(H+.28,.014,H,'#be885c');patch(H+.34,.016,H+.24,'#372928');
+      }
+      surfaceMaterial=1;
     }
     poly([at(a,8.48),at(b,8.48),at(b,10.05),at(a,10.05)],'#c0ad8e');
     poly([at(a,9.98,1.018),at(b,9.98,1.018),at(b,10.17,1.018),at(a,10.17,1.018)],'#e0cba6');
@@ -95,44 +108,109 @@ function drawColosseumExterior(){
 }
 
 function drawColosseumInside(){
-  surfaceMaterial=1;
-  const steps=34;
-  const forward=(x,z)=>(x-px)*Math.sin(yaw)+(z-pz)*Math.cos(yaw)+projectedCamera.d;
-  const edge=(a,r,y)=>[Math.cos(a)*r*1.24,y,Math.sin(a)*r];
-  for(let i=0;i<steps;i++){
-    const a=i/steps*Math.PI*2,b=(i+1)/steps*Math.PI*2;
-    poly([[0,0,0],edge(a,15.7,0),edge(b,15.7,0)],i%2?'#b9996c':'#bea176',2);
-    const [wallX,,wallZ]=edge((a+b)/2,16,0);
-    if(forward(wallX,wallZ)>1.3)poly([edge(a,16,0),edge(b,16,0),edge(b,16,10),edge(a,16,10)],'#a9957b');
-    for(let r=0;r<7;r++){
-      const inR=12.4+r*.54,outR=inR+.54,y=1.02+r*.55;
-      const [seatX,,seatZ]=edge((a+b)/2,inR,0);
-      if(forward(seatX,seatZ)<.9||(i>=23&&i<=27))continue;
-      poly([edge(a,inR,y),edge(b,inR,y),edge(b,outR,y),edge(a,outR,y)],shade('#d0bd9b',1-r*.029));
-      poly([edge(a,inR,y-.48),edge(b,inR,y-.48),edge(b,inR,y),edge(a,inR,y)],'#a9967b');
-    }
-    poly([edge(a,8.2,.18),edge(b,8.2,.18),edge(b,8.2,.58),edge(a,8.2,.58)],'#8d7351');
+ const time=hallMotionReduced?8:colosseumStarted()%24;
+ if(!hallMotionReduced&&effectsOn&&riftBus&&riftBus.context.state==='running'){
+   const beat=Math.floor((time-6)*.86/Math.PI);
+   if(time>6&&time<19&&beat%2===0&&drawColosseumInside.lastBeat!==beat){
+    drawColosseumInside.lastBeat=beat;
+    playRiftSound(riftBus,'metal',.32);
+   }
+ }
+ const forward=(x,z)=>(x-px)*Math.sin(yaw)+(z-pz)*Math.cos(yaw)+projectedCamera.d;
+ const count=40,arc=Math.PI*2/count;
+ const edge=(i,r,h)=>[Math.cos(i*arc)*r*1.24,h,Math.sin(i*arc)*r];
+ const strip=(a,b,r,y,s,h,c)=>poly([edge(a,r,y),edge(b,r,y),edge(b,s,h),edge(a,s,h)],c);
+ const crowd=['#e8c99c','#bb6642','#8c4943','#e5d6b7','#466865','#85708b','#d39950','#9f8961'];
+ const stir=Math.max(0,Math.sin((time-6)*.86))*(time>6&&time<19?1:0);
+ surfaceMaterial=1;
+ for(let i=0;i<count;i++){
+  const a=i-.5,b=i+.5,[x,,z]=edge(i,17,0),aisle=i%5===0;
+  surfaceMaterial=0;strip(a,b,0,0,8.2,0,i%3?'#d5af77':'#d2aa70');
+  surfaceMaterial=1;strip(a,b,8.2,0,16.2,0,i%2?'#cfb38a':'#d5b993');
+  strip(a,b,8.2,0,8.2,.53,'#a16a49');strip(a,b,8.2,.53,8.46,.53,'#f1dfb8');
+  strip(a,b,8.46,0,8.46,.53,'#895137');
+  if(forward(x,z)<-3)continue;
+  if(aisle)strip(a,b,16.02,0,16.02,3.54,'#926f54');
+  strip(a,b,16,0,16,1.35,'#9b5744');
+  strip(a,b,16,1.35,16.36,1.35,'#f0d7ae');
+  if(aisle){
+   strip(i-.29,i+.29,15.95,0,15.95,2.77,'#392c26');
+   for(const s of [-1,1])box(...edge(i+s*.31,15.91,0),.32,2.86,.34,'#ebd4ab');
+   strip(i-.33,i+.33,15.84,2.72,15.84,2.98,'#ebd4ab');
+  }
+  for(let j=0;j<10;j++){
+   const r=16+j*.74,h=1.36+j*.53;
+   if(aisle&&j<4)continue;
+   strip(a,b,r,h-.54,r,h,aisle?'#927455':j===4?'#a04837':'#b89c7c');
+   strip(a,b,r,h,r+.74,h,aisle?'#b39270':j<3?'#fff0cf':'#e2cbab');
+  }
+  strip(a,b,23.4,6.1,23.4,11.4,i%2?'#c9ac85':'#d5b994');
+  strip(a,b,23.3,10.93,23.3,11.21,'#904636');
+  strip(a,b,23.3,11.23,22.94,11.5,'#ffebc4');
+  strip(i-.37,i+.37,23.18,6.4,23.18,8.8,'#513c34');
+  for(let j=0;j<8;j++){
+   const p=(k,r)=>edge(i+.37*r*Math.cos(k*Math.PI/8),23.17,8.78+1.54*r*Math.sin(k*Math.PI/8));
+   poly([p(j,1),p(j+1,1),p(0,0)],'#513c34');
+   poly([p(j,1),p(j+1,1),p(j+1,1.2),p(j,1.2)],j%2?'#ecd6b6':'#fae6c6');
+  }
+  box(...edge(a,23,6.25),.39,4.55,.39,'#eed6b1');
+  box(...edge(a,23,10.52),.68,.34,.68,'#ffe8bd');
+  if(i%2===0)box(...edge(a,23,11),.18,3,.18,'#805734');
+  if(i%10<8){
+   const sail=k=>edge(k,13.8,11.86+.22*Math.cos(k*arc*4)+.09*Math.sin(time*1.5+k));
+   poly([edge(a,23,13.32),edge(b,23,13.32),sail(b),sail(a)],i%4===0?'#ab513a':i%2?'#f7ddac':'#eec78f');
+  }
+  if(aisle)continue;
+  if(i%5===2){
+   strip(i-.28,i+.28,23.01,7.23,23.01,10.73,'#912f29');
+   for(const h of [7.4,10.42])strip(i-.28,i+.28,22.96,h,22.96,h+.095,'#ffc369');
+   poly([edge(i,22.9,9.97),edge(i+.14,22.9,9),edge(i,22.9,8.03),edge(i-.14,22.9,9)],'#e4ae52');
   }
   surfaceMaterial=-1;
-  for(let i=0;i<37;i++){
-    const a=i*2.399, r=13+(i%5)*.51;
-    if(Math.sin(a)<-.90)continue;
-    const [x,y,z]=edge(a,r,1.22+(i%5)*.54);
-    const frame=localFrame(x,z,-Math.cos(a),-Math.sin(a));
-    const b=(...args)=>localBox(frame,...args);
-    b(0,y+.04,0,.43,.48,.34,['#83544c','#777d65','#d1ba98','#64586a'][i%4]);
-    b(0,y+.49,0,.25,.28,.22,'#bb9477');
-    b(0,y+.72,-.025,.26,.08,.23,'#63513f');
+  for(let j=0;j<10;j++){
+   const seed=i*137+j*71;
+   if(seed%11===0||quality===1&&j%3===2)continue;
+   const angle=i+.24*Math.sin(seed),r=16.3+.74*j;
+   const [u,,v]=edge(angle,r,0),h=1.37+j*.53;
+   const f=localFrame(u,v,-Math.cos(angle*arc),-Math.sin(angle*arc));
+   const cheer=Math.max(0,Math.sin(time*3+seed))*(.22+.78*stir);
+   const y=h+.06*cheer,skin=['#c58a60','#925e43','#d19b71','#b57a50'][seed%4];
+   const band=(l,t,w,c)=>poly([f(-w,l,0),f(w,l,0),f(w,t,0),f(-w,t,0)],c);
+   band(y,y+.66,.28,j<2?'#f8ebd3':crowd[seed%8]);
+   if(j<2)band(y+.08,y+.65,.054,'#8e3452');
+   band(y+.66,y+.95,.145,skin);band(y+.9,y+1.02,.16,seed%3?'#483028':'#82543a');
+   if(j<3||quality>1){
+    const dark='#402b23';
+    for(const side of [-1,1]){
+     localBox(f,side*.084,y+.8,.012,.046,.036,.03,dark);
+     if(seed%3)horseLink(f,[side*.25,y+.53,0],[side*.31,y+.19,.17],.107,skin);
+    }
+    localBox(f,0,y+.706,.02,.1,.036,.022,'#814537');
+   }
+   if(seed%3===0)for(const s of [-1,1]){
+    const hand=y+.42+cheer*.94;
+    poly([f(.19*s,y+.56,0),f(.31*s,y+.48,0),f(.55*s,hand,0),f(.46*s,hand+.07,0)],skin);
+   }
   }
-  const time=hallMotionReduced?4:colosseumStarted()%24;
+  surfaceMaterial=1;
+ }
+ surfaceMaterial=-1;
+ for(const i of [-1,1]){
+  const f=localFrame(i*3.1,6.55,0,-1);
+  romanCitizen(f,0,0,'#923d32','#b48161',false);
+  localBox(f,.35,0,0,.06,2.62,.06,'#78502f');
+  localBox(f,.35,1.87,0,.7,.64,.07,'#b33024');
+  localBox(f,.35,1.84,0,.74,.085,.09,'#f0b955');
+  localBox(f,.35,2.57,0,.17,.22,.17,'#e4bc6e');
+ }
   for(const [i,tone] of [[-1,'#975b49'],[1,'#657873']]){
-    const d=Math.min(1,time/6);
+    const d=Math.min(1,time/6,(24-time)/5);
     const salute=Math.max(0,Math.sin((time-6)*.86));
-    const show=time>=6;
+    const show=time>=6&&time<19;
     const z=5.7-d*5.2+(show?Math.sin(time*.7+i)*.55:0);
-    const f=localFrame(i*(show?1.67+.55*Math.sin(time*.85):2.00),z,show?-i*.52:0,show?-.85:-1);
+    const f=localFrame(i*(show?1.67+.55*Math.sin(time*.85):2.00),z,show?-i*.52:0,show?-.85:time>=19?1:-1);
     const b=(...args)=>localBox(f,...args);
-    const stride=.14*Math.sin(time*7+i);
+    const stride=(show?.036:.19)*Math.sin(time*7+i);
     for(const side of [-1,1]){
       b(side*.15,.039,side*stride,.18,.66,.20,'#a98060');
       b(side*.15,.035,side*stride+.06,.22,.11,.31,'#64503f');
@@ -140,7 +218,14 @@ function drawColosseumInside(){
     b(0,.67,0,.65,.66,.32,tone);
     npcFace(f,1.35,0,'#bf9472','#75644f');
     b(0,1.64,0,.46,.12,.43,'#997d55');
-    b(-.39,.76+(show?salute*.27:0),.35,.34,.65,.11,shade(tone,.81));
+    const sy=.66+(show?salute*.27:0);
+    b(-.39,sy,.35,.53,.73,.11,'#d4a84e');
+    b(-.39,sy+.05,.42,.45,.63,.055,shade(tone,.81));
+    b(-.39,sy+.29,.46,.16,.16,.08,'#f1c065');
+    b(0,1.73,0,.10,.17,.48,tone);
+    b(0,.71,0,.68,.11,.36,'#65432e');
+    const lift=show?salute*.46:0;
+    horseLink(f,[.48,1.24+lift,.20],[.59,1.69+lift,.55],.065,'#dad8cd');
     horseLink(f,[.28,1.23,.03],[.48,1.24+(show?salute*.46:0),.20],.135,'#b88c69');
   }
   surfaceMaterial=0;
@@ -152,7 +237,11 @@ function drawColosseumInside(){
   box(colosseumLamp.x,0,colosseumLamp.z,1.05,.70,.65,'#a58a64');
   jewel(colosseumLamp.x,.84,colosseumLamp.z,.32,.13,.22,'#9b694c');
   jewel(colosseumLamp.x+.19,.96,colosseumLamp.z,.035,.15,.035,'#edc576');
-  if(forward(0,-15.65)>1.3)box(0,.01,-15.65,2.7,2.71,.12,'#60503d');
+  for(const s of [-1,1]){
+    box(s*1.52,0,-15.58,.35,3.04,.42,'#e4c695');
+    box(s*1.52,2.82,-15.58,.57,.27,.54,'#f6deae');
+  }
+  box(0,3,-15.58,3.57,.45,.4,'#a24a32');
 }
 
 function drawAqueduct49(){
@@ -160,7 +249,7 @@ function drawAqueduct49(){
   const level=z=>3.2+(-z-32)*.037;
   for(let i=0;i<8;i++){
     const a=i*2.39,dist=5+i*2.65;
-    jewel(x+Math.sin(a)*dist,4+i%3*3,start-Math.cos(a)*dist-.9,8+i%3,6+i%4*2,9,'#7c867a',a);
+    jewel(x-5-Math.abs(Math.sin(a))*dist,1+i%3*1.5,start-Math.cos(a)*dist-.9,6+i%3,5+i%4,7,'#7c867a',a);
   }
   surfaceMaterial=1;
   for(let z=start;z<=end;z+=spacing){

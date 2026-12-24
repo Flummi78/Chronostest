@@ -20,12 +20,12 @@ function markerPosition(site){
     const z=site.z+(site.kind==='discovery-door'?0:3.45);
     return [site.x,stoneElevation(site.x,z)+4.36,z];
   }
-  if(site.kind==='discovery-door')return [site.x,terrain(site.x,site.z)+4.65,site.z+.23];
+  if(egypt&&site.kind==='discovery-door')return [site.x,6.25,site.z];if(site.kind==='discovery-door')return [site.x,terrain(site.x,site.z)+4.65,site.z+.23];
   const [offsetX,offsetZ,anchorHeight]=site.marker??[0,0,undefined];
   const height=anchorHeight??site.height??(hall?7.2:site.kind==='animal'?2.8:
     site.n==='Gallisches Dorf'?3.45:site.kind?2.45:medieval?3.5:stone?3.8:6.1);
   const x=site.x+offsetX,z=site.z+offsetZ;
-  return [x,height+(stone&&!cave&&!discoveryInside?terrain(x,z):0),z];
+  return [x,height+(kOutside()?terrain(x,z):0)+(stone&&!cave&&!discoveryInside?terrain(x,z):0),z];
 }
 
 function markerVisible(site){
@@ -64,8 +64,8 @@ function drawWorldMarkers(){
       });
       for(let i=0;i<4;i++){
         const a=ring[i],b=ring[(i+1)%4];
-        poly([a,b,[x,y+.56*scale,z]],special?researchColors[i]:['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
-        poly([b,a,[x,y-.56*scale,z]],special?researchColors[i+4]:['#5cae44','#285a32','#7bc447','#418543'][i]);
+        poly([a,b,[x,y+.56*scale,z]],routeBlock(s)?(i%2?"#7a8591":"#ccd1d9"):special?researchColors[i]:['#ebffb1','#b9ef62','#75b83d','#d5fa8d'][i]);
+        poly([b,a,[x,y-.56*scale,z]],routeBlock(s)?(i%2?"#7a8591":"#ccd1d9"):special?researchColors[i+4]:['#5cae44','#285a32','#7bc447','#418543'][i]);
       }
     }
   }
@@ -76,7 +76,13 @@ function registerWorldMarkers(){
   for(const s of interactiveSites()){
     if(!markerVisible(s))continue;
     const [x,y,d]=project(...markerPosition(s));
+    if(routeNumber(s)&&d>1&&x>0&&x<W&&y<H&&project(s.x,1,s.z)[1]>0){
+      const offset=Math.min(65,Math.max(20,F*.63/d+13)),u=x+offset>W-16?x-offset:x+offset;
+      const markY=Math.max(22,y);numberSeal(u,markY,routeNumber(s),14);
+      markers.push({s,x:u,y:markY,w:30});
+    }
     if(isExitMarker(s)){
+      if(colosseumInside&&(s.x-px)*Math.sin(yaw)+(s.z-pz)*Math.cos(yaw)<-.05)continue;
       if(d<=.4||x<0||x>W||y<0||y>H)continue;
       const k=Math.max(.82,Math.min(1.13,15/d));
       const cy=Math.max(24,Math.min(H-24,y));
@@ -101,10 +107,10 @@ function registerWorldMarkers(){
   const [x,y,d]=project(anchorX,h+1.03,anchorZ);
   if(d<1||x<0||x>W||y<0||y>H)return;
   g.font='bold 22px system-ui';g.textAlign='center';
-  const w=Math.min(W-15,g.measureText(s.n).width+24);
+  const caption=egypt&&egyptSites.includes(s)?riverTitle(s):s.n;const w=Math.min(W-15,g.measureText(caption).width+24);
   const center=Math.max(w/2+6,Math.min(W-w/2-6,x));
   g.fillStyle='#213129ef';g.fillRect(center-w/2,y-25,w,36);
-  g.fillStyle='#fff0c8';g.fillText(s.n,center,y,w-12);
+  g.fillStyle='#fff0c8';g.fillText(caption,center,y,w-12);
 }
 
 function drawPortalPlaques(){
@@ -155,13 +161,13 @@ function drawPortalPlaques(){
 }
 
 const biographies={
-  neele:'Neele (16) läuft nach der Schule am liebsten durch Georgsmarienhütte. Nur für alte Straßenschilder bleibt sie stehen und holt ihre Kamera heraus. Auf einem Foto sieht sie plötzlich eine Straße voller Menschen in Hüten. Als das Bild am nächsten Tag verschwunden ist, sucht sie im Stadtarchiv nach der Straße. Dort trifft sie Helene und wird zur Fotografin des Teams.',
-  hussein:'Hussein besucht die 10. Klasse der Sophie-Scholl-Schule. Für ein Geschichtsprojekt nimmt er mit seinem Freund Murat Geräusche aus Georgsmarienhütte auf. Beim Abspielen hört Hussein zwischen den Autos plötzlich Pferdehufe. Die Aufnahme stammt von einer Straße, auf der seit Jahrzehnten keine Kutschen mehr fahren. Hussein will wissen, in welchem Jahr sein Mikrofon gelandet ist.',
-  antonia:"Als Tochter eines deutschen Vaters und einer kolumbianischen Mutter war Antonia schon immer an Kultur und Geschichte interessiert. Sie hat sich freiwillig für das CHRONOS-Projekt gemeldet, weil sie mehr über die Ursprünge beider Kulturen erfahren möchte.",
-  murat:'Murat zeichnet für das gemeinsame Schulprojekt eine Karte von Georgsmarienhütte. Er markiert jede Stelle, an der Hussein die seltsamen Hufschläge aufgenommen hat. Die Punkte ergeben einen Weg. Er führt zu einer Tür, die auf keiner Karte verzeichnet ist. Als Murat sie öffnet, stehen die beiden Freunde in der Halle der Zeit.',
-  farid:'Farid (16) aus Osnabrück tüftelt gern an kniffligen Codes. In der alten Aktentasche seines Opas findet er ein Notenheft. Über einem Lied steht die Jahreszahl 1927. Farid setzt sich ans Klavier. Als er die letzten Takte spielt, antwortet eine Melodie aus der Halle. Er reist mit, um herauszufinden, wer das Lied geschrieben hat.',
-  mira:'Mira wohnt in Georgsmarienhütte. Im Geschichtsunterricht fragt sie sich, warum manche Funde in einer Vitrine liegen und andere im Boden bleiben. Bei einem Ausflug nach Kalkriese fotografiert sie die Spuren genauer. Als das Team jemanden sucht, der gute Fragen stellt, meldet sie sich.',
-  sam:'Sam fährt oft mit dem Bus nach Osnabrück und dreht kurze Videos mit dem Handy. Auf dem Schulweg entdeckt er am Bucksturm einen Eingang, den er vorher nie bemerkt hat. Er will herausfinden, wie die Stadt früher aussah, und übernimmt die Aufgabe, Beobachtungen für das Team festzuhalten.',
+  neele:"Neele läuft nach der Schule gern mit der Kamera im Rucksack los. Auf einem ihrer Fotos tragen plötzlich alle Menschen Hüte. Am nächsten Tag ist die Straße auf dem Bild leer. Im Archiv bittet sie Helene um Hilfe.",
+  hussein:"Victor liebt Musik. In seiner Freizeit nimmt er Alltagsgeräusche auf und baut daraus eigene Beats. In einer Aufnahme für ein Schulprojekt hört er plötzlich Hufschläge zwischen den Autos. Mit seinem Freund Mahmut folgt er dem Rhythmus.",
+  antonia:"Isabella möchte die deutschen und kolumbianischen Wurzeln ihrer Familie erforschen. In ihrer Freizeit bastelt sie für ihr Therian-Hobby Wolfsohren und einen flauschigen Wolfsschwanz. Beides hat sie auch auf ihren Zeitreisen dabei.",
+  murat:"Mahmut zeichnet eine Karte und markiert die Stellen, an denen Victor die Hufschläge aufgenommen hat. Die Punkte führen zu einer Tür, die auf keinem Plan steht. Als die Freunde sie öffnen, blicken sie in die Halle der Zeit.",
+  farid:"In der Aktentasche seines Opas findet Farid ein Notenheft von 1927. Er setzt sich ans Klavier. Als er die letzten Takte spielt, antwortet eine Melodie aus der Halle der Zeit. Wer spielt dort die zweite Stimme?",
+  mira:"Bei einer Ausgrabung entdeckt Mira eine dunkle Spur im Boden. „Woher wisst ihr, dass hier einmal ein Haus stand?“ Mit dieser Frage beginnt ihre erste Reise. Sie will sehen, was von einem Zuhause nach Tausenden von Jahren übrig bleibt.",
+  sam:"Sam filmt auf dem Schulweg einen alten Turm. Erst beim Schneiden bemerkt er eine Tür, die im nächsten Bild fehlt. Am nächsten Morgen hält er die Kamera wieder an dieselbe Stelle. Diesmal steht die Tür offen.",
   clara:'Clara restauriert alte Stoffe. Unter dem Futter eines Kleides aus den 1920er-Jahren findet sie einen handschriftlichen Zettel. Seitdem interessiert sie, was Alltagsgegenstände erzählen. Auf der Mission schaut sie besonders auf Dinge, die andere übersehen.',
   emil:'Emil ist Vermessungstechniker. Er zeichnet alte Wege nach und vergleicht sie mit heutigen Karten. Beim Ordnen seiner Pläne entdeckt er ein Zeichen, das auch auf den Portalen zu sehen ist. Das Team nimmt ihn mit, weil er sich in unbekanntem Gelände gut zurechtfindet.',
   helene:'Helene hat viele Jahre in einem Archiv gearbeitet und sammelt Erinnerungen aus Familien. Sie kennt das Gefühl, wenn zwei Menschen dasselbe Ereignis unterschiedlich erzählen. Auf der Mission prüft sie, welche Spuren eine Geschichte stützen.',

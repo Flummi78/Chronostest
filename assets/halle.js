@@ -70,6 +70,80 @@ function portalMist(portal,P){
     }
   }
 }
+function instituteTime(){return hall&&introActive&&currentIntro==='hall'&&!hallMotionReduced}
+function instituteScene(){
+ const z=pz;
+ const open=travelEase((z+38)/10)*travelEase((-z-12)/7);
+ surfaceMaterial=0;
+ for(let a of [-1,1]){
+  const X=a*(1.54+open*3.23);
+  box(X,0,-23,3.07,6.6,.38,'#1a3945');
+  for(let i=0;i<5;i++)box(X,.24+i*1.25,-23.25,2.95,1.14,.11,'#385566');
+  box(X-a*1.42,.08,-23.35,.105,6.35,.15,'#72faff');
+ }
+ box(0,6.55,-23,6.1,5.45,1.04,'#3b454e');
+ if(z>-21.8)return;
+ for(let i=-5;i<5;i++)for(let j=0;j<7;j++){
+  const x=i*10,b=-24-j*10;
+  poly([[x,-.12,b],[x+10,-.12,b],[x+10,-.12,b-10],[x,-.12,b-10]],(i+j)%2?'#344d41':'#3e5b4c')
+ }
+ for(let a of [-1,1]){
+  box(a*14,0,-22.9,21.8,12.4,1.4,'#293943');
+  box(a*20.2,0,-23.5,6.5,15,4,'#344650');
+  for(let j=0;j<3;j++)for(let i=0;i<9;i++){
+   let x=a*(4.4+i*2.35),f=i<6?-23.74:-25.55;
+   box(x,1.25+j*3.53,f,2.12,2.16,.19,(i+j*3)%5===0?'#facd83':'#3d808a');
+   box(x,1.24+j*3.53,f-.13,.11,2.2,.11,'#1c3038');
+   box(x,1.16+j*3.53,f-.15,2.38,.14,.18,'#8e9da2')
+  }
+  for(const x of [3.3,9.95,16.3,23.5]){
+   box(a*x,0,-25.9,.55,13,.62,'#435863');box(a*x,.5,-26.23,.09,11.8,.05,'#89f5fc')
+  }
+  box(a*3.75,0,-24.86,1.22,8.35,3.12,'#293644');
+  box(a*3.2,.1,-26.48,.13,7.56,.12,'#edc980');
+  for(let i=0;i<55;i++){
+   const x=a*(7+((i*17.73)%32)),v=-29-((i*7.37)%55),h=4+3.1*Math.abs(Math.sin(i*17+a));
+   if(v<z-4||Math.hypot(x,v-z)>59)continue;
+   box(x,-.18,v,.48,h,.49,'#42362e');
+   for(let j=0;j<3;j++)jewel(x+.65*Math.sin(i+j*3),h+j*1.15,v,2.5-j*.56,2.5,2.7-j*.6,['#204541','#286052','#447359'][j]);
+   jewel(x*.9,.4,v+.6,1.4,.85,1.25,'#537549')
+  }
+  for(let j=0;j<10;j++){
+   let v=-28-j*4.6;
+   box(a*3.4,0,v,.26,.81,.26,'#1e2b30');box(a*3.4,.78,v,.28,.18,.28,'#ffe8af');
+   box(a*3.12,.01,v,.065,.035,4.6,'#89e3de')
+  }
+ }
+ for(let j=0;j<27;j++)box(0,-.17,-24-j*2,6.2,.17,1.98,j%2?'#525f64':'#58636b');
+ box(0,7.7,-25.38,9,1.61,2.87,'#1a2e3c');box(0,7.65,-26.85,9,.09,.13,'#edc980');
+ ink(0,8.48,-26.86,'CHRONOS',6.9,1.01,-1,36);
+ box(0,11.92,-20,36,.57,9,'#51616c');
+ jewel(0,12.17,-15,6.9,5.1,6.9,'#467186');
+ for(let i=0;i<3;i++){box(13+i*1.2,12,-20,.12,6-i,.12,'#bccdd1');jewel(13+i*1.2,18-i,-20,.15,.15,.15,'#ff8157')}
+}
+function instituteFly(elapsed){
+ const seconds=elapsed*.001,pass=Math.min(1,seconds/12.8);
+ const f=1-(1-pass)**1.55,turn=Math.max(0,seconds-12.8)*.076;
+ px=8.5*Math.sin(turn);pz=-68+59.5*f+8.5*(1-Math.cos(turn));
+ yaw=-turn;cameraDistance=0;cameraPitch=.19-.155*travelEase(pass*1.9)+.084*travelEase((pass-.65)/.35);
+ instituteEye=3.12+9.4*(1-travelEase(pass*1.9))+.46*Math.sin(turn*1.6);
+ const title=document.getElementById('chronosEmblem');
+ title.style.opacity=String(Math.max(0,Math.min(1,seconds*2.5,(5.6-seconds)/1.7)));
+ introStory.style.opacity=String(Math.min(1,Math.max(0,(seconds-1.6)/1.3)));
+}
+let instituteEye=3.12;
+function instituteIntro(on){
+ let title=document.getElementById('chronosEmblem');
+ if(!title){
+  title=document.createElement('div');title.id='chronosEmblem';title.setAttribute('aria-hidden','true');
+  title.style.cssText='position:absolute;top:8%;width:100%;text-align:center;pointer-events:none;color:#ffe4a3;filter:drop-shadow(0 3px 5px #06141c);font:bold min(12vw,16vh) Georgia,serif;letter-spacing:.085em;line-height:1.04';
+  const band='<svg viewBox="0 0 760 52" style="width:min(80vw,100vh);display:block;margin:auto" fill="none" stroke="#f6ce80" stroke-width="2"><path d="M12 38H306Q336 38 344 19Q330 11 324 25Q329 32 334 24M72 31H300L317 20M748 38H454Q424 38 416 19Q430 11 436 25Q431 32 426 24M688 31H460L443 20M380 2L403 26L380 50L357 26Z"/><circle cx="380" cy="26" r="13"/><path fill="#fff2b0" d="M380 9L384 22L397 26L384 30L380 43L376 30L363 26L376 22Z"/></svg>';
+  title.innerHTML=band+'CHRONOS'+band.replace('display:block','transform:scaleY(-1);display:block');intro.append(title)
+ }
+ title.hidden=!on;introStory.style.opacity='1';introStory.style.transition='opacity .22s';
+ if(on){introContinue.textContent='Weiter zur Halle';if(!weimarClassMode)introTitle.textContent='Die Halle der Zeit';if(!weimarClassMode)introStory.textContent='Tief im Wald verbirgt sich ein Forschungszentrum. Elf Forschende haben hier eine Zeitmaschine entdeckt. Hinter jedem Portal wartet eine andere Epoche. Welche Spuren wirst du finden?'}
+}
+
 function hallArchitecture(){
   surfaceMaterial=9;
   for(let x=-24;x<24;x+=2)for(let z=-24;z<24;z+=2){
@@ -83,6 +157,7 @@ function hallArchitecture(){
     for(let i=-21;i<=21;i+=3){
       const tint=i%2?'#625f61':'#57555b';
       box(side*23,0,i,.85,11.9,3,tint);
+      if(side===-1&&i===0&&instituteTime())continue;
       box(i,0,side*23,3,11.9,.85,tint);
       box(side*22.48,.10,i,.27,.54,3.01,'#8e8175');
       box(i,.10,side*22.48,3.01,.54,.27,'#8e8175');
@@ -187,7 +262,7 @@ function hallCenterpiece(){
   }
 }
 function drawPortalHall(){
-  hallArchitecture();
+  hallArchitecture();if(instituteTime())instituteScene();
   hallCenterpiece();
   sewingBear();
   hallBraziers.forEach(([x,z],i)=>hallBrazier(x,z,i*1.6));
@@ -197,13 +272,13 @@ function drawPortalHall(){
 
 const hallCollection = {
   stone: {name:'Mammut-Figur', x:-3.1, z:-4.8, color:'#8a5e46'},
-  rome: {name:'Römische Öllampe', x:3.1, z:-4.8, color:'#b96e4d'},
+  egypt:{name:'Goldene Pyramide',x:6.7,z:-3.3,color:'#e6ab41'},rome: {name:'Römische Öllampe', x:3.1, z:-4.8, color:'#b96e4d'},
   medieval: {name:'Burgmodell', x:5.2, z:-5.5, color:'#9c9790'},
   weimar: {name:'Weimarer Druckerpresse', x:-5.2, z:-5.5, color:'#79543e'}
 };
 
 function hallRewardProgress(){
-  return {stone:stoneDone.size, rome:romanDone.size, medieval:medievalDone.size, weimar:weimarDone.size};
+  return {egypt:egyptDone.size,stone:stoneDone.size, rome:romanDone.size, medieval:medievalDone.size, weimar:weimarDone.size};
 }
 
 function hallRewardPortalPosition(portal){
@@ -311,7 +386,7 @@ function hallKeepsake({key,item:{x,z,color}}){
   rewardPlinth(x,z,1.63,1.50,.99,color);
   if(key==='stone'){
     mammothKeepsake(x,z);
-  }else if(key==='rome'){
+  }else if(key==='egypt'){nilPyramid(x,z,1.35,1.28,.99,'#f6be54')}else if(key==='rome'){
     rewardVessel(x,z,[[.99,.28],[1.08,.44],[1.22,.52],[1.34,.40],[1.37,.19,'#e6aa61'],[1.31,0,'#4e291e']],color);
     for(let i=0;i<16;i++){
       const a=i*Math.PI/8;
@@ -383,7 +458,7 @@ function drawHallRewards(){
       }
     }
     if(won){
-      hallTrophy(x,z,({stone:'#4fadaa',rome:'#ae3836',medieval:'#8465bb',weimar:'#4d8c62'})[display.key]);
+      hallTrophy(x,z,({egypt:'#ebaa38',stone:'#4fadaa',rome:'#ae3836',medieval:'#8465bb',weimar:'#4d8c62'})[display.key]);
       hallKeepsake(display);
     }
   }

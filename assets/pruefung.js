@@ -44,7 +44,7 @@ const trailQuestions = {
 'Burgvorfeld und Belagerung':[1,'Der Markt fällt wochenlang aus und Getreide erreicht die Stadt kaum noch. Welche Folge ist wahrscheinlich?','Die Vorräte wachsen schneller.','Knappes Brot wird für viele teurer.','Die Ernte außerhalb der Stadt steigt.','Was bedeutet ein kleineres Angebot bei gleicher Nachfrage?']
 };
 function trailTask(s){
- const row=trailQuestions[s.n];if(!row)return s;
+ if(s.exam)return s.exam;const row=trailQuestions[s.n];if(!row)return s;
  return {...s,q:row[1],a:row.slice(2,5),correct:row[0],hint:row[5]};
 }
 const duskScenes=[
@@ -53,9 +53,9 @@ const duskScenes=[
  ['#241735','#754363','#ffb761','#685450','#58415b',[.52,.32,.35],'#94705d','#56404a'],
  ['#1b213e','#525079','#f7a576','#59685c','#544a69',[.46,.37,.45],'#ae927c','#d4b68e'],
  ['#101833','#454275','#c78690','#375049','#323752',[.32,.30,.42],'#8a7361','#796862'],
- ['#161e43','#444d74','#e79682','#475857','#394963',[.34,.38,.49],'#898285','#604c48']
+ ['#161e43','#444d74','#e79682','#475857','#394963',[.34,.38,.49],'#898285','#604c48'],['#131641','#714674','#ffbf6a','#b37e55','#784e50',[.60,.39,.39],'#d49853','#ebc083']
 ].map(([a,b,c,floor,ridge,fog,path,post])=>({sky:[a,b,c],floor,ridges:[ridge,ridge],fog,far:49,sun:[.85,.89,1],path,post}));
-function trailEra(){return stone?Math.max(0,stageIndex):roman?3:medieval?4:5}
+function trailEra(){return egypt?6:stone?Math.max(0,stageIndex):roman?3:medieval?4:5}
 function trailSky(){
  const x=W*(.68-.29*Math.sin(yaw)),y=H*.14;
  const halo=g.createRadialGradient(x,y,0,x,y,H*.24);
@@ -75,7 +75,7 @@ function examScene(){
    jewel(X,1,z,8,7+4*Math.sin(z*1.2),7,pal.ridges[0]);
    for(let j=0;j<3;j++){
     const x=a*(7.5+Math.abs(Math.sin(z*2+j*9+a))*6),u=z+j*1.63,k=1.1+.65*Math.cos(z+j*7);
-    if(e===2&&j===0)jewel(x,0,u,2.1,3.8,2.4,'#674b50');
+    if(e===6){if(!j)nilPalm(x,u,k);else if(j===1&&z%10===0)nilPyramid(x+a*8,u,10,9,0,"#b57956")}else if(e===2&&j===0)jewel(x,0,u,2.1,3.8,2.4,'#674b50');
     else if(e===3)romanTree({x,z:u,style:1,scale:k},true);
     else if(e===1||e===5)leafTree(x,-.1,u,k*1.14);
     else pine(x,-.1,u,k,e===0);
@@ -112,6 +112,7 @@ function examScene(){
   const gold=opened?'#67fbe1':active?'#ffdb85':'#b29166';
   for(const a of [-1,1]){
    const x=a*2.44;
+   if(e===6){box(x,3.54,z,1.05,.26,.89,'#197780');box(x,3.82,z,1.17,.1,.97,gold);box(a*1.22,4,z,2.52,.47,.77,'#20465c');box(a*.88,4.23,z-.4,1.7,.1,.07,gold);if(a===1)jewel(0,4.24,z-.46,.36,.36,.11,'#fac254')}
    box(x,0,z,.52,3.6,.59,pal.post);
    for(const h of [0,.28,2.98,3.42])box(x,h,z,.69,.14,.76,h===2.98?gold:shade(pal.post,1.22));
    if(e===0)jewel(x,3.62,z,.55,.31,.52,'#d7eaf6');
@@ -145,7 +146,7 @@ function examScene(){
  for(let i=0;i<examList.length;i++){
   const z=i*6+3.1;if(Math.abs(z-pz)>13)continue;
   const a=i%2?1:-1,x=a*(4.44+.09*Math.sin(t*.6+i));
-  if(e===0)iceAnimal({x,z,name:i%3===0?'Wollhaarmammut':i%3===1?'Rentier':'Riesenhirsch',fx:-a*Math.cos(.58+.09*Math.sin(t*.52)),fz:-Math.sin(.58+.09*Math.sin(t*.52)),step:0},0,.83);
+  if(e===6)nilObelisk(x,z,3.3);else if(e===0)iceAnimal({x,z,name:i%3===0?'Wollhaarmammut':i%3===1?'Rentier':'Riesenhirsch',fx:-a*Math.cos(.58+.09*Math.sin(t*.52)),fz:-Math.sin(.58+.09*Math.sin(t*.52)),step:0},0,.83);
   else if(e===1)earlyCow({x,z,i,mode:i%2?1:3,steps:0,angle:-a*2,wait:2});
   else if(i%2===0)drawHorse(localFrame(x,z,-a*.8,-.6),0);
   else if(e===2){jewel(x,.5,z,1.2,1.25,1,'#706058');jewel(x+.65,.7,z,.43,.48,.55,'#56bb98');hearthFlames(x-1,0,z,.91,i,t)}

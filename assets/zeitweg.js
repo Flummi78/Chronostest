@@ -124,6 +124,10 @@ function timeMap(x,y){
  g.fillStyle='#ba8960';g.fillRect(x(94),y(35),15,26);
  g.fillStyle='#dfb747';g.fillRect(x(94),y(-32),25,13);
  g.fillStyle='#70994d';g.fillRect(x(69),y(41),23,20);
+ if(epochAllowed(1)){
+  g.save();g.lineWidth=2;g.strokeStyle='#e3bc85';g.beginPath();g.moveTo(x(108),y(0));g.lineTo(x(108),y(-17));g.lineTo(x(112),y(-27));g.lineTo(x(112),y(-66));g.stroke();
+  g.fillStyle='#cedde3';g.font='bold 11px sans-serif';g.textAlign='right';g.fillText('Ötzi',x(104),y(-67));g.restore()
+ }
 }
 const shedList=[[78,-13],[73,-27],[101,-25],[120,36],[123,-19],[143,17],[143,31],[155,36],[169,39],[143,-35],[159,-35],[170,-17],[180,10],[183,-8]];
 function summerPass(x,z){
@@ -151,6 +155,7 @@ function farmCamera(d,target,pitch){
  const dx=-Math.sin(yaw),dz=-Math.cos(yaw);
  for(let t=.28;t<d;t+=.15){
   const x=px+dx*t,z=pz+dz*t,y=target+t*Math.tan(pitch),u=Math.abs(x-101);
+  if(z< -45&&x>68&&x<164&&y<stoneElevation(x,z)+.42)return Math.max(.45,t-.25);
   if(x>=198.65&&(!tunnel(x,z,1.13)||x>252.74||y>pitY(x,z)+4.67))return Math.max(.45,t-.25);
   if(x>152&&x<165&&Math.abs(z-14.5)<4.6&&y>5.28-.45*Math.abs(z-14.5))return Math.max(.45,t-.25);
   if((u<7.38&&z>8.6&&z<35.4&&(u>6.56||((z<9.44||z>34.56)&&(u>1.63||y>3.1))||y>6.94-u*.55))||
@@ -212,12 +217,28 @@ function littleRoof(x,z){
  localBox(p,0,4.95,0,9.33,.23,.22,timber);
 }
 function farmNature(){
+ if(Math.hypot(px-112,pz+50)<87){
+  const trail=(i,k)=>{
+    const z=-2-i,x=108+4*Math.max(0,Math.min(1,(i-15)/10))+k*(1.22+.12*Math.sin(i*.7));
+    return [x,stoneElevation(x,z)+.044,z]
+  };
+  for(let i=0;i<62;i++)poly([trail(i,-1),trail(i,1),trail(i+1,1),trail(i+1,-1)],i<46?'#b99b6d':'#ac9f85');
+  for(const z of [-5,-29,-48]){
+   const x=z===-5?105:109,y=stoneElevation(x,z);
+   box(x,y,z,.16,2.4,.16,'#65432e');box(x,y+1.6,z,4.2,.87,.17,'#513929');
+   for(const side of [-1,1])ink(x,y+2.035,z+.094*side,side>0?'Ötzi · Alpen ↑':'Dorf ↑',3.76,.59,side,32)
+  }
+  for(let i=0;i<15;i++){
+   const x=112+(i%2?1:-1)*(2.1+.65*Math.sin(i)),z=-31-2.1*i;
+   jewel(x,stoneElevation(x,z)+.13,z,.4,.29,.39,i%3?'#817868':'#bcb7a6')
+  }
+ }
  grove();
  for(const [x,z] of [[69,13],[89,17],[114,29],[123,12],[99,-8],[131,-22],[137,40],[154,26],[175,16],[182,-15],[188,39],[155,-25],[87,-41]])leafTree(x,0,z,1.08);
  for(const [a,b] of [[94,-45],[68,-46]]){
   if(Math.hypot(px-a-13,pz-b-14)>91)continue;
   for(let i=0;i<13;i++){
-   const x=a+i*2;
+   const x=a+i*2;if(a===94&&Math.abs(x-112)<=2)continue;
    box(x,.014,b+6,1.96,.6,12,i%2?'#e4b53b':'#d7a236');
    if(Math.abs(x-px)>38)continue;
    for(let j=0;j<14;j++){
@@ -339,7 +360,7 @@ const summerWood=(()=>{
  return fringe.concat(trees.filter(({x,z,a})=>{
   const density=Math.min(1,.17+Math.max(0,Math.abs(z)-44)/31+Math.max(0,x-69)/80);
   return x>117||a/6<density;
- }));
+ })).filter(t=>!(t.z< -43&&Math.abs(t.x-112)<(t.z< -56?11:5))&&stoneElevation(t.x,t.z)<6);
 })();
 function grove(){
  if(px< -42||px>322)return;
@@ -646,13 +667,7 @@ const campFinds=[
 ].map(s=>({...s,kind:'stone-info',height:2.24}));
 timeExtras.push(...campFinds);
 function gearPanel(s){
- const k=s.gear;
- if(wearingStoneOutfit){
-   show('<h2>'+s.n+'</h2><p>'+s.text+'</p><p>Du trägst dein Steinzeit-Outfit. Unter „Figur“ kannst du es wechseln.</p><button onclick="closePanel()">Zurück</button>');
-   return;
- }
- show('<h2>'+s.n+'</h2><p>'+s.text+'</p><p>Beim Verlassen der Steinzeit legst du die Felle ab.</p><button id="wearFur">'+(campGear[k]?'Ablegen':'Anziehen')+'</button><button onclick="closePanel()">Zurück</button>');
- document.getElementById('wearFur').onclick=()=>{campGear[k]=!campGear[k];closePanel()};
+ show('<h2>'+s.n+'</h2><p>'+s.text+'</p><p>'+(awards.stone?'Dein Steinzeit-Outfit ist freigeschaltet.':'Bestehe alle drei Prüfungspfade dieser Welt, um Fell und Stiefel zu verdienen.')+' In der Halle kannst du unter „Outfit“ deine Kleidung wechseln.</p><button onclick="closePanel()">Zurück</button>');
 }
 const herd=[
  [74,34,2,0],[82,32,2.7,0],[87,36,1.3,1],[78,26,2,1],[85,29,0,2],[74,22,0,3],

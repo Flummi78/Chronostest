@@ -1,6 +1,7 @@
 'use strict';
 
 const graphScenes = {
+  egypt:{sky:['#207aaa','#7dccde','#ffe6bd'],sun:[1.1,1.02,.92],ridges:['#dfb989','#ca965b'],floor:'#e7ba77',fog:[.94,.83,.66],far:176},
   medieval:{sky:['#58768e','#9baeb7','#edcfaa'],sun:[1.07,1.00,.87],ridges:['#9da8a3','#748473'],floor:'#7f805f',fog:[.72,.74,.66],far:150},
   castle:{sky:['#373039','#66564d','#957a5d'],sun:[1.02,.91,.77],floor:'#827462',fog:[.41,.36,.33],far:58},
   hall: {sky:['#282532','#494452','#78685b'],sun:[.97,.91,.82], floor:'#6e6258', fog:[.39,.33,.31], far:76},
@@ -11,10 +12,33 @@ const graphScenes = {
   weimar: {sky:['#476f99','#a1bdcc','#efd0a9'],sun:[1.10,1.02,.92],ridges:['#a6b0b0','#829389'], floor:'#908569', fog:[.73,.76,.72], far:137}
 };
 
+// One footfall every pi radians at normal walking cadence.
+function villageWarmth(x){
+  const half=10*Math.PI*5.2/6.65;
+  const t=Math.max(0,Math.min(1,.5+(x-66)/(2*half)));
+  return t*t*(3-2*t);
+}
+function villageColor(a,b,t){
+  const from=parseInt(a.slice(1),16),to=parseInt(b.slice(1),16);
+  const channel=shift=>Math.round(((from>>shift)&255)*(1-t)+((to>>shift)&255)*t);
+  return '#'+((channel(16)<<16)|(channel(8)<<8)|channel(0)).toString(16).padStart(6,'0');
+}
+let lastVillageX, lastVillagePalette;
+function villageLight(x){
+  const a=graphScenes.stone,b=graphScenes.summer,t=villageWarmth(x);
+  if(t===0)return a;
+  if(t===1)return b;
+  if(x===lastVillageX)return lastVillagePalette;
+  const colors=k=>a[k].map((v,i)=>villageColor(v,b[k][i],t));
+  const vector=k=>a[k].map((v,i)=>v+(b[k][i]-v)*t);
+  lastVillageX=x;
+  return lastVillagePalette={sky:colors('sky'),ridges:colors('ridges'),
+    floor:villageColor(a.floor,b.floor,t),sun:vector('sun'),fog:vector('fog'),far:a.far+(b.far-a.far)*t};
+}
 function sceneGraphics() {
   if(examMode)return duskScenes[trailEra()];
-  return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? (px>=66?graphScenes.summer:graphScenes.stone) :
-    roman ? graphScenes.roman : graphScenes.weimar;
+  return discoveryInside ? (stone?graphScenes.cave:graphScenes.castle) : castleInside ? graphScenes.castle : egypt?graphScenes.egypt:medieval ? graphScenes.medieval : hall ? graphScenes.hall : cave ? graphScenes.cave : stone ? villageLight(px) :
+    roman ? (kBlend()?{...graphScenes.roman,far:graphScenes.roman.far*(1-kBlend())+43*kBlend(),fog:graphScenes.roman.fog.map((c,i)=>c+([.64,.69,.7][i]-c)*kBlend())}:graphScenes.roman) : graphScenes.weimar;
 }
 
 const chronosVertexSource = `
@@ -87,7 +111,8 @@ void main(){
       float wave=sin(worldPos.x*.83+worldPos.z*2.15+worldClock*1.35);
       float crossWave=sin(worldPos.x*2.71-worldPos.z*1.48-worldClock*.91);
       float sheen=smoothstep(.78,1.70,wave*.76+crossWave);
-      lightColor=lightColor*(.89+.10*wave)+sheen*vec3(.16,.21,.23);
+      vec3 waterHue=mix(vec3(.64,.93,1.09),vec3(1.09,1.12,.91),.5+.5*crossWave);
+      lightColor=lightColor*waterHue*(.90+.10*wave)+sheen*vec3(.19,.23,.24);
       if(outdoorDetail>.01){
         float ripple=sin(worldPos.x*4.8+worldPos.z*6.4+worldClock*2.7+crossWave);
         vec3 viewDir=normalize(hallEye-worldPos);
@@ -132,6 +157,7 @@ void main(){
         float block=hash(floor(mortarUv))-.5;
         float lip=smoothstep(.024,.068,cell.y)*(1.-smoothstep(.068,.106,cell.y));
         finish+=block*.25-joint*.25+lip*.14*(1.-joint);
+        lightColor+=nearDetail*(1.-joint)*block*vec3(.088,.022,-.074);
       } else if(surface>2.5 && surface<3.5){
         finish+=.07*sin(uv.x*33.+noise(uv*2.7)*3.)+.11*mottling;
       } else if(surface>3.5 && surface<4.5){
@@ -139,6 +165,8 @@ void main(){
       } else if(surface>4.5 && surface<5.5){
         finish+=.26*(noise(uv*.49)-.5)+.14*(noise(uv*.15)-.5);
       }
+      vec3 fleck=surface>4.5?vec3(.082,.037,-.066):vec3(.065,.015,-.047);
+      lightColor+=fleck*mottling*nearDetail;
       lightColor*=1.+finish*nearDetail;
     }
     if(outdoorDetail>.01 && surface>.5 && surface<5.5){
@@ -147,7 +175,8 @@ void main(){
       if(surface>4.5){
         if(worldLook<1.5){
           float frost=smoothstep(.50,.79,broad*.64+grain*.36);
-          lightColor+=outdoorDetail*(frost*.118-.031)*vec3(.72,.89,1.);
+          float summer=smoothstep(41.43,90.57,worldPos.x);
+          lightColor+=outdoorDetail*mix((frost*.118-.031)*vec3(.72,.89,1.),vec3(.052,.048,.014)*(broad+grain*.36-.68),summer);
         } else {
           vec3 earth=worldLook<2.5?vec3(.087,.043,.018):
             worldLook<3.5?vec3(.047,.065,.028):vec3(.068,.056,.038);
@@ -230,6 +259,12 @@ void main(){
       lightColor=clamp(mix(vec3(luminance),lightColor,1.14),0.,1.);
     }
   }
+  if(color.a>.98 && surface>=0.){
+    float l=dot(lightColor,vec3(.2126,.7152,.0722));
+    float warmth=smoothstep(.15,.83,l);
+    vec3 split=mix(vec3(-.018,.001,.038),vec3(.034,.009,-.019),warmth);
+    lightColor=clamp(mix(vec3(l),lightColor,1.085)+split*4.*l*max(0.,1.-l),0.,1.);
+  }
   if(wildMist>.001){
     float bank=1.-smoothstep(.3,5.8,worldPos.y+1.26*sin(worldPos.x*.19+worldPos.z*.06+worldClock*.24));
     lightColor=mix(lightColor,vec3(.81,.86,.87),wildMist*bank*smoothstep(6.,48.,depth));
@@ -241,15 +276,22 @@ function paintSky() {
   const palette = sceneGraphics();
   const sky = g.createLinearGradient(0,0,0,H*.58);
   palette.sky.forEach((color,index)=>sky.addColorStop(index*.5,color));
+  if(!examMode&&palette.sky.length===3){
+    const tones=palette.sky;
+    sky.addColorStop(.24,villageColor(tones[0],tones[1],.36));
+    const haze=hall||castleInside||cave||discoveryInside?'#e59261':typeof egypt!=='undefined'&&egypt?'#ffcd83':roman?'#ffbd91':stone?villageColor('#c1dcf3','#ffe595',villageWarmth(px)):medieval?'#efb89c':'#f4c4a4';
+    sky.addColorStop(.81,villageColor(villageColor(tones[1],tones[2],.54),haze,.24));
+  }
   g.fillStyle=sky;
   g.fillRect(0,0,W,H);
   if(hall||cave||castleInside||discoveryInside) return;
   if(examMode){trailSky();return}
-  const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
+  if(roman&&kBlend()){g.save();g.globalAlpha=kBlend();const skyK=g.createLinearGradient(0,0,0,H*.68);skyK.addColorStop(0,"#515f6b");skyK.addColorStop(.58,"#a3b0b3");skyK.addColorStop(1,"#a3b0b3");g.fillStyle=skyK;g.fillRect(0,0,W,H);g.restore();if(kBlend()>=1)return}g.save();if(roman)g.globalAlpha=1-kBlend();const sunX=W*(.72+Math.sin(-yaw)*.27), sunY=H*.16;
   const aura=g.createRadialGradient(sunX,sunY,2,sunX,sunY,Math.max(14,W*.26));
-  aura.addColorStop(0,'#fff2c9b0');
-  aura.addColorStop(.24,'#ffe0a648');
-  aura.addColorStop(1,'#ffe0a600');
+  const glow=stone?villageWarmth(px):1;
+  aura.addColorStop(0,villageColor('#e5efff','#fff2c9',glow)+'b0');
+  aura.addColorStop(.24,villageColor('#cbdff5','#ffe0a6',glow)+'48');
+  aura.addColorStop(1,villageColor('#cbdff5','#ffe0a6',glow)+'00');
   g.fillStyle=aura;
   g.fillRect(0,0,W,H*.6);
   // Wide, overlapping cloud patches retain a clear view of the horizon.
@@ -282,7 +324,7 @@ function paintSky() {
     g.fill();
   }
   g.fillStyle=palette.floor;
-  g.fillRect(0,H*.49,W,H);
+  g.fillRect(0,H*.49,W,H);g.restore();
 }
 
 function trackSide() {
