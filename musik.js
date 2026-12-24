@@ -99,7 +99,7 @@ function sealMusicLoop(buffer,start,duration){
   return {buffer,start:first/buffer.sampleRate,end:last/buffer.sampleRate};
 }
 
-function createChronosMusic(button){
+function createChronosMusic(button){let reading551=false;
   const player=document.querySelector('#musicPlayer');
   const Audio=window.AudioContext||window.webkitAudioContext;
   const cache=new Map();
@@ -127,7 +127,7 @@ function createChronosMusic(button){
 
   function useNative(url){
     if(player.getAttribute('src')!==url)player.src=url;
-    player.muted=false;
+    player.muted=reading551;
     return player.play();
   }
 
@@ -201,7 +201,7 @@ function createChronosMusic(button){
         source.loopStart=start;
         source.loopEnd=end;
         gain.gain.setValueAtTime(0,at);
-        gain.gain.linearRampToValueAtTime(1,at+.19);
+        gain.gain.linearRampToValueAtTime(reading551?.12:1,at+.19);
         source.connect(gain);
         gain.connect(context.destination);
         source.onended=()=>{source.disconnect();gain.disconnect();};
@@ -252,7 +252,7 @@ function createChronosMusic(button){
     file=next;
     if(enabled)play();
   }
-  selectMusic.resume=()=>{
+  selectMusic.duck551=on=>{reading551=on;player.muted=on;if(active&&context){const at=context.currentTime,g=active.gain.gain;g.cancelScheduledValues(at);g.setTargetAtTime(on?.12:1,at,.065)}};selectMusic.resume=()=>{
     if(!enabled)return;
     if(active&&context?.state!=='running'){
       // Try both playback paths from the next trusted tap after an interruption.

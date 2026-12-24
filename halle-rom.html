@@ -253,6 +253,18 @@ body,body *{-webkit-user-select:none!important;user-select:none!important;-webki
 #panel .crew546 #pn{touch-action:manipulation}
 @media(min-width:711px) and (orientation:landscape) and (max-width:850px){.bio546{padding:16px}.story546{font-size:15px}}
 @media(max-width:350px){#panel .crew546 .rail546{height:calc(var(--ph) + 381px)}#panel .rail546 .hero546{grid-template-rows:var(--ph) 371px;height:calc(var(--ph) + 371px)}}
+#panel .reader551{position:sticky;z-index:8;padding:9px 12px;border:1px solid #e8c68b;border-radius:14px;background:#153e37;color:white;box-shadow:0 4px 12px #29160224;margin:6px 0 16px}
+#panel .reader551 .readRow{display:inline-flex;gap:5px;margin:2px 6px 2px 0;flex-wrap:wrap}
+#panel .reader551 [data-read]{font:600 16px/1.2 system-ui;margin:0;padding:9px 12px;min-height:44px;background:#25574b;border:1px solid #91baab;border-radius:10px;color:white;width:auto}
+#panel .reader551 [data-read=play],#panel .reader551 .part551,#panel .reader551 [aria-pressed=true]{background:#ffde9f;color:#202e24;border-color:#ffc869}
+#panel .reader551 .now551{font:600 20px/1.35 system-ui;color:#fff4cd;margin:7px 0 2px}
+.hear551{background:#ffdf88!important;color:#20180e!important;box-shadow:0 0 0 2px #de962b;border-radius:3px}
+@media(max-height:560px),(max-width:510px){#panel .reader551{position:static}#panel .reader551 [data-read]{padding:6px 9px;font-size:15px}}
+
+#panel .deck546 .rail546,#panel .deck546 .hero546,#panel .deck546 .hero546 *{touch-action:pan-y!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#panel .deck546 .story546{overflow-y:auto;min-height:0}
+#panel .deck546 .bio546{min-height:0}
+#panel .deck546 .swipe551{color:#ffebbe;font:16px system-ui;margin:0;text-align:center}
 </style><style>
 html,body,#overlay,#hud,#hint,#turn,#intro button,#panel :is(a,summary,label,button),#gameControls #actions>button{touch-action:manipulation}
 #c,#pad,#cross,#cross button,#turn button{touch-action:none}
@@ -10755,7 +10767,7 @@ function crewDeck(first){
  const person=travelers[id];
  return `<button class="hero546" type="button" aria-label="${person.name} wählen"><span class="frame546"><img alt="" draggable="false" decoding="async" src="assets/portraet-${person.portrait||id}.jpg"><b>✦　${String(i+1).padStart(2,'0')} / ${n}</b></span><span class="bio546"><span class="role546">${roles[id]}</span><strong>${person.name}</strong><span class="story546">${esc(biographies[id])}</span><span class="choose546">${person.name} wählen　→</span></span></button>`
  }).join('')}</div>
- <div class="nav546"><button aria-label="Vorherige Karte" id="prev546">←</button><output aria-live="polite"></output><button aria-label="Nächste Karte" id="next546">→</button></div>
+ <p class="swipe551">Zum Blättern wischen · Zum Auswählen antippen</p><div class="nav546"><button aria-label="Vorherige Karte" id="prev546">←</button><output aria-live="polite"></output><button aria-label="Nächste Karte" id="next546">→</button></div>
  <div class="tools546"><button id="leave546">${first?'Zurück':'Abbrechen'}</button><button id="prefs546">Spielname & Steuerung</button></div>
  <div class="prefs546" hidden><label>Spielname (freiwillig)<input id="pn" maxlength="30" autocomplete="off"></label><button id="mirrorChoice"></button><button onclick="loadSave()">Spielstand laden</button></div></section>`);
  const panel=P,rail=P.querySelector('.rail546'),cards=Array.from(rail.children),name=P.querySelector('#pn'),settings=P.querySelector('.prefs546'),mirror=P.querySelector('#mirrorChoice');
@@ -10801,8 +10813,30 @@ function crewDeck(first){
  }
  }finally{finish()}
  }
- cards.forEach((c,i)=>c.onclick=e=>{if(e.detail&&performance.now()<block)return;if(i===current)select();else shift((i-current+n)%n===1?1:-1)});
- rail.onpointerdown=e=>{if(wait||!e.isPrimary||e.button!==0)return;block=0;drag={x:e.clientX,y:e.clientY,id:e.pointerId}};
+ cards.forEach((c,i)=>c.onclick=e=>{if(performance.now()<block)return;if(i===current)select();else shift((i-current+n)%n===1?1:-1)});
+  let finger=null;
+ rail.addEventListener('touchstart',e=>{
+   drag=null;
+   if(wait||e.touches.length!==1){finger=null;layout();block=performance.now()+500;return}
+   const t=e.touches[0];
+   finger={id:t.identifier,x:t.clientX,y:t.clientY,axis:''};block=0
+ },{passive:true});
+ function slide551(e,t,finish){
+   if(!finger||!t||finger.id!==t.identifier)return;
+   const dx=t.clientX-finger.x,dy=t.clientY-finger.y;
+   if(!finger.axis&&Math.max(Math.abs(dx),Math.abs(dy))>8)
+     finger.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+   if(finger.axis)block=performance.now()+450;
+   if(finger.axis==='x'){
+     if(e.cancelable)e.preventDefault();
+     if(finish)shift(Math.abs(dx)>=30?-Math.sign(dx):0);
+     else layout(Math.max(-rail.clientWidth*.68,Math.min(rail.clientWidth*.68,dx*.92)),true)
+   }
+ }
+ rail.addEventListener('touchmove',e=>slide551(e,e.touches[0],false),{passive:false});
+ rail.addEventListener('touchend',e=>{slide551(e,e.changedTouches[0],true);finger=null},{passive:false});
+ rail.addEventListener('touchcancel',()=>{finger=null;layout();block=performance.now()+400});
+rail.onpointerdown=e=>{if(e.pointerType==='touch'||wait||!e.isPrimary||e.button!==0)return;block=0;drag={x:e.clientX,y:e.clientY,id:e.pointerId}};
  rail.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return;
  const x=e.clientX-drag.x,y=e.clientY-drag.y;

@@ -1,3 +1,8 @@
+CHRONOS 5.5.1 – Vorlesen und Wischgesten
+Update ab 5.5.0 entpacken und die enthaltenen Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
+Charakterwahl öffnen, über Bild oder Text nach links oder rechts wischen und die gewünschte Karte antippen.
+Steinzeit → Die ersten Menschen → Basis → Vorlesen. Die Aufnahme ist direkt eingebettet. Text, Schreibauftrag und Quiz können einzeln abgespielt werden.
+
 CHRONOS 5.5.0 – Gewänder der Zeit
 Update ab 5.4.9 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Der Ordner assets bleibt unverändert.
 Wähle beim Eintritt in Rom oder Ägypten zwischen deinem aktuellen Outfit und der historischen Kleidung. Die Leihgabe gilt bis zur Rückkehr in die Halle. Innerhalb der Welt bleibt deine Wahl auch beim Speichern und Laden bestehen.
