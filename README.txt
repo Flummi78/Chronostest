@@ -1,3 +1,24 @@
+CHRONOS 5.5.6 – Mittelalter und Kleiderkammer
+Update über 5.5.2 bis 5.5.5 entpacken und gleichnamige Dateien im Hauptordner ersetzen. Die Komplettversion enthält auch alle Medien.
+Ägypten – Vom Start am Ostufer zur Kleidertruhe mit goldenem Ring gehen und Untersuchen wählen. Leinengewand und Halsreif einzeln oder zusammen anprobieren.
+Nur bestandene Welten schalten die Kleidung dauerhaft frei. Spielstand nach der Prüfung speichern. Bereits verdiente Urkunden bleiben gültig.
+Mittelalter – Vom Markt über das Nordtor und die Brücke. Hinter der Brücke rechts zum Kloster, links zum Übungsplatz. Die Spielzeugtruhe am Markt erklärt Kindheit und Schulbesuch um 1026 und heute. Östlich an der Burg vorbei geht es nach Norden zu den drei Feldern. Beide Zusatzaufträge sind freiwillig.
+Die neuen Instrumentalstücke für Mittelalter und Weimar sind in musik.js eingebettet. Die neuen Bildquellen liegen in mittelalter.js.
+Frühere Versionshinweise folgen zur Dokumentation. Für dieses Update bitte nur die Hinweise oben verwenden. Im Burgsaal beim Ritter den Schild untersuchen.
+ 
+CHRONOS 5.5.5 – Musiklautstärke
+Alle sechs Dateien ab 5.5.4 ins Hauptverzeichnis entpacken. assets und stimmen554-Dateien bleiben unverändert.
+Oben rechts auf ♪ 50 % tippen. Mit dem Schieber oder den Tasten − und + einstellen. Die Lautstärke bleibt in diesem Browser gespeichert, soweit lokaler Speicher verfügbar ist. Der Musikschalter bleibt unabhängig. Beim Vorlesen wird die Musik vorübergehend leiser.
+
+CHRONOS 5.5.4 – Hörfassungen der Steinzeitwelt
+Update ab 5.5.3 entpacken und alle 14 Dateien zusammen im Hauptverzeichnis hochladen. Die 7 Dateien stimmen554-*.js gehören neben die index.html. Der Ordner assets bleibt unverändert.
+Zum Hören eine Station untersuchen, Niveau wählen und nach kurzem Laden auf Vorlesen tippen. Die Abschnitte lassen sich einzeln starten. Zum Schließen der Station endet die Wiedergabe. Bei langsamer Verbindung auf „Hörfassung erneut laden“ tippen.
+Die Hörfassung umfasst zentrale Lesetexte, Schreibaufträge und vorhandene Wissensfragen. Quellenvertiefungen, Lösungen, Bedienhinweise und Prüfungswege sind ausgenommen. Automatisch erzeugte Sprache, teilweise wechselnde Stimmfarbe. Testversion für die redaktionelle Durchsicht.
+
+CHRONOS 5.5.3 – Hörfassung für drei Lernniveaus
+Alle Dateien des Updates im Hauptverzeichnis der Version 5.5.2 ersetzen. Die Aufnahmen sind eingebettet.
+Steinzeit → Die ersten Menschen → Basis, Fortgeschritten oder Experte. Vorlesen spielt die ganze Hörfassung. Einzelne Abschnitte lassen sich separat anhören. Das Tempo bleibt bis zum Neuladen erhalten. Allgemeine Bedienhinweise und Lösungshilfen bleiben zum Lesen.
+
 CHRONOS 5.5.2 – Drei Vorlesetempi
 Update ab 5.5.1 entpacken und alle enthaltenen Dateien im Hauptverzeichnis ersetzen. Die Aufnahme bleibt eingebettet.
 Steinzeit → Die ersten Menschen → Basis → Tempo. Normal (1,25-fach) ist voreingestellt. Langsam entspricht der Originalaufnahme, Zügig spielt sie 1,45-fach ab. Die Auswahl gilt bis zum Neuladen der Seite.

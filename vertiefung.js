@@ -95,6 +95,12 @@ function discoveryExterior(){
     }
     box(x,y+3.47,c,7.33,.40,.30,accent);
     box(x,y,c,2.1,2.65,.21,'#433730');
+    if(!egypt)for(let k of [-1,1]){
+     const a=x+k*3.8;
+     poly([[a,y+4.79,z-3.15],[a,y+4.79,z+3.15],[a,y+6.65,z]],'#aa9179');
+     box(a,y+4.65,z,.17,.22,6.17,'#604533');box(a,y+4.8,z,.18,1.8,.15,'#694631');
+     for(let v of [-1.6,1.6]){box(a,y+1.54,z+v,.15,1.72,.92,'#415164');box(a,y+1.43,z+v,.38,.16,1.23,'#c7af86');box(a,y+1.5,z+v,.19,1.82,.085,'#bfaa81')}
+    }
     if(egypt){box(x,4.8,z,8,.35,6.1,"#135866");box(x,5.15,z,8.2,.12,6.3,"#fbca62")}else for(const k of [-1,1])
       poly([[x-4.1,y+4.8,z+k*3.15],[x+4.1,y+4.8,z+k*3.15],[x+4.1,y+6.65,z],[x-4.1,y+6.65,z]],shade(accent,k===1?.93:1.04));
     for(const k of [-1,1]){
@@ -182,6 +188,7 @@ function openDiscovery(level){
     };
     document.querySelector('#discoveryQuiz').append(button);
   });
+  if(stone)attach554(room.title,level);
   function reveal(){
     document.querySelector('#discoverySolution').textContent=room.answer;
     document.querySelector('#discoverySolution').scrollIntoView({block:'center'});

@@ -667,7 +667,8 @@ const campFinds=[
 ].map(s=>({...s,kind:'stone-info',height:2.24}));
 timeExtras.push(...campFinds);
 function gearPanel(s){
- show('<h2>'+s.n+'</h2><p>'+s.text+'</p><p>'+(awards.stone?'Dein Steinzeit-Outfit ist freigeschaltet.':'Bestehe alle drei Prüfungspfade dieser Welt, um Fell und Stiefel zu verdienen.')+' In der Halle kannst du unter „Outfit“ deine Kleidung wechseln.</p><button onclick="closePanel()">Zurück</button>');
+ show(`<h2>${s.n}</h2><p>${s.text}</p><p>Probiere die Kleidung hier aus. Nach allen drei Prüfungen findest du das Set in der Halle.</p><button id="fur556">${campGear[s.gear]?'Ablegen':'Anziehen'}</button><button onclick="closePanel()">Zurück</button>`);
+ P.querySelector('#fur556').onclick=()=>{if(!stone||hall||O.hidden)return;campGear[s.gear]=!campGear[s.gear];fitting556=campGear.boots||campGear.cloak?'camp':'';closePanel()}
 }
 const herd=[
  [74,34,2,0],[82,32,2.7,0],[87,36,1.3,1],[78,26,2,1],[85,29,0,2],[74,22,0,3],

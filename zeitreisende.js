@@ -403,9 +403,6 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       band(0,1.026+bob,0,r+.01,.079,.202,blue);
       band(0,1.052+bob,0,r+.014,.021,.206,gold);
       for(const j of [-1,1])face([[.06,1.046+bob,j*.217],[.163,1.046+bob,j*.21],[.085,bottom+.066,j*.32],[-.045,bottom+.066,j*.32]],'#ca8834');
-      const colors=[gold,blue,'#2fb7ac','#be5437',gold,'#153f63',gold];
-      colors.forEach((c,j)=>band(0,1.56+bob-j*.028,0,.155+j*.034,.03,.164+j*.015,c));
-      for(const side of [-1,1])oval(0,1.335+bob,side*.227,.05,.066,.017,gold)
     }
   }else{
   if(wearsSkirt){
@@ -478,16 +475,17 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     for(const side of [-1,1]) face([[side*.14,1.53+bob,.165],[side*.21,1.49+bob,.171],
       [side*.18,1.02+bob,.187],[side*.13,1.02+bob,.19]],person.accent);
   }
-  if(!portrait&&worn547&&!gear?.cloak){
-    const {color,trim}=garments547[worn547],cy=1.49+bob;
+  const accessory556=piece556();
+  if(!portrait&&accessory556&&!gear?.cloak){
+    const {color,trim}=garments547[accessory556],cy=1.49+bob;
     const bead=(a,r,y,size,c)=>oval(Math.cos(a)*r,cy+y,Math.sin(a)*.222,size,size,size,c);
-    if(worn547==='stone'){
+    if(accessory556==='stone'){
       for(let j=0;j<20;j++){const a=j*Math.PI/10;bead(a,.239,-.143*Math.sin(a)**2,.027,j%2?trim:color)}
       oval(0,cy-.194,.229,.043,.063,.029,color);
-    }else if(worn547==='egypt'){
+    }else if(accessory556==='egypt'){
       for(let j=0;j<5;j++)band(0,cy+.064-j*.033,0,.19+j*.046,.036,.197+.013*j,j%2?color:trim)
       for(let j=0;j<12;j++)bead(j*Math.PI/6,.354,-.084,.022,'#183b65');
-    }else if(worn547==='weimar'){
+    }else if(accessory556==='weimar'){
       band(0,cy+.012,0,.204,.102,.213,color);band(0,cy+.04,0,.208,.016,.218,trim);
       for(const side of [-1,1]){
         const end=(a,i)=>[side*.105+a+.024*Math.sin(i*.48+seconds*2)*amount,cy+.05-i*.055,side*(.218+i*.008)];
@@ -495,7 +493,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
         for(let k=-2;k<=2;k++)link(end(k*.022,10),end(k*.022,11),.008,.005,trim)
       }
     }else{
-      const green=worn547==='medieval';
+      const green=accessory556==='medieval';
       shells([[0,cy-(green?.15:.04),0,.41,.254],[0,cy+.03,0,.37,.242],[0,cy+.103,0,.17,.148]],color,16);
       if(green)oval(0,cy-.102,-.214,.196,.225,.112,color);
       const cloth=(j,k)=>{let a=j/5;return [a*(.305+.017*k),cy-.128*k+.068*a*a,-.27-.022*Math.cos(j*2)-k*(.01+.028*amount)+.007*k*Math.sin(phase+seconds*2+a)]};
@@ -686,7 +684,7 @@ function drawTraveler() {
   const position=localFrame(px,pz,Math.sin(heading),Math.cos(heading));
   travelerModel(travelers[travelerId],walk,gait,(vertices,color)=>{
     poly(vertices.map(([x,height,z])=>position(x+(mud?Math.sin(walk)*gait*.08*height:0),height+y,z+(mud?gait*.14*height:0))),color);
-  },mud,runBlend*gait,neckTurn,restTime,wearingStoneOutfit?stoneOutfit:stone&&!hall?campGear:null);
+  },mud,runBlend*gait,neckTurn,restTime,fur556()?stoneOutfit:stone&&!hall?campGear:null);
 }
 function travelerPortrait(canvas,profile,gear=null) {
   const ctx=canvas.getContext('2d');

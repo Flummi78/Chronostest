@@ -265,6 +265,18 @@ body,body *{-webkit-user-select:none!important;user-select:none!important;-webki
 #panel .deck546 .story546{overflow-y:auto;min-height:0}
 #panel .deck546 .bio546{min-height:0}
 #panel .deck546 .swipe551{color:#ffebbe;font:16px system-ui;margin:0;text-align:center}
+#musicDock555{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:5;display:flex;gap:4px;align-items:center;color:#fff4db;font:600 15px system-ui}
+#musicDock555 button{min-height:44px;background:#19342ff7;border:1px solid #deb977;color:#ffdf9e;touch-action:manipulation;padding:6px 9px;border-radius:12px}
+#musicDock555 #musicToggle{position:static;max-width:128px;font-size:14px;line-height:1.1}
+#musicLevel555{min-width:76px;font-variant-numeric:tabular-nums}
+#musicPanel555{position:absolute;top:calc(100% + 6px);right:0;width:min(322px,92vw);padding:14px;border:1px solid #deb977;border-radius:16px;background:#102e28;box-shadow:0 10px 24px #0005}
+#musicPanel555[hidden]{display:none}
+#musicPanel555 div{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:12px}
+#musicPanel555 button{min-width:44px;font-size:22px}
+#musicPanel555 #done555{width:100%;font-size:16px;background:#ffdf9e;color:#17322d}
+#musicSlider555{min-width:0;flex:1;height:44px;touch-action:none;accent-color:#ffd483;margin:0}
+#musicMeter555{color:#ffdf9e}
+body.returning #musicDock555,body:has(#overlay:not([hidden]) .iceArcade) #musicDock555{visibility:hidden}
 </style><style>
 html,body,#overlay,#hud,#hint,#turn,#intro button,#panel :is(a,summary,label,button),#gameControls #actions>button{touch-action:manipulation}
 #c,#pad,#cross,#cross button,#turn button{touch-action:none}
@@ -289,7 +301,12 @@ html,body,#overlay,#hud,#hint,#turn,#intro button,#panel :is(a,summary,label,but
 <h1 id="introTitle">CHRONOS – Die Halle der Zeit</h1>
 <p id="introStory">Ein Team aus elf Forschenden hat eine Zeitmaschine entdeckt. In der Halle der Zeit öffnet sie Portale in verschiedene Epochen. Jetzt können wir alle in die Vergangenheit reisen und entdecken, wie Menschen früher lebten und wie sich ihre Welt veränderte.</p>
 <button id="costume550" hidden type="button" style="background:#136058;color:#fff4d5;border:1px solid #e8c68b;min-height:44px;margin:4px 2px">Historische Kleidung</button> <button id="iceInvite" type="button" hidden>★ Minispiele der Jägergruppe</button> <button id="introContinue" type="button">Weiter zur Figurenwahl</button>
-</article></section><audio id="musicPlayer" preload="none" loop playsinline hidden></audio><button id="riftAudio" type="button" aria-label="Geräusche der Zeitportale">Effekte an</button><button id="musicToggle" type="button" aria-pressed="false">Musik mit Tipp starten</button><script>'use strict';
+</article></section><audio id="musicPlayer" preload="none" loop playsinline hidden></audio><button id="riftAudio" type="button" aria-label="Geräusche der Zeitportale">Effekte an</button><div id="musicDock555"><button id="musicToggle" type="button" aria-pressed="false">Musik mit Tipp starten</button><button type="button" id="musicLevel555" aria-expanded="false" aria-controls="musicPanel555">♪ 50 %</button>
+<section id="musicPanel555" hidden aria-label="Hintergrundmusik">
+<div><label for="musicSlider555">Hintergrundmusik</label><output id="musicMeter555" for="musicSlider555">50 %</output></div>
+<div><button id="quieter555" type="button" aria-label="5 Prozentpunkte leiser">−</button><input id="musicSlider555" type="range" min="0" max="100" step="1" value="50"><button id="louder555" type="button" aria-label="5 Prozentpunkte lauter">+</button></div>
+<button type="button" id="done555">Fertig</button></section></div>
+<script>'use strict';
 
 const chronosTracks={
   "hall": {
@@ -390,7 +407,7 @@ function sealMusicLoop(buffer,start,duration){
   return {buffer,start:first/buffer.sampleRate,end:last/buffer.sampleRate};
 }
 
-function createChronosMusic(button){
+function createChronosMusic(button){let reading551=false;
   const player=document.querySelector('#musicPlayer');
   const Audio=window.AudioContext||window.webkitAudioContext;
   const cache=new Map();
@@ -401,6 +418,62 @@ function createChronosMusic(button){
   try{enabled=localStorage.getItem(preference)!=='false';}catch{}
   let world='hall', file=chronosTracks.hall[''], playingFile=null, loading=false;
 
+  const volumeKey='chronos-music-volume';
+  const trigger=document.querySelector('#musicLevel555'), box=document.querySelector('#musicPanel555'), slider=document.querySelector('#musicSlider555'), meter=document.querySelector('#musicMeter555');
+  let volume=0.5, bus=null, media=null;
+  try{
+    const v=localStorage.getItem(volumeKey);
+    if(v!=null&&v!==''&&Number.isFinite(+v))volume=Math.max(0,Math.min(1,+v));
+  }catch{}
+  function applyVolume(initial=false){
+    const percent=Math.round(volume*100);
+    meter.textContent=percent+' %';
+    trigger.textContent='♪ '+percent+' %';
+    trigger.setAttribute('aria-label','Musiklautstärke ändern, '+percent+' Prozent');
+    slider.value=String(percent);
+    slider.setAttribute('aria-valuetext',percent+' Prozent');
+    const level=volume*(reading551?.12:1);
+    if(bus){
+      const g=bus.gain,t=context.currentTime;
+      g.cancelScheduledValues(t);
+      if(initial)g.setValueAtTime(level,t);
+      else g.setTargetAtTime(level,t,.025);
+    }
+    try{player.volume=media?1:level}catch{}
+    player.muted=volume===0||(!media&&level<1&&player.volume>level+.01);
+  }
+  function prepareMusicOutput(){
+    if(!Audio)return;
+    try{
+      context??=new Audio();
+      if(!bus){
+        bus=context.createGain();
+        bus.connect(context.destination);
+        applyVolume(true);
+        if(context.createMediaElementSource&&location.protocol!=='file:'){
+          try{media=context.createMediaElementSource(player);media.connect(bus)}catch{}
+        }
+        applyVolume(true);
+      }
+    }catch{}
+  }
+  function changeVolume(value){
+    volume=Math.max(0,Math.min(100,value))/100;
+    applyVolume();
+    try{localStorage.setItem(volumeKey,String(volume))}catch{}
+  }
+  function showVolume(open){
+    box.hidden=!open;
+    trigger.setAttribute('aria-expanded',String(open));
+  }
+  trigger.onclick=()=>showVolume(box.hidden);
+  slider.oninput=()=>changeVolume(Number(slider.value));
+  document.querySelector('#quieter555').onclick=()=>changeVolume(Math.round(volume*100)-5);
+  document.querySelector('#louder555').onclick=()=>changeVolume(Math.round(volume*100)+5);
+  document.querySelector('#done555').onclick=()=>showVolume(false);
+  document.addEventListener('pointerdown',e=>{if(!box.hidden&&!box.contains(e.target)&&!trigger.contains(e.target))showVolume(false)},true);
+  document.addEventListener('keydown',e=>{if(!box.hidden&&e.key==='Escape'){showVolume(false);trigger.focus();e.stopPropagation()}},true);
+  applyVolume(true);
   function label(text){
     button.dataset.audioState=text==='Musik erneut starten'||text==='Musik mit Tipp starten'?'retry':'';
     button.textContent=text;
@@ -418,7 +491,7 @@ function createChronosMusic(button){
 
   function useNative(url){
     if(player.getAttribute('src')!==url)player.src=url;
-    player.muted=false;
+    applyVolume();
     return player.play();
   }
 
@@ -476,6 +549,7 @@ function createChronosMusic(button){
         }
       });
     }
+    prepareMusicOutput();
     const nativeStart=active ? null : nativePlayback();
     if(!Audio)return;
     try{
@@ -494,7 +568,7 @@ function createChronosMusic(button){
         gain.gain.setValueAtTime(0,at);
         gain.gain.linearRampToValueAtTime(1,at+.19);
         source.connect(gain);
-        gain.connect(context.destination);
+        gain.connect(bus||context.destination);
         source.onended=()=>{source.disconnect();gain.disconnect();};
         const offset=player.paused?0:Math.max(0,player.currentTime-start)%(end-start);
         source.start(at,start+offset);
@@ -3407,9 +3481,6 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
       band(0,1.026+bob,0,r+.01,.079,.202,blue);
       band(0,1.052+bob,0,r+.014,.021,.206,gold);
       for(const j of [-1,1])face([[.06,1.046+bob,j*.217],[.163,1.046+bob,j*.21],[.085,bottom+.066,j*.32],[-.045,bottom+.066,j*.32]],'#ca8834');
-      const colors=[gold,blue,'#2fb7ac','#be5437',gold,'#153f63',gold];
-      colors.forEach((c,j)=>band(0,1.56+bob-j*.028,0,.155+j*.034,.03,.164+j*.015,c));
-      for(const side of [-1,1])oval(0,1.335+bob,side*.227,.05,.066,.017,gold)
     }
   }else{
   if(wearsSkirt){
@@ -3482,16 +3553,17 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     for(const side of [-1,1]) face([[side*.14,1.53+bob,.165],[side*.21,1.49+bob,.171],
       [side*.18,1.02+bob,.187],[side*.13,1.02+bob,.19]],person.accent);
   }
-  if(!portrait&&worn547&&!gear?.cloak){
-    const {color,trim}=garments547[worn547],cy=1.49+bob;
+  const accessory556=piece556();
+  if(!portrait&&accessory556&&!gear?.cloak){
+    const {color,trim}=garments547[accessory556],cy=1.49+bob;
     const bead=(a,r,y,size,c)=>oval(Math.cos(a)*r,cy+y,Math.sin(a)*.222,size,size,size,c);
-    if(worn547==='stone'){
+    if(accessory556==='stone'){
       for(let j=0;j<20;j++){const a=j*Math.PI/10;bead(a,.239,-.143*Math.sin(a)**2,.027,j%2?trim:color)}
       oval(0,cy-.194,.229,.043,.063,.029,color);
-    }else if(worn547==='egypt'){
+    }else if(accessory556==='egypt'){
       for(let j=0;j<5;j++)band(0,cy+.064-j*.033,0,.19+j*.046,.036,.197+.013*j,j%2?color:trim)
       for(let j=0;j<12;j++)bead(j*Math.PI/6,.354,-.084,.022,'#183b65');
-    }else if(worn547==='weimar'){
+    }else if(accessory556==='weimar'){
       band(0,cy+.012,0,.204,.102,.213,color);band(0,cy+.04,0,.208,.016,.218,trim);
       for(const side of [-1,1]){
         const end=(a,i)=>[side*.105+a+.024*Math.sin(i*.48+seconds*2)*amount,cy+.05-i*.055,side*(.218+i*.008)];
@@ -3499,7 +3571,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
         for(let k=-2;k<=2;k++)link(end(k*.022,10),end(k*.022,11),.008,.005,trim)
       }
     }else{
-      const green=worn547==='medieval';
+      const green=accessory556==='medieval';
       shells([[0,cy-(green?.15:.04),0,.41,.254],[0,cy+.03,0,.37,.242],[0,cy+.103,0,.17,.148]],color,16);
       if(green)oval(0,cy-.102,-.214,.196,.225,.112,color);
       const cloth=(j,k)=>{let a=j/5;return [a*(.305+.017*k),cy-.128*k+.068*a*a,-.27-.022*Math.cos(j*2)-k*(.01+.028*amount)+.007*k*Math.sin(phase+seconds*2+a)]};
@@ -3690,7 +3762,7 @@ function drawTraveler() {
   const position=localFrame(px,pz,Math.sin(heading),Math.cos(heading));
   travelerModel(travelers[travelerId],walk,gait,(vertices,color)=>{
     poly(vertices.map(([x,height,z])=>position(x+(mud?Math.sin(walk)*gait*.08*height:0),height+y,z+(mud?gait*.14*height:0))),color);
-  },mud,runBlend*gait,neckTurn,restTime,wearingStoneOutfit?stoneOutfit:stone&&!hall?campGear:null);
+  },mud,runBlend*gait,neckTurn,restTime,fur556()?stoneOutfit:stone&&!hall?campGear:null);
 }
 function travelerPortrait(canvas,profile,gear=null) {
   const ctx=canvas.getContext('2d');
@@ -7775,7 +7847,8 @@ const campFinds=[
 ].map(s=>({...s,kind:'stone-info',height:2.24}));
 timeExtras.push(...campFinds);
 function gearPanel(s){
- show('<h2>'+s.n+'</h2><p>'+s.text+'</p><p>'+(awards.stone?'Dein Steinzeit-Outfit ist freigeschaltet.':'Bestehe alle drei Prüfungspfade dieser Welt, um Fell und Stiefel zu verdienen.')+' In der Halle kannst du unter „Outfit“ deine Kleidung wechseln.</p><button onclick="closePanel()">Zurück</button>');
+ show(`<h2>${s.n}</h2><p>${s.text}</p><p>Probiere die Kleidung hier aus. Nach allen drei Prüfungen findest du das Set in der Halle.</p><button id="fur556">${campGear[s.gear]?'Ablegen':'Anziehen'}</button><button onclick="closePanel()">Zurück</button>`);
+ P.querySelector('#fur556').onclick=()=>{if(!stone||hall||O.hidden)return;campGear[s.gear]=!campGear[s.gear];fitting556=campGear.boots||campGear.cloak?'camp':'';closePanel()}
 }
 const herd=[
  [74,34,2,0],[82,32,2.7,0],[87,36,1.3,1],[78,26,2,1],[85,29,0,2],[74,22,0,3],
@@ -9260,7 +9333,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;if(hall)loan550='';document.querySelector('#outfit547').hidden=!hall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.4.0':medieval?'CHRONOS · MITTELALTER · 5.4.0':(stone?'CHRONOS · STEINZEIT · 5.4.0':roman?'CHRONOS · IMPERIUM ROMANUM · 5.4.0':'CHRONOS · 1918–1923 · 5.4.0');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Rom':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false){if(!toHall&&weimarClassMode&&(!toRome||toStone||toMedieval))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;loan550=fitting556='';campGear.boots=campGear.cloak=false;document.querySelector('#outfit547').hidden=!hall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.4.0':medieval?'CHRONOS · MITTELALTER · 5.4.0':(stone?'CHRONOS · STEINZEIT · 5.4.0':roman?'CHRONOS · IMPERIUM ROMANUM · 5.4.0':'CHRONOS · 1918–1923 · 5.4.0');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Rom':'4 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -10122,6 +10195,7 @@ function drawMinimap(){
       g.fillStyle='#f9eee2';g.beginPath();g.arc(x(s.x),y(s.z),1.7,0,Math.PI*2);g.fill();continue;
     }
     if(s.z===railZ&&s.kind==='world-info')continue;
+    if(s.findId){g.save();g.strokeStyle='#ffdb75';g.lineWidth=2;g.beginPath();g.arc(x(s.x),y(s.z),5,0,Math.PI*2);g.stroke();g.restore();continue}
     const lesson=mappedLesson(s);
     const complete=!hall&&!!writing[era()+':'+lesson.n]?.finished;
     const u=x(s.x),v=y(s.z);
@@ -10679,14 +10753,14 @@ const garments547={
  stone:{n:'Bernsteinkette',x:-6,z:8,color:'#e39d37',trim:'#ffe097',note:'Eine Kette aus honigfarbenen Perlen.'},
  rome:{n:'Roter Reisemantel',x:7,z:9,color:'#a52f36',trim:'#f4c778',note:'Der rote Umhang wird von einer goldfarbenen Fibel gehalten.'},
  medieval:{n:'Grüne Gugel',x:-5,z:-5,color:'#24563f',trim:'#b2c987',note:'Die grüne Kapuze liegt auf dem Rücken. Der breite Kragen schützt die Schultern.'},
- egypt:{n:'Breiter Schmuckkragen',x:17,z:-134,color:'#10889a',trim:'#f4bf55',note:'Türkisfarbene und goldene Reihen schmücken den Hals.'},
+ egypt:{n:'Halsreif',x:17,z:-134,color:'#10889a',trim:'#f4bf55',note:'Türkisfarbene und goldene Reihen schmücken den Hals.'},
  weimar:{n:'Gestreifter Schal',x:-8,z:6,color:'#273e75',trim:'#efcd91',note:'Ein dunkelblauer Schal mit hellen Streifen und Fransen.'}
 };
 for(const [id,t] of Object.entries(garments547))Object.assign(t,{kind:'world-info',findId:id,height:1.75});
-let wardrobe547=new Set(),worn547='';
+let fitting556='',worn547='';
 function activeFind547(){
  if(hall||examMode||cave||castleInside||discoveryInside||colosseumInside)return null;
- const t=garments547[era()];return t&&!wardrobe547.has(t.findId)?t:null
+ const t=garments547[era()];return t||null
 }
 function drawFind547(){
  const t=activeFind547();if(!t||Math.hypot(px-t.x,pz-t.z)>62)return;
@@ -10696,56 +10770,79 @@ function drawFind547(){
  for(const k of [-1,1])box(x+k*.37,y+.02,z,.07,.61,.8,'#d9aa5c');
  for(const k of [-1,1])box(x,y+.31,z+k*.389,.15,.23,.04,'#f3c269');
  for(let i=0;i<3;i++)box(x,y+.604+i*.072,z,.73-i*.045,.075,.49,i===1?trim:color);
+ if(t.findId==='egypt'){
+  for(const d of [-1,1])box(x+d*.66,y,z+.38,.08,1.52,.08,'#9b602c');
+  box(x,y+1.48,z+.38,1.52,.08,.08,trim);
+  box(x,y+.51,z+.38,.98,.98,.052,'#ffefd3');
+  for(let i=0;i<13;i++)for(let d of [-1,1])jewel(x+.37*Math.cos(i*.262),y+1.4-.36*Math.sin(i*.262),z+.38+d*.06,.06,.065,.045,i%2?trim:color)
+ }
  surfaceMaterial=old
 }
 function takeFind547(t){
  if(t!==activeFind547()||Math.hypot(t.x-px,t.z-pz)>3.1)return;
- wardrobe547.add(t.findId);
- show(`<div class="learn-kicker">Fundstück · ${wardrobe547.size} von 5</div><h2>${t.n}</h2><p>${t.note}</p><p>In deiner Sammlung! Über „Outfit“ in der Halle kannst du es anlegen. Speichere deinen Spielstand, damit dein Fund erhalten bleibt.</p><button onclick="closePanel()">Weiter erkunden</button>`)
+ const kit=historic550[t.findId],k=t.findId;
+ const opts=kit?[['kit',kit.name],['item',t.n],['both','Beides zusammen']]:[['item',t.n]];
+ opts.push(['','Mein Outfit aus der Halle']);
+ show(`<div class="learn-kicker">Kleiderstation</div><h2>${k==='egypt'?'Leinen und Gold am Nil':kit?.name||t.n}</h2><p>${kit?kit.description+'. ':''}${t.note}</p><p>${earned556(k)?'Schon verdient. Deine dauerhafte Auswahl änderst du in der Halle.':'Hier kannst du alles ausprobieren. In der Halle bekommst du die Kleidung nach allen Hauptstationen und bestandenen Prüfungspfaden dieser Welt.'}</p>${opts.map(([id,label])=>`<button style="display:block;margin:10px 0;min-height:44px" id="try556${id}">${fitting556===id?'✓ ':''}${label}</button>`).join('')}<button onclick="closePanel()">Zurück</button>`);
+ const panel=P;
+ for(const [id] of opts)panel.querySelector('#try556'+id).onclick=()=>{
+ if(panel!==P||O.hidden||activeFind547()!==t)return;
+ campGear.cloak=campGear.boots=false;fitting556=id;loan550=id==='kit'||id==='both'?k:'';closePanel()
+ }
+}
+function earned556(k){
+ if(!Object.prototype.hasOwnProperty.call(garments547,k)||!finaleUnlocked(k))return false;
+ if(k==='stone')return results.length===3&&results.every(v=>v!=null);
+ if(k==='weimar')return !!awards.golden&&(typeof cityOpen!=='function'||cityOpen(1));
+ return true
+}
+function piece556(){return !hall&&fitting556?(['both','item'].includes(fitting556)?era():''):earned556(worn547)?worn547:''}
+function fur556(){return wearingStoneOutfit&&(hall||!fitting556)&&earned556('stone')}
+function apply556(id){
+ equipped550=/^(kit|set)-/.test(id)&&unlocked550(id.slice(4))?id.slice(4):'';
+ wearingStoneOutfit=id==='fur'&&earned556('stone');
+ worn547=id.startsWith('set-')?equipped550:earned556(id)?id:'';
+}
+function current556(){return equipped550?(worn547===equipped550?'set-':'kit-')+equipped550:wearingStoneOutfit?'fur':worn547}
+function choices556(){
+ const choices=[['','Alltagskleidung','Dein ursprüngliches Outfit']];
+ if(earned556('stone'))choices.push(['fur','Steinzeit-Outfit','Fellumhang und gefütterte Stiefel']);
+ for(const [id,t] of Object.entries(garments547))if(earned556(id)){
+ const kit=historic550[id];
+ if(kit)choices.push(['kit-'+id,kit.name,kit.description],['set-'+id,kit.name+' + '+t.n,'Komplettes Outfit']);
+ choices.push([id,t.n,t.note])
+ }
+ return choices
 }
 function wardrobeReady547(){return hall&&!introActive&&!worldFinale&&!menuOrbit&&!!travelers[travelerId]}
 function outfitMenu547(){
  if(!wardrobeReady547())return;
- const choices=[['','Alltagskleidung','Das ursprüngliche Outfit von '+travelers[travelerId].name]];
- if(awards.stone)choices.push(['fur','Steinzeit-Outfit','Fellumhang und gefütterte Stiefel']);
- for(const [key,item] of Object.entries(historic550))if(unlocked550(key))choices.push(['kit-'+key,item.name,item.description]);
- for(const id of wardrobe547)choices.push([id,garments547[id].n,garments547[id].note]);
- const current=equipped550?'kit-'+equipped550:wearingStoneOutfit?'fur':worn547;
- const missing=Object.keys(garments547).filter(k=>!wardrobe547.has(k)).map(k=>({stone:'Steinzeit',rome:'Rom',egypt:'Ägypten',weimar:'Weimar',medieval:'Mittelalter'})[k]);
+ const choices=choices556(),current=current556();
+ const missing=Object.keys(garments547).filter(k=>!earned556(k)).map(k=>({stone:'Steinzeit',rome:'Rom',egypt:'Ägypten',weimar:'Weimar',medieval:'Mittelalter'})[k]);
  show(`<div class="learn-kicker">Halle der Zeit · ${travelers[travelerId].name}</div><h2>Outfit wählen</h2><p>Deine Wahl gilt bis zum nächsten Wechsel in der Halle.</p>
  ${choices.map(([id,n,note],i)=>`<button id="wear547_${i}" aria-pressed="${id===current}" style="display:block;width:100%;margin:7px 0;text-align:left;padding:14px;white-space:normal;height:auto;color:#fff9e7;background:${id===current?'#13574b':'#243638'};border:2px solid #c69b58;border-radius:12px"><strong>${id===current?'✓ ':''}${n}</strong><br><span style="font-size:16px">${note}</span></button>`).join('')}
- <p>${missing.length?'Suche in diesen Welten nach einer Truhe mit Lichtkugel – '+missing.join(', ')+'.':'Alle fünf Truhen entdeckt!'}</p>
+ <p>${missing.length?'Schließe alle Prüfungspfade dieser Welten ab, um weitere Kleidung zu erhalten – '+missing.join(', ')+'.':'Alle Outfits verdient!'}</p>
  ${awards.stone?'':'<p>Für das Fell-Outfit brauchst du die drei bestandenen Prüfungen der Steinzeitwelt.</p>'}<button onclick="closePanel()">Zurück</button>`);
  const panel=P;
  choices.forEach(([id],i)=>panel.querySelector('#wear547_'+i).onclick=()=>{
  if(!wardrobeReady547()||panel!==P||O.hidden)return;
- equipped550=id.startsWith('kit-')&&unlocked550(id.slice(4))?id.slice(4):'';
- wearingStoneOutfit=id==='fur'&&!!awards.stone;worn547=wardrobe547.has(id)?id:'';
+ apply556(id);
  campGear.cloak=campGear.boots=false;closePanel()
  })
 }
 document.querySelector('#outfit547').onclick=outfitMenu547;
 const historic550={
  rome:{name:'Legionärsausrüstung',description:'Rote Tunika, Schienenpanzer, Helm und Riemensandalen'},
- egypt:{name:'Ägyptisches Leinengewand',description:'Leinenkleid oder Wickelschurz mit Leinenoberteil, Schmuckkragen und Sandalen'}
+ egypt:{name:'Ägyptisches Leinengewand',description:'Leinenkleid oder Wickelschurz mit Leinenoberteil und Sandalen'}
 };
 let equipped550='',loan550='';
-function unlocked550(k){return (k==='egypt'||k==='rome')&&!!awards[k]}
+function unlocked550(k){return (k==='egypt'||k==='rome')&&earned556(k)}
 function costume550(){
- return !hall&&loan550===era()?loan550:unlocked550(equipped550)?equipped550:''
+ return !hall&&fitting556?(loan550===era()?loan550:''):unlocked550(equipped550)?equipped550:''
 }
 function offer550(key){
- const button=document.querySelector('#costume550'),kit=historic550[key];
- button.hidden=!kit||key===equipped550;
- button.onclick=null;
- if(button.hidden)return;
- introStory.textContent+=' '+(unlocked550(key)?'Dieses Outfit gehört schon zu deiner Sammlung.':'Probiere die Kleidung auf dieser Reise aus. Bestehe den Prüfungspfad, um sie für die Halle zu gewinnen.');
- button.textContent=key==='rome'?'Mit Legionärsausrüstung starten':'Mit Leinengewand starten';
- introContinue.textContent='Aktuelles Outfit behalten';
- button.onclick=()=>{
-  if(!introActive||hall||era()!==key)return;
-  loan550=key;finishIntro()
- };
+ const button=document.querySelector('#costume550');button.hidden=true;button.onclick=null;
+ if(historic550[key])introStory.textContent+=' Suche den goldenen Ring auf der Karte. An der Truhe kannst du '+(key==='egypt'?'Leinengewand und Halsreif':'Legionärsausrüstung und Mantel')+' anprobieren.'
 }
 let wearingStoneOutfit=false;
 const stoneOutfit={boots:true,cloak:true};
@@ -10768,7 +10865,7 @@ function crewDeck(first){
  return `<button class="hero546" type="button" aria-label="${person.name} wählen"><span class="frame546"><img alt="" draggable="false" decoding="async" src="assets/portraet-${person.portrait||id}.jpg"><b>✦　${String(i+1).padStart(2,'0')} / ${n}</b></span><span class="bio546"><span class="role546">${roles[id]}</span><strong>${person.name}</strong><span class="story546">${esc(biographies[id])}</span><span class="choose546">${person.name} wählen　→</span></span></button>`
  }).join('')}</div>
  <p class="swipe551">Zum Blättern wischen · Zum Auswählen antippen</p><div class="nav546"><button aria-label="Vorherige Karte" id="prev546">←</button><output aria-live="polite"></output><button aria-label="Nächste Karte" id="next546">→</button></div>
- <div class="tools546"><button id="leave546">${first?'Zurück':'Abbrechen'}</button><button id="prefs546">Spielname & Steuerung</button></div>
+ <div class="tools546">${choices556().length>1?`<select aria-label="Outfit" id="closet556" style="max-width:37%;min-height:44px;font-size:16px;background:#203934;color:#ffe4a8;border-radius:9px">${choices556().map(([id,label])=>`<option value="${id}" ${current556()===id?'selected':''}>Outfit · ${label}</option>`).join('')}</select>`:''}<button id="leave546">${first?'Zurück':'Abbrechen'}</button><button id="prefs546">Spielname & Steuerung</button></div>
  <div class="prefs546" hidden><label>Spielname (freiwillig)<input id="pn" maxlength="30" autocomplete="off"></label><button id="mirrorChoice"></button><button onclick="loadSave()">Spielstand laden</button></div></section>`);
  const panel=P,rail=P.querySelector('.rail546'),cards=Array.from(rail.children),name=P.querySelector('#pn'),settings=P.querySelector('.prefs546'),mirror=P.querySelector('#mirrorChoice');
  name.value=playerName;
@@ -10802,6 +10899,7 @@ function crewDeck(first){
  if(P!==panel||O.hidden)return;
  if(playerName!==name.value.trim()&&typeof forgetTarget==='function')forgetTarget();
  playerName=name.value.trim();travelerId=id;
+ const outfit=panel.querySelector('#closet556');if(hall&&outfit&&choices556().some(([v])=>v===outfit.value))apply556(outfit.value);
  document.querySelector('#playerLabel').textContent=playerName;
  panel.inert=false;closePanel();resize();
  if(classroomStartPending){classroomStartPending=false;switchWorld(false);beginIntro('weimar')}
@@ -10860,7 +10958,7 @@ const eraKeys=['stone','rome','weimar','egypt','medieval','industry','ww1','ns',
 const eraTitles={stone:'Die Steinzeit',rome:'Römisches Reich',weimar:'Weimarer Republik',medieval:'Mittelalter'};
 let awards={},otherWorlds={};
 function award(){let k=era();hallRewardsClaimed.add(k);if(!awards[k])awards[k]={date:new Date().toISOString(),errors:examErrors};}
-function snapshot(){return {closet547:{equipped550,loan550,items:[...wardrobe547],worn:worn547},iceScores:iceGames.scores(),writing,format:'CHRONOS',version:1,player:{name:playerName,female:!!travelers[travelerId].female,quality,traveler:travelerId,stoneOutfit:wearingStoneOutfit},world:hall?'hall':era(),position:{kLayout:2,timeLayout:2,furBoots:stone&&campGear.boots,furCloak:stone&&campGear.cloak,px,pz,yaw,heading,cave,caveRoom,castleInside,discoveryInside,colosseumInside},exam:{stage:stageIndex,active:examMode,step:examStep,errors:examErrors},worlds:{...otherWorlds,medieval:{done:[...medievalDone],visited:[...medievalVisited]},stone:{done:[...stoneDone],visited:[...stoneVisited]},rome:{done:[...romanDone],visited:[...romanVisited]},weimar:{done:[...weimarDone],visited:[...weimarVisited],explored:[...explored]}},awards,finales:{results:[...results],stageDates:[...stageDates],claimed:[...hallRewardsClaimed]}};}
+function snapshot(){return {closet547:{equipped550,loan550,fitting556:hall?"":fitting556,items:Object.keys(garments547).filter(earned556),worn:worn547},iceScores:iceGames.scores(),writing,format:'CHRONOS',version:1,player:{name:playerName,female:!!travelers[travelerId].female,quality,traveler:travelerId,stoneOutfit:wearingStoneOutfit},world:hall?'hall':era(),position:{kLayout:2,timeLayout:2,furBoots:stone&&campGear.boots,furCloak:stone&&campGear.cloak,px,pz,yaw,heading,cave,caveRoom,castleInside,discoveryInside,colosseumInside},exam:{stage:stageIndex,active:examMode,step:examStep,errors:examErrors},worlds:{...otherWorlds,medieval:{done:[...medievalDone],visited:[...medievalVisited]},stone:{done:[...stoneDone],visited:[...stoneVisited]},rome:{done:[...romanDone],visited:[...romanVisited]},weimar:{done:[...weimarDone],visited:[...weimarVisited],explored:[...explored]}},awards,finales:{results:[...results],stageDates:[...stageDates],claimed:[...hallRewardsClaimed]}};}
 function downloadFile(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
 function safeName(){return (playerName||'Zeitforscher').replace(/[^\p{L}\p{N}_-]/gu,'_').slice(0,30);}
 let savingGame=false;
@@ -10907,9 +11005,10 @@ function loadSave(){let f=document.createElement('input');f.type='file';f.accept
   d.world='rome';
   d.position={};
   d.exam=null;
-}classroomStartPending=false;let fill=(set,arr,allowed)=>{set.clear();if(Array.isArray(arr))arr.filter(x=>allowed.includes(x)).forEach(x=>set.add(x));};fill(medievalDone,d.worlds.medieval?.done,medievalSites.map(s=>s.n));fill(medievalVisited,d.worlds.medieval?.visited,medievalSites.map(s=>s.n));fill(stoneDone,d.worlds.stone?.done,stoneSites.map(s=>s.n));fill(stoneVisited,d.worlds.stone?.visited,stoneSites.map(s=>s.n));let r=d.worlds.rome||{},w=d.worlds.weimar||{};fill(romanDone,r.done,romanSites.map(s=>s.n));fill(romanVisited,r.visited,romanSites.map(s=>s.n));fill(weimarDone,w.done,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(weimarVisited,w.visited,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(explored,w.explored,[...discoveries,...additions].map(s=>s.n));writing=cleanWriting(d.writing);otherWorlds={...d.worlds};awards={};for(let k of eraKeys){let a=d.awards?.[k];if(a&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date)))awards[k]={date:a.date,errors:Math.max(0,Number(a.errors)||0)};}restoreFinaleProgress(d.finales);iceGames.restore(awards.stone?d.iceScores:null);wearingStoneOutfit=!!awards.stone&&d.player.stoneOutfit===true;wardrobe547=new Set((Array.isArray(d.closet547?.items)?d.closet547.items:[]).filter(id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(garments547,id)));worn547=!wearingStoneOutfit&&wardrobe547.has(d.closet547?.worn)?d.closet547.worn:'';playerName=typeof d.player.name==='string'?d.player.name.slice(0,30):'';travelerId=savedTraveler(d.player);setGraphicsQuality(d.player.quality);switchWorld(d.world==='hall',d.world==='rome',d.world==='stone',d.world==='medieval');equipped550=unlocked550(d.closet547?.equipped550)?d.closet547.equipped550:'';
+}classroomStartPending=false;let fill=(set,arr,allowed)=>{set.clear();if(Array.isArray(arr))arr.filter(x=>allowed.includes(x)).forEach(x=>set.add(x));};fill(medievalDone,d.worlds.medieval?.done,medievalSites.map(s=>s.n));fill(medievalVisited,d.worlds.medieval?.visited,medievalSites.map(s=>s.n));fill(stoneDone,d.worlds.stone?.done,stoneSites.map(s=>s.n));fill(stoneVisited,d.worlds.stone?.visited,stoneSites.map(s=>s.n));let r=d.worlds.rome||{},w=d.worlds.weimar||{};fill(romanDone,r.done,romanSites.map(s=>s.n));fill(romanVisited,r.visited,romanSites.map(s=>s.n));fill(weimarDone,w.done,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(weimarVisited,w.visited,weimarSites.filter(s=>!s.kind).map(s=>s.n));fill(explored,w.explored,[...discoveries,...additions].map(s=>s.n));writing=cleanWriting(d.writing);otherWorlds={...d.worlds};awards={};for(let k of eraKeys){let a=d.awards?.[k];if(a&&typeof a.date==='string'&&Number.isFinite(Date.parse(a.date)))awards[k]={date:a.date,errors:Math.max(0,Number(a.errors)||0)};}restoreFinaleProgress(d.finales);iceGames.restore(awards.stone?d.iceScores:null);wearingStoneOutfit=earned556('stone')&&d.player.stoneOutfit===true;worn547=!wearingStoneOutfit&&earned556(d.closet547?.worn)?d.closet547.worn:'';playerName=typeof d.player.name==='string'?d.player.name.slice(0,30):'';travelerId=savedTraveler(d.player);setGraphicsQuality(d.player.quality);switchWorld(d.world==='hall',d.world==='rome',d.world==='stone',d.world==='medieval');equipped550=unlocked550(d.closet547?.equipped550)?d.closet547.equipped550:'';
  loan550=!hall&&['rome','egypt'].includes(era())&&d.closet547?.loan550===era()?era():'';
- if(equipped550){wearingStoneOutfit=false;worn547=''}
+ if(equipped550){wearingStoneOutfit=false;if(worn547!==equipped550)worn547=''}
+ if(!hall){const f=d.closet547?.fitting556;fitting556=loan550?(f==='both'?'both':'kit'):f==='item'?'item':stone&&f==='camp'?'camp':''}
  let p=d.position||{},num=(v,max)=>Number.isFinite(v)?Math.max(-max,Math.min(max,v)):0;if(roman&&!d.exam?.active&&!p.discoveryInside&&Math.abs(p.px-26)<4&&Math.abs(p.pz+53)<3.1){p.pz=-48;}
  if(roman&&!d.exam?.active&&p.pz>=-66&&kWallBlocked(p.px,p.pz))p.pz=-62.5;
  if(roman&&!d.exam?.active&&p.pz<-66){
@@ -10928,7 +11027,7 @@ function loadSave(){let f=document.createElement('input');f.type='file';f.accept
     }
     if(!placed){px=0;pz=0;}
   }
-  campGear.boots=campGear.cloak=false;
+  campGear.boots=fitting556==='camp'&&p.furBoots===true;campGear.cloak=fitting556==='camp'&&p.furCloak===true;
   if(stone&&!cave&&!hall&&!discoveryInside&&!d.exam?.active){
     const blocked=rockAt(px,pz);
     if(blocked){px=blocked.x;pz=blocked.z+5;yaw=heading=Math.PI;}
@@ -11048,7 +11147,7 @@ function certificate(k,completed=false){
  }
  const progress=chapter&&!awards.stone?`${results.filter(v=>v!=null).length} von 3 Prüfungspfaden bestanden.`:
    k==='all'?'':`In der Halle wartet dein Erinnerungsstück „${esc(hallCollection[chapter?'stone':k].name)}“.`;
- const actions=completed?`<p>${progress}</p>${unlocked550(k)?`<p><b>Outfit gewonnen · ${historic550[k].name}</b><br>In der Halle unter „Outfit“ verfügbar. Speichere jetzt deinen Fortschritt.</p>`:''}${stone&&awards.stone?'<p>Pokal, Mammut, Steinzeit-Outfit und beide Minispiele sind freigeschaltet.</p>':''}
+ const actions=completed?`<p>${progress}</p>${unlocked550(k)?`<p><b>Outfit gewonnen · ${historic550[k].name} und ${garments547[k].n}</b><br>In der Halle unter „Outfit“ verfügbar. Speichere jetzt deinen Fortschritt.</p>`:''}${stone&&awards.stone?'<p>Pokal, Mammut, Steinzeit-Outfit und beide Minispiele sind freigeschaltet.</p>':''}
  ${chapter&&awards.stone?`<button onclick="certificate('stone',true)">Gesamturkunde ansehen und speichern</button>`:''}
  <button onclick="leavePassedExam()">Zur Welt</button><button onclick="closePanel();confirmHallReturn()">Zur Halle</button>`:
  '<button onclick="saveMenu()">Zurück zum Profil</button>';

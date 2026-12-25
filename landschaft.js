@@ -106,7 +106,7 @@ function pine(x,y,z,k,snow){
     const r=(1.34-row*.29)*k,low=y+(1+row*.88)*k,tip=low+1.79*k;
     for(let i=0;i<6;i++) {
       const a=i*Math.PI/3,b=(i+1)*Math.PI/3;
-      poly([[x+Math.cos(a)*r,low,z+Math.sin(a)*r],[x+Math.cos(b)*r,low,z+Math.sin(b)*r],[x,tip,z]],
+      poly([[x+Math.cos(a)*r,low,z+Math.sin(a)*r],[x+Math.cos(b)*r,low,z+Math.sin(b)*r],[x+wind556(x,z),tip,z]],
         shade(snow&&row>0?'#b8c5bb':'#455e4b',.78+.22*(i%4)/3));
     }
   }
@@ -114,7 +114,7 @@ function pine(x,y,z,k,snow){
 function leafTree(x,y,z,k){
   box(x,y,z,.23*k,3.0*k,.24*k,'#b1aa91');
   for(let i=0;i<4;i++) box(x+.115*k,y+(i*.58+.31)*k,z,.023,.059*k,.24*k,'#756e5e');
-  jewel(x,y+3*k,z,1.02*k,1.19*k,.91*k,'#829060');
+  x+=wind556(x,z);jewel(x,y+3*k,z,1.02*k,1.19*k,.91*k,'#829060');
   jewel(x+.56*k,y+2.72*k,z+.31*k,.71*k,.76*k,.75*k,'#9b9d65');
 }
 function freeIcePlant(x,z){
