@@ -486,18 +486,33 @@ function stream556(x){
  function bend(a){return Math.min(1,Math.max(0,(Math.abs(a)-8)/32))*(2.45*Math.sin(a*.096)+1.2*Math.sin(a*.18))}
  return 28+bend(u)*(1-t)+bend(u+8)*t
 }
+let tileKey557="",tiles557=[];
 function meadow556(city){
  const q=quality,range=[0,17,23,29][q],step=q===1?3:2;
  let budget=[0,55,115,190][q];
- for(let a=Math.floor((px-range)/step);a<=(px+range)/step;a++)for(let b=Math.floor((pz-range)/step);b<=(pz+range)/step;b++){
+ const ax=Math.floor(px/step),az=Math.floor(pz/step),radius=Math.ceil(range/step)+1;
+ const key=[city,q,ax,az].join('/');
+ if(tileKey557!==key){
+ tileKey557=key;tiles557=[];
+ for(let a=ax-radius;a<=ax+radius;a++)for(let b=az-radius;b<=az+radius;b++){
  const seed=Math.sin(a*53.17+b*79.65)*16571,u=seed-Math.floor(seed),v=Math.abs(seed*7%1);
  const x=step*(a+u),z=step*(b+v),dx=x-px,dz=z-pz;
- if(dx*dx+dz*dz>range**2||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-1)continue;
+ if(dx*dx+dz*dz>(range+step*2)**2)continue;
  if(city){
  if(Math.abs(x-32)<5||weimarRoadZs.some(k=>Math.abs(k-z)<4.2)||weimarRoadXs.some(k=>Math.abs(k-x)<4.3)||[76,112,152].some(k=>Math.abs(x-k)<4.6)||!safeTree(x,z))continue;
  }else if(Math.abs(x)<45&&z<21&&z>-51||Math.abs(z-stream556(x))<4.2||Math.abs(x)<4||Math.abs(z+5)<3||Math.abs(z-36)<3||Math.abs(x)<10&&z>47&&z<64||x>16&&x<38&&z>37&&z<56||medievalHouses.some(([a,b,w,d])=>Math.abs(x-a)<w/2&&Math.abs(z-b)<d/2))continue;
- if(--budget<0)return;
- const y=city?weimarElevation(x,z):0,h=.13+.33*v,lean=wind556(x,z),m=q===1?2:q===2?4:7;
+ tiles557.push({x,z,u,v});
+ }
+ }
+ const visible=[];
+ for(const plant of tiles557){
+ const dx=plant.x-px,dz=plant.z-pz,d2=dx*dx+dz*dz;
+ if(d2<=range*range && (d2<36||dx*projectedCamera.sy+dz*projectedCamera.cy>=-projectedCamera.d-1)){
+ plant.d2=d2;visible.push(plant)
+ }}
+ visible.sort((a,b)=>a.d2-b.d2);
+ for(const {x,z,u,v} of visible.slice(0,budget)){
+ const y=city?weimarElevation(x,z):medievalElevation(x,z),h=.13+.33*v,lean=wind556(x,z),m=q===1?2:q===2?4:7;
  for(let j=0;j<m;j++){
  const r=x+.15*(j-m/2),w=.132/q,k=z+.18*Math.sin(j*5);
  poly([[r-w,y-.025,k],[r+w,y-.025,k+.055],[r+lean+.067*(j-m/2),y+h*(1+.3*Math.cos(j)),k+.05]],['#638042','#8fa349','#50713d','#a0ac55'][(j+Math.floor(u*4))%4])
@@ -568,11 +583,43 @@ function abbey556(){
  }
  for(let i=0;i<3;i++)box(29.8,.025,44+2.43*i,2,.26,1.28,'#678345')
 }
+// Pendel am bewegten Aufhängepunkt. Einmal rechnen, unabhängig von der Bildrate.
+const shot557=(()=>{
+ const L=2.1,R=4.79,T=2.52,g=9.81,dt=.001,release=4.28;
+ const angles=new Float32Array(13001);
+ let b=Math.acos((.48-3.98+R*Math.sin(.78))/L),w=0,flight;
+ for(let i=0;i<=13000;i++){
+ const t=i*dt,u=Math.min(1,t/T),r=Math.max(0,Math.min(1,(t-5)/6.7));
+ const a=-.78+2.99*(u*u*(3-2*u)-r*r*(3-2*r));
+ const v=2.99*6*(u*(1-u)/T-r*(1-r)/6.7);
+ const acc=2.99*6*(u<1?(1-2*u)/T**2:r>0&&r<1?-(1-2*r)/6.7**2:0);
+ const c=Math.cos(a),s=Math.sin(a),y=3.98+R*s,z=56-R*c;
+ const ay=R*(c*acc-s*v*v),az=R*(s*acc+c*v*v);
+ if(i){
+ w+=dt*(((g+ay)*Math.sin(b)-az*Math.cos(b))/L-(i>1280?2.45:0)*w);
+ b+=dt*w;
+ if(y+L*Math.cos(b)<.48){
+ b=Math.acos((.48-y)/L);w=R*c*v/(L*Math.sin(b))
+ }}
+ const guide=Math.min(1,Math.max(0,(t-8)/1.6));
+ const c0=(.48-y)/L,lower=Math.acos(c0<-.9?-1+.1*Math.exp((c0+.9)*10):c0)+2*Math.PI;
+ angles[i]=guide===1?lower:b+(lower-b)*guide*guide*(3-2*guide);
+ if(i===1280){
+ const vy=R*c*v-L*w*Math.sin(b),vz=R*s*v+L*w*Math.cos(b);
+ const Y=y+L*Math.cos(b),Z=z+L*Math.sin(b);
+ flight={Y,Z,vy,vz,duration:(85.17-Z)/vz};
+ }
+ }
+ return {...flight,L,T,release,g,angle(t){
+ const n=Math.max(0,Math.min(12999,(t-3)*1000)),i=Math.floor(n);
+ return angles[i]+(angles[i+1]-angles[i])*(n-i)
+ }};
+})();
 function siegeExhibit(){
  if(Math.hypot(px+13,pz-59)>97)return;
  const t=sceneTime%16,X=-13,Z=56,wood='#80512f',iron='#43494d',rope='#d3b680';
  const smooth=f=>{f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)};
- const phase=smooth((t-3)/1.55),reset=smooth((t-8)/6.7),a=-.78+2.99*(phase-reset);
+ const phase=smooth((t-3)/shot557.T),reset=smooth((t-8)/6.7),a=-.78+2.99*(phase-reset);
  const beam=([x,y,z],[u,v,w],r,c)=>{
  const h=Math.hypot(v-y,w-z)||1,b=r*(w-z)/h,d=-r*(v-y)/h;
  const end=(i,j,k)=>[(i?u:x)+j*r,(i?v:y)+k*b,(i?w:z)+k*d];
@@ -591,15 +638,26 @@ function siegeExhibit(){
  const [cx,cy,cz]=at(-1.48);
  box(cx,cy-1.6,cz,1.44,1.19,1.1,'#674932');
  for(let d of [-1,1]){box(cx+.57*d,cy-1.63,cz,.095,1.7,1.16,iron);box(cx,cy-1.55,cz+d*.56,1.5,.1,.07,iron)}
- const tip=at(4.79),release=4.07,angle=-.78+2.99*smooth((release-3)/1.55);
- const sling=(a,t)=>{const b=-.18-2.37*smooth((t-3.52)/.92)+2.37*smooth((t-8)/6.7);return [X,3.98+4.79*Math.sin(a)+1.62*Math.sin(b),Z-4.79*Math.cos(a)-1.62*Math.cos(b)]};
- const pouch=sling(a,t);
- for(let d of [-1,1])beam([X+.1*d,tip[1],tip[2]],[X+d*.14,pouch[1],pouch[2]],.025,rope);
- box(X,pouch[1]-.05,pouch[2],.37,.11,.29,'#533923');
- const origin=sling(angle,release),u=Math.max(0,Math.min(1,(t-release)/2.17));
- if(t<release||t>15)jewel(X,pouch[1]+.14,pouch[2],.23,.23,.23,'#595552');
- else if(u<1)jewel(X,(origin[1]+.14)*(1-u)+1.14*u+23*u*(1-u),origin[2]*(1-u)+85.6*u,.23,.23,.23,'#595552');
- else if(t<7.2)for(let i=0;i<6;i++){let f=t-6.24;jewel(X+f*(i-2.5),1+f*(1+i%3),85.5-f,.12+f*.23,.21,.25,'#b49d7d')}
+ const tip=at(4.79),{L,release,Y,Z:startZ,vy,vz,g,duration}=shot557;
+ const b=shot557.angle(t),dy=Math.cos(b),dz=Math.sin(b),f=t-release;
+ const y=tip[1]+L*dy,z=tip[2]+L*dz;
+ const loose=smooth(f/.33)*(1-smooth((t-13)/1.7));
+ const pivot=b+loose*(.95+.42*Math.sin(f*7)*Math.exp(-Math.max(f,0)));
+ const lid=(d,r=0)=>[X+d*.135,y+.19*Math.cos(pivot)+r*Math.sin(pivot),z+.19*Math.sin(pivot)-r*Math.cos(pivot)];
+ for(let d of [-1,1]){
+ const knot=lid(d,.18*d);
+ if(d<0||!loose)beam([X+.1*d,tip[1],tip[2]],knot,.024,rope);
+ else {
+ const end=[X+.1,tip[1]+loose*(knot[1]-tip[1]-.65),tip[2]+loose*(knot[2]-tip[2]+.32)];
+ beam(knot,end,.023,rope)
+ }
+ }
+ for(const side of [-1,1]){const edge=(r,d)=>[X+side*.16,y+d*Math.cos(pivot)+r*Math.sin(pivot),z+d*Math.sin(pivot)-r*Math.cos(pivot)];beam(edge(-.22,.13),edge(0,.235),.037,"#533923");beam(edge(0,.235),edge(.22,.13),.037,"#533923");}
+ poly([lid(-1,-.19),lid(-1,.19),lid(1,.19),lid(1,-.19)],"#75442b");
+ box(X,.34,Z-2.36,.74,.075,2.52,wood);
+ if(f<0||t>=14.75)jewel(X,y+(t>=14.75?.36*(1-smooth((t-14.75)/.25)):0),z,.23,.23,.23,'#595552');
+ else if(f<duration)jewel(X,Y+vy*f-.5*g*f*f,startZ+vz*f,.23,.23,.23,'#595552');
+ else if(f<duration+.8)for(let i=0;i<6;i++){let h=f-duration;jewel(X+h*(i-2.5),1+h*(1+i%3),85.1-h,.12+h*.23,.21,.25,'#b49d7d')}
  for(let j=0;j<3;j++)box(X,.67*j,86,7.8,.66,1.2,'#b89750');
  for(let d of [-1,1]){box(X+d*3.7,0,85.3,.16,3,.18,wood);box(X+d*3.7,2.32,85.3,.69,.53,.06,'#923c36')}
  for(let [x,z] of guards556)medievalPerson(x,z,'#973f3c','guard',0,0,x===-16?.8*smooth((t-12)/2)*(1-smooth(t-15)):0);
