@@ -80,8 +80,8 @@ function estate556(){
  for(let i=0;i<3;i++){box(4.3,.61+i*.12,9,.38,.115,.34,['#818f6a','#973c36','#635536'][i])}
  }
 }
-function study556(site){
- const child=site===child556,r=record(site);
+function study556(site,level){const change=j=>study556(site,j);if(level==null)return choose543(site.n,change);
+ const child=site===child556,r=work543(site.n,level);
  const cards=child?[
  ['Schule und Lernen','Greta lernt von ihrer Familie, woran sie reifes Korn erkennt. Bis zur nächsten Schule ist es weit. Wer würde ihre Arbeit übernehmen, wenn sie jeden Tag dorthin ginge?','Jakob lernt beim Verkauf, Mengen zu zählen. Er sieht einen Geistlichen ein Buch lesen. Auch in der Stadt bekommt er dadurch noch keinen Platz im Unterricht.','In Deutschland haben Kinder ein Recht auf Bildung und es gilt Schulpflicht. Lesen, Schreiben und Rechnen gehören zum Unterricht. Wo lernst du außerdem etwas?'],
  ['Mithelfen','Greta trägt einen Korb, sammelt Eier und passt auf die Gänse auf.','Jakob fegt die Werkstatt. Am Markt hilft er, Stoffe zusammenzulegen.','Schule, Hausaufgaben, die Spülmaschine ausräumen oder ein Geschwisterkind abholen.'],
@@ -89,16 +89,18 @@ function study556(site){
  ['Kleidung','Über einem Leinenhemd trägt Greta ein Wollkleid. Ein Riss am Saum wird geflickt.','Jakob trägt einen gegürteten Kittel und Lederschuhe. Auch in der Stadt wird Kleidung weitergegeben.','Hoodie, Jeans und Turnschuhe. Schau einmal auf das Etikett. Welche Fasern findest du?'],
  ['Essen','Es gibt Getreidebrei mit Milch und im Herbst Äpfel. Im Winter zählen die Vorräte.','Die Familie kauft Brot und Erbsen auf dem Markt und kocht einen Eintopf. Steigen die Preise, bleibt weniger Geld.','Müsli, Pausenbrot, Mensa oder Pizza. Was kommt bei dir aus dem Kühlschrank?']
  ]:[['Jahr 1','Wintergetreide','Sommergetreide','Brache'],['Jahr 2','Sommergetreide','Brache','Wintergetreide'],['Jahr 3','Brache','Wintergetreide','Sommergetreide']];
- const tasks=child?['Du hast heute eine Nachricht auf dem Tablet gelesen. Was wäre schwierig, wenn du nie lesen gelernt hättest? Erkläre zwei Gründe, warum Unterricht um 1026 für viele Kinder unerreichbar war. Nenne auch etwas, das sie ohne Schule lernten.','Vergleiche Gretas und Jakobs Alltag. Nenne einen Unterschied und eine Gemeinsamkeit und erkläre, was der Wohnort damit zu tun hat.','Beschreibe für Spielzeug, Kleidung und Ernährung je ein eigenes Beispiel aus 2026. Vergleiche es mit einem Beispiel von früher. Du darfst auch ein Kind erfinden.','Was wäre für dich vor 1.000 Jahren am schwierigsten gewesen? Begründe und nenne etwas, das dir vertraut wäre.']:['Was wächst im zweiten Jahr auf Feld A? Was geschieht auf Feld B?','Ein Nachbar will jedes Feld jedes Jahr bestellen. Erkläre ihm einen Grund für die Brache.'];
+ let tasks=child?['Du hast heute eine Nachricht auf dem Tablet gelesen. Was wäre schwierig, wenn du nie lesen gelernt hättest? Erkläre zwei Gründe, warum Unterricht um 1026 für viele Kinder unerreichbar war. Nenne auch etwas, das sie ohne Schule lernten.','Vergleiche Gretas und Jakobs Alltag. Nenne einen Unterschied und eine Gemeinsamkeit und erkläre, was der Wohnort damit zu tun hat.','Beschreibe für Spielzeug, Kleidung und Ernährung je ein eigenes Beispiel aus 2026. Vergleiche es mit einem Beispiel von früher. Du darfst auch ein Kind erfinden.','Was wäre für dich vor 1.000 Jahren am schwierigsten gewesen? Begründe und nenne etwas, das dir vertraut wäre.']:['Was wächst im zweiten Jahr auf Feld A? Was geschieht auf Feld B?','Ein Nachbar will jedes Feld jedes Jahr bestellen. Erkläre ihm einen Grund für die Brache.'];
+ if(level===0)tasks=[child?'Was lernt Greta zu Hause? Was lernst du in der Schule? Beginne mit „Greta lernt …“.':'Wann liegt Feld C brach? Im ersten Jahr …'];
+ if(level===2)tasks.push(child?'Prüfe die Behauptung „Ohne Schule lernten Kinder nichts“. Belege dein Urteil und erkläre, warum zwei erfundene Lebensläufe als Beweis nicht ausreichen.':'Ein Hof will die Brache streichen. Wäge Ernte, Futter und Bodenfruchtbarkeit gegeneinander ab und begründe deinen Rat.');
  show(`<div class="learn-kicker">Entdeckerauftrag · freiwillig</div><h2>${site.n}</h2>${child?'<h3>Ein Morgen um 1026</h3><p>Auf dem Hof schnattern Gänse. In einer Stadt nahe dem Markt öffnet eine Familie ihre Werkstatt. Greta und Jakob sind erfunden. Ihre Geschichten zeigen mögliche Tagesabläufe in Mitteleuropa vor rund 1.000 Jahren. Die Spielstadt selbst zeigt eine spätere Zeit um 1400.</p><p>Auch Stadtfamilien hielten Tiere und auch auf dem Land gab es Handwerk. Besitz, Jahreszeit und Aufgaben in der Familie prägten das Leben. </p><h3>Wer durfte zur Schule gehen?</h3><p><strong>Um 1026 war ein Schulplatz keine Selbstverständlichkeit.</strong> Es gab keine allgemeine Schulpflicht. Viele Kinder besuchten nie eine Schule. An manchen Klöstern und Bischofskirchen lernten vor allem Jungen, die Geistliche werden sollten. Auch einige Mädchen erhielten Unterricht, etwa in Frauenklöstern. Herkunft, Wohnort und die Möglichkeiten der Familie spielten eine große Rolle.</p><p>Bücher wurden von Hand geschrieben und waren kostbar. Viele Menschen lernten durch Zuschauen, Zuhören und Ausprobieren. <a href="https://www.kinderzeitmaschine.de/mittelalter/fruehmittelalter/lucys-wissensbox/bildung-wissenschaft/ein-leben-ohne-lesen-und-schreiben/" target="_blank" rel="noopener">Mehr zum Lesen und Schreiben bei der Kinderzeitmaschine</a></p>':'<p>Schau von Süden über die drei Streifen. Feld A liegt im Westen, B in der Mitte und C im Osten. Im Spiel siehst du das erste Jahr. Auf manchen Höfen säten die Menschen im Herbst Wintergetreide wie Roggen, im Frühjahr Sommergetreide wie Hafer. Auf der Brache säten sie kein Getreide. Hier konnte Vieh weiden und Mist hinterlassen. Die Nutzung wechselte jedes Jahr.</p>'}
- ${cards.map(([h,...v])=>`<section class="study-material"><h3>${h}</h3>${v.map((a,i)=>`<p><b>${(child?['Land um 1026','Stadt um 1026','Heute · 2026']:['Feld A','Feld B','Feld C'])[i]}</b> – ${a}</p>`).join('')}</section>`).join('')}
+ ${(level===0?cards.slice(0,2):cards).map(([h,...v])=>`<section class="study-material"><h3>${h}</h3>${v.map((a,i)=>`<p><b>${(child?['Land um 1026','Stadt um 1026','Heute · 2026']:['Feld A','Feld B','Feld C'])[i]}</b> – ${a}</p>`).join('')}</section>`).join('')}
  ${photo556(child?8:9)}${child?photo556(10):''}
  <h3>Dein Vergleich</h3>${tasks.map((v,i)=>`<label><strong>${v}</strong><textarea id="rural${i}" style="width:100%;min-height:110px;font-size:18px;margin:12px 0">${esc(r.answers[i]||'')}</textarea></label>`).join('')}
  <details><summary>Vergleiche deine Ideen</summary><p>${child?'Ohne Lesen bräuchte ich Hilfe bei der Nachricht. Schulen lagen oft weit entfernt und viele nahmen nur ausgewählte Kinder auf. Greta lernt trotzdem, wann Korn reif ist. Beide Kinder helfen der Familie. Greta betreut Tiere, Jakob hilft beim Verkauf. Ein Ball aus Stoff und ein Fußball sind unterschiedlich hergestellt, aber mit beiden kann man gemeinsam spielen. Ich würde meine Turnschuhe vermissen. Ein Loch im Pullover könnte ich wie Greta flicken. Statt Brei esse ich oft Müsli, beides enthält Getreide.':'Auf A wächst Sommergetreide. B liegt brach. Der Boden kann sich erholen und Tiere können beim Weiden den Boden düngen.'}</p></details>
  <p>Übertrage deinen Vergleich in die Mappe. Deine Eingaben gehören zum Spielstand.</p><button id="ruralSave">Überprüft und übertragen</button><button onclick="closePanel()">Zurück</button>`);
  tasks.forEach((v,i)=>{const a=P.querySelector('#rural'+i);a.oninput=()=>{r.answers[i]=a.value;r.finished=false;btn.textContent='Überprüft und übertragen'}});
- const btn=P.querySelector('#ruralSave');if(r.finished)btn.textContent='✓ Übertragen';
- btn.onclick=()=>{r.finished=tasks.every((v,i)=>r.answers[i]?.trim());btn.textContent=r.finished?'✓ Übertragen':'Bitte alle Felder ausfüllen'};
+ frame543(level,change);const btn=P.querySelector('#ruralSave');if(r.finished)btn.textContent='✓ Übertragen';
+ btn.onclick=()=>{r.finished=tasks.every((v,i)=>r.answers[i]?.trim());if(r.finished)credit543(site.n,r);btn.textContent=r.finished?'✓ Übertragen':'Bitte alle Felder ausfüllen'};
 }
 
 const medievalDoor={n:'Burg betreten',x:0,z:49.6,kind:'castle-door',height:2.9};
@@ -194,7 +196,9 @@ function medievalPass(x,z){
   if(castleInside) return !court556.some(([u,v])=>Math.hypot(u-x,v-z)<.79)&&Math.abs(x)<9.15&&z>-11&&z<11&&
     ![-1,1].some(side=>Math.abs(x-side*5.9)<1.0&&Math.abs(z+2)<2.06);
   if(Math.abs(z-stream556(x))<4.2&&Math.abs(x)>2.55) return false;
-  const {halfWidth,south,north}=medievalWallsAt;
+  if(carts558.some(([a,b])=>Math.abs(x-a)<1&&z>b-1.08&&z<b+2.03))return false;
+ if(lanes558.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.31&&Math.hypot(x-p.x,z-p.z)<Math.hypot(px-p.x,pz-p.z)))return false;
+ const {halfWidth,south,north}=medievalWallsAt;
   if(Math.abs(Math.abs(x)-halfWidth)<.75&&z>south-.8&&z<north+.8&&Math.abs(z+5)>2.15) return false;
   if((Math.abs(z-north)<.75||Math.abs(z-south)<.75)&&Math.abs(x)<halfWidth+.8&&Math.abs(x)>2.15) return false;
   if(Math.hypot(x-21.3,z-38.2)<.71)return false;
@@ -320,18 +324,39 @@ function medievalWalls(){
 function marketStall(x,z,color){
   for(const u of [-.85,.85])for(const v of [-.54,.54])box(x+u,0,z+v,.12,2.18,.12,'#76563c');
   box(x,.76,z,1.95,.16,1.19,'#9f7b50');
-  for(let i=0;i<6;i++)box(x+(i%3-1)*.52,.92,z+(i<3?-.26:.25),.26,.17,.29,i%2?'#b99b63':'#7b894b');
+  const kind=medievalStalls.indexOf(x);
+ for(let i=0;i<6;i++){
+ const u=x+(i%3-1)*.52,v=z+(i<3?-.26:.25);
+ const color=['#c38942',i%2?'#a74028':'#879344','#eac06e',['#904635','#577b70','#dfb063'][i%3],'#a65231'][kind];
+ if(kind===3||Math.hypot(px-x,pz-z)>16)box(u,.92,v,.46,.17,.38,color);
+ else {
+ jewel(u,1.05,v,kind===0?.219:.154,kind===4?.21:.128,.159,color);
+ if(kind===4)box(u,1.2,v,.153,.104,.153,'#763b27');
+ if(kind===1)jewel(u+.13,1.18,v,.102,.107,.116,color)
+ }
+ }
   for(let i=0;i<8;i++){
     const a=x-1+i*.25;
     poly([[a,2.47,z-.67],[a+.25,2.47,z-.67],[a+.25,2.12,z+.70],[a,2.12,z+.70]],i%2?color:'#d1bb94');
   }
 }
-function medievalPerson(x,z,cloth,role,turn=0,stride=0,bend=0){
-  const phase=x*3+z,beat=Math.sin(sceneTime*1.6+phase),soldier=role==='guard'||role==='knight';
+function medievalPerson(x,z,cloth,role,turn=0,stride=0,bend=0,walker=0){
+  const phase=walker||x*3+z,beat=Math.sin(sceneTime*1.6+phase),soldier=role==='guard'||role==='knight';
   const facing=(role==='knight'?Math.PI:(soldier?Math.sign(x+13)*-.58:turn))+.08*Math.sin(sceneTime*.81+phase),scale=.96+.06*Math.cos(phase);
   const base556=localFrame(x,z,scale*Math.sin(facing),scale*Math.cos(facing));
   const frame=(u,h,v)=>base556(u+.025*beat*Math.max(0,h-.6),h+Math.max(0,h-.6)*(.017*beat-.24*bend),v+Math.max(0,h-.6)*bend*.38+(h<.53?Math.sign(u)*stride*.17:0));
-  if(soldier){
+  if(walker){
+ const hood=walker%3===0;
+ if(hood)horseVolume(frame,0,1.71,-.06,.27,.25,.273,cloth);
+ else if(walker%3===1){
+ localBox(frame,0,.81,-.32,.54,.67,.34,'#af804e');
+ for(const v of [.88,1.23])localBox(frame,0,v,-.32,.56,.05,.36,'#65432e')
+ }else{
+ localBox(frame,0,1.38,-.313,.79,.19,.28,'#b69b6b');
+ for(const u of [-.21,.21])localBox(frame,u,1.37,-.31,.063,.21,.3,'#49362c')
+ }
+ }
+ if(soldier){
    horseVolume(frame,0,1.8,0,.26,.21,.26,'#929da2');localBox(frame,0,1.704,0,.56,.05,.54,'#505962');
    localBox(frame,-.45,.42,.18,.52,.7,.12,cloth);
    localBox(frame,-.45,.46,.25,.085,.62,.03,'#ffdea2');localBox(frame,-.45,.82,.25,.5,.08,.03,'#ffdea2');
@@ -674,7 +699,7 @@ function medievalOutside(){
   medievalWalls();
   medievalHouses.forEach((v,i)=>{
     const d=Math.hypot(v[0]-px,v[1]-pz);
-    if(d<76) medievalBuilding(...v,i);
+    if(d<76){medievalBuilding(...v,i);if(Math.abs(v[0])<44&&v[1]<18)facade558(...v,i)}
     else if(d<111) simpleMedievalRoof(v,i);
   });
   extendedMedievalNature();
@@ -816,8 +841,147 @@ function extendedMedievalNature(){
     surfaceMaterial=0;
   }
 }
+// Stadtleben – getrennte Laufgassen mit langsamen Wendungen
+const lanes558=[
+ [0,5,1.15,9,1.23,'#437674','basket'],[0,-21,1.34,14,1.48,'#a45239','porter'],
+ [0,-41.8,1.3,5.4,1.02,'#936738','hood'],[6,-1,.91,4,1.08,'#526894','hood'],
+ [-6.1,-.8,.72,3.8,1.19,'#9b493a','porter'],
+ ...[-1,1].flatMap(d=>[[d*18,-9,1,18,1.34,d<0?'#976335':'#617343','basket'],
+ [d*33,-12,1.25,24,1.62,d<0?'#577487':'#ad643c','porter'],
+ [d*20,-39,13,1.1,1.37,d<0?'#944f51':'#436e72','hood'],
+ [d*26,-7.3,4,.82,1.14,'#80628c','basket']]),
+ [-6,8.35,1.29,.34,.67,'hen'],[-3.35,8.77,.5,.4,.89,'chick'],[-8.43,7.68,.34,.31,.77,'chick'],
+ [7.4,7.9,1.52,.56,.92,'cat'],[3.2,-2,.55,4,1.15,'dog'],[-8.42,-.8,.39,3.8,.87,'cat'],
+ [-24,-28,3.8,.53,1.2,'dog'],[26,-28,2,.61,.8,'hen'],[29.8,-27,.48,.39,.66,'chick'],
+ [-28,7,2.4,.6,1.1,'cat'],[30.27,5,.33,4,.85,'dog']
+].map(([cx,cz,a,b,s,c,job],i)=>({cx,cz,a,b,s,c,job,i,t:i*2.351,r:job?.39:c==='dog'?.32:.22}));
+function pose558(p,t){
+ const {a,b,cx,cz,s,i}=p,D=Math.max(a,b),period=2*D/s,k=period+1.9;
+ const part=Math.floor(t/k),dir=part%2?-1:1,elapsed=t%k;
+ const u=Math.min(1,elapsed/period),turn=Math.max(0,Math.min(1,(elapsed-period)/1.9));
+ const radius=Math.min(.32,D*.29),f=dir*((2*u-1)*(D-radius)+radius*Math.sin(Math.PI*turn))/D,side=dir*Math.cos(Math.PI*Math.max(0,turn));
+ const x=cx+a*(a>b?f:side),z=cz+b*(a>b?side:f);
+ const yaw=(a>b?Math.PI/2:0)+(dir<0?Math.PI:0)+(a>b?1:-1)*Math.PI*Math.max(0,turn);
+ return {x,z,yaw,step:Math.sin(u*Math.PI*2*Math.max(1,Math.round(D*1.52))+turn*2*Math.PI)*(turn>0?.55:1)}
+}
+for(const p of lanes558)Object.assign(p,pose558(p,p.t));
+let tick558=-1;
+function traffic558(){
+ if(tick558===sceneTime)return;
+ const dt=Math.max(0,Math.min(.1,sceneTime-tick558));tick558=sceneTime;
+ for(const p of lanes558){
+ const n=pose558(p,p.t+dt);
+ if(Math.hypot(n.x-px,n.z-pz)<p.r+.45&&Math.hypot(n.x-px,n.z-pz)<Math.hypot(p.x-px,p.z-pz)){
+ p.step=0;continue
+ }
+ p.t+=dt;Object.assign(p,n)
+ }
+}
+function animal558({x,z,c,yaw,step,i}){
+ const F=localFrame(x,z,Math.sin(yaw),Math.cos(yaw)),hen=c==='hen'||c==='chick',cat=c==='cat',k=c==='chick'?.62:cat?.8:1;
+ const P=(u,y,v)=>F(u*k,y*k,v*k),B=(...args)=>localBox(P,...args);
+ const coat=hen?(c==='hen'?'#ad562a':'#e6b851'):cat?'#766760':'#9a623a',nod=Math.max(0,Math.sin(sceneTime*2+i))**4;
+ shadow(x,z,.31*k,.35*k);
+ const V=(a,b,d,w,h,l,col)=>quality>1&&Math.hypot(x-px,z-pz)<15?horseVolume(P,a,b,d,w,h,l,col):B(a,b-h,d,2*w,2*h,2*l,col);
+ if(hen){
+ V(0,.27,0,.165,.17,.23,coat);
+ const y=.44-.29*nod;
+ V(0,y,.19+.1*nod,.1,.115,.1,coat);
+ B(0,y+.08,.19+.1*nod,.055,.091,.13,'#c23b27');B(0,y-.03,.31+.1*nod,.072,.054,.1,'#edac41');
+ B(0,.32,-.21,.17,.16,.11,'#324849');
+ for(const d of [-1,1]){
+ B(.075*d,.01,.067*d*step,.034,.2,.04,'#da9a3c');B(.092*d,y,.21+.1*nod,.023,.032,.03,'#251d15');
+ V(.14*d,.27+.028*step,-.03,.044,.105,.15,'#edc586')
+ }
+ }else{
+ V(0,.42,0,.19,.19,.39,coat);
+ const y=.61-.2*nod;
+ V(0,y,.36,.176,.175,.185,coat);B(0,y-.1,.52,.18,.114,cat?.09:.18,'#eed1a3');
+ B(0,y-.03,cat?.57:.62,.079,.06,.065,'#30231d');
+ for(const d of [-1,1]){
+ B(.082*d,y+.015,.512,.04,.045,.029,'#201f17');
+ B(.132*d,y+(cat?.088:-.07),.325,.083,.176,.128,'#42332e');
+ for(const j of [-1,1]){let m=j*d*step;B(.115*d,.02+.086*Math.max(0,m),.24*j+.116*m,.092,.35,.117,coat)}
+ }
+ for(let j=0;j<5;j++)B(Math.sin(sceneTime*5+i)*j*.042,.4+j*.073,-.35-j*.056,.075,.117,.103,j===4?'#eee0bc':coat)
+ }
+}
+function townsfolk558(){
+ traffic558();
+ for(const p of lanes558){
+ const {x,z,c,job,yaw,step,i}=p,dist=Math.hypot(x-px,z-pz);
+ if(dist>(job?14:9)+quality*5||dist>7&&(x-px)*projectedCamera.sy+(z-pz)*projectedCamera.cy < -projectedCamera.d-1)continue;
+ if(!job){animal558(p);continue}
+ medievalPerson(x,z,c,'town',yaw,step,0,i+1);
+ }
+}
+const carts558=[[-4,1.3],[21.5,-32],[-30.5,-17]];
+function cart558(x,z){
+ const wood='#855430';
+ box(x,.42,z,1.04,.12,1.58,wood);
+ for(const d of [-1,1]){
+ for(let j=0;j<3;j++)box(x+d*.5,.55+j*.12,z,.074,.096,1.6,j%2?'#a07645':wood);
+ box(x+d*.37,.38,z+1.14,.074,.08,1.21,wood);
+ const X=x+d*.62;
+ const pt=(a,r)=>[X,.446+r*Math.sin(a),z+r*Math.cos(a)];
+ for(let j=0;j<12;j++){
+ const a=j*Math.PI/6,b=a+Math.PI/6;
+ poly([pt(a,.44),pt(b,.44),pt(b,.37),pt(a,.37)],'#493931');
+ if(j%2===0)poly([pt(a,.03),pt(a,.39),pt(a+.12,.39)],wood)
+ }
+ box(X,.38,z,.18,.13,.14,'#504038')
+ }
+ for(let j=0;j<3;j++)jewel(x,.78,z+(j-1)*.49,.39,.31,.26,'#c1a06b')
+}
+function facade558(x,z,w,d,h,i){
+ const dist=Math.hypot(px-x,pz-z);
+ if(dist>10+6*quality||(x-px)*projectedCamera.sy+(z-pz)*projectedCamera.cy < -projectedCamera.d-6)return;
+ const wood='#593b2b',paint=['#4b6962','#963e30','#58667a','#885a36','#758050'][i%5];
+ for(const sign of [-1,1]){
+ const X=x+sign*(w/2+.055);
+ if((px-X)*sign>-.6){
+ for(const v of [-.42,0,.42])box(X,.3,z+d*v,.125,h-.3,.14,wood);
+ for(const y of [2.28,h-.16])box(X,y,z,.135,.14,d,wood);
+ for(const j of [-1,1]){
+ const u=z+d*j*.226;
+ box(X+.075*sign,2.7,u,.05,.79,.69,'#302f2b');
+ box(X+.11*sign,2.65,u,.17,.07,.87,wood);
+ box(X+.12*sign,2.7,u,.045,.79,.058,'#b69866');
+ box(X+.12*sign,3.09,u,.045,.054,.7,'#b69866');
+ box(X+.12*sign,2.7,u+j*.54,.055,.76,.32,paint);
+ }
+ box(x+sign*(w/2+.2),h,z,.09,w*.39,.15,wood);
+ box(x+sign*(w/2+.21),h+.22,z,.1,.61,.57,'#392b23')
+ }
+ const f=z+sign*(d/2+.164);
+ if((pz-f)*sign<-.5)continue;
+ for(const j of [-1,1]){
+ const u=x+j*w*.26;
+ box(u,h*.51-.07,f,.9,.085,.21,wood);
+ box(u,h*.51,f,.055,.65,.05,'#b79a72');
+ box(u,h*.51+.33,f,.6,.05,.05,'#b79a72');
+ box(u+.46*j,h*.51,f,.29,.66,.054,paint);
+ box(x+.47*j,.27,f,.124,1.95,.1,wood);
+ }
+ box(x,2.13,f,1.17,.14,.15,wood);box(x,0,f,1.02,.21,.49,'#867968');
+ box(x,.19,f+.13*sign,1.01,.18,.36,'#9d8b73');
+ for(let y of [.65,1.72])box(x-.17,y,f,.53,.066,.05,'#353733');
+ box(x+.28,1.18,f,.093,.113,.088,'#c09753');
+ if(i%3===0){
+ const u=x+.93;
+ box(u,2.55,f+sign*.44,.088,.09,1.04,wood);
+ for(let j of [.33,.83])box(u,2.34,f+sign*j,.036,.23,.036,wood);
+ box(u,1.79,f+sign*.58,.09,.58,.75,paint);
+ for(let r of [-1,1])poly([[u+r*.055,1.88,f+sign*.58],[u+r*.055,2.1,f+sign*.32],[u+r*.055,2.28,f+sign*.58],[u+r*.055,2.1,f+sign*.84]],'#ffda83')
+ }
+ }
+}
+
 function medievalDistricts(){
-  for(const [x,z,color] of [[-13,-28,'#896952'],[14,-27,'#667257'],[25,-5,'#846d66'],[-25,-5,'#8e7757'],[-19,-19,'#586b5b'],[18,8,'#89564c']]){
+ townsfolk558();
+ for(const [x,z] of carts558)if(Math.hypot(px-x,pz-z)<27)cart558(x,z);
+
+  for(const [x,z,color] of [[-13,-28,'#896952'],[14,-27,'#667257'],[25,-5,'#846d66'],[-25,-5,'#8e7757'],[-15.7,-19,'#586b5b'],[15.9,8,'#89564c']]){
     if(Math.hypot(x-px,z-pz)>56) continue;
     medievalPerson(x,z,color,'town');
     if(Math.abs(x)>19) barrel(x+1.12,z+1.05);

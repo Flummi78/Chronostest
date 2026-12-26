@@ -138,7 +138,7 @@ function discoveryInterior(){
 }
 function openDiscovery(level){
   let room=currentDiscovery();
-  if((stone||egypt)&&level==null)return choose543(room.title,openDiscovery);
+  if((stone||egypt||roman||medieval)&&level==null)return choose543(room.title,openDiscovery);
   if(stone){
    room={...room,tasks:[...room.tasks]};
    if(level===0){
@@ -154,8 +154,8 @@ function openDiscovery(level){
     room.answer+=' Erhaltenes Holz ist eine Auswahl. Die gemeinsame Präsentation belegt weder Gleichzeitigkeit noch eine gemeinsame Gruppe. „Tiere im Bild und Werkzeuge aus Holz“ wäre genauer. Eine Verbindung bräuchte passende Datierungen und einen gemeinsamen Fundzusammenhang.';
    }
   }
-  const key=era()+':'+room.title;
-  if(egypt)room=riverLab(room,level);const result=stone||egypt?work543(room.title,level):writing[key]??={answers:[],quiz:false,finished:false};
+  if(roman||medieval)room=lab5510(room,level);const key=era()+':'+room.title;
+  if(egypt)room=riverLab(room,level);const result=stone||egypt||roman||medieval?work543(room.title,level):writing[key]??={answers:[],quiz:false,finished:false};
   const sourceLinks=room.references.map(([label,url])=>`<li><a href="${url}" rel="noopener" target="_blank">${esc(label)}</a></li>`).join('');
   const sourceImages=room.images.map(file=>{
     const image=Object.values(quellenDossiers).find(d=>d.image?.file===file)?.image;
@@ -169,7 +169,7 @@ function openDiscovery(level){
     <p><strong>${esc(room.q)}</strong></p><div id="discoveryQuiz"></div><p id="discoveryFeedback" aria-live="polite"></p></div>
     <button id="discoveryCheck">Antworten vergleichen und Station abschließen</button><div id="discoverySolution"></div>
     <button onclick="closePanel()">Zurück in die Werkstatt</button>`);
-  if(stone||egypt)frame543(level,openDiscovery);const status=document.querySelector('#discoveryFeedback');
+  if(stone||egypt||roman||medieval)frame543(level,openDiscovery);const status=document.querySelector('#discoveryFeedback');
   room.tasks.forEach((task,i)=>{
     const label=document.createElement('label');
     label.className='research-writing';
@@ -198,7 +198,7 @@ function openDiscovery(level){
       status.textContent='Beantworte die Wissensfrage richtig und schreibe zu beiden Aufträgen eine Antwort.';
       return;
     }
-    result.finished=true;if(stone||egypt)credit543(room.title,result);
+    result.finished=true;if(stone||egypt||roman||medieval)credit543(room.title,result);
     reveal();
     status.textContent='Vertiefungsort abgeschlossen.';
   };
