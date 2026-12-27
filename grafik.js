@@ -119,6 +119,79 @@ CITYP float cityNoise(CITYP vec2 p){
  f=f*f*(3.-2.*f);
  return mix(mix(cityHash(i),cityHash(i+vec2(1.,0.)),f.x),mix(cityHash(i+vec2(0.,1.)),cityHash(i+1.),f.x),f.y);
 }
+// CHRONOS 5.5.18 - continuous rural terrain, independent of the mesh grid.
+float south18(float t){
+ return .45*smoothstep(74.,80.,t)+.45*smoothstep(80.,87.,t)+1.35*smoothstep(87.,96.,t)+.60*smoothstep(96.,106.,t);
+}
+float side18(float r,float s){
+ return -5.+(s<0.?(-.45*smoothstep(60.,67.,r)-1.35*smoothstep(67.,77.,r)-1.4*smoothstep(77.,87.,r)-.6*smoothstep(87.,98.,r)):
+ (.35*smoothstep(60.,67.,r)+1.35*smoothstep(67.,76.,r)+1.5*smoothstep(76.,88.,r)-.1*smoothstep(88.,98.,r)));
+}
+float road18(CITYP vec2 p,float rough){
+ float x=p.x,z=p.y,r=abs(x),south=-z;
+ float axis=abs(x-south18(south));
+ if(z>33.)axis=abs(x+.18*smoothstep(38.5,45.7,z)+.25*sin(z*.18)*smoothstep(45.,63.,z));
+ float mainWidth=mix(2.4,1.9,smoothstep(47.,116.,abs(z)));
+ float main=(1.-smoothstep(mainWidth-.7,mainWidth+1.65,axis+rough))*
+  (1.-smoothstep(105.,124.,south))*(1.-smoothstep(76.,92.,z));
+ float side=(1.-smoothstep(1.45,3.8,abs(z-side18(r,x))+rough))*(1.-smoothstep(95.,116.,r));
+ float crossroad=(1.-smoothstep(1.15,3.25,abs(z-36.-.35*sin(x*.13))+rough))*(1.-smoothstep(36.,96.,r))*.75;
+ return max(main,max(side,crossroad));
+}
+vec3 rutInfo18(CITYP vec2 p){
+ float r=abs(p.x),s=-p.y;
+ if(r>47.&&abs(p.y+5.)<10.)return vec3(p.y-side18(r,p.x),r-50.,smoothstep(49.,55.,r)*(1.-smoothstep(85.,99.,r)));
+ if(s>62.&&r<9.)return vec3(p.x-south18(s),s-65.,smoothstep(64.,69.,s)*(1.-smoothstep(92.,106.,s)));
+ if(r<6.&&p.y>10.&&p.y<23.5)return vec3(p.x-.16*smoothstep(17.9,22.9,p.y),p.y-11.,smoothstep(11.,15.,p.y)*(1.-smoothstep(21.,23.5,p.y)));
+ if(r<6.&&p.y>32.5&&p.y<46.)return vec3(p.x+.18*smoothstep(38.5,45.7,p.y),p.y-33.2,smoothstep(32.8,34.8,p.y)*(1.-smoothstep(39.,45.7,p.y)));
+ return vec3(10.,0.,0.);
+}
+vec3 tracks18(vec3 base,vec3 soil,CITYP vec2 p,float rough,float grit){
+ vec3 run=rutInfo18(p);
+ float strength=run.z;
+ if(strength<.001)return base;
+ float t=run.y,side=run.x;
+ float warp=.055*sin(t*1.41)+.023*sin(t*4.25);
+ float lateral=side+warp;
+ float d=abs(abs(lateral)-(.88+.04*sin(t*.71)));
+ float width=(.19+.045*sin(t*2.7)+.035*rough)*(.66+.34*strength);
+ // Abrasion and muddy shoulders fade both across the road and along it.
+ float footprint=(1.-smoothstep(1.08,2.9,abs(side)+rough*.52))*strength;
+ float worn=(1.-smoothstep(width*.45,width+.16,d+rough*.09))*strength;
+ float groove=(1.-smoothstep(.055,width*.83,d+rough*.06))*strength;
+ vec3 c=mix(base,soil,footprint*.66);
+ c=mix(c,soil*vec3(.86,.81,.74),worn*.52);
+ c=mix(c,soil*vec3(.55,.53,.49),groove*.83);
+ float puddle=smoothstep(.57,.84,cityNoise(vec2(t*.67,sign(lateral)*5.)))*groove;
+ c=mix(c,vec3(.28,.29,.26)+.04*grit,puddle*.64);
+ return c;
+}
+float bankBend18(float a){return clamp((abs(a)-8.)/32.,0.,1.)*(2.45*sin(a*.096)+1.2*sin(a*.18));}
+vec3 landscape18(CITYP vec2 p,float dist,float quality){
+ float broad=cityNoise(p*.31),variation=cityNoise(p*.082);
+ float grain=cityNoise(p*6.)-.5;
+ float micro=0.;
+ if(dist<45.)micro=(cityNoise(p*19.)-.5)*(1.-smoothstep(18.,45.,dist));
+ float rough=(cityNoise(p*1.25)-.5)*1.25+grain*.32;
+ vec3 grass=mix(vec3(.43,.50,.30),vec3(.59,.62,.36),variation*.65+broad*.35);
+ grass*=1.+.23*grain+.16*micro;
+ // Field edges and gravel are also blended, not painted as hard rectangles.
+ float field=max(smoothstep(-85.,-80.,p.x)*(1.-smoothstep(-38.,-33.,p.x))*smoothstep(44.,49.,p.y)*(1.-smoothstep(82.,87.,p.y)),
+  smoothstep(76.,81.,p.x)*(1.-smoothstep(111.,116.,p.x))*smoothstep(-40.,-35.,p.y)*(1.-smoothstep(-19.,-15.,p.y)));
+ grass=mix(grass,vec3(.60,.55,.37)*(1.+.17*grain+.15*micro),field*.87);
+ vec3 soil=vec3(.53,.43,.31)*(1.+.23*grain+.24*micro+.24*(broad-.5));
+ float wear=road18(p,rough);
+ float patch=cityNoise(p*1.85+vec2(4.,2.));
+ wear=clamp(wear+(patch-.54)*.28*4.*wear*(1.-wear),0.,1.);
+ vec3 c=mix(grass,soil,wear);
+ // Smooth sandy, waterlogged margin at the river; the wooden deck remains intact.
+ float start=floor(p.x/8.)*8.;
+ float stream=28.+mix(bankBend18(start),bankBend18(start+8.),fract(p.x/8.));
+ float bank=(1.-smoothstep(4.0,6.4,abs(p.y-stream)+rough*.35))*(1.-wear*.84);
+ c=mix(c,vec3(.55,.47,.30)*(1.+.14*grain),bank*.86);
+ return tracks18(c,soil,p,rough,grain);
+}
+
 void main(){
   vec3 lightColor=color.rgb;
   if(color.a>.98){
@@ -162,7 +235,10 @@ void main(){
       gl_FragColor=vec4(mix(lightColor,fog,smoothstep(27.,76.,depth)*.62),1.);
       return;
     }
-    if(surface>10.5&&surface<19.5){
+    if(surface>19.5&&surface<20.5){
+      lightColor=landscape18(townPos.xz,depth,hallQuality);
+    }
+    if((surface>10.5&&surface<19.5)||(surface>20.5&&surface<22.5)){
       CITYP vec2 uv14=n.y>.58 ? townPos.xz :
         (n.x>n.z ? vec2(townPos.z,townPos.y) : townPos.xy);
       float near14=1.-smoothstep(4.,15.+hallQuality*4.,depth);
@@ -196,7 +272,7 @@ void main(){
         float joint=smoothstep(.418,.495,edge);
         lightColor*=.82+.34*cityHash(floor(st))+.16*grit+.2*fine+.16*smoothstep(.32,.43,edge);
         lightColor=mix(lightColor,vec3(.27,.235,.19),joint*.83);
-      }else if(surface<15.5){
+      }else if(surface<15.5||surface>21.5){
         float broad=cityNoise(uv14*.60);
         float compact=cityNoise(uv14*vec2(1.4,.48));
         float gravel=smoothstep(.72,.93,cityNoise(uv14*24.));
@@ -209,7 +285,7 @@ void main(){
         float shine=pow(1.-abs(eye.y),2.);
         lightColor=mix(lightColor,vec3(.39,.42,.39),.09+shine*.33)+.014*flow+.016*grit;
         lightColor+=.094*smoothstep(.74,1.,flow)*weather;
-      }else if(surface<17.5){
+      }else if(surface<17.5||(surface>20.5&&surface<21.5)){
         // Irregular, rounded cobbles, not the large square blocks of the old material.
         CITYP vec2 st=uv14*vec2(4.65,3.9);
         st+=vec2(cityNoise(uv14*2.7),cityNoise(uv14*3.1+vec2(4.,1.)))*.57;
@@ -254,6 +330,17 @@ void main(){
         vec3 stone=lightColor*(.82+.30*block+.14*grit+.15*fine+.11*grain-.14*lip-.19*damp);
         stone+=vec3(.060,.023,-.026)*(weather-.5);
         lightColor=mix(stone,vec3(.31,.28,.24)*(.9+.16*weather),joint*.83);
+      }
+      if(surface>20.5){
+        float rough=(cityNoise(uv14*1.25)-.5)*1.25+grit*.32;
+        vec3 soil=vec3(.53,.43,.31)*(1.+.24*grit+.18*fine+.23*(weather-.5));
+        lightColor=tracks18(lightColor,soil,uv14,rough,grit);
+        // The last metres of paving disappear gradually beneath the travelled dirt.
+        float north=smoothstep(10.,16.,uv14.y)*(1.-smoothstep(4.1,7.8,abs(uv14.x)));
+        float south=(1.-smoothstep(-72.,-65.,uv14.y))*(1.-smoothstep(4.1,7.8,abs(uv14.x)));
+        float side=smoothstep(53.,60.,abs(uv14.x))*(1.-smoothstep(4.1,7.8,abs(uv14.y+5.)));
+        float verge=max(north,max(south,side));
+        if(verge>.001)lightColor=mix(lightColor,landscape18(uv14,depth,hallQuality),verge);
       }
     }
     float nearDetail=(1.-smoothstep(20.,51.,depth))*detail;
