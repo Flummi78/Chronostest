@@ -59,7 +59,7 @@ for(const [i,q,...a] of [
 [12,'Was zeigt Ötzis Kupferbeil?','Menschen nutzten bereits Metall.','Kupfer hatte Stein als Werkstoff verdrängt.','Bronze war der übliche Werkstoff seiner Gruppe.'],
 [16,'Was verbindet Hallstatt und Mitterberg?','In beiden wurde Kupfererz abgebaut.','In beiden arbeiteten Menschen unter Tage.','In beiden wurde Salz gewonnen.']
 ])Object.assign(stoneSites[i],{q,a});
-const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false,toEgypt=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval||toEgypt))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;egypt=!toHall&&toEgypt;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;loan550=fitting556='';campGear.boots=campGear.cloak=false;document.querySelector('#outfit547').hidden=!hall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:egypt?egyptSites:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=egypt?egyptDone:medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=egypt?egyptVisited:medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;if(egypt){px=15;pz=-146;}document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.5.12':egypt?'CHRONOS · ALTES ÄGYPTEN · 5.5.12':medieval?'CHRONOS · MITTELALTER · 5.5.12':(stone?'CHRONOS · STEINZEIT · 5.5.12':roman?'CHRONOS · IMPERIUM ROMANUM · 5.5.12':'CHRONOS · 1918–1923 · 5.5.12');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'5 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
+const stoneDone=new Set(),stoneVisited=new Set(); let stone=false; portals.unshift({n:"Die Steinzeit",x:0,z:17,color:"#d6a65c"}); function count(){return sites.filter(s=>!s.kind).length} let cave=false; function switchWorld(toHall,toRome=false,toStone=false,toMedieval=false,toEgypt=false){if(!toHall&&weimarClassMode&&(toRome||toStone||toMedieval||toEgypt))return;clearRift();resetCamera();discoveryInside=false;colosseumInside=false;selectedMarker=null;menuOrbit=false;egypt=!toHall&&toEgypt;medieval=!toHall&&toMedieval;castleInside=false;examMode=false;document.querySelector("#exam").hidden=toHall;hall=toHall;loan550=fitting556='';campGear.boots=campGear.cloak=false;document.querySelector('#outfit547').hidden=!hall;document.querySelector('#riftAudio').hidden=!hall;stone=!hall&&toStone;if(!stone)campGear.boots=campGear.cloak=false;roman=!hall&&toRome;sites=hall?portals:egypt?egyptSites:medieval?medievalSites:stone?stoneSites:roman?romanSites:weimarSites;done=egypt?egyptDone:medieval?medievalDone:stone?stoneDone:roman?romanDone:weimarDone;visited=egypt?egyptVisited:medieval?medievalVisited:stone?stoneVisited:roman?romanVisited:weimarVisited;cave=false;px=yaw=heading=0;pz=hall?-7:medieval?-11:0;if(egypt){px=15;pz=-146;}document.querySelector('#hud b').textContent=hall?'CHRONOS · Halle der Zeit · 5.5.13':egypt?'CHRONOS · ALTES ÄGYPTEN · 5.5.13':medieval?'CHRONOS · MITTELALTER · 5.5.13':(stone?'CHRONOS · STEINZEIT · 5.5.13':roman?'CHRONOS · IMPERIUM ROMANUM · 5.5.13':'CHRONOS · 1918–1923 · 5.5.13');document.querySelector('#progress').textContent=hall?(weimarClassMode?'Unterrichtszugang · nur Weimar':'5 Zeitportale geöffnet'):(visited.size===count()?'🏆 Zeitforscher · ':'')+'Gelöst: '+done.size+' / '+count();document.querySelector('#returnHall').hidden=hall;closePanel(false);}
 function portal(s){let x=s.x,z=s.z,c=s.color,side=Math.abs(x)>Math.abs(z),nx=side?-Math.sign(x):0,nz=s.kind==='world-return'?-1:(side?0:-Math.sign(z)),ux=nz,uz=-nx;
 const base=s.kind==='world-return'?terrain(x,z):0;
 function P(u,y,v){return [x+ux*u+nx*v,base+y,z+uz*u+nz*v]}
@@ -359,6 +359,9 @@ function dogStep559(d,dt){
  }
  const travel=Math.hypot(px-d.lastX,pz-d.lastZ);
  if(travel>.32){d.trail.push({x:px,z:pz});if(d.trail.length>110)d.trail.shift();d.lastX=px;d.lastZ=pz}
+ const friend=!hall&&medieval&&!castleInside&&!discoveryInside&&social13&&t<social13.end&&dist<4.4?social13.p:null;
+ if(friend){d.mode='greet';d.target=friend;d.until=t+.05}
+ else if(d.mode==='greet'){d.mode='follow';d.until=t+2}
  if(t>d.until||dist>5&&d.mode!=='follow'){
  let pick=Math.random(),target=null;
  if(!hall&&!cave&&!castleInside&&!discoveryInside&&!colosseumInside){
@@ -375,9 +378,9 @@ function dogStep559(d,dt){
  else a-=1.85;
  let x=px+r*Math.sin(a),z=pz+r*Math.cos(a);
  if(d.mode==='watch'||d.mode==='sniff'){x=d.x;z=d.z}
- if(d.mode==='chase'){
+ if(friend||d.mode==='chase'){
  const q=d.target,l=Math.hypot(q.x-d.x,q.z-d.z)||1;
- const k=Math.max(0,1-(stone?2.45:1.12)/l);
+ const k=Math.max(0,1-(friend?1.31:stone?2.45:1.12)/l);
  x=d.x+(q.x-d.x)*k;z=d.z+(q.z-d.z)*k
  }
  if(dist<.93){x=px+1.42*Math.sin(d.angle??a);z=pz+1.42*Math.cos(d.angle??a)}
@@ -385,7 +388,7 @@ function dogStep559(d,dt){
  function move(X,Z){
  const dx=X-d.x,dz=Z-d.z,l=Math.hypot(dx,dz);
  if(l<.09)return true;
- const desired=Math.min(dist>4?10.6:d.mode==='chase'?5.1:9.4,Math.sqrt(24*l),l*4.4);
+ const desired=Math.min(friend?1.24:dist>4?10.6:d.mode==='chase'?5.1:9.4,Math.sqrt(24*l),l*4.4);
  const speed=d.velocity=Math.max(.15,Math.min(desired,(d.velocity||0)+dt*12));
  const step=Math.min(l,speed*dt),n=Math.ceil(step/.19);
  for(let i=0;i<n;i++){
@@ -407,7 +410,7 @@ function dogStep559(d,dt){
  if(delta<.001)d.velocity=0;
  d.motion=(d.motion||0)+(speed-(d.motion||0))*(1-Math.exp(-dt*9));
  d.step+=delta*6.283185/(.68+.262*d.motion);
- const face=delta>.002?Math.atan2(d.x-oldX,d.z-oldZ):Math.atan2(px-d.x,pz-d.z);
+ const face=friend?Math.atan2(friend.x-d.x,friend.z-d.z):delta>.002?Math.atan2(d.x-oldX,d.z-oldZ):Math.atan2(px-d.x,pz-d.z);
  d.yaw+=Math.atan2(Math.sin(face-d.yaw),Math.cos(face-d.yaw))*Math.min(1,dt*9);
  if(dist>9&&delta<.01)d.stuck=(d.stuck||0)+dt;else d.stuck=0;
  if(d.stuck>2.5&&((d.x-px)*Math.sin(yaw)+(d.z-pz)*Math.cos(yaw)<0||dist>19)){d.zone='';d.stuck=0}
@@ -427,7 +430,7 @@ function drawDog559(){
  if(!d.active){d.x=-3;d.z=-7;d.yaw=Math.atan2(px+3,pz+7);d.pace=0;d.motion=0;d.velocity=0;d.mode='wait'}
  const ease=Math.min(1,dt*5);
  d.sit+=((!d.active||d.mode==='watch'&&d.pace<.1?1:0)-d.sit)*ease;
- d.sniff+=((d.mode==='sniff'?1:0)-d.sniff)*ease;
+ d.sniff+=((d.mode==='greet'?.51+.31*Math.sin(t*5):d.mode==='sniff'?1:0)-d.sniff)*ease;
  d.look+=((d.mode==='watch'||!d.active&&Math.hypot(px+3,pz+7)<4?1:0)-d.look)*ease;
  if(Math.hypot(d.x-px,d.z-pz)>29)return;
  collie559(d,t)
@@ -520,7 +523,7 @@ function collie559(d,t){
  d.tailLag5511=fresh?0:d.tailLag5511+(Math.max(-.42,Math.min(.42,turnRate*.13))-d.tailLag5511)*(1-Math.exp(-9*dtTail));
  d.tailYaw5511=a;d.tailTime5511=t;d.tailZone5511=d.zone;
  const beat=d.tailBeat5511=((d.tailBeat5511||0)+dtTail*(5.3+2.2*U+1.4*M))%(Math.PI*2);
- const wag=(.09+.29*U+.065*M)*(1-.68*N)*(1-.6*run)*(.62+.38*sin(t*1.72));
+ const wag=((d.mode==='greet'?.42:.09)+.29*U+.065*M)*(1-.68*N)*(1-.6*run)*(.62+.38*sin(t*1.72));
  const sides=high?8:5,count=10,ds=.046;
  let tx=0,ty=hip+.068,tz=-.459,ring;
  for(let j=0;j<=count;j++){
@@ -748,7 +751,7 @@ function draw(){const cam=cameraPose();projectedCamera={...cam,c:Math.cos(cam.p)
   if(useButton.textContent!==label)useButton.textContent=label;
   if(inWeimar()){
     const district=px>=66;
-    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.5.12';
+    const headingText=district?'Goldene Zwanziger · 1924–1929':'CHRONOS · 1918–1923 · 5.5.13';
     const hud=document.querySelector('#hud b');
     if(hud.textContent!==headingText)hud.textContent=headingText;
     const solved=goldenSites.filter(site=>writing['weimar:'+site.n]?.finished).length;

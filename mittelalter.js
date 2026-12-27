@@ -196,7 +196,8 @@ function medievalPass(x,z){
   if(castleInside) return !court556.some(([u,v])=>Math.hypot(u-x,v-z)<.79)&&Math.abs(x)<9.15&&z>-11&&z<11&&
     ![-1,1].some(side=>Math.abs(x-side*5.9)<1.0&&Math.abs(z+2)<2.06);
   if(Math.abs(z-stream556(x))<4.2&&Math.abs(x)>2.55) return false;
-  if(carts558.some(([a,b])=>Math.abs(x-a)<1&&z>b-1.08&&z<b+2.03))return false;
+  if(locals13.some(([a,b])=>Math.hypot(x-a,z-b)<.77&&Math.hypot(x-a,z-b)<Math.hypot(px-a,pz-b))||play13.some(p=>close13(p,x,z,.62)&&Math.hypot(x-p.x,z-p.z)<Math.hypot(px-p.x,pz-p.z)))return false;
+ if(carts558.some(([a,b])=>Math.abs(x-a)<1&&z>b-1.08&&z<b+2.03))return false;
  if(lanes558.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.31&&Math.hypot(x-p.x,z-p.z)<Math.hypot(px-p.x,pz-p.z)))return false;
  const {halfWidth,south,north}=medievalWallsAt;
   if(Math.abs(Math.abs(x)-halfWidth)<.75&&z>south-.8&&z<north+.8&&Math.abs(z+5)>2.15) return false;
@@ -342,9 +343,17 @@ function marketStall(x,z,color){
 }
 function medievalPerson(x,z,cloth,role,turn=0,stride=0,bend=0,walker=0){
   const phase=walker||x*3+z,beat=Math.sin(sceneTime*1.6+phase),soldier=role==='guard'||role==='knight';
-  const facing=(role==='knight'?Math.PI:(soldier?Math.sign(x+13)*-.58:turn))+.08*Math.sin(sceneTime*.81+phase),scale=.96+.06*Math.cos(phase);
+  const facing=(role==='knight'?Math.PI:(soldier?Math.sign(x+13)*-.58:turn))+.08*Math.sin(sceneTime*.81+phase),scale=role==="child"?.63:.96+.06*Math.cos(phase);
   const base556=localFrame(x,z,scale*Math.sin(facing),scale*Math.cos(facing));
-  const frame=(u,h,v)=>base556(u+.025*beat*Math.max(0,h-.6),h+Math.max(0,h-.6)*(.017*beat-.24*bend),v+Math.max(0,h-.6)*bend*.38+(h<.53?Math.sign(u)*stride*.17:0));
+  const civilian=role==='town'||role==='child',kid=role==='child',move=civilian?Math.abs(stride):0;
+ const glance=civilian?.44*Math.sin(sceneTime*.94+phase)*Math.pow(.5+.5*Math.sin(sceneTime*.73+phase),3):0;
+ const frame=(u,h,v)=>{
+ const a=h>1.41?glance:0;
+ const swing=civilian&&h<.64?Math.max(0,1-h/.64)*Math.sign(u)*stride*.28:0;
+ return base556(u*Math.cos(a)+v*Math.sin(a)+.025*beat*Math.max(0,h-.6),
+ (kid?.63:1)*(h+Math.max(0,h-.6)*(.017*beat-.24*bend)+.045*move*Math.min(h,1)+Math.max(0,-swing)*.24),
+ v*Math.cos(a)-u*Math.sin(a)+Math.max(0,h-.6)*bend*.38+swing+(!civilian&&h<.53?Math.sign(u)*stride*.17:0))
+ };
   if(walker){
  const hood=walker%3===0;
  if(hood)horseVolume(frame,0,1.71,-.06,.27,.25,.273,cloth);
@@ -369,7 +378,12 @@ function medievalPerson(x,z,cloth,role,turn=0,stride=0,bend=0,walker=0){
   shadow(x,z,.58,.48);
   for(const k of [-1,1]){
     localBox(frame,k*.14,.05,0,.19,.52,.24,'#5b4535');
-    horseVolume(frame,k*.36,.97,.23*bend-.07*stride*k,.115,.35,.13,cloth);
+    if(civilian){
+ const lift=kid?.48:!walker&&k===1?.46*Math.max(0,Math.sin(sceneTime*1.28+phase))**3:0;
+ const arm=(u,y,v)=>frame(u,y+lift*Math.max(0,1.3-y),v+((kid?1.05:.29)*lift-.31*stride*k)*(1.3-y));
+ horseVolume(arm,k*.36,1.02,0,.109,.33,.12,cloth);
+ localBox(arm,k*.36,.66,.035,.13,.16,.13,'#c29673')
+ }else horseVolume(frame,k*.36,.97,.23*bend-.07*stride*k,.115,.35,.13,cloth);
   }
   horseVolume(frame,0,.97,0,.32,.54,.22,cloth);
   npcFace(frame,1.48,0,'#bd9270','#654c3a');
@@ -377,7 +391,7 @@ function medievalPerson(x,z,cloth,role,turn=0,stride=0,bend=0,walker=0){
   for(const side of [-1,1]){
     poly([frame(side*.32,1.43,-.10),frame(side*.45,.45,-.23),
           frame(side*.13,.47,-.28),frame(side*.11,1.44,-.23)],mantle);
-    localBox(frame,side*.36,.68+.045*beat*side,.06+.045*beat+.46*bend-.14*stride*side,.12,.17,.13,'#b18869');
+    if(!civilian)localBox(frame,side*.36,.68+.045*beat*side,.06+.045*beat+.46*bend-.14*stride*side,.12,.17,.13,'#b18869');
     localBox(frame,side*.14,.026,.065,.19,.10,.29,'#4e3930');
   }
   localBox(frame,0,.86,.206,.53,.065,.062,'#5b4638');
@@ -705,7 +719,7 @@ function medievalOutside(){
   extendedMedievalNature();
   medievalDistricts();
   for(let i=0;i<medievalStalls.length;i++)marketStall(medievalStalls[i],5.6,i%2?'#84594b':'#627665');
-  for(const [x,z,c] of [[-4.3,6.4,'#8e634a'],[2.2,6.35,'#687450'],[-6.3,-7,'#705a4c'],[8.3,-5.7,'#65556a']])medievalPerson(x,z,c,'town');
+  for(const [x,z,c] of locals13.slice(0,4))medievalPerson(x,z,c,'town');
   barrel(-7.3,-5.9);barrel(-6.3,-5.7);
   medievalCountry();
   castleExterior();
@@ -857,7 +871,7 @@ const lanes558=[
 ].map(([cx,cz,a,b,s,c,job],i)=>({cx,cz,a,b,s,c,job,i,t:i*2.351,r:job?.39:c==='dog'?.32:.22}));
 function pose558(p,t){
  const {a,b,cx,cz,s,i}=p,D=Math.max(a,b),period=2*D/s,k=period+1.9;
- const part=Math.floor(t/k),dir=part%2?-1:1,elapsed=t%k;
+ t=((t%(2*k))+2*k)%(2*k);const part=Math.floor(t/k),dir=part%2?-1:1,elapsed=t%k;
  const u=Math.min(1,elapsed/period),turn=Math.max(0,Math.min(1,(elapsed-period)/1.9));
  const radius=Math.min(.32,D*.29),f=dir*((2*u-1)*(D-radius)+radius*Math.sin(Math.PI*turn))/D,side=dir*Math.cos(Math.PI*Math.max(0,turn));
  const x=cx+a*(a>b?f:side),z=cz+b*(a>b?side:f);
@@ -866,21 +880,97 @@ function pose558(p,t){
 }
 for(const p of lanes558)Object.assign(p,pose558(p,p.t));
 let tick558=-1;
-function traffic558(){
- if(tick558===sceneTime)return;
- const dt=Math.max(0,Math.min(.1,sceneTime-tick558));tick558=sceneTime;
- for(const p of lanes558){
- const n=pose558(p,p.t+dt);
- if(Math.hypot(n.x-px,n.z-pz)<p.r+.45&&Math.hypot(n.x-px,n.z-pz)<Math.hypot(p.x-px,p.z-pz)){
- p.step=0;continue
+const locals13=[[-4.3,6.83,'#8e634a'],[2.2,6.35,'#687450'],[-6.3,-7,'#705a4c'],[8.3,-5.7,'#65556a'],[-13,-28,'#896952'],[14,-27,'#667257'],[25,-5,'#846d66'],[-25,-5,'#8e7757'],[-15.7,-19,'#586b5b'],[15.9,8,'#89564c']];
+const play13=[-1,1].map((side,i)=>({side,x:side*2,z:11,c:i?'#407276':'#b15b38'}));
+function kids13(dt){
+ const t=sceneTime,phase=t*.36+.052*Math.sin(t*1.35),u=phase%1,f=Math.min(1,u/.68),dir=Math.floor(phase)%2?1:-1;
+ for(const p of play13){
+ const x=p.side*(2.02+.55*Math.sin(t*1.71+p.side)),z=11.8+.96*Math.sin(t*1.36+p.side);
+ const step=Math.hypot(x-p.x,z-p.z);
+ if(Math.hypot(x-px,z-pz)>.8||Math.hypot(x-px,z-pz)>Math.hypot(p.x-px,p.z-pz)){p.x=x;p.z=z;p.walk=(p.walk||0)+step*10;p.step=dt?Math.sin(p.walk)*Math.min(1,step/dt):0}else p.step=0
  }
- p.t+=dt;Object.assign(p,n)
+ if(Math.hypot(px,pz-12)>26)return;
+ const [l,r]=play13;
+ for(const p of play13){
+ const pitch=p.side===dir?Math.sin(Math.PI*f)**4:0;
+ medievalPerson(p.x,p.z,p.c,'child',Math.atan2(-p.side*(r.x-l.x),-p.side*(r.z-l.z)),p.step,.24*pitch)
+ }
+ const k=dir===1?f:1-f;
+ const catchK=.088+.824*k;
+ jewel(l.x*(1-catchK)+r.x*catchK,.655+1.24*4*k*(1-k),l.z*(1-catchK)+r.z*catchK,.13,.13,.13,'#c78542')
+}
+const routes13=[
+ [[2.3,-2],[.4,1],[-2,3.8],[1.9,4],[4,2.4],[5,-2],[1,-4]],
+ [[-24,-28],[-22,-27],[-19,-29],[-20,-30],[-23,-28],[-26,-28]],
+ [[30.27,5],[32,2],[34,4],[32,8],[30.4,7]],
+ [[-2.7,4.1],[-1.9,1.4],[-3,-1],[-5.8,-2],[-7,1],[-6,3.7],[-4.6,4.35]]
+];
+lanes558.push({i:lanes558.length,c:'cat',r:.23,t:0});
+[...lanes558.filter(p=>p.c==='dog'),lanes558.at(-1)].forEach((p,i)=>{
+ const route=routes13[i];Object.assign(p,{route,x:route[0][0],z:route[0][1],next:1,speed:1.3,walk:0,side:1,stuck:0,yaw:0,step:0})
+});
+let social13=null,again13=0;
+function close13(p,x,z,r){return Math.hypot(x-p.x,z-p.z)<r}
+function clear13(p,x,z){
+ const nearer=(a,b,r)=>Math.hypot(a-x,b-z)<r&&Math.hypot(a-x,b-z)<Math.hypot(a-p.x,b-p.z);
+ return !nearer(px,pz,p.r+.46)&&!(dog559.active&&nearer(dog559.x,dog559.z,p.r+.48))&&!locals13.some(([a,b])=>nearer(a,b,p.r+.43))&&!lanes558.some(q=>q!==p&&nearer(q.x,q.z,p.r+q.r+.06))&&!medievalHouses.some(([a,b,w,d])=>Math.abs(x-a)<w/2+p.r&&Math.abs(z-b)<d/2+p.r)&&!carts558.some(([a,b])=>Math.abs(x-a)<1&&z>b-1.08&&z<b+2.03)&&!(Math.abs(z-5.6)<.7+p.r&&medievalStalls.some(a=>Math.abs(x-a)<1+p.r))
+}
+function angle13(p,r,dt){
+ p.yaw+=Math.atan2(Math.sin(r-p.yaw),Math.cos(r-p.yaw))*Math.min(1,dt*7)
+}
+function wander13(p,dt){
+ const d=dog559,t=sceneTime;
+ if(p.c==='dog'&&d.active&&!social13&&t>again13&&close13(p,d.x,d.z,4.2)&&close13(p,px,pz,6)&&Math.hypot(px-d.x,pz-d.z)<4){
+ social13={p,end:t+4.3};again13=t+19+Math.random()*14
+ }
+ const greet=social13?.p===p;
+ p.greeting=greet;
+ if(!greet&&p.wait>t){p.step=0;return}
+ const [x,z]=greet?[d.x,d.z]:p.route[p.next],dx=x-p.x,dz=z-p.z,L=Math.hypot(dx,dz);
+ angle13(p,Math.atan2(dx,dz),dt);
+ p.step=0;
+ if(L<(greet?1.33:.18)){
+ if(!greet){p.next=(p.next+1)%p.route.length;p.wait=t+Math.random()**2*2.9;p.speed=.73+Math.random()*1.7}
+ return
+ }
+ const ds=Math.min(dt*(greet?1.21:p.speed),L),a=Math.atan2(dx,dz);
+ for(const offset of [0,.62*p.side,-.62*p.side,1.32*p.side,-1.32*p.side]){
+ const X=p.x+ds*Math.sin(a+offset),Z=p.z+ds*Math.cos(a+offset);
+ if(clear13(p,X,Z)){
+ p.x=X;p.z=Z;p.walk+=ds*(p.c==='cat'?13:9);p.step=Math.sin(p.walk);p.stuck=0;return
+ }}
+ if((p.stuck+=dt)>1){p.side*=-1;p.next=(p.next+1)%p.route.length;p.stuck=0}
+}
+function traffic558(){
+ if(tick558===sceneTime){kids13(0);return}
+ const dt=Math.max(0,Math.min(.1,sceneTime-tick558));tick558=sceneTime;
+ if(social13&&(!dog559.active||sceneTime>social13.end||!close13(social13.p,px,pz,6)||!close13(social13.p,dog559.x,dog559.z,5)))social13=null;
+ kids13(dt);
+ for(const p of lanes558){
+ if(p.route){wander13(p,dt);continue}
+ if(p.rest>sceneTime){p.step=0;continue}
+ if(p.job&&Math.random()<dt*.105){p.rest=sceneTime+.55+Math.random()*2.9;continue}
+ const pace=.94+.17*Math.sin(sceneTime*.91+p.i*3)+.09*Math.sin(sceneTime*1.78+p.i);
+ const time=p.t+dt*pace*(p.reverse?-1:1),n=pose558(p,time);
+ if(p.job){
+ const curve=.34*Math.sin(time*.85+p.i)+.14*Math.sin(time*1.75);
+ if(p.a>p.b)n.z+=curve;else n.x+=curve
+ }
+ if(!clear13(p,n.x,n.z)){
+ p.step=0;p.blocked=(p.blocked||0)+dt;
+ if(p.blocked>1.3){p.reverse=!p.reverse;p.blocked=0}
+ continue
+ }
+ const dist=Math.hypot(n.x-p.x,n.z-p.z);
+ p.walk=(p.walk||0)+dist*(p.job?5.7+.28*(p.i%4):12);
+ angle13(p,n.yaw+(p.reverse?Math.PI:0),dt);
+ p.t=time;p.x=n.x;p.z=n.z;p.step=Math.sin(p.walk)*Math.min(1,dist/Math.max(.001,dt));p.blocked=0
  }
 }
-function animal558({x,z,c,yaw,step,i}){
+function animal558({x,z,c,yaw,step,i,greeting}){
  const F=localFrame(x,z,Math.sin(yaw),Math.cos(yaw)),hen=c==='hen'||c==='chick',cat=c==='cat',k=c==='chick'?.62:cat?.8:1;
  const P=(u,y,v)=>F(u*k,y*k,v*k),B=(...args)=>localBox(P,...args);
- const coat=hen?(c==='hen'?'#ad562a':'#e6b851'):cat?'#766760':'#9a623a',nod=Math.max(0,Math.sin(sceneTime*2+i))**4;
+ const coat=hen?(c==='hen'?'#ad562a':'#e6b851'):cat?(i%2?'#766760':'#bc6a30'):i%2?'#9a623a':'#57453c',nod=greeting?.76+.22*Math.sin(sceneTime*4):Math.max(0,Math.sin(sceneTime*2+i))**4;
  shadow(x,z,.31*k,.35*k);
  const V=(a,b,d,w,h,l,col)=>quality>1&&Math.hypot(x-px,z-pz)<15?horseVolume(P,a,b,d,w,h,l,col):B(a,b-h,d,2*w,2*h,2*l,col);
  if(hen){
@@ -894,16 +984,18 @@ function animal558({x,z,c,yaw,step,i}){
  V(.14*d,.27+.028*step,-.03,.044,.105,.15,'#edc586')
  }
  }else{
- V(0,.42,0,.19,.19,.39,coat);
+ V(0,.42,0,cat?.14:.19,.19,.39,coat);
+ if(cat)for(const d of [-1,1])for(let n=0;n<3;n++)B(.136*d,.35,-.18+n*.16,.025,.14,.037,'#563528');
  const y=.61-.2*nod;
  V(0,y,.36,.176,.175,.185,coat);B(0,y-.1,.52,.18,.114,cat?.09:.18,'#eed1a3');
  B(0,y-.03,cat?.57:.62,.079,.06,.065,'#30231d');
  for(const d of [-1,1]){
  B(.082*d,y+.015,.512,.04,.045,.029,'#201f17');
- B(.132*d,y+(cat?.088:-.07),.325,.083,.176,.128,'#42332e');
+ if(cat)poly([P(d*.03,y+.12,.42),P(d*.175,y+.12,.42),P(d*.16,y+.28,.38)],'#543934');
+ else B(.132*d,y-.07,.325,.083,.176,.128,'#42332e');
  for(const j of [-1,1]){let m=j*d*step;B(.115*d,.02+.086*Math.max(0,m),.24*j+.116*m,.092,.35,.117,coat)}
  }
- for(let j=0;j<5;j++)B(Math.sin(sceneTime*5+i)*j*.042,.4+j*.073,-.35-j*.056,.075,.117,.103,j===4?'#eee0bc':coat)
+ for(let j=0;j<5;j++)B(Math.sin(sceneTime*(cat?2:greeting?10:4)+i-j*.24)*j*(cat?.024:greeting?.061:.034),.4+j*(cat?.105:.055),-.35-j*(cat?.032:.056),.075,.117,.103,j===4?'#eee0bc':coat)
  }
 }
 function townsfolk558(){
@@ -939,6 +1031,16 @@ function facade558(x,z,w,d,h,i){
  const wood='#593b2b',paint=['#4b6962','#963e30','#58667a','#885a36','#758050'][i%5];
  for(const sign of [-1,1]){
  const X=x+sign*(w/2+.055);
+ if(dist<15+quality*2&&(px-X)*sign>0){
+ const g=X+sign*.15;
+ for(const j of [-1,1]){
+ const u=z+j*d*.38;
+ poly([[g,.43,u],[g,.43,u-j*.15],[g,2.28,z+j*.40],[g,2.28,z+j*.55]],wood);
+ poly([[g,h,z],[g,h,z+j*.15],[g,h+w*.39,z],[g,h+w*.34,z]],wood);
+ box(g,h-.03,z+j*d*.29,.28,.21,.23,wood);
+ }
+ for(let q=0;q<5;q++)box(g,.12,z+d*(q-2)*.185,.17,.24,d*.18,q%2?'#877864':'#958675')
+ }
  if((px-X)*sign>-.6){
  for(const v of [-.42,0,.42])box(X,.3,z+d*v,.125,h-.3,.14,wood);
  for(const y of [2.28,h-.16])box(X,y,z,.135,.14,d,wood);
@@ -961,6 +1063,14 @@ function facade558(x,z,w,d,h,i){
  box(u,h*.51,f,.055,.65,.05,'#b79a72');
  box(u,h*.51+.33,f,.6,.05,.05,'#b79a72');
  box(u+.46*j,h*.51,f,.29,.66,.054,paint);
+ if(dist<11+quality*3){
+ for(const y of [.09,.52])box(u+.46*j,h*.51+y,f+.044*sign,.28,.049,.043,wood);
+ for(let m=-1;m<=1;m++)box(x+m*.233,.4,f-.01*sign,.184,1.7,.04,shade(wood,1.12+.05*m));
+ if((i+j+3)%3===0){
+ box(u,h*.51-.19,f+sign*.12,.72,.16,.23,wood);
+ for(let n=-2;n<=2;n++)jewel(u+n*.123,h*.51+.018+.04*Math.cos(n*4),f+sign*.2,.093,.13,.088,n%2?'#648344':'#869048')
+ }
+ }
  box(x+.47*j,.27,f,.124,1.95,.1,wood);
  }
  box(x,2.13,f,1.17,.14,.15,wood);box(x,0,f,1.02,.21,.49,'#867968');
@@ -981,7 +1091,7 @@ function medievalDistricts(){
  townsfolk558();
  for(const [x,z] of carts558)if(Math.hypot(px-x,pz-z)<27)cart558(x,z);
 
-  for(const [x,z,color] of [[-13,-28,'#896952'],[14,-27,'#667257'],[25,-5,'#846d66'],[-25,-5,'#8e7757'],[-15.7,-19,'#586b5b'],[15.9,8,'#89564c']]){
+  for(const [x,z,color] of locals13.slice(4)){
     if(Math.hypot(x-px,z-pz)>56) continue;
     medievalPerson(x,z,color,'town');
     if(Math.abs(x)>19) barrel(x+1.12,z+1.05);
