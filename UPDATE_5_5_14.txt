@@ -1,0 +1,26 @@
+CHRONOS · Version 5.5.14 — 27. Dezember 2026
+Update für eine bestehende vollständige Installation von 5.5.13
+
+Installation: ZIP entpacken und die vorhandenen gleichnamigen Dateien im
+CHRONOS-Projektordner ersetzen. Alle übrigen Dateien und den assets-Ordner
+unverändert lassen. Wenn GitHub Pages verwendet wird, die neun Dateien an
+ihren bisherigen Orten im Repository aktualisieren und die Seite nach dem
+Deployment neu laden.
+
+Änderungen
+- Hauptstraßen mit unregelmäßigem Pflaster, Seitengassen aus Erde und feuchte
+  Schlammflächen; animierte offene Schmutzwasserrinnen/Pfützen.
+- Zwei kleine Misthaufen, organischer Unrat, Unkraut, sechs einzelne Bäume.
+- Feiner prozeduraler Putz, Holzmaserung, Steinplinthe und Dachziegel; Gebäudedetails
+  und Kontaktschatten ausschließlich in der mittelalterlichen Stadt.
+- Schuhe nehmen Schmutz auf und werden beim Gehen schrittweise sauberer; dezente
+  kurzlebige Fußabdrücke; Schmutzberechnung unabhängig von der Perspektive.
+- Vorbereitete überarbeitete Hallenmusik mit neuem eingebettetem MP3-Track und
+  aktualisiertem Loop in Hauptspiel und den beiden Epochen-Einstiegen.
+- Die Landschaft außerhalb der Stadt und die Lerntexte wurden nicht umgestaltet.
+
+Prüfung: JavaScript-Syntax; WebGL-Shader in GLES2 kompiliert/gelinkt; drei
+Stadtansichten mit Original-Geometrie und Fragmentshader gerendert;
+simulierte Kollisionen, Stationserreichbarkeit, Schmutz/Abtrag, drei
+Qualitätsstufen, Figurenbewegung und Weltenwechsel.
+Kein physischer iPad-/Safari-Test oder vollständiger akustischer End-to-End-Test.

@@ -51,6 +51,7 @@ uniform vec4 viewAngle;
 uniform vec2 scale;
 varying vec4 color;
 varying vec3 worldPos;
+varying highp vec3 townPos;
 varying vec3 surfaceNormal;
 varying float surface;
 varying float depth;
@@ -63,6 +64,7 @@ void main(){
   gl_Position=vec4(x*scale.x,v*scale.y+d*.02,d*1.001-.4,d);
   color=col;
   worldPos=pos;
+  townPos=pos;
   surfaceNormal=normal;
   surface=material;
   depth=d;
@@ -72,6 +74,13 @@ const chronosFragmentSource = `
 precision mediump float;
 varying vec4 color;
 varying vec3 worldPos;
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+varying highp vec3 townPos;
+#define CITYP highp
+#else
+#define CITYP mediump
+#define townPos worldPos
+#endif
 varying vec3 surfaceNormal;
 varying float surface;
 varying float depth;
@@ -99,6 +108,16 @@ float noise(vec2 p){
   f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
              mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+}
+CITYP float cityHash(CITYP vec2 p){
+ CITYP vec3 q=fract(vec3(p.xyx)*.1031);
+ q+=dot(q,q.yzx+33.33);
+ return fract((q.x+q.y)*q.z);
+}
+CITYP float cityNoise(CITYP vec2 p){
+ CITYP vec2 i=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ return mix(mix(cityHash(i),cityHash(i+vec2(1.,0.)),f.x),mix(cityHash(i+vec2(0.,1.)),cityHash(i+1.),f.x),f.y);
 }
 void main(){
   vec3 lightColor=color.rgb;
@@ -142,6 +161,83 @@ void main(){
         vec3(.90,.86,.97)*(pow(veil,2.4)*.36*strength+rim*.30);
       gl_FragColor=vec4(mix(lightColor,fog,smoothstep(27.,76.,depth)*.62),1.);
       return;
+    }
+    if(surface>10.5&&surface<18.5){
+      CITYP vec2 uv14=n.y>.58 ? townPos.xz :
+        (n.x>n.z ? vec2(townPos.z,townPos.y) : townPos.xy);
+      float near14=1.-smoothstep(4.,15.+hallQuality*4.,depth);
+      float micro14=1.-smoothstep(2.,6.+hallQuality*3.,depth);
+      float weather=cityNoise(uv14*1.23);
+      float grit=cityNoise(uv14*12.)-.5;
+      float fine=0.;
+      if(near14>.01)fine=(cityNoise(uv14*38.)-.5)*near14;
+      if(hallQuality>.5&&micro14>.01)fine+=(cityNoise(uv14*93.)-.5)*micro14;
+      if(surface<11.5){
+        float scratch=cityNoise(uv14*vec2(12.,42.)+grit*.22);
+        float grainy=cityNoise(uv14*vec2(19.,23.))-.5;
+        float age=cityNoise(uv14*vec2(1.7,.32)+vec2(1.2,0.))-.5;
+        float pit=smoothstep(.34,.55,fine+.28*grit);
+        float damp=(1.-smoothstep(.15,1.20+weather*.55,uv14.y))*smoothstep(.23,.66,cityNoise(uv14*vec2(2.4,.8)));
+        lightColor*=.99+.14*(weather-.5)+.12*grit+.20*fine+.068*(scratch-.5)+.095*grainy+.16*age-.13*pit-.19*damp;
+        lightColor=mix(lightColor,lightColor*vec3(.77,.83,.66),damp*.30);
+        lightColor*=.80+.20*smoothstep(.30,1.05+weather*.44,uv14.y);
+        lightColor*=.92+.08*smoothstep(.0,.11,abs(fract((uv14.y-.45)/1.75)-.05));
+      }else if(surface<13.5){
+        vec2 timber=surface<12.5?uv14:uv14.yx;
+        float fibre=timber.x*81.+cityNoise(timber*vec2(9.,1.4))*5.;
+        float knot=cityNoise(timber*vec2(12.,2.8));
+        float weatheredWood=cityNoise(timber*vec2(29.,3.2))-.5;
+        lightColor*=.94+.23*grit+.15*fine+.075*near14*sin(fibre)+.19*weatheredWood+.13*knot+.14*(weather-.5);
+      }else if(surface<14.5){
+        vec2 st=uv14*vec2(2.4,5.25)+.048*grit+.025*fine;
+        st.x+=floor(st.y)*.49;
+        vec2 b=abs(fract(st)-.5);
+        float edge=max(b.x,b.y);
+        float joint=smoothstep(.418,.495,edge);
+        lightColor*=.82+.34*cityHash(floor(st))+.16*grit+.2*fine+.16*smoothstep(.32,.43,edge);
+        lightColor=mix(lightColor,vec3(.27,.235,.19),joint*.83);
+      }else if(surface<15.5){
+        float broad=cityNoise(uv14*.60);
+        float compact=cityNoise(uv14*vec2(1.4,.48));
+        float gravel=smoothstep(.72,.93,cityNoise(uv14*24.));
+        float scuff=cityNoise(uv14*vec2(5.,1.3));
+        lightColor*=.91+.22*grit+.18*fine+.29*(broad-.5)+.10*(scuff-.5)-.14*smoothstep(.51,.81,compact);
+        lightColor+=vec3(.11,.087,.063)*gravel*near14;
+      }else if(surface<16.5){
+        float flow=sin(uv14.y*13.+uv14.x*4.-worldClock*2.7+grit*1.7);
+        vec3 eye=normalize(hallEye-worldPos);
+        float shine=pow(1.-abs(eye.y),2.);
+        lightColor=mix(lightColor,vec3(.39,.42,.39),.09+shine*.33)+.014*flow+.016*grit;
+        lightColor+=.094*smoothstep(.74,1.,flow)*weather;
+      }else if(surface<17.5){
+        // Irregular, rounded cobbles, not the large square blocks of the old material.
+        CITYP vec2 st=uv14*vec2(4.65,3.9);
+        st+=vec2(cityNoise(uv14*2.7),cityNoise(uv14*3.1+vec2(4.,1.)))*.57;
+        CITYP float row=floor(st.y);
+        st.x+=row*.47+cityHash(vec2(row,3.))*1.12;
+        CITYP vec2 cell=floor(st);
+        float h=cityHash(cell);
+        vec2 shift=vec2(cityHash(cell+7.)-.5,cityHash(cell+15.)-.5)*.11;
+        vec2 f=abs(fract(st)-.5+shift);
+        float edge=pow(pow(f.x,3.)+pow(f.y,3.),.33333)+.046*(grit+fine);
+        float joint=smoothstep(.422,.51,edge);
+        float bevel=smoothstep(.33,.44,edge)*(1.-joint);
+        vec3 stone=lightColor*(.80+.35*h+.13*grit+.24*fine-.14*bevel);
+        stone+=vec3(.060,.028,-.010)*(weather-.5);
+        vec3 mortar=vec3(.28,.25,.22)*(.85+.25*weather);
+        lightColor=mix(stone,mortar,joint*.78);
+        float wet=smoothstep(.47,.78,cityNoise(uv14*.78));
+        lightColor=mix(lightColor,lightColor*.77+vec3(.035,.047,.045),wet*.68);
+      }else{
+        // Laid roof tiles, weathered individually with fine overlap shadows.
+        vec2 st=uv14*vec2(4.5,3.4);
+        st.x+=floor(st.y)*.5;
+        vec2 f=fract(st);
+        float overlap=1.-smoothstep(.02,.13,f.y);
+        float seam=1.-smoothstep(.01,.08,min(f.x,1.-f.x));
+        float rib=sin(f.x*3.14159);
+        lightColor*=.83+.24*cityHash(floor(st))+.10*rib-.20*overlap-.12*seam+.10*grit+.12*fine;
+      }
     }
     float nearDetail=(1.-smoothstep(20.,51.,depth))*detail;
     if(surface>.5 && surface<5.5 && nearDetail>.025){
