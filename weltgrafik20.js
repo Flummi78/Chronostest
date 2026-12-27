@@ -63,7 +63,7 @@ weimarBuilding=function(block){
    if(wy+wh>h-.25)continue;
    R(wx,wy-.085,front,ww+.22,wh+.19,.11,plaster);
    R(wx,wy,front+.075,ww,wh,.06,'#3a5054');
-   if(dist<(quality===1?23:43)){
+   if(dist<(quality===1?23:quality===4?52:43)){
     R(wx,wy,front+.125,.065,wh,.04,'#d4c6a9');
     R(wx,wy+wh*.62,front+.125,ww,.06,.04,'#d4c6a9');
     R(wx,wy-.115,front+.09,ww+.30,.12,.24,'#c7b99f');
@@ -225,10 +225,10 @@ longHome=function(){
  const X=101;
  for(const side of [-1,1]){
   const x=X+side*7;
-  surfaceMaterial=30;box(x,0,22,.24,3.35,26,earth);surfaceMaterial=0;
+  surfaceMaterial=quality===4?35:30;box(x,0,22,.24,3.35,26,earth);surfaceMaterial=0;
   for(let z=9;z<=35;z+=2)box(x,0,z,.39,3.6,.31,timber);
   for(const z of [9,35]){
-   surfaceMaterial=30;box(X+side*4.5,0,z,5,3.35,.25,earth);surfaceMaterial=0;
+   surfaceMaterial=quality===4?35:30;box(X+side*4.5,0,z,5,3.35,.25,earth);surfaceMaterial=0;
    surfaceMaterial=12;box(X+side*2,0,z,.35,3.5,.4,timber);surfaceMaterial=0;
    surfaceMaterial=31;poly([[X,3.36,z],[X+side*7,3.36,z],[X+side*1,6.8,z],[X,5.25,z]],straw);surfaceMaterial=0;
    surfaceMaterial=12;box(X,3.21,z,14,.26,.38,timber);surfaceMaterial=0;
@@ -263,10 +263,10 @@ longHome=function(){
 };
 littleRoof=function(x,z){
  const p=localFrame(x,z,0,1);
- surfaceMaterial=30;localBox(p,0,0,0,8,2.6,6,earth);surfaceMaterial=0;
+ surfaceMaterial=quality===4?35:30;localBox(p,0,0,0,8,2.6,6,earth);surfaceMaterial=0;
  for(const side of [-1,1]){
   surfaceMaterial=31;poly([p(-4.55,5,0),p(4.55,5,0),p(4.55,2.34,side*3.6),p(-4.55,2.34,side*3.6)],straw);surfaceMaterial=0;
-  surfaceMaterial=30;poly([p(side*4,2.6,-3),p(side*4,2.6,3),p(side*4,5,0)],earth);surfaceMaterial=0;
+  surfaceMaterial=quality===4?35:30;poly([p(side*4,2.6,-3),p(side*4,2.6,3),p(side*4,5,0)],earth);surfaceMaterial=0;
   for(const u of [-3.88,-1,1,3.88])localBox(p,u,0,side*3,.2,2.63,.24,timber);
   localBox(p,0,0,side*3,1.8,2.21,.09,'#49362b');
  }
@@ -389,20 +389,22 @@ nilGate=function(x,z,n){
 const palmBefore20=nilPalm;
 nilPalm=function(x,z,k=1){
  const dist=Math.hypot(x-px,z-pz);
- if(dist>34||quality===1)return palmBefore20(x,z,k);
+ if(dist>(quality===4?42:34)||quality===1)return palmBefore20(x,z,k);
  const h=4.8*k,t=sceneTime,lean=.24*k*Math.sin(x*9+z*2);
- const trunk=(y,i)=>[x+lean*(y/h)**2+Math.cos(i*Math.PI/3)*(.22-.080*y/h)*k,y,z+Math.sin(i*Math.PI/3)*(.22-.080*y/h)*k];
+ const sides=quality===4?9:6,rows=quality===4?9:7;
+ const trunk=(y,i)=>[x+lean*(y/h)**2+Math.cos(i*2*Math.PI/sides)*(.22-.080*y/h)*k,y,z+Math.sin(i*2*Math.PI/sides)*(.22-.080*y/h)*k];
  surfaceMaterial=12;
- for(let j=0;j<7;j++)for(let i=0;i<6;i++)poly([trunk(h*j/7,i),trunk(h*j/7,i+1),trunk(h*(j+1)/7,i+1),trunk(h*(j+1)/7,i)],shade('#98744c',.84+.13*Math.cos(i)+.08*(j%2)));
+ for(let j=0;j<rows;j++)for(let i=0;i<sides;i++)poly([trunk(h*j/rows,i),trunk(h*j/rows,i+1),trunk(h*(j+1)/rows,i+1),trunk(h*(j+1)/rows,i)],shade('#98744c',.84+.13*Math.cos(i)+.08*(j%2)));
  surfaceMaterial=0;
  if(!nilRide&&dist<26)shadow(x,z,.4,.4,1.9);
  const X=x+lean;
- for(let i=0;i<10;i++){
+ for(let i=0;i<(quality===4?13:10);i++){
   const a=i*2.399,l=k*(1.9+i%3*.42),u=Math.sin(a),v=Math.cos(a);
   const c=['#4f7934','#477842','#839b39'][i%3];
   const stem=q=>[X+u*l*q,h+k*(.86*Math.sin(q*Math.PI)-q*(.42+.3*(i%3))+.09*Math.sin(t+i)*q),z+v*l*q];
-  for(let j=0;j<6;j++){
-   const q=j/6,b=(j+1)/6,A=stem(q),B=stem(b),C=stem((q+b)/2);
+  const leaflets=quality===4?9:6;
+  for(let j=0;j<leaflets;j++){
+   const q=j/leaflets,b=(j+1)/leaflets,A=stem(q),B=stem(b),C=stem((q+b)/2);
    const r=(.14+.27*Math.sin((q+b)*Math.PI/2))*k*(1-q*.64);
    for(const side of [-1,1]){
     const E=[C[0]+side*v*r+.10*u,C[1]-.12*k,C[2]-side*u*r+.10*v];
@@ -415,7 +417,7 @@ nilPalm=function(x,z,k=1){
 };
 const pineBefore20=pine;
 pine=function(x,y,z,k,snow){
- if(!stone||quality===1||Math.hypot(x-px,z-pz)>32)return pineBefore20(x,y,z,k,snow);
+ if(!stone||quality===1||Math.hypot(x-px,z-pz)>(quality===4?40:32))return pineBefore20(x,y,z,k,snow);
  surfaceMaterial=12;box(x,y,z,.24*k,3.8*k,.24*k,'#7c6550');surfaceMaterial=0;
  for(let row=0;row<5;row++){
   const r=(1.34-row*.21)*k,low=y+(.75+row*.58)*k,tip=low+1.55*k;
@@ -430,7 +432,7 @@ pine=function(x,y,z,k,snow){
 };
 const leafBefore20=leafTree;
 leafTree=function(x,y,z,k){
- if(!stone||quality===1||Math.hypot(x-px,z-pz)>32)return leafBefore20(x,y,z,k);
+ if(!stone||quality===1||Math.hypot(x-px,z-pz)>(quality===4?40:32))return leafBefore20(x,y,z,k);
  surfaceMaterial=12;box(x,y,z,.23*k,3.0*k,.24*k,'#c7bfac');surfaceMaterial=0;
  for(let i=0;i<5;i++)box(x+.115*k,y+(.24+i*.48)*k,z,.026,.064*k,.24*k,'#756e5e');
  const p=localFrame(x,z,0,1);

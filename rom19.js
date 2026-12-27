@@ -202,7 +202,7 @@ romanStreetDetails=function(){
 const oldRomanTree19=romanTree;
 romanTree=function(plant,far){
  const {x,z,style,scale:k}=plant,dist=Math.hypot(x-px,z-pz);
- if(far||dist>27||quality===1||style===1)return oldRomanTree19(plant,far);
+ if(far||dist>(quality===4?37:27)||quality===1||style===1)return oldRomanTree19(plant,far);
  const y=romanElevation(x,z)-hillY(x,z),pine=style===0;
  const col=pine?'#4c6542':style===2?'#7b8858':'#65794b';
  const height=(pine?3.5:2.40)*k,seed=x*.37+z*.55;
@@ -236,7 +236,7 @@ function romClear19(x,z,margin){
 let lastRomPlants19='',romPlants19=[];
 romanNature=function(){
  oldRomanNature19();
- const step=1.75,q=quality,r=q===1?16:q===2?23:28;
+ const step=quality===4?1.5:1.75,q=quality,r=q===1?16:q===2?23:q===4?35:28;
  const ax=Math.floor(px/step),az=Math.floor(pz/step),key=ax+'/'+az+'/'+q;
  if(key!==lastRomPlants19){
   romPlants19=[];lastRomPlants19=key;
@@ -250,7 +250,7 @@ romanNature=function(){
  }
  for(const {x,z,u,v,road} of romPlants19){
   const dx=x-px,dz=z-pz;if(dx*dx+dz*dz>r*r||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-2)continue;
-  const y=romanElevation(x,z)-hillY(x,z),h=(.12+.32*v)*(1-road*.8),m=q===1?2:3+(u>.45?2:0);
+  const y=romanElevation(x,z)-hillY(x,z),h=(.12+.32*v)*(1-road*.8),m=q===1?2:3+(u>.45?2:0)+(q===4?2:0);
   surfaceMaterial=0;
   for(let j=0;j<m;j++){
    const a=x+(j-m/2)*.087,b=z+.11*Math.sin(j*3.2+u),lean=.04*Math.sin(sceneTime*1.7+j+x*.5);

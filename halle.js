@@ -55,7 +55,7 @@ function portalMist(portal,P){
     }
   }
   if(open){
-    const sparks=gpu ? [8,16,24][graphicsProfiles[quality].tier] : 16;
+    const sparks=gpu ? [8,16,24,34][graphicsProfiles[quality].tier] : 16;
     for(let j=0;j<sparks;j++){
       const v=(j*5.36/sparks+time*(.34+(j%3)*.07))%5.36;
       const y=.49+v,u=Math.sin(j*2.39+time*.68)*half(y)*.75;
@@ -145,7 +145,7 @@ function instituteIntro(on){
 }
 
 function hallVault19(){
-  const R=22.5,base=9.43,rise=4.72,n=quality===1?16:24;
+  const R=22.5,base=9.43,rise=4.72,n=quality===1?16:quality===4?30:24;
   const ribs=[-22.50,-18,-11,0,11,18,22.50];
   // Longitude along the hall, angular coordinate across the elliptical vault.
   const P=(a,z,offset=0)=>[(R-offset)*Math.cos(a),base+(rise-offset)*Math.sin(a),z];
@@ -191,7 +191,7 @@ function hallVault19(){
   }
   // Transverse load-bearing ribs spring precisely from the existing pier capitals.
   for(const z of ribs){
-    const steps=quality===1?20:32;
+    const steps=quality===1?20:quality===4?48:32;
     for(let j=0;j<steps;j++){
       const a=j*Math.PI/steps,b=(j+1)*Math.PI/steps;
       const t=shade('#ac9e89',.94+.08*Math.abs(Math.sin(j*5.7+z)));
@@ -392,7 +392,7 @@ function rewardPlinth(x,z,width,depth,top,accent){
 
 // Rings share a radial profile so the inside and lip of a vessel are visible.
 function rewardVessel(x,z,profile,metal){
-  const steps=quality===1?12:20;
+  const steps=quality===1?12:quality===4?32:20;
   for(let i=0;i<steps;i++){
     const a=2*Math.PI*i/steps,b=2*Math.PI*(i+1)/steps;
     const point=([y,r],angle)=>[x+r*Math.cos(angle),y,z+r*Math.sin(angle)];

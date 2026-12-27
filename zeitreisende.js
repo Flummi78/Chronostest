@@ -132,7 +132,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     const [dx,dy,dz]=d.map(v=>v/len);
     const l=Math.hypot(dy,dz),u=l>.0001?[0,-dz/l,dy/l]:[0,1,0];
     const v=[dy*u[2]-dz*u[1],-dx*u[2],dx*u[1]];
-    const count=Math.max(r,q)<.04?6:11;
+    const count=!portrait&&quality===4?(Math.max(r,q)<.04?9:17):(Math.max(r,q)<.04?6:11);
     const ring=(p,w,i)=>{const t=i*2*Math.PI/count;return p.map((c,k)=>c+w*(u[k]*Math.sin(t)+v[k]*Math.cos(t)))};
     for(let i=0;i<count;i++)face([ring(a,r,i),ring(a,r,i+1),ring(b,q,i+1),ring(b,q,i)],worldTint(color,.91+.092*Math.cos(i*2*Math.PI/count)));
   }
@@ -141,6 +141,7 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     link(a,mid,start,peak,c);link(mid,b,peak,finish,c)
   }
   function shells(rings,color,segments=9){
+    if(!portrait&&quality===4)segments=Math.ceil(segments*1.6);
     const corner=([x,y,z,rx,rz],i)=>[x+rx*Math.cos(i*2*Math.PI/segments),y,z+rz*Math.sin(i*2*Math.PI/segments)];
     for(let j=1;j<rings.length;j++) for(let i=0;i<segments;i++){
       const n=(i+1)%segments,a=rings[j-1],b=rings[j];
@@ -151,7 +152,9 @@ function travelerModel(person,phase,amount,emit,mud=false,running=0,look=0,secon
     }
   }
   function oval(x,y,z,rx,ry,rz,color){
-    shells([[x,y-ry,z,0,0],[x,y-ry*.59,z,rx*.83,rz*.83],[x,y+ry*.28,z,rx,rz],[x,y+ry*.78,z,rx*.72,rz*.72],[x,y+ry,z,0,0]],color);
+    const rings=[[x,y-ry,z,0,0],[x,y-ry*.59,z,rx*.83,rz*.83],[x,y+ry*.28,z,rx,rz],[x,y+ry*.78,z,rx*.72,rz*.72],[x,y+ry,z,0,0]];
+    if(!portrait&&quality===4)rings.splice(3,0,[x,y+ry*.55,z,rx*.88,rz*.88]);
+    shells(rings,color);
   }
   function band(x,y,z,w,t,d,color) {
     shells([[x,y,z,0,0],[x,y,z,w,d],[x,y+t,z,w,d],[x,y+t,z,0,0]],color);

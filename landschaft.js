@@ -164,7 +164,7 @@ const steppeCells=(()=>{
  return cells;
 })();
 function windMeadow(){
- const q=Number(quality),radius=[0,24,32,41][q],t=hallMotionReduced?0:sceneTime;
+ const q=Number(quality),radius=[0,24,32,41,46][q],t=hallMotionReduced?0:sceneTime;
  const sy=projectedCamera.sy,cy=projectedCamera.cy;
  for(let a=Math.floor((px-radius)/12);a<=Math.floor((px+radius)/12);a++)
  for(let b=Math.floor((pz-radius)/12);b<=Math.floor((pz+radius)/12);b++){
@@ -191,7 +191,7 @@ function windMeadow(){
     }
     if(d<95&&seed<2)for(let j=-1;j<2;j++)poly([[x+j*.16,y+k*.58,z+.34*k],[x+j*.16+.055,y+k*.67,z+.34*k],[x+j*.16-.045,y+.64*k,z+.34*k]],'#cc5b32');
    }
-   const n=d>290?3:3+q;
+   const n=d>290?3:3+q+(q===4?2:0);
    for(let j=0;j<n;j++){
     const m=Math.cos(seed+j*2.4),l=Math.sin(seed+j*2.4),r=bush?.59:.1;
     const X=x+r*m*k,Z=z+r*l*k;
@@ -226,6 +226,31 @@ function mountainEntrance(site){
  }
 }
 function caveRelief(bounds){
+ if(quality===4){
+  const {x,minZ,maxZ,ceiling}=bounds,old=surfaceMaterial;
+  const tones=['#716157','#746359','#78675c','#6e6055','#75665a'];
+  surfaceMaterial=32;
+  for(let face=0;face<4;face++){
+   const side=face<2,sign=face%2?1:-1,start=side?minZ:-x,len=side?maxZ-minZ:2*x,n=Math.ceil(len/1.05),rows=7;
+   const pt=(i,r)=>{
+    const a=start+len*i/n,t=r/rows,k=.54*Math.sin(a*1.85+face*2.7+t*23.)+.32*Math.sin(a*.67+t*14.);
+    const clearance=side?.53:Math.abs(a)<3.8?.018:face===3?.18:.52;
+    const inset=clearance*(.48+.38*k);
+    const y=-.12+(ceiling+.24)*t+(r&&r<rows?.16*k:0);
+    return side?[sign*(x-inset),y,a]:[a,y,(sign<0?minZ:maxZ)-sign*inset];
+   };
+   for(let i=0;i<n;i++)for(let r=0;r<rows;r++){
+    const a=pt(i,r),b=pt(i+1,r),c=pt(i+1,r+1),d=pt(i,r+1);
+    poly([a,b,c],tones[(i+r)%5]);poly([a,c,d],tones[(i+r+1)%5]);
+   }
+  }
+  for(let i=0;i<34;i++){
+   const u=(x-1.6)*Math.sin(i*4.6),v=minZ+1.7+(i*7.31)%(maxZ-minZ-3.4),r=.42+.34*Math.cos(i*1.8);
+   const p=(j,t)=>[u+2*r*Math.sin(j*Math.PI/4)*(1-t),ceiling+.04-(.48+r)*t,v+2*r*Math.cos(j*Math.PI/4)*(1-t)];
+   for(let j=0;j<8;j++){poly([p(j,0),p(j+1,0),p(j+1,.53),p(j,.53)],tones[(j+i)%5]);poly([p(j,.53),p(j+1,.53),p(j,1)],tones[(j+i+1)%5])}
+  }
+  surfaceMaterial=old;return;
+ }
  const {x,minZ,maxZ,ceiling}=bounds;
  const tint=['#796454','#58483f','#705845','#614d42','#8a735e'];
  for(let face=0;face<4;face++){
@@ -249,7 +274,7 @@ function caveRelief(bounds){
  }
 }
 function fireShadows(){
- if(+quality!==3)return;
+ if(+quality<3)return;
  const t=hallMotionReduced?0:sceneTime;
  const cast=(x,z,w,h)=>{
   const dx=x-4-.08*Math.sin(6*t),dz=z-3-.07*Math.cos(8*t),r=Math.hypot(dx,dz)||.01;

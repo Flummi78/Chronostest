@@ -106,8 +106,8 @@ function approaches18(){
 }
 
 function meadow18(city){
- const q=quality,range=[0,17,23,29][q],step=q===1?3:2;
- let budget=[0,55,115,190][q];
+ const q=quality,range=[0,17,23,29,35][q],step=q===1?3:q===4?1.7:2;
+ let budget=[0,55,115,190,275][q];
  const ax=Math.floor(px/step),az=Math.floor(pz/step),radius=Math.ceil(range/step)+1;
  const key=[city,q,ax,az].join('/');
  if(tileKey557!==key){
@@ -130,7 +130,7 @@ function meadow18(city){
  }}
  visible.sort((a,b)=>a.d2-b.d2);
  for(const {x,z,u,v} of visible.slice(0,budget)){
- const y=city?weimarElevation(x,z):medievalElevation(x,z),h=(.13+.33*v)*(city?1:1-.77*roadCoverage18(x,z)),lean=wind556(x,z),m=q===1?2:q===2?4:7;
+ const y=city?weimarElevation(x,z):medievalElevation(x,z),h=(.13+.33*v)*(city?1:1-.77*roadCoverage18(x,z)),lean=wind556(x,z),m=q===1?2:q===2?4:q===4?9:7;
  for(let j=0;j<m;j++){
  const r=x+.15*(j-m/2),w=.132/q,k=z+.18*Math.sin(j*5);
  poly([[r-w,y-.025,k],[r+w,y-.025,k+.055],[r+lean+.067*(j-m/2),y+h*(1+.3*Math.cos(j)),k+.05]],['#638042','#8fa349','#50713d','#a0ac55'][(j+Math.floor(u*4))%4])
@@ -152,7 +152,7 @@ meadow556=meadow18;
 // The older switchWorld labels were fixed text, independent from asset version.
 const hudVersion18=document.querySelector('#hud b');
 if(hudVersion18){
- const refresh18=()=>{const t=hudVersion18.textContent;if(typeof t==='string'&&/5\.5\.1[56789]/.test(t))hudVersion18.textContent=t.replace(/5\.5\.1[56789]/g,'5.5.20')};
+ const refresh18=()=>{const t=hudVersion18.textContent;if(typeof t==='string'&&/5\.5\.1[56789]/.test(t))hudVersion18.textContent=t.replace(/5\.5\.1[56789]/g,'5.5.21')};
  refresh18();
  if(typeof MutationObserver!=='undefined')new MutationObserver(refresh18).observe(hudVersion18,{childList:true,characterData:true,subtree:true});
 }

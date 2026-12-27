@@ -397,6 +397,19 @@ void main(){
         float glint=smoothstep(.70,1.45,ripple*.62+crossWave)*grazing;
         lightColor=mix(lightColor,reflection+glint*vec3(.19,.20,.16),outdoorDetail);
       }
+      if(hallQuality>2.5){
+        CITYP vec2 p=townPos.xz;
+        float reach=1.-smoothstep(15.,70.,depth);
+        float a=sin(dot(p,vec2(5.3,9.1))+worldClock*3.1+sin(p.y*.51)*1.6);
+        float b=sin(dot(p,vec2(-13.1,4.7))-worldClock*2.7+sin(p.x*.72));
+        vec3 waveNormal=normalize(vec3(a*.13+b*.045,1.,b*.12+a*.035));
+        vec3 eye=normalize(hallEye-townPos);
+        vec3 sun=normalize(vec3(-.62,.68,.39));
+        float glitter=pow(max(0.,dot(reflect(-sun,waveNormal),eye)),24.);
+        float fresnel=pow(1.-clamp(abs(dot(waveNormal,eye)),0.,1.),3.);
+        vec3 reflection=mix(lightColor,vec3(.59,.75,.83),.17+.54*fresnel);
+        lightColor=mix(lightColor,reflection+vec3(.27,.29,.26)*glitter*reach+.024*(a+b),.71);
+      }
       gl_FragColor=vec4(mix(lightColor,fog,smoothstep(farPlane*.25,farPlane,depth)*.90),1.);
       return;
     }
@@ -436,6 +449,7 @@ void main(){
     }
     if(surface>30.5&&surface<31.5){
       CITYP vec2 p=townPos.xz;
+      if(hallQuality>2.5&&n.y<.34)p=n.x>n.z?townPos.zy:townPos.xy;
       float age=cityNoise(p*.73),fiber=cityNoise(p*vec2(4.,38.));
       float shafts=cityNoise(p*vec2(2.,67.));
       lightColor*=.86+.25*fiber+.19*shafts+.15*(age-.5);
@@ -446,6 +460,23 @@ void main(){
       float strata=sin(p.y*8.+cityNoise(p*.65)*5.+cityNoise(p*2.7)*1.7);
       float chips=cityNoise(p*8.5),age=cityNoise(p*.61);
       lightColor*=.88+.20*age+.16*chips+.055*strata+.10*(cityNoise(p*28.)-.5);
+    }
+    if(surface>35.5&&surface<36.5&&hallQuality>2.5){
+      CITYP vec2 p=n.x>n.z?townPos.zy:townPos.xy;
+      if(n.y>.55)p=townPos.xz;
+      float cluster=cityNoise(p*3.9),leaf=cityNoise(p*27.5);
+      float reach=1.-smoothstep(8.,34.,depth);
+      lightColor*=.84+.23*cluster+.12*leaf;
+      lightColor+=reach*smoothstep(.57,.87,leaf)*vec3(.047,.075,.016);
+    }
+    if(surface>34.5&&surface<35.5){
+      CITYP vec2 p=n.x>n.z?townPos.zy:townPos.xy;
+      if(n.y>.72)p=townPos.xz;
+      float age=cityNoise(p*.63),grit=cityNoise(p*16.);
+      float fibre=cityNoise(p*vec2(83.,9.));
+      float erosion=smoothstep(.55,.82,cityNoise(p*2.0));
+      lightColor*=.88+.20*age+.15*grit+.08*fibre-.10*erosion;
+      lightColor*=.89+.11*smoothstep(.05,.70,townPos.y);
     }
     if(surface>33.5&&surface<34.5){
       CITYP vec2 p=townPos.xz;lightColor*=.83+.23*cityNoise(p*.63)+.13*cityNoise(p*16.);
@@ -645,6 +676,47 @@ void main(){
         float patina=noise(vec2(uv.x*2.5,uv.y*.76));
         lightColor*=1.+outdoorDetail*((patina-.5)*.24+(grain-.5)*.085);
       }
+    }
+    if(hallQuality>2.5){
+      // Extra-scale physical surface relief. Use world coordinates so details never slide with the camera.
+      CITYP vec2 tex=n.y>.58?townPos.xz:(n.x>n.z?townPos.zy:townPos.xy);
+      float close=1.-smoothstep(11.,45.,depth);
+      float macro=cityNoise(tex*2.8);
+      float medium=cityNoise(tex*13.4);
+      float micro=cityNoise(tex*43.8);
+      float finest=cityNoise(tex*97.0);
+      float fineFade=1.-smoothstep(3.,16.,depth);
+      float materialGrain=(medium-.5)*.11+(micro-.5)*.16*close+(finest-.5)*.105*fineFade;
+      float relief=(cityNoise(tex*15.0+vec2(.09,.04))-cityNoise(tex*15.0-vec2(.09,.04)))*.21;
+      float natural=smoothstep(.40,.81,macro);
+      if(surface>=.5) {
+        float grit=smoothstep(.65,.92,micro);
+        float finish=surface>8.5&&surface<10.5?.38:surface>35.5&&surface<36.5?.72:1.;
+        lightColor*=1.+finish*close*(materialGrain+relief+.040*(natural-.5));
+        lightColor+=close*grit*vec3(.032,.026,.018)*fineFade;
+        if(surface>11.5&&surface<13.5){
+          CITYP vec2 wood=surface<12.5?tex:tex.yx;
+          float woodFibre=cityNoise(wood*vec2(80.,4.));
+          lightColor*=1.+close*(woodFibre-.5)*.13;
+        }
+        if(surface>30.5&&surface<31.5){
+          // Thatch: on vertical gables use projected wall coordinates, not only the horizontal position.
+          float straw=cityNoise(tex*vec2(74.,7.));
+          lightColor*=1.+close*(straw-.5)*.20;
+        }
+        if(surface>8.5&&surface<10.5){
+          float polish=pow(max(0.,dot(normalize(hallEye-townPos),normalize(vec3(-.4,.85,.31)))),9.);
+          lightColor+=close*polish*vec3(.032,.024,.016);
+        }
+      } else {
+        // Plain cloth, wood, pottery and character props receive a restrained fine material finish.
+        float weave=cityNoise(tex*vec2(58.,36.));
+        lightColor*=1.+close*((medium-.5)*.065+(weave-.5)*.10*fineFade);
+      }
+      // Directional bounce light and stronger normal response, without changing scene colors or markers.
+      float sunFacing=abs(dot(normalize(surfaceNormal+vec3(.00001)),normalize(vec3(-.62,.68,.39))));
+      float bounce=.93+.12*sunFacing;
+      lightColor*=mix(1.,bounce,hallLight>.5?.40:.8);
     }
     if(hallLight>.5){
       float torch=1.-smoothstep(.6,8.5,length(vec3(abs(worldPos.x)-8.3,worldPos.y-1.6,abs(worldPos.z)-10.7)));
