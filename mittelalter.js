@@ -157,9 +157,9 @@ const medievalHouses=[
   [-22,49,9,6,3.8],[-29.5,48.5,4,5,2.4],[23,43,8,7,5.4],[29,43,4,7,4.3]
 ];
 const medievalBoundary=136;
-const medievalWallsAt={halfWidth:44,south:-50,north:18};
-const medievalStreetXs=[-33,-19,0,19,33];
-const medievalStreetZs=[-39,-28,-5,5];
+const medievalWallsAt={halfWidth:60,south:-74,north:18};
+const medievalStreetXs=[-46,-33,-19,0,19,33,46];
+const medievalStreetZs=[-60,-50,-39,-28,-5,5];
 for(const side of [-1,1]){
   // Continuous frontages around two new side streets and a southern square.
   for(const z of [-33.7,-23,-15.0,1.8,11.5]){
@@ -182,6 +182,90 @@ for(const side of [-1,1])for(const z of [-32,-19,-10,2,12,20]){
 medievalHouses.push([-48,12,6.6,4.2,3.8],[47,-13,7.3,4.9,3.5],[47,42,6.4,4.0,3.7],[-55,66,8.0,5.0,3.6]);
 for(const side of [-1,1])for(let i=0;i<5;i++)medievalHouses.push([side*(6+7.7*i),-45,5.6,4.6,4+i%3]);
 medievalHouses.push([22,73,9,6,4],[33,74,7,5,3],[56,74,9,7,4.6],[63,78,4,4,3],[-44,73,10,6,4],[-55,74,6,5,3],[-43,119,9,7,4.2],[-53,118,6,5,3.8],[49,125,8,6,4.1],[60,124,9,7,4.5],[81,94,8,6,4]);
+// North German model town c. 1400, inspired by Osnabrück's old town.
+// Extend west, east and south; the river, farm and monastery stay in place.
+const cityStyles17=new Map();
+const addCity17=(x,z,w,d,h,kind,fx,fz)=>{
+ const v=[x,z,w,d,h];medievalHouses.push(v);cityStyles17.set(v,{kind,fx,fz});return v
+};
+// A more diverse central market frontage, including a stone civic building.
+for(const [i,kind,fx,fz] of [
+ [0,'merchant',1,0],[1,'timber',1,0],[2,'timber',1,0],[3,'merchant',1,0],
+ [4,'stone',-1,0],[5,'merchant',-1,0],[6,'timber',-1,0],
+ [8,'civic',0,1],[9,'timber',0,-1],[10,'merchant',0,-1]
+])cityStyles17.set(medievalHouses[i],{kind,fx,fz});
+const civicHouse17=medievalHouses[8];
+// Resolve three small overlaps in the old frontage while preserving the original station locations.
+medievalHouses[4][0]=12.35;medievalHouses[4][2]=4.0;
+for(const h of medievalHouses)if(Math.abs(Math.abs(h[0])-11.3)<.03&&h[1]===-15){h[1]=h[0]<0?-16.6:-17.1;h[3]=4.4}
+
+// New western/eastern quarters: irregular frontage lines, workshops and warehouses.
+for(const side of [-1,1]){
+ const zs=[-44.8,-36.3,-26.4,-17.8,2.1,10.7];
+ zs.forEach((z,i)=>{
+  const x=side*(side===-1&&i===5?55.4:54.05+.47*Math.sin(i*2.7+side)),w=5.8+(i%3)*.51,d=5.05+(i%3)*.47,h=4.75+(i%4)*.69;
+  addCity17(x,z,w,d,h,i%3===0?'merchant':i%4===2?'stone':'timber',-side,0)
+ });
+ // The southern ends of the older lanes open into the new quarters.
+ for(const z of [-55.3,-67.3])for(let i=0;i<5;i++){
+  const x=side*([7.5,13.8,25.9,39.4,53.35][i]+.32*Math.sin(i*3+z));
+  // Space for churchyard, market well and the widening of the main street.
+  if(side===1&&i<2)continue;
+  if(side===-1&&z>-60&&i<2)continue;
+  addCity17(x,z+.53*Math.cos(i*2.1+side),4.75+(i%3)*.52,5.6+(i%2)*.7,4.7+((i+(z<-60?1:0))%4)*.72,
+   i%3===1?'merchant':i%4===2?'stone':'timber',0,z<-60?1:-1)
+ }
+}
+const church17=addCity17(14.2,-59.2,9.5,14.4,8.4,'church',0,1);
+const townWell17={x:-10.7,z:-57.6,r:1.04};
+// Buildings outside the new gate, immediately beside the incoming tracks.
+addCity17(-6.25,-79.1,5.2,5.4,4.1,'timber',1,0);
+addCity17(6.8,-80.2,5.7,6.1,4.7,'merchant',-1,0);
+addCity17(-66.5,1.4,5.5,5.1,4.2,'timber',0,-1);
+addCity17(66.2,-11.5,5.4,5.1,4.4,'timber',0,1);
+const isSquare17=(x,z)=>(x>2.7&&x<23&&z> -67&&z< -51)||(x> -16&&x< -3&&z> -62.7&&z< -52);
+const approachPaths17=[
+ // End points fade into the countryside; split the north approach at the existing river bridge.
+ [[0,11],[0,17.9],[.16,22.9]],
+ [[0,33.2],[0,38.5],[-.18,45.7]],
+ [[0,-65],[0,-74],[.45,-80],[.9,-87],[2.25,-96],[2.85,-106]],
+ [[-50,-5],[-60,-5],[-67,-5.45],[-77,-6.8],[-87,-8.2],[-98,-8.8]],
+ [[50,-5],[60,-5],[67,-4.65],[76,-3.3],[88,-1.8],[98,-1.9]]
+];
+const trackRuns17=approachPaths17.map((path,id)=>{
+ const samples=[];let total=0;
+ for(let k=0;k<path.length-1;k++){
+  const [x,z]=path[k],[X,Z]=path[k+1],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz),steps=Math.ceil(L/.85);
+  for(let i=0;i<steps;i++){
+   const f=i/steps; samples.push({x:x+dx*f,z:z+dz*f,ux:dx/L,uz:dz/L,t:total+L*f});
+  }
+  total+=L;
+ }
+ const [x,z]=path.at(-1),last=samples.at(-1);samples.push({x,z,ux:last.ux,uz:last.uz,t:total});
+ return {id,samples,total,bounds:[Math.min(...path.map(p=>p[0]))-4,Math.max(...path.map(p=>p[0]))+4,Math.min(...path.map(p=>p[1]))-4,Math.max(...path.map(p=>p[1]))+4]}
+});
+function trackInfo17(x,z){
+ let best=null,dd=Infinity;
+ for(const run of trackRuns17){
+  const [a,b,c,d]=run.bounds;if(x<a||x>b||z<c||z>d)continue;
+  for(let i=1;i<run.samples.length;i++){
+   const p=run.samples[i-1],q=run.samples[i],dx=q.x-p.x,dz=q.z-p.z,L=dx*dx+dz*dz;
+   const f=Math.max(0,Math.min(1,((x-p.x)*dx+(z-p.z)*dz)/L)),u=p.x+f*dx,v=p.z+f*dz,r=(x-u)**2+(z-v)**2;
+   if(r<dd){dd=r;best={distance:Math.sqrt(r),side:(x-u)*p.uz-(z-v)*p.ux,t:p.t+f*(q.t-p.t),total:run.total,id:run.id}}
+  }
+ }
+ return best
+}
+function trackWet17(x,z){
+ const p=trackInfo17(x,z);if(!p||p.distance>2.25||p.t>p.total-1)return false;
+ return Math.abs(Math.abs(p.side)-.86)<.35||p.distance<.62&&Math.sin(p.t*.72+p.id)>.25
+}
+function wallBlocked17(x,z,margin=.75){
+ const {halfWidth,south,north}=medievalWallsAt;
+ return Math.abs(Math.abs(x)-halfWidth)<margin&&z>south-margin&&z<north+margin&&Math.abs(z+5)>2.15||
+ (Math.abs(z-north)<margin||Math.abs(z-south)<margin)&&Math.abs(x)<halfWidth+margin&&Math.abs(x)>2.15
+}
+
 const medievalStalls=[-7,-4.5,4.5,7,9.5];
 const castleBounds={x:10,z0:-12,z1:12,ceiling:7.8};
 function enterMedievalCastle(){
@@ -202,9 +286,7 @@ function medievalPass(x,z){
  if(locals13.some(([a,b])=>Math.hypot(x-a,z-b)<.77&&Math.hypot(x-a,z-b)<Math.hypot(px-a,pz-b))||play13.some(p=>close13(p,x,z,.62)&&Math.hypot(x-p.x,z-p.z)<Math.hypot(px-p.x,pz-p.z)))return false;
  if(carts558.some(([a,b])=>Math.abs(x-a)<1&&z>b-1.08&&z<b+2.03))return false;
  if(lanes558.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+.31&&Math.hypot(x-p.x,z-p.z)<Math.hypot(px-p.x,pz-p.z)))return false;
- const {halfWidth,south,north}=medievalWallsAt;
-  if(Math.abs(Math.abs(x)-halfWidth)<.75&&z>south-.8&&z<north+.8&&Math.abs(z+5)>2.15) return false;
-  if((Math.abs(z-north)<.75||Math.abs(z-south)<.75)&&Math.abs(x)<halfWidth+.8&&Math.abs(x)>2.15) return false;
+ if(wallBlocked17(x,z)||gateCartBlocked17(x,z)||Math.hypot(x-townWell17.x,z-townWell17.z)<townWell17.r)return false;
   if(Math.hypot(x-21.3,z-38.2)<.71)return false;
   if(fenced556(x,z)||Math.hypot(x-4,z-9)<.94)return false;
   if(Math.abs(x+24.8)<1.17&&Math.abs(z-39.58)<.57)return false;
@@ -231,7 +313,7 @@ function medievalArch(x,z,w,h,color,urban=false){
   surfaceMaterial=0;
 }
 function cityHouse15(x,z){
-  return Math.abs(x)<=52&&z>=-56&&z<=23;
+  return Math.abs(x)<=70&&z>=-84&&z<=23;
 }
 function medievalBuilding(x,z,w,d,h,i){
   const town14wall=cityHouse15(x,z);
@@ -298,11 +380,11 @@ function seedMedievalLand(x0,x1,z0,z1,step){
   for(let x=x0;x<x1;x+=step)for(let z=z0;z<z1;z+=step){
     const x2=Math.min(x+step,x1),z2=Math.min(z+step,z1),u=(x+x2)/2,v=(z+z2)/2;
     const river=z>=24&&z<32;
-    const town=Math.abs(u)<44&&v>-50&&v<18;
-    const road=Math.abs(u)<3.15||(town&&(medievalStreetXs.some(i=>Math.abs(u-i)<2.1)||medievalStreetZs.some(i=>Math.abs(v-i)<2.25)))||
-      Math.abs(u)<72&&(Math.abs(v+5)<2.15||Math.abs(v-36)<2.4);
+    const town=townBounds14(u,v);
+    const road=Math.abs(u)<3.15||(town&&(isSquare17(u,v)||medievalStreetXs.some(i=>Math.abs(u-i)<2.1)||medievalStreetZs.some(i=>Math.abs(v-i)<2.25)))||
+      Math.abs(u)<100&&(Math.abs(v+5)<2.15||Math.abs(v-36)<2.4)||!!trackInfo17(u,v)&&trackInfo17(u,v).distance<2.1;
     const growth=Math.sin(u*.075+v*.083)+.62*Math.cos(v*.112-u*.061);
-    const field=u<-35&&u>-83&&v>46&&v<85||u>42&&u<82&&v>-38&&v<-17;
+    const field=u<-35&&u>-83&&v>46&&v<85||u>78&&u<113&&v>-38&&v<-17;
     const color=river?'#567e82':town?(road?'#8a7965':'#76664f'):road?'#9b8565':field?'#a59a67':growth>.52?'#738456':'#88935e';
     const point=(a,b)=>[a,medievalElevation(a,b),b+(stream556(a)-28)*Math.max(0,Math.min(1,(12-Math.abs(b-28))/8))];
     const corners=[point(x,z),point(x2,z),point(x2,z2),point(x,z2)];
@@ -310,14 +392,14 @@ function seedMedievalLand(x0,x1,z0,z1,step){
       color:worldTint(color,.94+.08*Math.abs(Math.sin(u*.6+v*.5)))});
   }
 }
-seedMedievalLand(-64,64,-64,24,4);
+seedMedievalLand(-76,76,-88,24,4);
 
-seedMedievalLand(-64,64,32,80,4);
-for(const [a,b] of [[-304,-64],[64,304]]){
-  seedMedievalLand(a,b,-64,24,8);
+seedMedievalLand(-76,76,32,80,4);
+for(const [a,b] of [[-304,-76],[76,304]]){
+  seedMedievalLand(a,b,-88,24,8);
   seedMedievalLand(a,b,32,80,8);
 }
-seedMedievalLand(-304,304,-304,-64,8);
+seedMedievalLand(-304,304,-304,-88,8);
 seedMedievalLand(-304,304,80,304,8);
 const strips556=new Map();
 for(const t of medievalLandTiles){const id=Math.floor(t.u/32);if(!strips556.has(id))strips556.set(id,[]);strips556.get(id).push(t)}
@@ -327,9 +409,9 @@ function buildMedievalGround(){
     if(squared>153**2||dx*projectedCamera.sy+dz*projectedCamera.cy < -projectedCamera.d-11) continue;
     // Only the central market axis and two main cross streets have cobbles.
     // Remaining lanes and yards are compacted earth, with mud in low points.
-    const unpaved=town&&(!road||!paved14(u,v));
-    surfaceMaterial=river?8:unpaved?15:town&&road?17:5;
-    if(flat)poly(corners,unpaved?road?"#856546":"#765a42":town&&road?"#918477":color,2);
+    const unpaved=town&&(!road||!paved14(u,v)),approach=!town&&road&&trackInfo17(u,v)?.distance<3;
+    surfaceMaterial=river?8:unpaved||approach?15:town&&road?17:5;
+    if(flat)poly(corners,unpaved?road?"#856546":"#765a42":town&&road?"#918477":approach?"#887458":color,2);
     else {poly(corners.slice(0,3),color,2);poly([corners[0],corners[2],corners[3]],color,2);}
 
   }
@@ -363,7 +445,7 @@ function medievalWalls(){
   medievalArch(0,south,4.3,4.7,'#9d8e7b',true);
   // Gate leaves remain open; no geometry obstructs the established passage.
   for(const z of [south,north])gateDetails15(0,z);
-  for(const x of [-halfWidth,halfWidth])sideGateDetails15(x,-5);
+  for(const x of [-halfWidth,halfWidth]){sideGateArch17(x,-5);sideGateDetails15(x,-5)}
 
 }
 function marketStall(x,z,color){
@@ -583,7 +665,7 @@ function meadow556(city){
  if(dx*dx+dz*dz>(range+step*2)**2)continue;
  if(city){
  if(Math.abs(x-32)<5||weimarRoadZs.some(k=>Math.abs(k-z)<4.2)||weimarRoadXs.some(k=>Math.abs(k-x)<4.3)||[76,112,152].some(k=>Math.abs(x-k)<4.6)||!safeTree(x,z))continue;
- }else if(Math.abs(x)<45&&z<21&&z>-51||Math.abs(z-stream556(x))<4.2||Math.abs(x)<4||Math.abs(z+5)<3||Math.abs(z-36)<3||Math.abs(x)<10&&z>47&&z<64||x>16&&x<38&&z>37&&z<56||medievalHouses.some(([a,b,w,d])=>Math.abs(x-a)<w/2&&Math.abs(z-b)<d/2))continue;
+ }else if(Math.abs(x)<medievalWallsAt.halfWidth+1&&z<21&&z>medievalWallsAt.south-2||trackInfo17(x,z)?.distance<3.1||Math.abs(z-stream556(x))<4.2||Math.abs(x)<4||Math.abs(z+5)<3||Math.abs(z-36)<3||Math.abs(x)<10&&z>47&&z<64||x>16&&x<38&&z>37&&z<56||medievalHouses.some(([a,b,w,d])=>Math.abs(x-a)<w/2&&Math.abs(z-b)<d/2))continue;
  tiles557.push({x,z,u,v});
  }
  }
@@ -754,14 +836,15 @@ function siegeExhibit(){
 }
 function medievalOutside(){
   buildMedievalGround();
-  medievalWalls();
+  drawApproaches17();medievalWalls();
   medievalHouses.forEach((v,i)=>{
     const d=Math.hypot(v[0]-px,v[1]-pz);
+    if(cityStyles17.has(v)){if(d<111)cityBuilding17(v,i,cityStyles17.get(v),d);return}
     if(d<76){medievalBuilding(...v,i);if(cityHouse15(v[0],v[1])){facade558(...v,i);facade15(...v,i)}}
     else if(d<111) simpleMedievalRoof(v,i);
   });
   extendedMedievalNature();
-  medievalDistricts();
+  medievalDistricts();cityFurniture17();drawGateTraffic17();
   for(let i=0;i<medievalStalls.length;i++)marketStall(medievalStalls[i],5.6,i%2?'#84594b':'#627665');
   for(let i=0;i<4;i++){const [x,z,c]=locals13[i];medievalPerson(x,z,c,'town',standingTurn15(i));}
   barrel(-7.3,-5.9);barrel(-6.3,-5.7);
@@ -864,10 +947,10 @@ for(let i=0;i<510;i++){
   const x=Math.sin(i*12.391+.6)*151,z=Math.cos(i*17.937+.7)*148;
   const density=Math.sin(x*.071+z*.057)+Math.cos(z*.073-x*.065);
   if(cows556.some(([u,v])=>Math.hypot(u-x,v-z)<3.2)||(z>68&&z<132&&x>-68&&x<74)||Math.abs(z-stream556(x))<6||x>-26&&x<-7&&z>42&&z<98||x>16&&x<39&&z>36&&z<59||medievalHouses.some(([a,b,w,d])=>Math.abs(x-a)<w/2+1&&Math.abs(z-b)<d/2+1)||Math.abs(x)<6||Math.abs(z+5)<5||Math.abs(z-36)<5||
-     Math.abs(x)<46&&z>-52&&z<21||density<-.27||
+     Math.abs(x)<medievalWallsAt.halfWidth+2&&z>medievalWallsAt.south-2&&z<21||trackInfo17(x,z)?.distance<4||density<-.27||
      medievalSites.some(site=>Math.hypot(site.x-x,site.z-z)<9)||
      Math.hypot(x-45,z-50)<8||Math.abs(x-45)<4&&z>50&&z<66||Math.hypot(x,z-56)<11||
-     (x<-35&&x>-83&&z>46&&z<85)||(x>42&&x<82&&z>-38&&z<-17)) continue;
+     (x<-35&&x>-83&&z>46&&z<85)||(x>78&&x<113&&z>-38&&z<-17)) continue;
   medievalGrove.push({x,z,style:i%3,scale:.82+.06*(i%9)});
 }
 function extendedMedievalNature(){
@@ -891,7 +974,7 @@ function extendedMedievalNature(){
       poly([crown(0,h*.42,-w),crown(0,h*.42,w),crown(0,h*.83,w*.53),crown(0,h,0),crown(0,h*.83,-w*.57)],shade(color,.94));
     }
   }
-  for(const [x0,z0] of [[-66,60],[55,-28]]){
+  for(const [x0,z0] of [[-66,60],[83,-28]]){
     if(Math.hypot(x0-px,z0-pz)>68) continue;
     surfaceMaterial=5;
     for(let i=0;i<10;i++){
@@ -914,6 +997,7 @@ const lanes558=[
  [d*33,-12,1.25,24,1.62,d<0?'#577487':'#ad643c','porter'],
  [d*20,-39,13,1.1,1.37,d<0?'#944f51':'#436e72','hood'],
  [d*26,-7.3,4,.82,1.14,'#80628c','basket']]),
+ [-46,-35,.75,12.5,1.13,'#756a4d','porter'],[46,-35,.69,12.1,1.17,'#5c6f6b','basket'],[-30,-60.25,10,.63,1.25,'#896349','hood'],[35,-59.9,9.5,.57,1.16,'#a06953','basket'],
  [-6,8.35,1.29,.34,.67,'hen'],[-3.35,8.77,.5,.4,.89,'chick'],[-8.43,7.68,.34,.31,.77,'chick'],
  [7.4,7.9,1.52,.56,.92,'cat'],[3.2,-2,.55,4,1.15,'dog'],[-8.42,-.8,.39,3.8,.87,'cat'],
  [-24,-28,3.8,.53,1.2,'dog'],[26,-28,2,.61,.8,'hen'],[29.8,-27,.48,.39,.66,'chick'],
@@ -930,7 +1014,7 @@ function pose558(p,t){
 }
 for(const p of lanes558)Object.assign(p,pose558(p,p.t));
 let tick558=-1;
-const locals13=[[-4.3,6.83,'#8e634a'],[2.2,6.35,'#687450'],[-6.3,-7,'#705a4c'],[8.3,-5.7,'#65556a'],[-13,-28,'#896952'],[14,-27,'#667257'],[25,-5,'#846d66'],[-25,-5,'#8e7757'],[-15.7,-19,'#586b5b'],[15.9,8,'#89564c']];
+const locals13=[[-4.3,6.83,'#8e634a'],[2.2,6.35,'#687450'],[-6.3,-7,'#705a4c'],[8.3,-5.7,'#65556a'],[-13,-28,'#896952'],[14,-27,'#667257'],[25,-5,'#846d66'],[-25,-5,'#8e7757'],[-15.7,-19,'#586b5b'],[15.9,8,'#89564c'],[-14.3,-59.2,'#836653'],[5.6,-57.7,'#667155']];
 const play13=[-1,1].map((side,i)=>({side,x:side*2,z:11,c:i?'#407276':'#b15b38'}));
 function kids13(dt){
  const chat=medievalConversation15();
@@ -1169,7 +1253,7 @@ function medievalDistricts(){
     const [x,z,color]=locals13[i];
     if(Math.hypot(x-px,z-pz)>56) continue;
     medievalPerson(x,z,color,'town',standingTurn15(i));
-    if(Math.abs(x)>19) barrel(x+1.12,z+1.05);
+    if(i<10&&Math.abs(x)>19) barrel(x+1.12,z+1.05);
   }
   for(const [x,z] of [[-7,-27],[7,-29],[22,-11],[-22,10]]){
     if(Math.hypot(x-px,z-pz)<53){
@@ -1243,13 +1327,13 @@ const heaps14=[[-6.87,2.92],[21.32,-22.3]];
 const pools14=[[.4,3.15,1.35,.61],[-1.85,-6.8,1.23,.87],[3.3,-4.75,1.42,.47],[19,-9,1.25,2.23],[-19,7,1.33,2.42],[33,-15,1.18,2.36],[-33,-32,1.15,2],[.52,-23,.84,1.52],[-5.37,7.82,.93,.56]];
 const drains14=[[-2.65,-33,1],[2.67,-12,4],[-17.51,-25,2],[20.26,-18,8],[31.65,-34,11]];
 function paved14(x,z){
- return Math.abs(x)<3.15||Math.abs(z+5)<2.25||Math.abs(z+39)<2.25||(Math.abs(x)<10&&z>0&&z<10);
+ return Math.abs(x)<3.15||Math.abs(z+5)<2.25||Math.abs(z+39)<2.25||Math.abs(z+60)<2.15||Math.abs(Math.abs(x)-46)<2.15||isSquare17(x,z)||(Math.abs(x)<10&&z>0&&z<10);
 }
-function townBounds14(x,z){return Math.abs(x)<43.4&&z>-49.4&&z<17.4}
+function townBounds14(x,z){return Math.abs(x)<medievalWallsAt.halfWidth-.6&&z>medievalWallsAt.south+.6&&z<medievalWallsAt.north-.6}
 const muddyLanes14=[[19,-9,1.55,4.6],[-19,7,1.60,5.1],[33,-15,1.55,4.8],[-33,-32,1.55,4.3]];
 const silt14={x:0,z:0,value:0,carry:0,side:1,prints:[],inside:false};
 function wet14(x,z){
- if(!townBounds14(x,z))return false;
+ if(trackWet17(x,z))return true;if(!townBounds14(x,z))return false;
  return [...pools14,...muddyLanes14].some(([a,b,r,t])=>((x-a)/r)**2+((z-b)/t)**2<.95)||
  drains14.some(([a,b,c])=>z>b&&z<c&&Math.abs(x-a-.085*Math.sin(z*1.27))<.24);
 }
@@ -1264,7 +1348,7 @@ function soil14(){
  m.carry+=dist;
  if(m.carry<.56)return;
  m.carry%=.56;m.side*=-1;
- if(!townBounds14(px,pz))return;
+ if(!townBounds14(px,pz)&&!(trackInfo17(px,pz)?.distance<3.1))return;
  const u=Math.cos(heading),v=Math.sin(heading);
  m.prints.push({x:px+u*m.side*.13,z:pz-v*m.side*.13,heading,t:sceneTime,v:m.value});
  if(m.prints.length>22)m.prints.shift();
@@ -1281,7 +1365,7 @@ function footprints14(){
  }
 }
 function town14(){
- if(Math.abs(px)>78||pz>53||pz< -83)return;
+ if(Math.abs(px)>107||pz>53||pz< -112)return;
  for(const [x,z] of trees14)if(Math.hypot(x-px,z-pz)<49){
   shadow(x,z,1.65,1.4);
   const k=.95+.1*Math.sin(x+z),b='#675444';
@@ -1486,7 +1570,11 @@ const walkingWords15=[
  ['Hermann','Handwerker','Das Holz für meine Werkstatt muss trocken bleiben.','Die Arbeit eines Lehrlings will angeleitet werden.','Die Station zu Werkstatt und Zunft liegt westlich des Marktes.','Lies nach, welche Regeln eine Zunft für einen Handwerksberuf festlegen konnte.'],
  ['Anna','Stadtbewohnerin','Heute ist in den Gassen viel los.','Nicht jeder Einwohner darf im Rat mitbestimmen.','Das Rathaus liegt östlich der Stadtmitte. Dort geht es um Bürgerrechte.','Vergleiche die Rechte der Menschen. Wohnen in der Stadt bedeutet nicht automatisch Bürgerrecht.'],
  ['Heinrich','Kaufmann','Der Markt bringt viele Menschen in die Stadt.','Ich hoffe, niemand betrügt mich beim Abwiegen.','Untersuche am Stadttor die Urkunde über den Markt.','Am Rathaus kannst du herausfinden, wer an städtischen Entscheidungen beteiligt war.'],
- ['Margarete','Marktkundin','Heute nehme ich Eier vom Markt mit.','Der Weg nach Hause führt durch die schmale Gasse.','Bei der Brücke beginnt der Weg zum Bauernhof und zum Kloster.','Die kleine Lichtkugel zur Kindheit zeigt eine freiwillige Entdeckung.']
+ ['Margarete','Marktkundin','Heute nehme ich Eier vom Markt mit.','Der Weg nach Hause führt durch die schmale Gasse.','Bei der Brücke beginnt der Weg zum Bauernhof und zum Kloster.','Die kleine Lichtkugel zur Kindheit zeigt eine freiwillige Entdeckung.'],
+ ['Ludeke','Lastenträger','Die Wagen haben tiefe Spuren im Boden hinterlassen.','Im Steinwerk lagern wir unsere Waren trocken.','Folge der Gasse zum westlichen Stadttor. Dort siehst du die Wagenspuren.','Am Markt lernst du, warum Fernhandel wichtig war.'],
+ ['Beke','Händlerin','Mein Nachbar baut ein festes steinernes Lager.','In den engen Gassen muss ich den Karren ausweichen.','Geh auf die Hauptstraße zurück, wenn du zum Rathaus oder Markt möchtest.','Schau dir die unterschiedlichen Giebel an: Nicht jedes Haus ist gleich gebaut.'],
+ ['Rolf','Fuhrmann','Auf dem Land werden die Räder ganz voller Schlamm.','Meine Pferde brauchen einen Eimer Wasser.','Am entfernteren Tor erkennst du die Spuren der Fuhrwerke.','Der Brunnen steht auf dem kleinen Platz nahe der Stadtgasse.'],
+ ['Ilse','Marktkundin','Der Kirchturm zeigt mir den Weg durch die Stadt.','Ich muss noch Mehl nach Hause bringen.','Vom Kirchplatz gelangst du auf der breiten Gasse zum Marktplatz.','Dort kannst du die Waren vom Land mit Handwerksprodukten vergleichen.']
 ];
 const standingWords15=[
  ['Grete','Marktverkäuferin','Frische Ware vom Land! Wer braucht noch etwas?','Heute kommen viele Bauern in die Stadt.','Die Station Marktplatz steht mitten zwischen den Ständen.','Überlege, warum ein gemeinsames Maß beim Einkaufen nützlich ist.'],
@@ -1498,7 +1586,9 @@ const standingWords15=[
  ['Hilde','Stadtbewohnerin','Gleich hole ich Wasser für den Haushalt.','Die Rinnen sind nach dem Regen voll.','Vergleiche eine gepflasterte Straße mit einer ungepflasterten Gasse.','Gehe für die Hauptstationen zu den großen Markern.'],
  ['Diederik','Händler','Mein Handel bringt mich auch in andere Orte.','Ein sicherer Flussübergang ist für mich wichtig.','Das Stadttor an der Brücke zeigt dir, weshalb die Lage beim Handel wichtig war.','Hinter der Brücke kannst du Kloster und Bauernhof erkunden.'],
  ['Wulf','Geselle','Ich arbeite in der Werkstatt eines Meisters.','Heute muss ich Werkzeug und Holz hinübertragen.','Westlich der Stadtmitte findest du die Lernstation Werkstatt und Zunft.','Überlege, warum Zunftregeln auch den Aufstieg erschweren konnten.'],
- ['Ida','Stadtbewohnerin','Die Kinder spielen nahe dem Markt.','Viele Kinder helfen auch zu Hause bei der Arbeit.','Die kleine Lichtkugel bei den Kindern zeigt eine Zusatzstation zur Kindheit.','Vergleiche bei der Aufgabe die Tätigkeiten von Kindern früher und heute.']
+ ['Ida','Stadtbewohnerin','Die Kinder spielen nahe dem Markt.','Viele Kinder helfen auch zu Hause bei der Arbeit.','Die kleine Lichtkugel bei den Kindern zeigt eine Zusatzstation zur Kindheit.','Vergleiche bei der Aufgabe die Tätigkeiten von Kindern früher und heute.'],
+ ['Hedwig','Stadtbewohnerin','Ich hole Wasser am Brunnen.','Die Fuhrleute kommen oft hier vorbei.','Vom Brunnen erreichst du das entfernte Stadttor über die Hauptstraße.','Am Stadttor bei der Brücke findest du die Aufgabe zu Gründungsrechten.'],
+ ['Gobelin','Kaufmann','Der Kirchturm ist schon von weitem zu sehen.','Wertvolle Waren lagern in meinem Steinwerk.','Gehe auf der Hauptstraße zum Markt. Die Kaufleute brauchen sichere Wege.','Suche am Rathaus nach den Regeln und Rechten der Stadtbewohner.']
 ];
 const childrenWords15=[
  ['Jakob','Kind','Wir haben einen Ball aus Stoff!','Ich helfe meiner Familie, wenn Arbeit ansteht.','Bei der Lichtkugel kannst du etwas über den Alltag von Kindern erfahren.','Vergleiche unser Spiel mit deinen Freizeitbeschäftigungen.'],
@@ -1590,4 +1680,355 @@ function medievalChat15(){
   const nearby=nearMedievalTalk15();
   if(nearby&&visible(nearby,3.2))streetLabel(nearby.x,nearby.height,nearby.z,nearby.n+' · '+nearby.role,4);
  }
+}
+
+// --- OSNABRÜCK-INSPIRED LATE MEDIEVAL ARCHITECTURE, 5.5.17 ---
+function cityBuilding17(v,i,style,dist){
+ const [x,z,W,D,h0]=v,{kind,fx,fz}=style,P=localFrame(x,z,fx,fz),B=(...args)=>localBox(P,...args);
+ const w=fx?D:W,d=fx?W:D,h=h0,stone=kind==='stone'||kind==='civic'||kind==='church',mixed=kind==='merchant';
+ const close=dist<15+quality*5,mid=dist<48,roof=['#805748','#795047','#66554d','#946f56','#625b55'][i%5];
+ const wall=stone?['#b2a28a','#aa9b84','#c2ad92'][i%3]:['#c8af83','#b9ac91','#caae9c','#c9bc95','#bdac8c','#aca98e'][i%6];
+ const wood=['#624635','#543d33','#755640','#58483b'][i%4];
+ if(dist<35){surfaceMaterial=0;for(const [e,y,c] of [[.61,.009,'#42322118'],[.28,.010,'#3b2b1f26']])poly([[x-W/2-e,y,z-D/2-e],[x+W/2+e,y,z-D/2-e],[x+W/2+e,y,z+D/2+e],[x-W/2-e,y,z+D/2+e]],c,1)}
+ if(dist<13+quality*3&&kind!=='church')weeds14(x,z,W,D,i);
+
+ // A stone base, narrow-front gable house, pitch and size intentionally varied.
+ const face=(u,y,v)=>P(u,y,v),quad=(a,b,c,e,color)=>poly([P(...a),P(...b),P(...c),P(...e)],color);
+ const rect=(u,y,z,a,b,c)=>quad([u-a/2,y,z],[u+a/2,y,z],[u+a/2,y+b,z],[u-a/2,y+b,z],c);
+ const beam=(x1,y1,x2,y2,f,width,color)=>{
+  const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,a=-dy/l*width/2,b=dx/l*width/2;
+  quad([x1+a,y1+b,f],[x1-a,y1-b,f],[x2-a,y2-b,f],[x2+a,y2+b,f],color)
+ };
+ if(kind==='church'){churchModel17(v,style,dist);return}
+ surfaceMaterial=stone?19:11;B(0,0,0,w,h,d,wall);
+ if(mixed){
+  // Osnabrück-style solid rear storehouse joined to the timber dwelling.
+  surfaceMaterial=19;B(0,0,-d*.295,w+.018,h+.24,d*.41,'#a39884');
+ }
+ surfaceMaterial=14;B(0,.01,0,w+.12,.46,d+.12,'#8e806a');
+ if(!stone){
+  surfaceMaterial=11;B(0,h*.49,mixed?d*.205:0,w+.22,h*.51,mixed?d*.59+.24:d+.24,wall);
+  surfaceMaterial=13;B(0,h*.49-.13,mixed?d*.205:0,w+.28,.14,mixed?d*.59+.28:d+.28,wood);
+ }
+ const rise=(kind==='civic'?w*.71:w*(.56+.07*(i%3))),g=h+rise,a=w/2+.18,b=d/2+.17;
+ for(const side of [-1,1]){
+  surfaceMaterial=18;
+  quad([side*a,h,-b],[side*a,h,b],[0,g,b],[0,g,-b],shade(roof,side===1?.96:.83));
+  surfaceMaterial=stone?19:11;
+  poly([P(-a,h,side*b),P(a,h,side*b),P(0,g,side*b)],shade(wall,side===1?1:.86));
+ }
+ if(kind==='civic'||kind==='stone'&&i%2===0){
+  // Stepped masonry gable; a recognisable late-medieval skyline, not a reconstruction.
+  surfaceMaterial=19;
+  const f=d/2+.13,steps=kind==='civic'?6:4;
+  for(let k=0;k<steps;k++){
+   const Y=h+k*rise/steps,ww=w*(1-k/steps);
+   B(0,Y,f,ww+.12,rise/steps+.19,.28,wall);
+   surfaceMaterial=14;B(0,Y+rise/steps+.12,f,ww+.28,.105,.38,'#9b8a72');surfaceMaterial=19
+  }
+  if(kind==='civic'){B(0,g+.20,f,.27,.68,.28,'#b5a187');surfaceMaterial=0;B(0,g+.85,f,.10,.27,.10,'#47443d')}
+ }
+ if(!mid){surfaceMaterial=0;return}
+ // Ridge caps, chimney pots and variations of façade finish.
+ surfaceMaterial=18;B(0,g-.025,0,.19,.12,d+.35,roof);
+ if(i%3!==0||mixed){surfaceMaterial=19;
+  const X=w*.23,Y=g-Math.abs(X)/a*rise;
+  B(X,Y-.14,-d*.24,.55,1.1,.56,'#9b8672');B(X,Y+.85,-d*.24,.70,.14,.71,'#a38b70');
+  surfaceMaterial=0;B(X,Y+1,-d*.24,.38,.012,.39,'#3f382e')
+ }
+ const front=d/2+(stone?.155:.144),rear=-d/2-.155;
+ const floors=h>5.85?3:2,ground=2.18;
+ for(const f of [front,rear]){
+  const isFront=f>0;
+  // Do not waste near detail on faces away from the visitor.
+  if((isFront?1:-1)*((px-x)*fx+(pz-z)*fz)<-.6&&dist>12)continue;
+  const F=f+(isFront?.015:-.015);
+  if(!stone&&(!mixed||isFront)){
+   surfaceMaterial=12;
+   for(const u of [-w*.455,0,w*.455])beam(u,.44,u,h-.04,F,.15,wood);
+   for(const y of [.49,ground,h-.12])rect(0,y,F,w,.13,wood);
+   for(let floor=1;floor<floors;floor++){
+    const y=ground+(floor-1)*(h-ground)/(floors-1),top=ground+floor*(h-ground)/(floors-1);
+    if(floor>1)rect(0,y,F,w,.13,wood);
+    for(const dir of [-1,1]){beam(dir*w*.17,y+.12,dir*w*.44,top-.12,F,.105,wood);beam(dir*w*.44,y+.12,dir*w*.18,top-.12,F,.095,wood)}
+   }
+   for(const dir of [-1,1]){beam(dir*w*.45,h,0,g-.10,F,.15,wood);beam(dir*w*.36,h+.1,dir*w*.12,g-rise*.24,F,.095,wood)}
+   rect(0,h-.05,F,w,.13,wood);beam(0,h,0,g-.09,F,.115,wood);
+  }
+  // Door and upper windows; stone examples use Gothic arches and mullions.
+  const fp=F+(isFront?.025:-.025),trim=stone||mixed&&!isFront?'#c3af8f':wood;
+  surfaceMaterial=0;
+  if(isFront){
+   const doorW=kind==='merchant'?1.65:kind==='civic'?1.58:1.04;
+   if(stone||mixed){
+    pointedWindow17(P,0,.37,fp,doorW,1.95,trim,'#4e382b',true)
+   }else{rect(0,.37,fp,doorW+.19,1.90,wood);rect(0,.41,fp+.013,doorW,1.81,'#654c37')}
+   if(close){
+    surfaceMaterial=12;for(let j=-2;j<=2;j++)rect(j*doorW*.17,.46,fp+.023,doorW*.13,1.60,shade(wood,1.13+.045*j));
+    surfaceMaterial=0;rect(doorW*.31,1.16,fp+.043,.09,.07,'#b79a61')
+   }
+  }
+  for(let floor=0;floor<floors;floor++){
+   const Y=floor===0?.97:ground+.19+(floor-1)*(h-ground)/(floors-1),wh=floor===0?.76:Math.min(1.05,(h-ground)/(floors-1)*.52);
+   const cols=kind==='civic'&&floor>0?[-.33,0,.33]:[-.27,.27];
+   for(const u0 of cols){
+    const u=u0*w,ww=Math.min(.91,w*.19);
+    surfaceMaterial=0;
+    if(stone||mixed&&!isFront)pointedWindow17(P,u,Y,fp,ww,wh+.22,trim,'#3e4140',close);
+    else{
+     rect(u,Y-.065,fp,ww+.19,wh+.14,wood);rect(u,Y,fp+(isFront?.013:-.013),ww,wh,'#353d3c');
+     rect(u,Y,fp+(isFront?.022:-.022),.065,wh,'#b29a70');rect(u,Y+wh*.48,fp+(isFront?.024:-.024),ww,.059,'#b29a70');
+     if(close&&floor===0)rect(u+(u<0?-1:1)*(ww*.68),Y,fp+(isFront?.02:-.02),ww*.34,wh,['#58655a','#8e5540','#777748','#536a72'][i%4])
+    }
+    if(close){surfaceMaterial=14;B(u,Y-.09,f,.95,.073,.22,stone?'#9d8b72':wood)}
+   }
+  }
+  if(close||kind==='civic'){
+   surfaceMaterial=0;
+   pointedWindow17(P,0,h+rise*.20,fp,Math.min(w*.22,.78),Math.min(rise*.49,1.2),trim,'#3b3730',true);
+  }
+  if(isFront&&close&&mixed){
+   // A hoist with shuttered loading opening: a merchant dwelling and storehouse.
+   surfaceMaterial=12;B(0,h+rise*.30,f+.31,.11,.14,.78,wood);
+   surfaceMaterial=0;B(0,h+rise*.12,f+.65,.032,.47,.035,'#5e4d32');
+   surfaceMaterial=12;B(w*.38,2.25,f+.28,.09,.08,.56,wood);surfaceMaterial=0;B(w*.38,1.83,f+.50,.085,.38,.38,'#815b3b')
+  }
+ }
+ if(close){
+  // Side elevations, thinner than their primary street gables.
+  for(const s of [-1,1]){
+   const X=s*(w/2+.115),sideVisible=(px-x)*fz*s-(pz-z)*fx*s>-.5;if(!sideVisible)continue;
+   if(!stone){surfaceMaterial=12;for(const z1 of [-d*.41,-d*.12,d*.20,d*.43])B(X,.45,z1,.09,h-.46,.12,wood);
+    surfaceMaterial=13;for(const Y of [ground,h-.16])B(X,Y,0,.09,.12,d+.08,wood)}
+   for(const z1 of [-d*.28,d*.27]){
+    surfaceMaterial=0;B(X,2.77,z1,.045,.78,.62,'#353d3c');
+    surfaceMaterial=12;B(X+s*.03,2.77,z1,.05,.79,.055,trimSide17(stone,wood));
+    B(X+s*.035,3.13,z1,.055,.055,.66,trimSide17(stone,wood));
+   }
+  }
+ }
+ surfaceMaterial=0;
+}
+function trimSide17(stone,wood){return stone?'#9b8d76':wood}
+function pointedWindow17(P,x,y,z,w,h,trim,dark,detail){
+ const top=y+h,shoulder=y+h*.66,sign=z>=0?1:-1;
+ const shape=(W,Y,T,Z)=>[P(x-W/2,Y,Z),P(x+W/2,Y,Z),P(x+W/2,shoulder,Z),P(x+W*.28,T-.17,Z),P(x,T,Z),P(x-W*.28,T-.17,Z),P(x-W/2,shoulder,Z)];
+ poly(shape(w+.15,y-.06,top+.09,z),trim);
+ poly(shape(w,y,top,z+sign*.031),dark);
+ if(detail){
+  const f=z+sign*.057,sw=.062;
+  poly([P(x-sw/2,y,f),P(x+sw/2,y,f),P(x+sw/2,top-.13,f),P(x-sw/2,top-.13,f)],trim);
+  poly([P(x-w/2,y+h*.38,f),P(x+w/2,y+h*.38,f),P(x+w/2,y+h*.38+.055,f),P(x-w/2,y+h*.38+.055,f)],trim);
+ }
+}
+function churchModel17(v,style,dist){
+ const [x,z,w,d,h]=v,P=localFrame(x,z,style.fx,style.fz),B=(...args)=>localBox(P,...args),stone='#b7a58d',shadeStone='#9b8b75';
+ const mid=dist<57,close=dist<28+quality*5,body=w*.83,l=d*.92,tall=12.4,tw=w*.45,tz=l*.29;
+ // Modest Gothic hall church: pointed windows, buttresses, varied gables and slate spire.
+ surfaceMaterial=19;B(0,0,-.35,body,h,l,stone);
+ B(0,0,tz,tw,tall,tw,stone);
+ surfaceMaterial=14;B(0,0,-.35,body+.35,.36,l+.25,shadeStone);
+ B(0,h-.16,-.35,body+.16,.17,l+.12,shadeStone);
+ B(0,tall-.22,tz,tw+.32,.23,tw+.32,shadeStone);
+ surfaceMaterial=18;
+ for(const s of [-1,1])poly([P(s*(body/2+.13),h,-l/2-.43),P(s*(body/2+.13),h,l/2-.25),P(0,h+3.1,l/2-.25),P(0,h+3.1,-l/2-.43)],'#6a6560');
+ const peak=tall+5.25,a=tw/2+.17;
+ for(let j=0;j<4;j++){const k=j*Math.PI/2+Math.PI/4,m=k+Math.PI/2,r=a*Math.SQRT2;
+  poly([P(r*Math.cos(k),tall,tz+r*Math.sin(k)),P(r*Math.cos(m),tall,tz+r*Math.sin(m)),P(0,peak,tz)],j%2?'#586164':'#777c77')
+ }
+ surfaceMaterial=19;
+ poly([P(-body/2,h,-l/2-.37),P(body/2,h,-l/2-.37),P(0,h+3.1,-l/2-.37)],stone);
+ if(mid){
+  for(const s of [-1,1]){
+   for(const v1 of [-l*.42,-l*.18,l*.06,l*.31]){
+    B(s*(body/2+.18),.02,v1,.49,5.4,.57,shadeStone);
+    B(s*(body/2+.13),5.41,v1,.38,.27,.53,stone);
+   }
+   // Narrow pointed stained-glass bays on both lateral nave walls.
+   const point=(u,y,z1)=>P(s*(body/2+.035+z1),y,u-.35);
+   for(const u of [-3.5,-.4,2.65]){surfaceMaterial=0;pointedWindow17(point,u,2.7,.024,1.52,3.42,'#d0bc9c','#52615e',close)}
+   // Belltower openings on every face.
+   const f=(u,y,v1)=>P(u,y,tz+v1+s*(tw/2+.03));
+   surfaceMaterial=0;pointedWindow17(f,0,9.3,.04,1.16,2.2,'#c6b398','#353531',close)
+  }
+  surfaceMaterial=0;pointedWindow17(P,0,.20,l*.29+tw/2+.05,1.68,3.25,'#c9b394','#45362c',close);
+  if(close){
+   surfaceMaterial=19;B(0,.02,tz+tw/2+.03,2.03,.22,.33,shadeStone);
+   const clockZ=tz+tw/2+.08;
+   surfaceMaterial=0;
+   for(let j=0;j<12;j++){const a=j*Math.PI/6,b=a+Math.PI/6;poly([P(0,7.35,clockZ),P(.81*Math.cos(a),7.35+.81*Math.sin(a),clockZ),P(.81*Math.cos(b),7.35+.81*Math.sin(b),clockZ)],'#494b49')}
+   for(let j=0;j<8;j++){const a=j*Math.PI/4;poly([P(0,7.35,clockZ+.012),P(.75*Math.cos(a-.045),7.35+.75*Math.sin(a-.045),clockZ+.012),P(.75*Math.cos(a+.045),7.35+.75*Math.sin(a+.045),clockZ+.012)],'#b9aa89')}
+  }
+ }
+ surfaceMaterial=0;B(0,peak,tz,.075,.63,.075,'#5e5440');B(0,peak+.35,tz,.45,.065,.09,'#5e5440');
+}
+// A continuous, irregular approach rather than a sharp material boundary.
+function drawApproaches17(){
+ for(const run of trackRuns17){
+  const {samples,total,id}=run;
+  const point=(p,offset,height)=>[p.x+p.uz*offset,medievalElevation(p.x,p.z)+height,p.z-p.ux*offset];
+  const fade=p=>Math.max(.15,Math.min(1,p.t/3.3,(total-p.t)/5.5));
+  const edge=(p,sign)=>sign*(2.08+.24*Math.sin(p.t*1.3+id*4)+.13*Math.sin(p.t*3.1))*Math.sqrt(fade(p));
+  const bend=p=>.06*Math.sin(p.t*1.85+id)+.034*Math.cos(p.t*4.1);
+  const strip=(p,q,off1,off2,h,c,mat)=>{
+   surfaceMaterial=mat;poly([point(p,off1(p),h),point(p,off2(p),h),point(q,off2(q),h),point(q,off1(q),h)],c,1)
+  };
+  for(let i=1;i<samples.length;i++){
+   const p=samples[i-1],q=samples[i],dist=Math.hypot(p.x-px,p.z-pz);
+   if(dist>57||dist>13&&(p.x-px)*projectedCamera.sy+(p.z-pz)*projectedCamera.cy< -projectedCamera.d-5)continue;
+   // Feathered outer edge and progressively worn banks; brown dirt over the path.
+   const f=Math.min(fade(p),fade(q)),opacity=Math.round(f*190).toString(16).padStart(2,'0');
+   strip(p,q,t=>edge(t,-1)*1.31,t=>edge(t,1)*1.31,.006,'#786043'+opacity,0);
+   if(dist<33&&f>.35){
+    for(const dir of [-1,1]){
+     const e=edge(p,dir),E=edge(q,dir);
+     surfaceMaterial=0;
+     poly([point(p,e*.94,.008),point(p,e*(1.17+.12*Math.sin(i*3.1)),.008),point(q,E*(1.12+.09*Math.sin(i*3.8)),.008),point(q,E*.94,.008)],'#8b715257',1)
+    }
+   }
+   strip(p,q,t=>edge(t,-1),t=>edge(t,1),.012, f>.72?'#87684c':f>.48?'#897052':'#8a7254'+opacity,f>.48?15:0);
+   // Cart grooves: parallel but nonuniform; ruts with raised, lighter banks and dark wet centres.
+   if(f>.15)for(const d of [-1,1]){
+    const center=t=>d*(.88+.055*Math.sin(t.t*.91+id))+bend(t);
+    const wide=t=>.28+.07*Math.sin(t.t*1.9+d);
+    strip(p,q,t=>center(t)-wide(t),t=>center(t)+wide(t),.019,'#967352',15);
+    strip(p,q,t=>center(t)-wide(t)*.67,t=>center(t)+wide(t)*.67,.022,'#604633',15);
+    strip(p,q,t=>center(t)-wide(t)*.35,t=>center(t)+wide(t)*.35,.025,'#493827',15);
+    // Small puddles in the depressions, not a continuous artificial stream.
+    if(f>.75&&Math.sin(p.t*.92+d*1.2+id*2)>.70&&dist<31){
+     strip(p,q,t=>center(t)-wide(t)*.32,t=>center(t)+wide(t)*.32,.031,'#514c38',16)
+    }
+   }
+   // Secondary, less worn wheel tracks fit the two offset travelling lanes
+   // of the actual carts, alongside the dominant historic rut pair.
+   if((id===2||id===3)&&dist<38&&f>.60){
+    for(const dir of [-1,1]){
+     const c=t=>dir*(1.60+.035*Math.sin(t.t*2.7));
+     strip(p,q,t=>c(t)-.072,t=>c(t)+.072,.020,'#69503b',15);
+    }
+    if(i%5!==0)strip(p,q,t=>bend(t)-.155,t=>bend(t)+.155,.020,'#795a40',15)
+   }
+   if(dist<24&&f>.40&&i%3===0){
+    surfaceMaterial=0;
+    for(const dir of [-1,1]){
+     const u=dir*(1.62+.3*Math.sin(i*6.4+id)),pt=point(p,u,.035);
+     const [a,y,b]=pt;
+     poly([[a-.07,y,b-.05],[a+.08,y+.013,b-.04],[a+.11,y,b+.045],[a-.02,y,b+.09]],i%2?'#a49374':'#71634f',1)
+    }
+   }
+   if(dist<18+quality*4&&i%2===0&&f>.45){
+    // Four offset, U-shaped impressions for a passing horse. The rim is lit,
+    // the centre pressed dark; impression direction follows the road tangent.
+    for(const side of [-1,1]){
+     const shift=side*.29+.08*Math.sin(i*2.7+side),zoff=side*.22,angle=.08*Math.sin(i*1.3+side);
+     const H=(u,v,h)=>point({...p,x:p.x+p.ux*(zoff+v),z:p.z+p.uz*(zoff+v)},shift+u,h);
+     surfaceMaterial=15;
+     const n=quality===1?5:8;
+     for(let k=0;k<n;k++){
+      const a=.23+k*(Math.PI*1.73/n)+angle,b=.23+(k+1)*(Math.PI*1.73/n)+angle;
+      poly([H(.108*Math.cos(a),.145*Math.sin(a),.034),H(.108*Math.cos(b),.145*Math.sin(b),.034),H(.061*Math.cos(b),.087*Math.sin(b),.034),H(.061*Math.cos(a),.087*Math.sin(a),.034)],'#4c3826',1)
+     }
+     if(quality>1)poly([H(-.055,-.075,.035),H(.075,-.07,.035),H(.055,.058,.035),H(-.045,.065,.035)],'#725235',1)
+    }
+   }
+  }
+ }
+ surfaceMaterial=0;
+}
+function sideGateArch17(x,z){
+ const P=localFrame(x,z,Math.sign(x),0),H=2.13;
+ if(Math.hypot(x-px,z-pz)>70)return;
+ surfaceMaterial=19;
+ for(let i=0;i<14;i++){
+   const a=i*Math.PI/14,b=(i+1)*Math.PI/14,point=(r,t,y)=>P(r*Math.cos(t),H+r*Math.sin(t),y);
+   for(const side of [-.57,.57]){
+    poly([point(2.12,a,side),point(2.12,b,side),point(2.53,b,side),point(2.53,a,side)],'#a39480');
+    poly([point(2.53,a,side),point(2.53,b,side),P(2.53*Math.cos(b),4.83,side),P(2.53*Math.cos(a),4.83,side)],'#978a78')
+   }
+   poly([point(2.12,a,-.57),point(2.12,b,-.57),point(2.12,b,.57),point(2.12,a,.57)],'#837769');
+ }
+ surfaceMaterial=0
+}
+function cityFurniture17(){
+ const x=townWell17.x,z=townWell17.z;
+ if(Math.hypot(x-px,z-pz)<47){
+  surfaceMaterial=19;
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6,b=a+Math.PI/6,at=(t,r,y)=>[x+r*Math.cos(t),y,z+r*Math.sin(t)];
+   poly([at(a,.91,.02),at(b,.91,.02),at(b,.91,.78),at(a,.91,.78)],'#a3937d');
+   poly([at(a,.91,.78),at(b,.91,.78),at(b,.67,.78),at(a,.67,.78)],'#c0ac90');
+   poly([at(a,.67,.09),at(b,.67,.09),at(b,.67,.78),at(a,.67,.78)],'#6d6053');
+  }
+  surfaceMaterial=16;poly(Array.from({length:16},(_,i)=>[x+.65*Math.cos(i*Math.PI/8),.25,z+.65*Math.sin(i*Math.PI/8)]),'#4d625b',1);
+  surfaceMaterial=12;for(const s of [-1,1])box(x+s*.88,.04,z,.14,2.25,.15,'#654936');
+  box(x,2.20,z,2.0,.13,.15,'#654936');box(x,1.55,z,1.64,.12,.12,'#75533c');
+  box(x,.88,z,.04,.62,.04,'#5c4c35');surfaceMaterial=0;
+ }
+
+ surfaceMaterial=0;
+}
+
+// Two medieval cargo carts follow rounded, two-way lanes through the south and west gates.
+// The original 25 NPCs and their conversational state are not repurposed.
+function cartLoop17(run){
+ const s=run.samples.filter(p=>p.t>=.0&&p.t<=run.total-5),points=[];
+ const lane=.91;
+ for(const p of s)points.push([p.x+p.uz*lane,p.z-p.ux*lane]);
+ function cap(p,dir){
+  for(let i=1;i<=12;i++){
+   const a=Math.PI*i/12;
+   points.push([p.x+dir*(p.uz*lane*Math.cos(a)+p.ux*lane*Math.sin(a)),
+    p.z+dir*(-p.ux*lane*Math.cos(a)+p.uz*lane*Math.sin(a))])
+  }
+ }
+ cap(s.at(-1),1);
+ for(let i=s.length-2;i>=0;i--){const p=s[i];points.push([p.x-p.uz*lane,p.z+p.ux*lane])}
+ cap(s[0],-1);
+ const segments=[];let total=0;
+ for(let i=1;i<points.length;i++){
+  const [x,z]=points[i-1],[X,Z]=points[i],L=Math.hypot(X-x,Z-z);if(L<.0001)continue;
+  segments.push({x,z,dx:(X-x)/L,dz:(Z-z)/L,L,t:total});total+=L
+ }
+ return {segments,total}
+}
+function cartPose17(route,d){
+ const t=((d%route.total)+route.total)%route.total,s=route.segments.find(q=>t<q.t+q.L)||route.segments.at(-1);
+ return {x:s.x+s.dx*(t-s.t),z:s.z+s.dz*(t-s.t),fx:s.dx,fz:s.dz}
+}
+const gateWagons17=[trackRuns17[2],trackRuns17[3]].map((r,i)=>{
+ const route=cartLoop17(r),d=i?6.1:5.8;return {route,d,last:-1,cart:cartPose17(route,d),horse:cartPose17(route,d+2.55),pace:1.55+i*.12,moving:true}
+});
+function gateCartBlocked17(x,z){
+ for(const w of gateWagons17){
+  for(const [pose,wide,length] of [[w.cart,.98,1.34],[w.horse,.51,1.34]]){
+   const {x:a,z:b,fx,fz}=pose,dx=x-a,dz=z-b;
+   const hit=Math.abs(dx*fz-dz*fx)<wide+.27&&Math.abs(dx*fx+dz*fz)<length+.27;
+   if(hit&&Math.hypot(x-a,z-b)<Math.hypot(px-a,pz-b))return true
+  }
+ }
+ return false
+}
+function drawGateTraffic17(){
+ for(const w of gateWagons17){
+  const dt=Math.max(0,Math.min(.10,sceneTime-w.last));w.last=sceneTime;
+  const front=cartPose17(w.route,w.d+3.4),back=cartPose17(w.route,w.d+.7);
+  w.moving=Math.hypot(px-front.x,pz-front.z)>1.65&&Math.hypot(px-back.x,pz-back.z)>1.45;
+  if(w.moving)w.d+=dt*w.pace;
+  w.cart=cartPose17(w.route,w.d);w.horse=cartPose17(w.route,w.d+2.55);
+  const c=w.cart,h=w.horse,dist=Math.hypot(c.x-px,c.z-pz);
+  if(dist>43||dist>12&&(c.x-px)*projectedCamera.sy+(c.z-pz)*projectedCamera.cy< -projectedCamera.d-5)continue;
+  const P=localFrame(c.x,c.z,c.fx,c.fz),H=localFrame(h.x,h.z,h.fx,h.fz),B=(...args)=>localBox(P,...args);
+  surfaceMaterial=0;shadow(c.x,c.z,1.7,1.8,.4);shadow(h.x,h.z,.69,1.52,.4);
+  surfaceMaterial=12;B(0,.52,0,1.17,.16,2.1,'#775234');B(0,.66,-.91,1.18,.52,.11,'#8e653f');
+  for(const side of [-1,1]){
+   for(let j=0;j<3;j++)B(side*.56,.66+j*.16,0,.10,.14,2.06,shade('#946a42',.90+j*.05));
+   surfaceMaterial=0;wagonWheel(P,side*.73,0,w.d,0);
+   const p=P(side*.48,.68,.94),q=H(side*.26,.92,-.63);
+   poly([[p[0],p[1],p[2]],[q[0],q[1],q[2]],[q[0]+.055,q[1]+.045,q[2]],[p[0]+.055,p[1]+.045,p[2]]],'#6c5034');
+  }
+  surfaceMaterial=0;for(let i=0;i<4;i++)jewel(c.x+c.fz*(i%2?.28:-.25)+c.fx*(-.56+.47*Math.floor(i/2)),.93,c.z-c.fx*(i%2?.28:-.25)+c.fz*(-.56+.47*Math.floor(i/2)),.29,.31,.33,'#c4a26b');
+  B(0,.81,.76,.58,.48,.34,'#5c6e60');B(0,1.27,.79,.25,.25,.25,'#c3a17e');B(0,1.48,.79,.34,.11,.34,'#695343');
+  drawHorse(H,w.d+2.55);
+ }
+ surfaceMaterial=0
 }

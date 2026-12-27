@@ -1,0 +1,48 @@
+CHRONOS · Version 5.5.17 — Mittelalter: Altstadt und Handelswege
+27. Dezember 2026
+
+Update für eine bestehende vollständige Installation von 5.5.16.
+ZIP entpacken und die vier gleichnamigen Spieldateien im Projektordner
+ersetzen. Alle übrigen Dateien, assets und stimmen554-*.js unverändert
+lassen. Bei GitHub Pages die vier Dateien an ihren ursprünglichen Orten im
+Repository ersetzen; nach Abschluss des Deployments die Seite neu laden.
+
+Änderungen
+- Stadtmauern sind nach Westen, Osten und Süden erweitert: 120 × 92 statt
+  88 × 68 Spielwelteinheiten; etwa 84,5 Prozent mehr ummauerte Fläche.
+- Neue Quartiere mit schmalen, unterschiedlich hohen Giebelhäusern,
+  Fachwerk, steinernen Bürgerhäusern, kombinierten Fachwerk-/Steinwerken,
+  einem gotisch inspirierten Rathaus, einer Stadtkirche und einem
+  Brunnenplatz. Fassaden mit Holzbändern, Läden, Ladeöffnung/Warenspeicher,
+  Dachziegeln, Fenstermaßwerk und Steinstufen.
+- Stadttore und Minikarte an die neue Topologie angepasst; die Position
+  der bisherigen Lernstationen und der Übergang über die Flussbrücke
+  bleiben gleich. Ein durch die Erweiterung überdecktes Ackerstück wird
+  nach außen versetzt. Beim Laden alter Spielstände gibt es bei Bedarf
+  eine automatische Korrektur neu blockierter Spielerpositionen.
+- Fünf Wegabschnitte an den vier Toren: Schlamm, ausgefahrene parallele
+  Radspuren, weniger tiefe Nebenspuren, Hufabdrücke, Pfützen, unebene
+  Übergänge zum Randbewuchs. Die Spuren sind fest gezeichnete 3D-
+  Bodendetails, keine dauerhafte Simulation jeder einzelnen Radbewegung.
+- Zwei belebte Pferdewagen fahren auf Rundstrecken durch zwei Tore;
+  ankommende Spielfiguren werden berücksichtigt. Sechs weitere NPCs
+  mit Gesprächen und Hinweisen ergänzen die zuvor 25 Einwohner.
+- Vorlesefix, andere Welten, Lernaufgaben und Speicherfortschritt bleiben
+  erhalten. Kein neues Lernziel an Kirche und Brunnen; Außenmodelle.
+
+Gestalterische Quellen (Vorbild, keine exakte Rekonstruktion):
+Stadt Osnabrück, Markt:
+https://erleben.osnabrueck.de/de/stadt-erleben/sehenswertes/markt/
+Stadt Osnabrück, Steinwerke:
+https://erleben.osnabrueck.de/de/stadt-erleben/sehenswertes/steinwerke/
+Stadt Osnabrück, Marienkirche:
+https://erleben.osnabrueck.de/de/stadt-erleben/sehenswertes/marienkirche/
+Das Lernmodell bleibt allgemein norddeutsch um 1400; spätere Gebäude
+und das heutige Waterloo-Tor wurden nicht kopiert.
+
+Prüfung: JavaScript-Syntax; neun Ansichten mit Original-Geometrie und
+WebGL-Shader in EGL/GLES2 gerendert; drei Qualitätsstufen, keine
+Gebäudeüberschneidungen bei neuen/angepassten Bauten, alle vier Tore,
+bisherige Lernstationen und neue Bezirke erreichbar; 31 Gesprächspartner
+erreichbar. Beide Wagen fahren in beiden Richtungen durch die Tore
+und warten auf Fußgänger. Kein Test auf einem physischen iPad oder in Safari.
