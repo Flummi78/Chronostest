@@ -256,6 +256,126 @@ vec3 romanLand19(CITYP vec2 p,float distance19){
  return c;
 }
 
+// 5.5.20: continuous, world-coordinate ground materials for three eras.
+vec3 weimarLand20(CITYP vec2 p,float dep){
+ float macro=cityNoise(p*.13),rough=cityNoise(p*.73),grain=cityNoise(p*16.);
+ float dx=min(min(abs(p.x+48.),abs(p.x+14.)),min(abs(p.x),abs(p.x-48.)));
+ float dz=min(abs(p.y+35.),min(abs(p.y-12.),abs(p.y-42.)));
+ float golden=smoothstep(69.,76.,p.x);
+ float avenue=min(abs(p.x-76.),min(abs(p.x-112.),abs(p.x-152.)));
+ float center=mix(min(dx,dz),min(avenue,dz),golden);
+ float city=(1.-smoothstep(66.,145.,abs(p.y)))*(1.-smoothstep(60.,147.,-p.x))*(1.-smoothstep(174.,254.,p.x));
+ float width=mix(3.0,4.0,golden);
+ float edge=center+(rough-.5)*.8;
+ float road=1.-smoothstep(width-.4,width+.65,edge);
+ float verge=1.-smoothstep(width+1.1,width+3.0,edge);
+ float walk=smoothstep(width-.20,width+.38,center)*(1.-smoothstep(width+1.65,width+2.35,edge))*city;
+ vec3 grass=mix(vec3(.30,.39,.20),vec3(.47,.52,.28),macro)*(.87+.25*rough+.15*(grain-.5));
+ vec3 dust=vec3(.58,.50,.39)*(.87+.25*rough+.12*(grain-.5));
+ CITYP vec2 q=p*vec2(3.75,4.7);q+=vec2(cityNoise(p*3.1),cityNoise(p*3.7+6.))*.17;
+ q.x+=mod(floor(q.y),2.)*.5;vec2 f=fract(q);
+ float seam=min(min(f.x,1.-f.x),min(f.y,1.-f.y));
+ float mortar=1.-smoothstep(.025,.11,seam+(grain-.5)*.035);
+ float variation=cityHash(floor(q));
+ vec3 cobble=mix(vec3(.43,.43,.40),vec3(.59,.56,.49),variation)*(.88+.21*rough+.10*(grain-.5));
+ cobble=mix(cobble,vec3(.31,.30,.28),mortar*.54*(1.-smoothstep(30.,65.,dep)));
+ float worn=cityNoise(p*vec2(.8,.19));
+ cobble=mix(cobble,dust,smoothstep(.57,.86,worn)*.30);
+ vec3 sidewalk=vec3(.66,.62,.53)*(.91+.14*rough-.10*(1.-smoothstep(.02,.07,abs(fract(p.x*.9)-.5))));
+ vec3 c=mix(grass,dust,verge*.86);
+ c=mix(c,sidewalk,walk*.91);
+ c=mix(c,mix(dust,cobble,city),road);
+ float bankCenter=32.+sign(p.y)*2.8*(1.-cos(max(0.,abs(p.y)-72.)/19.));
+ float bank=(1.-smoothstep(4.1,7.4,abs(p.x-bankCenter)))*(1.-road);
+ return mix(c,vec3(.41,.44,.28)*(.85+.3*rough),bank*.6);
+}
+float trailSeg20(CITYP vec2 p,CITYP vec2 a,CITYP vec2 b){
+ vec2 left=min(a,b)-vec2(3.2),right=max(a,b)+vec2(3.2);
+ if(p.x<left.x||p.x>right.x||p.y<left.y||p.y>right.y)return 100.;
+ CITYP vec2 ab=b-a;return length(p-a-ab*clamp(dot(p-a,ab)/dot(ab,ab),0.,1.));
+}
+float villageTrails20(CITYP vec2 p){
+ float d=100.;
+ if(p.x<60.||p.x>202.||p.y< -30.||p.y>34.)return d;
+ d=min(d,trailSeg20(p,vec2(64.0,0.0),vec2(70.0,0.0)));
+ d=min(d,trailSeg20(p,vec2(70.0,0.0),vec2(81.0,6.0)));
+ d=min(d,trailSeg20(p,vec2(81.0,6.0),vec2(91.0,4.0)));
+ d=min(d,trailSeg20(p,vec2(91.0,4.0),vec2(101.0,8.0)));
+ d=min(d,trailSeg20(p,vec2(101.0,8.0),vec2(110.0,3.0)));
+ d=min(d,trailSeg20(p,vec2(110.0,3.0),vec2(122.0,8.0)));
+ d=min(d,trailSeg20(p,vec2(122.0,8.0),vec2(132.0,0.0)));
+ d=min(d,trailSeg20(p,vec2(132.0,0.0),vec2(136.0,0.0)));
+ d=min(d,trailSeg20(p,vec2(136.0,0.0),vec2(144.0,0.0)));
+ d=min(d,trailSeg20(p,vec2(144.0,0.0),vec2(158.0,-4.0)));
+ d=min(d,trailSeg20(p,vec2(158.0,-4.0),vec2(171.0,-2.0)));
+ d=min(d,trailSeg20(p,vec2(171.0,-2.0),vec2(184.0,0.0)));
+ d=min(d,trailSeg20(p,vec2(184.0,0.0),vec2(198.0,0.0)));
+ d=min(d,trailSeg20(p,vec2(82.0,6.0),vec2(80.0,21.0)));
+ d=min(d,trailSeg20(p,vec2(92.0,4.0),vec2(93.0,-10.0)));
+ d=min(d,trailSeg20(p,vec2(93.0,-10.0),vec2(107.0,-8.0)));
+ d=min(d,trailSeg20(p,vec2(107.0,-8.0),vec2(113.0,-13.0)));
+ d=min(d,trailSeg20(p,vec2(113.0,-13.0),vec2(118.0,-24.0)));
+ d=min(d,trailSeg20(p,vec2(111.0,4.0),vec2(113.0,19.0)));
+ d=min(d,trailSeg20(p,vec2(113.0,19.0),vec2(121.0,26.0)));
+ d=min(d,trailSeg20(p,vec2(121.0,26.0),vec2(132.0,20.0)));
+ d=min(d,trailSeg20(p,vec2(132.0,20.0),vec2(149.0,27.0)));
+ d=min(d,trailSeg20(p,vec2(149.0,27.0),vec2(171.0,28.0)));
+ d=min(d,trailSeg20(p,vec2(171.0,28.0),vec2(177.0,29.0)));
+ d=min(d,trailSeg20(p,vec2(136.0,0.0),vec2(148.0,-8.0)));
+ d=min(d,trailSeg20(p,vec2(148.0,-8.0),vec2(149.0,-17.0)));
+ d=min(d,trailSeg20(p,vec2(149.0,-17.0),vec2(158.0,-25.0)));
+ d=min(d,trailSeg20(p,vec2(158.0,-25.0),vec2(173.0,-24.0)));
+ d=min(d,trailSeg20(p,vec2(144.0,0.0),vec2(150.0,9.0)));
+ d=min(d,trailSeg20(p,vec2(150.0,9.0),vec2(159.0,10.0)));
+ d=min(d,trailSeg20(p,vec2(159.0,10.0),vec2(171.0,6.0)));
+ d=min(d,trailSeg20(p,vec2(171.0,6.0),vec2(184.0,0.0)));
+ return d;
+}
+vec3 stoneLand20(CITYP vec3 p,vec3 n,float dep){
+ CITYP vec2 v=p.xz;float b=cityNoise(v*.11),r=cityNoise(v*.69),g=cityNoise(v*13.);
+ float summer=smoothstep(41.43,90.57,p.x);
+ vec3 cold=mix(vec3(.34,.38,.28),vec3(.59,.57,.41),b);
+ vec3 warm=mix(vec3(.34,.45,.20),vec3(.56,.59,.32),b);
+ vec3 c=mix(cold,warm,summer)*(.85+.22*r+.15*(g-.5));
+ float snowA=(1.-smoothstep(-36.,-27.,v.y))*smoothstep(-1.,8.,v.x)*(1.-smoothstep(49.,61.,v.x));
+ float snowB=smoothstep(27.,41.,v.y)*smoothstep(-60.,-48.,v.x)*(1.-smoothstep(-16.,-8.,v.x));
+ float snow=max(max(snowA,snowB)*smoothstep(.38,.70,b+.27*r),smoothstep(5.5,9.,p.y+2.3*(b-.5))*(1.-summer));
+ float marsh=smoothstep(1.,9.,v.x)*(1.-smoothstep(29.,40.,v.x))*smoothstep(-18.,-7.,v.y)*(1.-smoothstep(18.,29.,v.y));
+ vec3 swamp=mix(vec3(.24,.31,.17),vec3(.42,.39,.25),r)*(.87+.22*b+.1*g);
+ c=mix(c,swamp,marsh*.90);
+ float alpine=smoothstep(68.,82.,v.x)*(1.-smoothstep(145.,162.,v.x))*(1.-smoothstep(-58.,-45.,v.y));
+ float rock=max(alpine*smoothstep(2.,7.,p.y),smoothstep(.28,.65,1.-n.y));
+ vec3 stone=mix(vec3(.37,.40,.41),vec3(.61,.59,.53),r)*(.85+.22*b+.18*(g-.5));
+ c=mix(c,stone,rock*.94);
+ snow=max(snow,alpine*smoothstep(14.,21.,p.y+3.*(b-.5))*smoothstep(.3,.72,n.y));
+ vec3 ice=mix(vec3(.69,.75,.73),vec3(.91,.93,.90),r)*(.92+.13*g);
+ c=mix(c,ice,snow);
+ float route=1.-smoothstep(.65,2.5,villageTrails20(v)+(r-.5)*.86);
+ float otzi=108.+4.*clamp((-v.y-17.)/10.,0.,1.);
+ float foot=(1.-smoothstep(.53,1.96,abs(v.x-otzi)+(r-.5)*.6))*smoothstep(-67.,-57.,v.y)*(1.-smoothstep(-5.,1.,v.y));
+ return mix(c,mix(vec3(.58,.49,.33),vec3(.71,.64,.48),b)*(.88+.16*r+.1*g),max(route,foot)*.86);
+}
+vec3 nileLand20(CITYP vec2 p,float dep){
+ float a=abs(p.x),b=cityNoise(p*.11),r=cityNoise(p*.78),g=cityNoise(p*18.);
+ float fertile=42.+3.*sin(.28*p.y)+4.*cos(.14*p.y);
+ float green=(1.-smoothstep(fertile-3.,fertile+8.,a+(b-.5)*8.))*(.65+.35*r);
+ float wet=1.-smoothstep(10.3,14.,a+(r-.5)*.85);
+ float ripple=sin(p.x*7.7+p.y*2.7+cityNoise(p*.29)*7.);
+ vec3 sand=mix(vec3(.70,.51,.29),vec3(.87,.70,.44),b)*(.90+.17*r+.09*(g-.5)+.035*ripple);
+ vec3 field=mix(vec3(.34,.43,.20),vec3(.63,.61,.31),b)*(.88+.20*r+.12*(g-.5));
+ vec3 bank=mix(vec3(.43,.39,.23),vec3(.64,.53,.31),r)*(.92+.13*g);
+ vec3 c=mix(sand,field,green);
+ c=mix(c,bank,wet*.91);
+ float track=16.3+1.07*sin(p.y*.215)+.71*cos(p.y*.32);
+ float route=1.-smoothstep(1.05,2.8,abs(a-track)+(r-.5)*.70);
+ float crossing=min(abs(p.y+23.-1.44*sin((a-10.)*.24)),min(abs(p.y-1.-1.44*sin((a-10.)*.24)),abs(p.y-24.-1.44*sin((a-10.)*.24))));
+ float branch=(1.-smoothstep(.65,2.4,crossing+(r-.5)*.65))*(1.-smoothstep(35.,40.,a));
+ vec3 foot=vec3(.83,.65,.42)*(.91+.15*r+.12*(g-.5));
+ float worn=smoothstep(.40,.75,cityNoise(p*vec2(1.7,.32)));
+ foot*=.92+.10*worn;
+ return mix(c,foot,max(route,branch)*.92);
+}
+
 void main(){
   vec3 lightColor=color.rgb;
   if(color.a>.98){
@@ -298,6 +418,46 @@ void main(){
         vec3(.90,.86,.97)*(pow(veil,2.4)*.36*strength+rim*.30);
       gl_FragColor=vec4(mix(lightColor,fog,smoothstep(27.,76.,depth)*.62),1.);
       return;
+    }
+    if(surface>26.5&&surface<27.5)lightColor=weimarLand20(townPos.xz,depth);
+    if(surface>27.5&&surface<28.5)lightColor=stoneLand20(townPos,n,depth);
+    if(surface>28.5&&surface<29.5)lightColor=nileLand20(townPos.xz,depth);
+    if(surface>29.5&&surface<30.5){
+      CITYP vec2 p=n.x>n.z?townPos.zy:townPos.xy;
+      if(n.y>.72)p=townPos.xz;
+      float age=cityNoise(p*.83),grit=cityNoise(p*19.)-.5;
+      CITYP vec2 q=p*vec2(2.15,3.8);q.x+=.5*mod(floor(q.y),2.);
+      q+=vec2(cityNoise(p*4.1),cityNoise(p*5.7))*.12;
+      vec2 f=fract(q);float seams=1.-smoothstep(.025,.095,min(min(f.x,1.-f.x),min(f.y,1.-f.y)));
+      float eroded=smoothstep(.48,.78,age);
+      float brick=cityHash(floor(q))-.5;
+      lightColor*=.92+.17*age+.15*grit+(brick*.19-seams*.20)*eroded;
+      lightColor*=1.-.15*(1.-smoothstep(.1,.8,townPos.y));
+    }
+    if(surface>30.5&&surface<31.5){
+      CITYP vec2 p=townPos.xz;
+      float age=cityNoise(p*.73),fiber=cityNoise(p*vec2(4.,38.));
+      float shafts=cityNoise(p*vec2(2.,67.));
+      lightColor*=.86+.25*fiber+.19*shafts+.15*(age-.5);
+      lightColor*=.94+.10*sin(p.x*17.+cityNoise(p*3.)*2.);
+    }
+    if(surface>31.5&&surface<32.5){
+      CITYP vec2 p=n.y>.72?townPos.xz:(n.x>n.z?townPos.zy:townPos.xy);
+      float strata=sin(p.y*8.+cityNoise(p*.65)*5.+cityNoise(p*2.7)*1.7);
+      float chips=cityNoise(p*8.5),age=cityNoise(p*.61);
+      lightColor*=.88+.20*age+.16*chips+.055*strata+.10*(cityNoise(p*28.)-.5);
+    }
+    if(surface>33.5&&surface<34.5){
+      CITYP vec2 p=townPos.xz;lightColor*=.83+.23*cityNoise(p*.63)+.13*cityNoise(p*16.);
+    }
+    if(surface>32.5&&surface<33.5){
+      CITYP vec2 p=n.x>n.z?townPos.zy:townPos.xy;
+      if(n.y>.93)p=townPos.xz;
+      CITYP vec2 q=p*vec2(1.05,2.1);q.x+=.5*mod(floor(q.y),2.);
+      vec2 f=fract(q);float edge=min(min(f.x,1.-f.x),min(f.y,1.-f.y));
+      float joint=1.-smoothstep(.014,.065,edge);
+      float age=cityNoise(p*.71),g=cityNoise(p*19.);
+      lightColor*=.93+.18*(cityHash(floor(q))-.5)+.13*age+.075*g-.19*joint*(1.-smoothstep(42.,105.,depth));
     }
     if(surface>25.5&&surface<26.5){
       CITYP vec2 p=townPos.xz;

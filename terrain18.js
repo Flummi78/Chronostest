@@ -152,7 +152,7 @@ meadow556=meadow18;
 // The older switchWorld labels were fixed text, independent from asset version.
 const hudVersion18=document.querySelector('#hud b');
 if(hudVersion18){
- const refresh18=()=>{const t=hudVersion18.textContent;if(typeof t==='string'&&/5\.5\.1[567]/.test(t))hudVersion18.textContent=t.replace(/5\.5\.1[567]/g,'5.5.19')};
+ const refresh18=()=>{const t=hudVersion18.textContent;if(typeof t==='string'&&/5\.5\.1[56789]/.test(t))hudVersion18.textContent=t.replace(/5\.5\.1[56789]/g,'5.5.20')};
  refresh18();
  if(typeof MutationObserver!=='undefined')new MutationObserver(refresh18).observe(hudVersion18,{childList:true,characterData:true,subtree:true});
 }
