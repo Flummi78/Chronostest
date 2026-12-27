@@ -1,0 +1,28 @@
+CHRONOS · Version 5.5.16 — 27. Dezember 2026
+Vorlesefunktion / Audio-Hotfix für eine vollständige Installation von 5.5.15
+
+Installation: ZIP entpacken und die sieben gleichnamigen Dateien im
+Projektordner ersetzen. Alle übrigen Dateien, insbesondere assets und die
+stimmen554-*.js-Hördateien, unangetastet lassen. GitHub Pages: sieben Dateien
+an den bisherigen Orten aktualisieren, nach dem Deployment Seite neu laden.
+Die beiden eigenständigen Rom-/Steinzeit-Einstiege erhalten den Audiofix,
+behalten aber ansonsten ihren bisherigen Spielstand.
+
+- Vorhandene MP3-Hörfassungen nutzen standardmäßig denselben beim Antippen
+  aktivierten Web-Audio-Kontext wie die Musik, ohne deren Lautstärkeregler.
+- Falls die Hördatei nicht startet: alternative native Wiedergabe (MP3
+  im Browser) und Möglichkeit, die Hördatei separat zu öffnen.
+- Musik wird erst beim Start der Stimme leiser und bei Unterbrechung, Fehler,
+  Pause, Stopp oder Schließen des Lernfensters wieder normal laut.
+- Geräteabhängige Vorlesestimme mit Auswahl deutscher Stimmen und automatischem
+  Vorschlag einer Alternative, wenn der erste Start nicht klappt.
+- Beim Fehlen einer Steinzeit-Hördatei kann die Gerätestimme versucht werden.
+- Im Web-Audio-Modus kann geändertes Vorlesetempo auch die Stimmlage verändern;
+  die alternative native Wiedergabe versucht die Stimmlage zu erhalten.
+- Keine neuen Tonaufnahmen. Andere Welten, Grafik und Aufgaben unverändert.
+
+Getestet: Syntax, Audio-Start/Pause/Weiter/Ende/Abschnitt/Tempo, Fehler,
+Timeout und alternative Wiedergabe in einer simulierten Audio-Umgebung,
+NPC-/Weltregression, 152 MP3-Streams auf gültiges Audioformat geprüft,
+zwei Hörfassungen auf tatsächlichen Audiopegel geprüft. Kein realer
+iPad-/Safari-Test; Gerätestimmen hängen vom jeweiligen Gerät ab.

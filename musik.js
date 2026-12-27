@@ -312,7 +312,16 @@ function createChronosMusic(button){let reading551=false,studyMusic556=false;
     file=next;
     if(enabled)play();
   }
-  selectMusic.duck551=on=>{reading551=on;applyVolume()};selectMusic.resume=()=>{
+  selectMusic.duck551=on=>{reading551=on;applyVolume()};
+  // The narration shares the previously unlocked audio context, but bypasses
+  // the music volume bus. Called directly inside the play-button event.
+  selectMusic.voiceContext5516=()=>{
+    prepareMusicOutput();
+    if(!context)return null;
+    const resumed=context.state==='running'?Promise.resolve():context.resume();
+    return {context,resumed};
+  };
+  selectMusic.resume=()=>{
     if(!enabled)return;
     if(active&&context?.state!=='running'){
       // Try both playback paths from the next trusted tap after an interruption.

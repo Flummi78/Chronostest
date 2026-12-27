@@ -1016,7 +1016,7 @@ const narration554={"Die ersten Werkzeuge": [[[0.0, 3.92, 8.35, 10.7, 13.04, 16.
 let bank554=null;
 function attach554(name,level){
  const track=narration554[name]?.[level];
- if(!track||!stone||hall)return;
+ if(!stone||hall)return; if(!track){if(!P.querySelector('[data-tts5516]'))reader5510(P);return}
  const [times,lines,sections,id,bank]=track,panel=P;
  if(bank554?.number===bank&&bank554.data?.[id]){
   addReader551(panel,selectMusic.duck551,level,[times,lines,sections,bank554.data[id]]);return
@@ -1027,15 +1027,15 @@ function attach554(name,level){
  const load=()=>{
   wait.disabled=true;wait.textContent='Hörfassung wird geladen …';
   const script=document.createElement('script');
-  script.src='stimmen554-'+bank+'.js';
-  const fail=()=>{script.remove();wait.disabled=false;wait.textContent='Hörfassung erneut laden';wait.onclick=load};
+  script.src='stimmen554-'+bank+'.js?v=5.5.16';
+  const fail=()=>{script.remove();if(P!==panel||O.hidden||!wait.isConnected)return;wait.disabled=false;wait.textContent='Hörfassung erneut laden';wait.onclick=load; if(!panel.querySelector('[data-tts5516]'))reader5510(panel,'Hördatei nicht verfügbar. Du kannst die Gerätestimme versuchen.')};
   script.onerror=fail;
   script.onload=()=>{
    script.remove();
    const data=window['ton554_'+bank]; delete window['ton554_'+bank];
    if(P!==panel||O.hidden||!wait.isConnected)return;
    if(!data?.[id]){fail();return}
-   bank554={number:bank,data};wait.remove();
+   bank554={number:bank,data};wait.remove();stop5510();panel.querySelector('[data-tts5516]')?.remove();
    addReader551(panel,selectMusic.duck551,level,[times,lines,sections,data[id]])
   };
   document.head.append(script)
@@ -1060,9 +1060,21 @@ function addReader551(panel,duck,level,custom){
  if(observer)observer.observe(nav);
  const button=k=>bar.querySelector('[data-read="'+k+'"]');
  const status=bar.querySelector('.now551');
+ // Recorded narration: use the same unlocked Web Audio context as the music.
+ // A native media element is retained as a second, independent playback path.
+ const bytes=Uint8Array.from(atob(mp3),c=>c.charCodeAt(0));
  const a=document.createElement('audio');
- a.preload='metadata';a.setAttribute('playsinline','');
- a.src='data:audio/mpeg;base64,'+mp3;
+ a.preload='metadata';a.setAttribute('playsinline','');a.setAttribute('webkit-playsinline','');
+ a.volume=1;a.muted=false;a.style.display='none';
+ const url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+ a.src=url;bar.append(a);
+ const alt=document.createElement('button');
+ alt.type='button';alt.textContent='Andere Tonwiedergabe';alt.style.display='none';
+ bar.querySelector('.readRow').append(alt);
+ const download=document.createElement('a');
+ download.href=url;download.target='_blank';download.rel='noopener';download.textContent='Hördatei separat öffnen';
+ download.style.cssText='display:none;color:white;text-decoration:underline;padding:8px';
+ bar.append(download);
  const marks=custom?[]:[panel.querySelector('h2')];
  const q=sections.find(row=>row[1]==='Quiz')?.[0]??sentences.length,quiz=q<sentences.length&&panel.querySelector('#learnQuiz,#discoveryQuiz');
  if(quiz){marks[q]=quiz.previousElementSibling;Array.from(quiz.children).forEach((b,j)=>marks[q+1+j]=b)}
@@ -1079,6 +1091,7 @@ function addReader551(panel,duck,level,custom){
    }else if(line.startsWith('Prüfe diese'))marks[j]=panel.querySelector('.lvl543 p:nth-of-type(3)');
  }
  let current=-1,end=Infinity,closed=false,seq=0,raf=0,ready=false;
+ let backend='web',phase='idle',ctx=null,buffer=null,source=null,base=0,clock=0,rate=tempo552,offset=0,timer=0,previousTime=0,lastProgress=0;
  function highlight(i){
    if(i===current)return;
    marks[current]?.classList.remove('hear551');
@@ -1086,74 +1099,159 @@ function addReader551(panel,duck,level,custom){
    if(i>=0){status.textContent=sentences[i];status.style.maxHeight="16vh";status.style.overflowY="auto";status.scrollTop=0}
    for(const k of keys)button(k).classList.toggle('part551',i>=k&&i<(keys[keys.indexOf(k)+1]??Infinity))
  }
+ function position(){
+   if(backend==='native')return Number.isFinite(a.currentTime)?a.currentTime:offset;
+   return source&&ctx?base+Math.max(0,ctx.currentTime-clock)*rate:offset;
+ }
+ function silence(){
+   clearTimeout(timer);cancelAnimationFrame(raf);
+   if(source){const old=source;source=null;old.onended=null;try{old.stop()}catch{}try{old.disconnect()}catch{}}
+   a.onloadedmetadata=null;a.pause();duck(false);
+ }
  function pause(){
-   seq++;cancelAnimationFrame(raf);a.pause();duck(false);
-   button('play').textContent='▶ Weiter'
+   if(phase==='playing')offset=position();
+   seq++;phase='idle';silence();
+   button('play').textContent='▶ Weiter';
+   status.textContent=current>=0?'Pause · '+sentences[current]:'Pause · Tippe auf Weiter.';
  }
  function stop(){
-   pause();ready=false;highlight(-1);button('play').textContent='▶ Vorlesen';
-   status.textContent='Noch einmal hören? Tippe auf Vorlesen.'
+   pause();ready=false;offset=0;highlight(-1);button('play').textContent='▶ Vorlesen';
+   status.textContent='Noch einmal hören? Tippe auf Vorlesen.';
  }
- function sync(){
-   if(closed||a.paused)return;
-   if(a.currentTime>=end){stop();return}
-   let j=0;while(j+1<starts.length&&a.currentTime>=starts[j+1])j++;
-   highlight(j);raf=requestAnimationFrame(sync)
+ function fail(id,msg){
+   if(closed||seq!==id)return;
+   const failed=backend;
+   pause();ready=true;alt.style.display='';download.style.display='';
+   alt.textContent=failed==='web'?'▶ Alternative Tonwiedergabe':'▶ Web-Audio erneut versuchen';
+   status.textContent=msg+' Bitte die alternative Tonwiedergabe antippen.';
  }
- function play(index){
-   const id=++seq;cancelAnimationFrame(raf);
+ function sync(id){
+   if(closed||id!==seq||phase!=='playing')return;
+   const t=position();
+   if(t>=end){stop();return}
+   if(t>previousTime+.008){previousTime=t;lastProgress=performance.now()}
+   else if(performance.now()-lastProgress>5500){fail(id,'Die Tonwiedergabe wurde unterbrochen.');return}
+   let j=0;while(j+1<starts.length&&t>=starts[j+1])j++;
+   highlight(j);raf=requestAnimationFrame(()=>sync(id));
+ }
+ function started(id){
+   if(closed||id!==seq||phase!=='loading')return;
+   clearTimeout(timer);phase='playing';previousTime=position();lastProgress=performance.now();
+   button('play').textContent='Ⅱ Pause';duck(true);
+   // Even if audio is interrupted, the clock watchdog releases the music.
+   if(current>=0)status.textContent=sentences[current];
+   sync(id)
+ }
+ function play(index,other){
+   if(closed)return;
+   if(phase==='playing')offset=position();
+   seq++;phase='idle';silence();
+   if(other)backend=backend==='web'?'native':'web';
    if(index!==undefined||!ready){
      end=index===undefined?Infinity:(starts[keys[keys.indexOf(index)+1]]??Infinity);
-     const j=index||0;
-     a.onloadedmetadata=null;if(a.readyState)a.currentTime=starts[j];else a.onloadedmetadata=()=>{if(!closed&&ready)a.currentTime=starts[j]};highlight(j);ready=true;
+     offset=starts[index??0]||0;ready=true;highlight(index??0);
    }
-   applyTempo552();
-   button('play').textContent='Ⅱ Pause';duck(true);
-   const fail=()=>{if(!closed&&id===seq){stop();status.textContent='Ton konnte nicht starten. Tippe erneut auf Vorlesen.'}};
-   try{a.play().then(()=>{if(!closed&&id===seq)sync()}).catch(fail)}catch(e){fail()}
+   const id=seq;
+   phase='loading';button('play').textContent='■ Abbrechen';
+   status.textContent='Hörfassung wird gestartet …';
+   timer=setTimeout(()=>fail(id,'Die Stimme konnte nicht gestartet werden.'),8500);
+   if(backend==='web'){
+     try{
+       // resume() is issued synchronously during the trusted tap, not after decoding.
+       const session=selectMusic.voiceContext5516?.();
+       if(!session)throw Error('Web Audio fehlt');
+       ctx=session.context;
+       const decoded=buffer?Promise.resolve(buffer):new Promise((resolve,reject)=>ctx.decodeAudioData(bytes.slice().buffer,resolve,reject));
+       Promise.all([session.resumed,decoded]).then(([,data])=>{
+         if(closed||id!==seq)return;
+         if(ctx.state!=='running')throw Error('Audio unterbrochen');
+         buffer=data;source=ctx.createBufferSource();source.buffer=data;
+         rate=tempo552;source.playbackRate.value=rate;
+         source.connect(ctx.destination);
+         base=Math.min(Math.max(0,offset),Math.max(0,data.duration-.01));clock=ctx.currentTime;
+         source.onended=()=>{if(id===seq&&!closed)stop()};
+         source.start(0,base);started(id)
+       }).catch(()=>fail(id,'Web Audio konnte die Hördatei nicht abspielen.'));
+     }catch(e){fail(id,'Web Audio konnte nicht gestartet werden.')}
+   }else{
+     // Keep the actual media element in the DOM and play from the user gesture.
+     const seek=()=>{if(!closed&&id===seq){try{a.currentTime=offset}catch{}}};
+     a.onloadedmetadata=null;if(a.readyState>=1)seek();else a.onloadedmetadata=seek;
+     a.muted=false;a.volume=1;applyTempo552();
+     try{const p=a.play();if(p&&p.catch)p.catch(()=>fail(id,'Der Browser konnte die Hördatei nicht öffnen.'))}
+     catch{fail(id,'Der Browser konnte die Hördatei nicht öffnen.')}
+   }
  }
- button('play').onclick=()=>a.paused?play():pause();
+ button('play').onclick=()=>phase==='idle'?play():pause();
  button('stop').onclick=stop;
  const tempoSelect=button('rate');
  tempoSelect.value=String(tempo552);
  function applyTempo552(){
    a.preservesPitch=true;
    if('webkitPreservesPitch' in a)a.webkitPreservesPitch=true;
-   a.defaultPlaybackRate=tempo552;
-   a.playbackRate=tempo552;
+   a.defaultPlaybackRate=tempo552;a.playbackRate=tempo552;
  }
  tempoSelect.onchange=()=>{
    const value=Number(tempoSelect.value);
-   if([.84,1,1.16].includes(value)){tempo552=value;applyTempo552()}
+   if([.84,1,1.16].includes(value)){
+     if(source&&ctx){base=position();clock=ctx.currentTime;rate=value;source.playbackRate.setValueAtTime(value,clock)}
+     tempo552=value;applyTempo552()
+   }
  };
  applyTempo552();
+ alt.onclick=()=>play(undefined,true);
  for(const k of keys)button(k).onclick=()=>play(k);
- const hide=()=>{if(document.hidden&&!a.paused)pause()};
+ const hide=()=>{if(document.hidden&&phase!=='idle')pause()};
  document.addEventListener('visibilitychange',hide);
- a.onended=stop;
- a.onpause=()=>{if(!closed&&a.paused&&ready&&!a.ended){duck(false);button('play').textContent='▶ Weiter'}};
- stopReader551=()=>{closed=true;pause();observer?.disconnect();document.removeEventListener('visibilitychange',hide);a.onended=a.onpause=null;a.removeAttribute('src');a.load();stopReader551=null};
+ window.addEventListener('pagehide',pause);
+ a.onplaying=()=>{if(backend==='native'&&phase==='loading')started(seq)};
+ a.onended=()=>{if(backend==='native'&&phase!=='idle')stop()};
+ a.onerror=()=>{if(backend==='native'&&phase!=='idle')fail(seq,'Die Hördatei konnte nicht gelesen werden.')};
+ a.onpause=()=>{if(!closed&&backend==='native'&&phase==='playing'&&a.paused&&!a.ended)pause()};
+ stopReader551=()=>{
+   closed=true;pause();observer?.disconnect();document.removeEventListener('visibilitychange',hide);
+   window.removeEventListener('pagehide',pause);a.onended=a.onpause=a.onplaying=a.onerror=null;
+   a.removeAttribute('src');a.load();URL.revokeObjectURL(url);stopReader551=null
+ };
+
 }
 
 const more5510={"Palatin": ["Auf dem Palatin fand man Reste von Hütten. Dort lebten also Menschen. Die Wölfin gehört zu einer Sage.", "Was zeigen die Hüttenreste?", "Eine Schulklasse will die Wölfin als Beweis für die Gründung Roms ausstellen. Was zeigt ein Bild der Wölfin, was zeigen die Hüttenreste?", "Das Bild belegt, dass die Sage erzählt wurde. Die Hütten belegen eine Siedlung. Sie verraten weder den Namen eines Gründers noch ein genaues Gründungsjahr."], "Forum Romanum": ["Auf dem Forum berieten Menschen über Politik. Rom beherrschte viele Gebiete. Unter Kaiser Trajan war das Reich am größten.", "Wie hieß der Kaiser zur Zeit der größten Ausdehnung?", "Eine Karte zeigt das Reich unter Trajan. Beweist seine Größe, dass überall dieselben Regeln und Bräuche galten?", "Die Karte zeigt politische Grenzen. Über Bräuche sagen Inschriften oder Funde aus verschiedenen Provinzen mehr aus."], "Legionslager": ["Eine Legion bestand aus vielen Soldaten. Sie kämpften und bauten auch Straßen. Auf den Straßen kamen Vorräte ins Lager.", "Wozu brauchten die Soldaten Straßen?", "Ein Dorf bekommt eine Straße zum Lager. Wem nützt sie und wer könnte Nachteile haben?", "Händler erreichen neue Käufer. Zugleich können Truppen schneller eingreifen. Berichte von Dorfbewohnern könnten zeigen, wie sie das erlebten."], "Übungsplatz": ["Soldaten übten mit Schilden und Waffen. Ihre Ausrüstung veränderte sich mit der Zeit.", "Nenne zwei Dinge, die ein Soldat beim Üben benutzte.", "Ein Museum zeigt einen Helm als typischen Helm aller Römer. Welche Angaben müsstest du zuerst überprüfen?", "Fundort und Alter helfen bei der Zuordnung. Ohne Vergleichsfunde aus anderen Zeiten und Einheiten ist die Aussage zu weit gefasst."], "Stadtviertel": ["Viele Familien mieteten eine Wohnung in einem Haus mit mehreren Stockwerken. So ein Haus hieß Insula.", "Was war eine Insula?", "Ein großes Haus hat viele kleine Räume. Belegt das schon, dass alle Bewohner arm waren?", "Die Aufteilung zeigt zuerst die Nutzung des Platzes. Ausstattung und Mietpreise könnten Unterschiede zwischen Wohnungen zeigen."], "Villa rustica": ["Eine Villa rustica war ein Gutshof. Dort bauten Menschen Getreide an und hielten Tiere.", "Welche zwei Arbeiten gab es auf dem Gutshof?", "Ein Mosaik zeigt ein reiches Wohnhaus. Welche Arbeit bleibt auf diesem Bild unsichtbar?", "Feldarbeit und Tierpflege fehlen. Werkzeuge und Unterkünfte könnten zeigen, wie andere Menschen auf dem Gut lebten."], "Limes": ["Der Limes war eine bewachte Grenze. An Übergängen durften Menschen mit Waren hindurch.", "Was konnte man an einem Übergang tun?", "Ein römischer Topf wird jenseits der Grenze gefunden. Ist Handel die einzige Erklärung?", "Handel ist möglich. Der Topf könnte auch ein Geschenk oder Beute gewesen sein. Viele ähnliche Funde an einem Übergang würden Handel plausibler machen."], "Gallisches Dorf": ["Cäsar führte Krieg in Gallien. Die Geschichte vom Zaubertrank ist erfunden.", "Was gehört zur Geschichte und was zur Fantasie?", "Eine Person möchte nur Cäsars Bericht für ein Schulbuch verwenden. Welche Sicht fehlt dann?", "Cäsar konnte seine Siege besonders betonen. Funde aus gallischen Siedlungen ergänzen die Sicht des Feldherrn."], "Circus Maximus": ["Im Circus fuhren Pferdewagen um eine lange Mauer in der Mitte. An den Enden mussten sie wenden.", "Wo mussten die Wagen wenden?", "In einem Modell fährt ein Wagen allein. Welche Gefahr eines Rennens mit vielen Wagen ist dadurch schwer zu erkennen?", "Die Mauer zeigt die Strecke. Erst mehrere Wagen machen Gedränge und die Gefahr eines Zusammenstoßes in den Kurven sichtbar."], "Gaius Julius Cäsar": ["Cäsar war ein römischer Feldherr. Er führte Krieg in Gallien und gewann viel Macht in Rom.", "Wo führte Cäsar Krieg?", "Ein Sieger schreibt selbst über seinen Krieg. Kannst du seinem Bericht vertrauen?", "Er kannte viele Ereignisse aus eigener Erfahrung. Er wollte aber auch seine Erfolge zeigen. Berichte anderer und Bodenfunde helfen beim Prüfen."], "Kolosseum": ["Im Kolosseum saßen die Zuschauer rings um die Arena. Die Reihen stiegen nach hinten an. So konnten viele Menschen etwas sehen.", "Warum lagen die hinteren Plätze höher?", "Wer im Spiel die Arena gut sieht, hat deshalb noch keinen guten Platz im antiken Rom gehabt. Wovon konnte das abhängen?", "Die Form verbesserte die Sicht. Der gesellschaftliche Rang beeinflusste aber die Platzverteilung. Sitzinschriften können darüber Auskunft geben."], "Therme": ["In der Therme badeten Menschen. Kleine Pfeiler trugen den Boden. Darunter strömte heiße Luft und wärmte ihn.", "Was strömte zwischen den Pfeilern hindurch?", "Unter einem Raum findet man Pfeiler. Reicht das, um den Raum als Bad zu bestimmen?", "Die Pfeiler sprechen für eine Heizung. Auch andere Räume konnten beheizt sein. Wasserbecken und Abflüsse würden für ein Bad sprechen."], "Stadttor und Gründungsrechte": ["Am Fluss treffen sich zwei Handelswege. Händler bringen Waren mit. Ein Stadtherr kann einen Markt erlauben.", "Warum ist ein Flussübergang ein guter Ort für einen Markt?", "Eine Urkunde erlaubt einen Markt. Beweist sie, dass jede Woche viele Händler kamen?", "Die Urkunde belegt eine Erlaubnis. Einnahmen aus Zöllen oder Berichte über Markttage könnten zeigen, wie stark der Markt besucht wurde."], "Marktplatz": ["Zwei Händler bieten Korn an. Mit demselben Maß für beide Säcke kannst du die Mengen vergleichen.", "Was hilft dir beim Vergleichen der Mengen?", "Zwei Säcke enthalten gleich viel Korn und kosten gleich viel. Ist es egal, welchen du kaufst?", "Einheitliche Maße sichern den Mengenvergleich. Feuchtigkeit oder verdorbene Körner können den Wert trotzdem verändern."], "Werkstatt und Zunft": ["Eine Zunft war eine Gruppe von Handwerkern. Sie konnte regeln, wer das Handwerk selbstständig ausüben durfte.", "Was konnte eine Zunft bestimmen?", "Eine Zunft lässt nur wenige neue Meister zu. Wem hilft das und wem schadet es?", "Meister haben weniger Konkurrenz. Gesellen können trotz guter Arbeit von einer eigenen Werkstatt ausgeschlossen bleiben."], "Rathaus und Bürgerschaft": ["Der Rat traf Entscheidungen für die Stadt. Wer mitreden durfte, war von Stadt zu Stadt verschieden.", "Durften überall dieselben Menschen mitentscheiden?", "Ein Ratsbeschluss beginnt mit „Wir, die Stadt“. Wer könnte damit gemeint sein und wessen Stimme fehlt?", "Der Rat sprach im Namen der Stadt. Menschen ohne Bürgerrecht konnten ausgeschlossen sein. Eine Ratsliste zeigt, wer vertreten war."], "Bauernhof und Grundherrschaft": ["Eine Familie erntet Korn. Einen Teil gibt sie dem Grundherrn ab. Vom Rest muss sie leben und Saatgut aufheben.", "Was konnte die Familie als Abgabe leisten?", "Ein Hof muss immer zwei Säcke abgeben. Vergleiche eine Ernte von zehn Säcken mit einer von vier. Ist die Belastung gleich?", "Es bleiben acht oder zwei Säcke. Bei schlechter Ernte fehlt die Hälfte statt eines Fünftels. Saatgut und Nahrung werden knapp."], "Kloster und Klerus": ["Zu einem Kloster konnten Felder gehören. Familien mussten manchmal einen Teil der Ernte abgeben. So hatte das Kloster auch wirtschaftliche Macht.", "Woran erkennt man die wirtschaftliche Macht des Klosters?", "Ein Bild zeigt betende Mönche. Eine Liste verzeichnet Abgaben. Welches Material erklärt die Macht des Klosters besser?", "Für wirtschaftliche Macht ist die Liste aussagekräftiger. Das Bild zeigt religiöses Leben. Die tatsächliche Höhe der gezahlten Abgaben kann offenbleiben."], "Burgsaal und Lehnswesen": ["Ein Herr konnte Land oder Rechte als Lehen vergeben. Dafür versprach ein Vasall ihm Dienste. Beide hatten Pflichten.", "Was konnte ein Vasall erhalten und was versprach er?", "Ein Vasall erhält Land und leistet Dienste. Sind die beiden Partner deshalb gleich mächtig?", "Beide hatten Pflichten, aber der Herr konnte wichtige Rechte vergeben. Ein Vertrag könnte zeigen, wer über Streitfälle entschied."], "Burgvorfeld und Belagerung": ["Eine Burg hatte starke Mauern. Bei einer Belagerung konnten Wege versperrt werden. Dann fehlten bald Lebensmittel.", "Warum konnte eine Burg auch ohne Angriff in Gefahr geraten?", "Die Burgmauer bleibt heil. Trotzdem gibt die Besatzung auf. Wie kannst du die Ursache prüfen?", "Blockierte Wege könnten die Versorgung unterbrochen haben. Vorratslisten und Berichte über die Dauer der Belagerung würden diese Erklärung stützen."], "Varus und der Marsch": ["Soldaten und Wagen zogen gemeinsam durch das Land. Die Wagen mit Vorräten gehörten zum Tross.", "Wozu brauchte die Truppe den Tross?", "Ein Befehl verlangt, alle Wagen zurückzulassen. Wäge Schnelligkeit gegen Versorgung ab.", "Ohne Wagen kommt der Zug auf engen Wegen schneller voran. Bei einem langen Marsch könnten Nahrung und Ausrüstung fehlen."], "Arminius und die Falle": ["Arminius hatte für Rom gedient. Varus vertraute ihm. Arminius nutzte sein Wissen über die Römer für den Angriff.", "Warum vertraute Varus dem Arminius?", "Ein Bericht erklärt die Niederlage allein mit dem Vertrauen des Varus. Was fehlt?", "Das Vertrauen kann die Überraschung erklären. Enges Gelände und die Länge des Zuges erschwerten zusätzlich die Verteidigung."], "Zwischen Berg und Moor": ["Zwischen Berg und Moor war wenig Platz. Im Spiel regnet es. Ob es genau hier zu dieser Zeit regnete, wissen wir nicht.", "Was wissen wir über das Wetter am genauen Ort des Angriffs?", "Wie würdest du in einer Ausstellung Landschaft und Wetter unterschiedlich kennzeichnen?", "Die Geländeform lässt sich untersuchen. Regen an einem bestimmten Ort und Zeitpunkt ist eine mögliche Darstellung im Spiel."], "Angriff am Engpass": ["An einem engen Weg fanden Forschende ein Schleuderblei. Das ist ein kleines Geschoss. Es verrät etwas über die Munition.", "Was ist ein Schleuderblei?", "Ein Besucher meint, er kenne durch den Fund den genauen Standort des Schützen. Stimmt das?", "Ein Geschoss legt eine Strecke zurück und kann später bewegt werden. Die Fundstelle ist deshalb kein sicherer Standort des Schützen."], "Der Zug zerfällt": ["Drei römische Legionen wurden besiegt. Die Einheiten zerfielen. Einige Menschen überlebten.", "Was geschah mit den drei Legionen?", "Warum ist „Die Legionen gingen unter“ genauer als „Alle Soldaten starben“?", "Die erste Aussage beschreibt die Einheiten. Die zweite behauptet etwas über jeden einzelnen Menschen und widerspricht den Hinweisen auf Überlebende."], "Spurensuche am Oberesch": ["Auf einer Münze gibt es Hinweise auf ihre Prägezeit. Erst nach der Herstellung konnte die Münze verloren gehen.", "Was verrät die Prägezeit einer Münze?", "Eine Münze ist zehn Jahre älter als die vermutete Schlacht. Widerlegt sie die Datierung?", "Nein. Eine Münze kann lange benutzt werden. Sie grenzt den frühesten möglichen Verlust ein, bestimmt aber nicht das genaue Jahr."], "Was blieb nach der Schlacht?": ["Damals gab es noch kein Deutschland. Verschiedene Gruppen verfolgten eigene Ziele. Manche kämpften für Rom.", "Warum passt „Deutschland gegen Rom“ nicht?", "Beurteile die Überschrift „Ein ganzes Volk besiegt Rom“. Schlage eine präzisere vor.", "Sie verschweigt die unterschiedlichen Bündnisse. Genauer wäre „Gruppen unter Arminius besiegen die Truppen des Varus“."], "Die Brückenbauer": ["In einem Steinbogen drücken die Steine gegeneinander. An beiden Seiten brauchen sie eine feste Stütze.", "Was hält einen Steinbogen zusammen?", "Die Steine des Bogens bleiben heil, aber das Ufer bricht weg. Ist die Brücke sicher?", "Die seitliche Stütze kann verloren gehen. Unbeschädigte Bogensteine allein sichern die Brücke nicht."], "Getreide für Rom": ["Große Schiffe brachten Korn zur Mündung des Tibers. Kleinere Schiffe fuhren mit dem Korn auf dem Fluss weiter.", "Warum wechselte das Korn das Schiff?", "Warum konnte in Rom Korn fehlen, obwohl genug Schiffe an der Küste ankamen?", "Der Weitertransport war entscheidend. Fehlende Flussschiffe oder ein blockierter Hafen konnten die Versorgung verzögern."]};
 let speaking5510=null;
 function stop5510(){if(speaking5510)speaking5510()}
-function reader5510(panel){
+function reader5510(panel,initialMessage=''){
  const bar=document.createElement('section');
+ bar.dataset.tts5516='true';
  bar.style.cssText='padding:10px 12px;border-radius:12px;background:#243b35;color:white;margin:10px 0;font:17px/1.45 system-ui';
- bar.innerHTML='<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center"><button type="button">▶ Vorlesen</button><button type="button">■ Stopp</button><select aria-label="Vorlesetempo"><option>Langsam</option><option selected>Normal</option><option>Zügig</option></select><select aria-label="Abschnitt"><option>Alles</option><option>Nur Material</option><option>Nur Aufgaben</option></select></div><div style="padding-top:5px" role="status"></div>';
+ bar.innerHTML='<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center"><button type="button">▶ Vorlesen</button><button type="button">■ Stopp</button><select aria-label="Vorlesetempo"><option>Langsam</option><option selected>Normal</option><option>Zügig</option></select><select aria-label="Abschnitt"><option>Alles</option><option>Nur Material</option><option>Nur Aufgaben</option></select><select aria-label="Deutsche Vorlesestimme"><option value="">Gerätestimme</option></select></div><div style="padding-top:5px" role="status"></div>';
  panel.prepend(bar);
- const [play,end,rate,part]=bar.firstElementChild.children,out=bar.lastElementChild,syn=window.speechSynthesis;
- for(const el of [play,end,rate,part])el.style.cssText='margin:0;padding:9px;min-height:44px;width:auto;font:bold 16px system-ui;border-radius:9px;border:none;color:#162f29;background:#fff2cf';
+ const [play,end,rate,part,voiceSelect]=bar.firstElementChild.children,out=bar.lastElementChild,syn=window.speechSynthesis;
+ for(const el of [play,end,rate,part,voiceSelect])el.style.cssText='margin:0;padding:9px;min-height:44px;width:auto;max-width:100%;font:bold 16px system-ui;border-radius:9px;border:none;color:#162f29;background:#fff2cf';
+ out.textContent=initialMessage||'Die Gerätestimme liest den gewählten Abschnitt vor.';
  if(panel.querySelector?.("#examAnswers"))part.hidden=true;
- if(!syn||!window.SpeechSynthesisUtterance){out.textContent='Auf diesem Gerät ist die Sprachausgabe nicht verfügbar.';play.disabled=end.disabled=true;return}
- try{rate.selectedIndex=Number(localStorage.getItem('tempo5510')??1)}catch{}
- let token=0,mode=0,lines=[],pos=0,active;
- const reset=(state=0,msg='')=>{
-   token++;mode=state;active=null;
-   if(speaking5510===cancel){speaking5510=null;syn.cancel();selectMusic.duck551?.(false)}
+ if(!syn||!window.SpeechSynthesisUtterance){out.textContent='Auf diesem Gerät ist die Sprachausgabe nicht verfügbar. Öffne CHRONOS in Safari oder einem aktuellen Browser.';play.disabled=end.disabled=true;return}
+ try{rate.selectedIndex=Number(localStorage.getItem('tempo5510')??1);voiceSelect.value=localStorage.getItem('voice5516')||''}catch{}
+ let token=0,mode=0,lines=[],pos=0,active,timer=0,voicePreference='';
+ try{voicePreference=localStorage.getItem('voice5516')||''}catch{}
+ function germanVoices(){
+   try{return syn.getVoices().filter(v=>/^de(?:[-_]|$)/i.test(v.lang))}catch{return []}
+ }
+ function refreshVoices(){
+   const voices=germanVoices();
+   if(!voices.length)return voices;
+   const prior=voicePreference||voiceSelect.value;
+   voiceSelect.replaceChildren(new Option('Gerätestimme (automatisch)',''));
+   voices.forEach(v=>voiceSelect.add(new Option(v.name+(v.localService?' · lokal':''),v.voiceURI||v.name)));
+   voiceSelect.value=voices.some(v=>(v.voiceURI||v.name)===prior)?prior:'';
+   return voices
+ }
+ refreshVoices();
+ voiceSelect.onfocus=refreshVoices;voiceSelect.onpointerdown=refreshVoices;
+ function reset(state=0,msg=''){
+   token++;mode=state;clearTimeout(timer);active=null;
+   if(speaking5510===cancel){speaking5510=null;try{syn.cancel()}catch{}selectMusic.duck551?.(false)}
    play.textContent=state?'▶ Weiter':'▶ Vorlesen';out.textContent=msg;
- };
+ }
  function cancel(){reset()}
  function collect(){
    let tasks=!!panel.querySelector?.("#examAnswers"),buf='',result=[];
@@ -1175,24 +1273,61 @@ function reader5510(panel){
    }
    walk(panel);flush();return result
  }
+
  function next(){
    if(pos>=lines.length){reset(0,'Fertig vorgelesen.');return}
    const id=++token,u=active=new SpeechSynthesisUtterance(lines[pos]);
-   u.lang='de-DE';u.rate=[.84,1,1.16][rate.selectedIndex]||1;
-   const score=v=>Number(/^de[-_]DE/i.test(v.lang))*3+Number(/Anna|Petra|Katja|Siri|Helena|Marlene/i.test(v.name))*2+Number(/premium|enhanced|natural/i.test(v.name))*4;
-   const voice=syn.getVoices().filter(v=>/^de\b|^de_/i.test(v.lang)).sort((a,b)=>score(b)-score(a))[0];
+   u.lang='de-DE';u.volume=1;u.pitch=1;u.rate=[.84,1,1.16][rate.selectedIndex]||1;
+   const choices=germanVoices();
+   // An explicit choice is honored; otherwise leave selection to the OS.
+   // In particular, do not force a potentially unavailable Siri/cloud voice.
+   const voice=choices.find(v=>(v.voiceURI||v.name)===voiceSelect.value);
    if(voice){u.voice=voice;u.lang=voice.lang}
-   out.textContent=(pos+1)+' / '+lines.length+' · '+lines[pos];
-   u.onend=()=>{if(token===id){pos++;next()}};
-   u.onerror=()=>{if(token===id)reset(2,'Bitte prüfe die deutsche Stimme auf deinem Gerät und tippe auf Weiter.')};
-   try{syn.speak(u)}catch{u.onerror()}
+   let began=false;
+   const failed=()=>{
+     if(id!==token)return;
+     // Choose another available voice on the next trusted tap. Never leave the music ducked.
+     const list=refreshVoices();
+     if(voiceSelect.value){voicePreference='';voiceSelect.value=''}
+     else{const local=list.find(v=>v.localService&&!/Siri/i.test(v.name))||list.find(v=>!/Siri/i.test(v.name));if(local){voicePreference=local.voiceURI||local.name;voiceSelect.value=voicePreference}}
+     reset(2,'Keine Stimme hörbar gestartet. Tippe auf Weiter oder wähle eine andere deutsche Stimme. Falls nötig: Medienlautstärke und deutsche Vorlesestimme in den iPad-Einstellungen prüfen.')
+   };
+   out.textContent='Stimme wird gestartet …';
+   timer=setTimeout(failed,4500);
+   const started=()=>{
+     if(id!==token||began)return;
+     began=true;clearTimeout(timer);selectMusic.duck551?.(true);
+     play.textContent='Ⅱ Pause';
+     out.textContent=(pos+1)+' / '+lines.length+' · '+lines[pos];
+     timer=setTimeout(failed,45000)
+   };
+   u.onstart=started;u.onboundary=started;
+   u.onend=()=>{if(token===id){
+     clearTimeout(timer);
+     if(!began){failed();return}
+     pos++;next()
+   }};
+   u.onerror=failed;
+   // Speech synthesis is invoked directly in the tap handler for the first line.
+   try{if(syn.paused)syn.resume();syn.speak(u)}catch{failed()}
  }
- function start(){stop5510();speaking5510=cancel;mode=1;selectMusic.duck551?.(true);play.textContent='Ⅱ Pause';next()}
- play.onclick=()=>{if(mode===1)return reset(2,'Pause · Weiter wiederholt den letzten Abschnitt.');if(!mode){lines=collect();pos=0}start()};
+ function start(){
+   if(speaking5510)stop5510();
+   speaking5510=cancel;mode=1;play.textContent='■ Abbrechen';
+   next()
+ }
+ play.onclick=()=>{
+   if(mode===1)return reset(2,'Pause · Weiter wiederholt den letzten Abschnitt.');
+   if(!mode){lines=collect();pos=0}
+   if(!lines.length){reset(0,'In diesem Abschnitt gibt es keinen Text zum Vorlesen.');return}
+   refreshVoices();start()
+ };
  end.onclick=cancel;part.onchange=cancel;
- rate.onchange=()=>{try{localStorage.setItem('tempo5510',rate.selectedIndex)}catch{}if(mode===1)start()};
+ voiceSelect.onchange=()=>{voicePreference=voiceSelect.value;try{localStorage.setItem('voice5516',voicePreference)}catch{}if(mode===1){reset(2,'Stimme geändert. Tippe auf Weiter.')}};
+ rate.onchange=()=>{try{localStorage.setItem('tempo5510',rate.selectedIndex)}catch{}if(mode===1){reset(2,'Tempo geändert. Tippe auf Weiter.')}};
 }
 addEventListener('pagehide',stop5510);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop5510()});
 function course5510(s,i){
  const [short,q,caseText,model]=more5510[s.n];
  if(i===0)return {short,html:'<section class="lvl543"><h3>Kurz erklärt</h3><p>'+esc(short)+'</p><b>Satzanfang</b> Ich habe herausgefunden, dass …</section>',tasks:[q],sample:[short]};

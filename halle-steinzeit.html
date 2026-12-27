@@ -617,7 +617,16 @@ function createChronosMusic(button){let reading551=false;
     file=next;
     if(enabled)play();
   }
-  selectMusic.duck551=on=>{reading551=on;applyVolume()};selectMusic.resume=()=>{
+  selectMusic.duck551=on=>{reading551=on;applyVolume()};
+  // The narration shares the previously unlocked audio context, but bypasses
+  // the music volume bus. Called directly inside the play-button event.
+  selectMusic.voiceContext5516=()=>{
+    prepareMusicOutput();
+    if(!context)return null;
+    const resumed=context.state==='running'?Promise.resolve():context.resume();
+    return {context,resumed};
+  };
+  selectMusic.resume=()=>{
     if(!enabled)return;
     if(active&&context?.state!=='running'){
       // Try both playback paths from the next trusted tap after an interruption.
@@ -10025,7 +10034,7 @@ const narration554={"Die ersten Werkzeuge": [[[0.0, 3.92, 8.35, 10.7, 13.04, 16.
 let bank554=null;
 function attach554(name,level){
  const track=narration554[name]?.[level];
- if(!track||!stone||hall)return;
+ if(!stone||hall)return; if(!track){if(!P.querySelector('[data-tts5516]'))reader5510(P);return}
  const [times,lines,sections,id,bank]=track,panel=P;
  if(bank554?.number===bank&&bank554.data?.[id]){
   addReader551(panel,selectMusic.duck551,level,[times,lines,sections,bank554.data[id]]);return
@@ -10036,15 +10045,15 @@ function attach554(name,level){
  const load=()=>{
   wait.disabled=true;wait.textContent='Hörfassung wird geladen …';
   const script=document.createElement('script');
-  script.src='stimmen554-'+bank+'.js';
-  const fail=()=>{script.remove();wait.disabled=false;wait.textContent='Hörfassung erneut laden';wait.onclick=load};
+  script.src='stimmen554-'+bank+'.js?v=5.5.16';
+  const fail=()=>{script.remove();if(P!==panel||O.hidden||!wait.isConnected)return;wait.disabled=false;wait.textContent='Hörfassung erneut laden';wait.onclick=load; if(!panel.querySelector('[data-tts5516]'))reader5510(panel,'Hördatei nicht verfügbar. Du kannst die Gerätestimme versuchen.')};
   script.onerror=fail;
   script.onload=()=>{
    script.remove();
    const data=window['ton554_'+bank]; delete window['ton554_'+bank];
    if(P!==panel||O.hidden||!wait.isConnected)return;
    if(!data?.[id]){fail();return}
-   bank554={number:bank,data};wait.remove();
+   bank554={number:bank,data};wait.remove();stop5510();panel.querySelector('[data-tts5516]')?.remove();
    addReader551(panel,selectMusic.duck551,level,[times,lines,sections,data[id]])
   };
   document.head.append(script)
@@ -10069,9 +10078,21 @@ function addReader551(panel,duck,level,custom){
  if(observer)observer.observe(nav);
  const button=k=>bar.querySelector('[data-read="'+k+'"]');
  const status=bar.querySelector('.now551');
+ // Recorded narration: use the same unlocked Web Audio context as the music.
+ // A native media element is retained as a second, independent playback path.
+ const bytes=Uint8Array.from(atob(mp3),c=>c.charCodeAt(0));
  const a=document.createElement('audio');
- a.preload='metadata';a.setAttribute('playsinline','');
- a.src='data:audio/mpeg;base64,'+mp3;
+ a.preload='metadata';a.setAttribute('playsinline','');a.setAttribute('webkit-playsinline','');
+ a.volume=1;a.muted=false;a.style.display='none';
+ const url=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
+ a.src=url;bar.append(a);
+ const alt=document.createElement('button');
+ alt.type='button';alt.textContent='Andere Tonwiedergabe';alt.style.display='none';
+ bar.querySelector('.readRow').append(alt);
+ const download=document.createElement('a');
+ download.href=url;download.target='_blank';download.rel='noopener';download.textContent='Hördatei separat öffnen';
+ download.style.cssText='display:none;color:white;text-decoration:underline;padding:8px';
+ bar.append(download);
  const marks=custom?[]:[panel.querySelector('h2')];
  const q=sections.find(row=>row[1]==='Quiz')?.[0]??sentences.length,quiz=q<sentences.length&&panel.querySelector('#learnQuiz,#discoveryQuiz');
  if(quiz){marks[q]=quiz.previousElementSibling;Array.from(quiz.children).forEach((b,j)=>marks[q+1+j]=b)}
@@ -10088,6 +10109,7 @@ function addReader551(panel,duck,level,custom){
    }else if(line.startsWith('Prüfe diese'))marks[j]=panel.querySelector('.lvl543 p:nth-of-type(3)');
  }
  let current=-1,end=Infinity,closed=false,seq=0,raf=0,ready=false;
+ let backend='web',phase='idle',ctx=null,buffer=null,source=null,base=0,clock=0,rate=tempo552,offset=0,timer=0,previousTime=0,lastProgress=0;
  function highlight(i){
    if(i===current)return;
    marks[current]?.classList.remove('hear551');
@@ -10095,56 +10117,237 @@ function addReader551(panel,duck,level,custom){
    if(i>=0){status.textContent=sentences[i];status.style.maxHeight="16vh";status.style.overflowY="auto";status.scrollTop=0}
    for(const k of keys)button(k).classList.toggle('part551',i>=k&&i<(keys[keys.indexOf(k)+1]??Infinity))
  }
+ function position(){
+   if(backend==='native')return Number.isFinite(a.currentTime)?a.currentTime:offset;
+   return source&&ctx?base+Math.max(0,ctx.currentTime-clock)*rate:offset;
+ }
+ function silence(){
+   clearTimeout(timer);cancelAnimationFrame(raf);
+   if(source){const old=source;source=null;old.onended=null;try{old.stop()}catch{}try{old.disconnect()}catch{}}
+   a.onloadedmetadata=null;a.pause();duck(false);
+ }
  function pause(){
-   seq++;cancelAnimationFrame(raf);a.pause();duck(false);
-   button('play').textContent='▶ Weiter'
+   if(phase==='playing')offset=position();
+   seq++;phase='idle';silence();
+   button('play').textContent='▶ Weiter';
+   status.textContent=current>=0?'Pause · '+sentences[current]:'Pause · Tippe auf Weiter.';
  }
  function stop(){
-   pause();ready=false;highlight(-1);button('play').textContent='▶ Vorlesen';
-   status.textContent='Noch einmal hören? Tippe auf Vorlesen.'
+   pause();ready=false;offset=0;highlight(-1);button('play').textContent='▶ Vorlesen';
+   status.textContent='Noch einmal hören? Tippe auf Vorlesen.';
  }
- function sync(){
-   if(closed||a.paused)return;
-   if(a.currentTime>=end){stop();return}
-   let j=0;while(j+1<starts.length&&a.currentTime>=starts[j+1])j++;
-   highlight(j);raf=requestAnimationFrame(sync)
+ function fail(id,msg){
+   if(closed||seq!==id)return;
+   const failed=backend;
+   pause();ready=true;alt.style.display='';download.style.display='';
+   alt.textContent=failed==='web'?'▶ Alternative Tonwiedergabe':'▶ Web-Audio erneut versuchen';
+   status.textContent=msg+' Bitte die alternative Tonwiedergabe antippen.';
  }
- function play(index){
-   const id=++seq;cancelAnimationFrame(raf);
+ function sync(id){
+   if(closed||id!==seq||phase!=='playing')return;
+   const t=position();
+   if(t>=end){stop();return}
+   if(t>previousTime+.008){previousTime=t;lastProgress=performance.now()}
+   else if(performance.now()-lastProgress>5500){fail(id,'Die Tonwiedergabe wurde unterbrochen.');return}
+   let j=0;while(j+1<starts.length&&t>=starts[j+1])j++;
+   highlight(j);raf=requestAnimationFrame(()=>sync(id));
+ }
+ function started(id){
+   if(closed||id!==seq||phase!=='loading')return;
+   clearTimeout(timer);phase='playing';previousTime=position();lastProgress=performance.now();
+   button('play').textContent='Ⅱ Pause';duck(true);
+   // Even if audio is interrupted, the clock watchdog releases the music.
+   if(current>=0)status.textContent=sentences[current];
+   sync(id)
+ }
+ function play(index,other){
+   if(closed)return;
+   if(phase==='playing')offset=position();
+   seq++;phase='idle';silence();
+   if(other)backend=backend==='web'?'native':'web';
    if(index!==undefined||!ready){
      end=index===undefined?Infinity:(starts[keys[keys.indexOf(index)+1]]??Infinity);
-     const j=index||0;
-     a.onloadedmetadata=null;if(a.readyState)a.currentTime=starts[j];else a.onloadedmetadata=()=>{if(!closed&&ready)a.currentTime=starts[j]};highlight(j);ready=true;
+     offset=starts[index??0]||0;ready=true;highlight(index??0);
    }
-   applyTempo552();
-   button('play').textContent='Ⅱ Pause';duck(true);
-   const fail=()=>{if(!closed&&id===seq){stop();status.textContent='Ton konnte nicht starten. Tippe erneut auf Vorlesen.'}};
-   try{a.play().then(()=>{if(!closed&&id===seq)sync()}).catch(fail)}catch(e){fail()}
+   const id=seq;
+   phase='loading';button('play').textContent='■ Abbrechen';
+   status.textContent='Hörfassung wird gestartet …';
+   timer=setTimeout(()=>fail(id,'Die Stimme konnte nicht gestartet werden.'),8500);
+   if(backend==='web'){
+     try{
+       // resume() is issued synchronously during the trusted tap, not after decoding.
+       const session=selectMusic.voiceContext5516?.();
+       if(!session)throw Error('Web Audio fehlt');
+       ctx=session.context;
+       const decoded=buffer?Promise.resolve(buffer):new Promise((resolve,reject)=>ctx.decodeAudioData(bytes.slice().buffer,resolve,reject));
+       Promise.all([session.resumed,decoded]).then(([,data])=>{
+         if(closed||id!==seq)return;
+         if(ctx.state!=='running')throw Error('Audio unterbrochen');
+         buffer=data;source=ctx.createBufferSource();source.buffer=data;
+         rate=tempo552;source.playbackRate.value=rate;
+         source.connect(ctx.destination);
+         base=Math.min(Math.max(0,offset),Math.max(0,data.duration-.01));clock=ctx.currentTime;
+         source.onended=()=>{if(id===seq&&!closed)stop()};
+         source.start(0,base);started(id)
+       }).catch(()=>fail(id,'Web Audio konnte die Hördatei nicht abspielen.'));
+     }catch(e){fail(id,'Web Audio konnte nicht gestartet werden.')}
+   }else{
+     // Keep the actual media element in the DOM and play from the user gesture.
+     const seek=()=>{if(!closed&&id===seq){try{a.currentTime=offset}catch{}}};
+     a.onloadedmetadata=null;if(a.readyState>=1)seek();else a.onloadedmetadata=seek;
+     a.muted=false;a.volume=1;applyTempo552();
+     try{const p=a.play();if(p&&p.catch)p.catch(()=>fail(id,'Der Browser konnte die Hördatei nicht öffnen.'))}
+     catch{fail(id,'Der Browser konnte die Hördatei nicht öffnen.')}
+   }
  }
- button('play').onclick=()=>a.paused?play():pause();
+ button('play').onclick=()=>phase==='idle'?play():pause();
  button('stop').onclick=stop;
  const tempoSelect=button('rate');
  tempoSelect.value=String(tempo552);
  function applyTempo552(){
    a.preservesPitch=true;
    if('webkitPreservesPitch' in a)a.webkitPreservesPitch=true;
-   a.defaultPlaybackRate=tempo552;
-   a.playbackRate=tempo552;
+   a.defaultPlaybackRate=tempo552;a.playbackRate=tempo552;
  }
  tempoSelect.onchange=()=>{
    const value=Number(tempoSelect.value);
-   if([.84,1,1.16].includes(value)){tempo552=value;applyTempo552()}
+   if([.84,1,1.16].includes(value)){
+     if(source&&ctx){base=position();clock=ctx.currentTime;rate=value;source.playbackRate.setValueAtTime(value,clock)}
+     tempo552=value;applyTempo552()
+   }
  };
  applyTempo552();
+ alt.onclick=()=>play(undefined,true);
  for(const k of keys)button(k).onclick=()=>play(k);
- const hide=()=>{if(document.hidden&&!a.paused)pause()};
+ const hide=()=>{if(document.hidden&&phase!=='idle')pause()};
  document.addEventListener('visibilitychange',hide);
- a.onended=stop;
- a.onpause=()=>{if(!closed&&a.paused&&ready&&!a.ended){duck(false);button('play').textContent='▶ Weiter'}};
- stopReader551=()=>{closed=true;pause();observer?.disconnect();document.removeEventListener('visibilitychange',hide);a.onended=a.onpause=null;a.removeAttribute('src');a.load();stopReader551=null};
+ window.addEventListener('pagehide',pause);
+ a.onplaying=()=>{if(backend==='native'&&phase==='loading')started(seq)};
+ a.onended=()=>{if(backend==='native'&&phase!=='idle')stop()};
+ a.onerror=()=>{if(backend==='native'&&phase!=='idle')fail(seq,'Die Hördatei konnte nicht gelesen werden.')};
+ a.onpause=()=>{if(!closed&&backend==='native'&&phase==='playing'&&a.paused&&!a.ended)pause()};
+ stopReader551=()=>{
+   closed=true;pause();observer?.disconnect();document.removeEventListener('visibilitychange',hide);
+   window.removeEventListener('pagehide',pause);a.onended=a.onpause=a.onplaying=a.onerror=null;
+   a.removeAttribute('src');a.load();URL.revokeObjectURL(url);stopReader551=null
+ };
+
 }
 
-function show(html){mute559();removeReader551();
+let speaking5510=null;
+function stop5510(){if(speaking5510)speaking5510()}
+function reader5510(panel,initialMessage=''){
+ const bar=document.createElement('section');
+ bar.dataset.tts5516='true';
+ bar.style.cssText='padding:10px 12px;border-radius:12px;background:#243b35;color:white;margin:10px 0;font:17px/1.45 system-ui';
+ bar.innerHTML='<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center"><button type="button">▶ Vorlesen</button><button type="button">■ Stopp</button><select aria-label="Vorlesetempo"><option>Langsam</option><option selected>Normal</option><option>Zügig</option></select><select aria-label="Abschnitt"><option>Alles</option><option>Nur Material</option><option>Nur Aufgaben</option></select><select aria-label="Deutsche Vorlesestimme"><option value="">Gerätestimme</option></select></div><div style="padding-top:5px" role="status"></div>';
+ panel.prepend(bar);
+ const [play,end,rate,part,voiceSelect]=bar.firstElementChild.children,out=bar.lastElementChild,syn=window.speechSynthesis;
+ for(const el of [play,end,rate,part,voiceSelect])el.style.cssText='margin:0;padding:9px;min-height:44px;width:auto;max-width:100%;font:bold 16px system-ui;border-radius:9px;border:none;color:#162f29;background:#fff2cf';
+ out.textContent=initialMessage||'Die Gerätestimme liest den gewählten Abschnitt vor.';
+ if(panel.querySelector?.("#examAnswers"))part.hidden=true;
+ if(!syn||!window.SpeechSynthesisUtterance){out.textContent='Auf diesem Gerät ist die Sprachausgabe nicht verfügbar. Öffne CHRONOS in Safari oder einem aktuellen Browser.';play.disabled=end.disabled=true;return}
+ try{rate.selectedIndex=Number(localStorage.getItem('tempo5510')??1);voiceSelect.value=localStorage.getItem('voice5516')||''}catch{}
+ let token=0,mode=0,lines=[],pos=0,active,timer=0,voicePreference='';
+ try{voicePreference=localStorage.getItem('voice5516')||''}catch{}
+ function germanVoices(){
+   try{return syn.getVoices().filter(v=>/^de(?:[-_]|$)/i.test(v.lang))}catch{return []}
+ }
+ function refreshVoices(){
+   const voices=germanVoices();
+   if(!voices.length)return voices;
+   const prior=voicePreference||voiceSelect.value;
+   voiceSelect.replaceChildren(new Option('Gerätestimme (automatisch)',''));
+   voices.forEach(v=>voiceSelect.add(new Option(v.name+(v.localService?' · lokal':''),v.voiceURI||v.name)));
+   voiceSelect.value=voices.some(v=>(v.voiceURI||v.name)===prior)?prior:'';
+   return voices
+ }
+ refreshVoices();
+ voiceSelect.onfocus=refreshVoices;voiceSelect.onpointerdown=refreshVoices;
+ function reset(state=0,msg=''){
+   token++;mode=state;clearTimeout(timer);active=null;
+   if(speaking5510===cancel){speaking5510=null;try{syn.cancel()}catch{}selectMusic.duck551?.(false)}
+   play.textContent=state?'▶ Weiter':'▶ Vorlesen';out.textContent=msg;
+ }
+ function cancel(){reset()}
+ function collect(){
+   let tasks=!!panel.querySelector?.("#examAnswers"),buf='',result=[];
+   function flush(){const t=buf.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim();buf='';
+    if(!t||part.selectedIndex===1&&tasks||part.selectedIndex===2&&!tasks)return;
+    let rest=t.replace(/\bv\.\s*Chr\./g,'vor Christus').replace(/\bn\.\s*Chr\./g,'nach Christus').replace(/\bz\.\s*B\./g,'zum Beispiel').replace(/^\d+\. /,'Aufgabe $&');
+    while(rest.length>190){let n=Math.max(rest.lastIndexOf('. ',189),rest.lastIndexOf('? ',189),rest.lastIndexOf('! ',189));if(n<50)n=rest.lastIndexOf(' ',189);if(n<1)n=189;result.push(rest.slice(0,n+1));rest=rest.slice(n+1).trim()}
+    if(rest)result.push(rest)
+   }
+   function walk(e){
+    if(e.nodeType===3){buf+=e.nodeValue;return}
+    if(e.nodeType!==1||e===bar||e.hidden||e.matches('nav,script,style,svg,canvas,textarea,input,select,summary,details:not([open]),[aria-hidden=true],.learn-kicker,.schoolSave,#examFeedback,#solution,#discoverySolution,#learnStatus,#discoveryFeedback,#copyPage,figcaption')||e.style.display==='none')return;
+    if(e.tagName==='BUTTON'&&!e.closest('#learnQuiz,#discoveryQuiz,#examAnswers'))return;
+    const block=e.matches('h1,h2,h3,h4,p,div,section,br,tr,li,button,label,blockquote');
+    if(block)flush();
+    if(e.matches('h3')&&/^(Schreibaufträge|Forschungsaufträge|Dein Vergleich|Dein Entdeckerauftrag|Wissensfrage)/.test(e.textContent.trim()))tasks=true;
+    if(e.matches('td,th'))buf+=' ';
+    e.childNodes.forEach(walk);if(block)flush()
+   }
+   walk(panel);flush();return result
+ }
+
+ function next(){
+   if(pos>=lines.length){reset(0,'Fertig vorgelesen.');return}
+   const id=++token,u=active=new SpeechSynthesisUtterance(lines[pos]);
+   u.lang='de-DE';u.volume=1;u.pitch=1;u.rate=[.84,1,1.16][rate.selectedIndex]||1;
+   const choices=germanVoices();
+   // An explicit choice is honored; otherwise leave selection to the OS.
+   // In particular, do not force a potentially unavailable Siri/cloud voice.
+   const voice=choices.find(v=>(v.voiceURI||v.name)===voiceSelect.value);
+   if(voice){u.voice=voice;u.lang=voice.lang}
+   let began=false;
+   const failed=()=>{
+     if(id!==token)return;
+     // Choose another available voice on the next trusted tap. Never leave the music ducked.
+     const list=refreshVoices();
+     if(voiceSelect.value){voicePreference='';voiceSelect.value=''}
+     else{const local=list.find(v=>v.localService&&!/Siri/i.test(v.name))||list.find(v=>!/Siri/i.test(v.name));if(local){voicePreference=local.voiceURI||local.name;voiceSelect.value=voicePreference}}
+     reset(2,'Keine Stimme hörbar gestartet. Tippe auf Weiter oder wähle eine andere deutsche Stimme. Falls nötig: Medienlautstärke und deutsche Vorlesestimme in den iPad-Einstellungen prüfen.')
+   };
+   out.textContent='Stimme wird gestartet …';
+   timer=setTimeout(failed,4500);
+   const started=()=>{
+     if(id!==token||began)return;
+     began=true;clearTimeout(timer);selectMusic.duck551?.(true);
+     play.textContent='Ⅱ Pause';
+     out.textContent=(pos+1)+' / '+lines.length+' · '+lines[pos];
+     timer=setTimeout(failed,45000)
+   };
+   u.onstart=started;u.onboundary=started;
+   u.onend=()=>{if(token===id){
+     clearTimeout(timer);
+     if(!began){failed();return}
+     pos++;next()
+   }};
+   u.onerror=failed;
+   // Speech synthesis is invoked directly in the tap handler for the first line.
+   try{if(syn.paused)syn.resume();syn.speak(u)}catch{failed()}
+ }
+ function start(){
+   if(speaking5510)stop5510();
+   speaking5510=cancel;mode=1;play.textContent='■ Abbrechen';
+   next()
+ }
+ play.onclick=()=>{
+   if(mode===1)return reset(2,'Pause · Weiter wiederholt den letzten Abschnitt.');
+   if(!mode){lines=collect();pos=0}
+   if(!lines.length){reset(0,'In diesem Abschnitt gibt es keinen Text zum Vorlesen.');return}
+   refreshVoices();start()
+ };
+ end.onclick=cancel;part.onchange=cancel;
+ voiceSelect.onchange=()=>{voicePreference=voiceSelect.value;try{localStorage.setItem('voice5516',voicePreference)}catch{}if(mode===1){reset(2,'Stimme geändert. Tippe auf Weiter.')}};
+ rate.onchange=()=>{try{localStorage.setItem('tempo5510',rate.selectedIndex)}catch{}if(mode===1){reset(2,'Tempo geändert. Tippe auf Weiter.')}};
+}
+addEventListener('pagehide',stop5510);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop5510()});
+
+
+function show(html){stop5510();mute559();removeReader551();
   resetMovement();
   // A new scroll container discards the previous panel's momentum and scroll state.
   const next=P.cloneNode(false);
@@ -10156,7 +10359,7 @@ function show(html){mute559();removeReader551();
   O.hidden=false;
   P.focus({preventScroll:true});
   P.scrollTop=0;
-}function closePanel(allowFinale=true){removeReader551();if(menuOrbit){menuOrbit=false;px=0;pz=-7;yaw=heading=0;resetCamera();last=0;}resetMovement();document.querySelector('#outfit547').hidden=!hall;O.hidden=true;selectMusic(hall?'hall':era(),inWeimar()&&px>=66?'Boulevard':'');}function oldOpenSite(s){if(s.caveAction){s.caveAction();return;}if(stone&&!cave&&s.n==='Das alltägliche Leben'){enterCave();return;}if(!hall&&!s.kind){visited.add(s.n);if(visited.size===count())document.querySelector('#progress').textContent=(roman?'🏆 Romanus – alle Lernorte besucht!':'🏆 Zeitforscher – alle Lernorte besucht!');}if(s.kind){explored.add(s.n);show(`<h2>${s.n} · ${s.year}</h2><p>${s.text}</p><p>${s.background||'Didaktische Nachbildung.'}</p><h3>Schreibmission</h3><p><b>${s.task}</b></p><button id="back">Weiter erkunden</button>`);document.querySelector('#back').onclick=closePanel;return;}if(hall){
+}function closePanel(allowFinale=true){stop5510();removeReader551();if(menuOrbit){menuOrbit=false;px=0;pz=-7;yaw=heading=0;resetCamera();last=0;}resetMovement();document.querySelector('#outfit547').hidden=!hall;O.hidden=true;selectMusic(hall?'hall':era(),inWeimar()&&px>=66?'Boulevard':'');}function oldOpenSite(s){if(s.caveAction){s.caveAction();return;}if(stone&&!cave&&s.n==='Das alltägliche Leben'){enterCave();return;}if(!hall&&!s.kind){visited.add(s.n);if(visited.size===count())document.querySelector('#progress').textContent=(roman?'🏆 Romanus – alle Lernorte besucht!':'🏆 Zeitforscher – alle Lernorte besucht!');}if(s.kind){explored.add(s.n);show(`<h2>${s.n} · ${s.year}</h2><p>${s.text}</p><p>${s.background||'Didaktische Nachbildung.'}</p><h3>Schreibmission</h3><p><b>${s.task}</b></p><button id="back">Weiter erkunden</button>`);document.querySelector('#back').onclick=closePanel;return;}if(hall){
   const open=portalIsOpen(s);
   show(`<h2>${esc(s.n)}</h2><p>${open?'Historische Welt mit Lernorten und Schreibaufträgen.':weimarClassMode?'Dieses Portal ist für diese Unterrichtsrunde gesperrt. Du kannst die Steinzeit erkunden.':'Dieses Zeitportal ist noch verschlossen.'}</p>${open?'<button id="enter">Zeitportal betreten</button>':''}<button id="back">Zurück zur Halle</button>`);
   document.querySelector('#back').onclick=closePanel;
