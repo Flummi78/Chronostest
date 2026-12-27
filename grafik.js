@@ -192,6 +192,70 @@ vec3 landscape18(CITYP vec2 p,float dist,float quality){
  return tracks18(c,soil,p,rough,grain);
 }
 
+// Roman roads and sun-weathered Italian ground, not the twentieth-century road material.
+float strip19(float d,float inner,float outer,float noise19){return 1.-smoothstep(inner,outer,abs(d)+noise19);}
+vec2 road19(CITYP vec2 p,float rough){
+ float x=p.x,z=p.y,r=abs(x);
+ float cityClip=(1.-smoothstep(61.,70.,r))*smoothstep(-66.,-58.,z)*(1.-smoothstep(58.,66.,z));
+ float along=min(min(abs(x+48.),abs(x+14.)),min(abs(x),abs(x-48.)));
+ float across=min(abs(z+35.),min(abs(z-12.),abs(z-42.)));
+ float city=max(strip19(along,2.1,4.0,rough),strip19(across,2.15,4.15,rough))*cityClip;
+ float palatin=strip19(x+46.,.9,2.8,rough)*smoothstep(13.,20.,z)*(1.-smoothstep(57.,64.,z));
+ float south=strip19(z+62.,1.55,3.8,rough)*(1.-smoothstep(60.,70.,r));
+ float exitSouth=strip19(x-48.,1.35,3.5,rough)*smoothstep(-78.,-72.,z)*(1.-smoothstep(-56.,-50.,z));
+ float harbour=strip19(z-62.,1.45,3.7,rough)*(1.-smoothstep(62.,72.,r));
+ float bridgeLink=strip19(r-40.,2.05,3.95,rough)*smoothstep(59.,65.,z)*(1.-smoothstep(157.,169.,z));
+ float connector=strip19(r-(48.-8.*smoothstep(42.,62.,z)),1.5,3.8,rough)*smoothstep(39.,47.,z)*(1.-smoothstep(65.,72.,z));
+ float farBank=step(96.,z)*(1.-smoothstep(155.,169.,z))*(1.-smoothstep(61.,72.,r));
+ float farRoad=farBank*max(strip19(min(abs(z-102.),min(abs(z-122.),abs(z-142.))),1.45,3.75,rough),
+  strip19(min(abs(x),abs(r-40.)),1.6,3.65,rough));
+ float forum=(1.-smoothstep(6.7,10.,abs(x+14.)+rough))*(1.-smoothstep(3.,7.6,abs(z-12.)+rough))*.93;
+ float compacted=max(max(city,palatin),max(max(south,exitSouth),max(connector,max(harbour,max(bridgeLink,farRoad)))));
+ float stone=max(forum,max(city*(.33+.67*(1.-smoothstep(22.,59.,r)))*(1.-smoothstep(41.,63.,abs(z))),max(connector*.56,max(harbour*.61,max(bridgeLink*.62,farRoad*.62)))));
+ return vec2(max(compacted,forum),stone);
+}
+vec3 romanLand19(CITYP vec2 p,float distance19){
+ float fieldNoise=cityNoise(p*.075), broad=cityNoise(p*.39);
+ float fine=cityNoise(p*8.)-.5;
+ float near19=1.-smoothstep(20.,51.,distance19);
+ float grit=0.;
+ if(near19>.01)grit=(cityNoise(p*28.)-.5)*near19;
+ float rough=(cityNoise(p*1.17)-.5)*1.48+fine*.38;
+ vec3 grass=mix(vec3(.39,.46,.25),vec3(.62,.63,.36),fieldNoise*.75+broad*.25);
+ grass*=1.+.18*fine+.17*grit;
+ float dried=smoothstep(.57,.86,cityNoise(p*.93+.3));
+ grass=mix(grass,vec3(.65,.57,.37)*(1.+.13*fine),dried*.42);
+ float field=max(smoothstep(8.,14.,p.x)*(1.-smoothstep(32.,37.,p.x))*smoothstep(44.,49.,p.y)*(1.-smoothstep(65.,70.,p.y)),
+ smoothstep(-62.,-57.,p.x)*(1.-smoothstep(-34.,-29.,p.x))*smoothstep(-62.,-57.,p.y)*(1.-smoothstep(-39.,-35.,p.y)));
+ grass=mix(grass,vec3(.64,.56,.33)*(1.+.16*fine+.14*grit),field*.73);
+ vec2 road=road19(p,rough);
+ vec3 earth=vec3(.62,.51,.37)*(1.+.22*fine+.20*grit+.29*(broad-.5));
+ float scuff=smoothstep(.56,.82,cityNoise(p*vec2(2.4,.74)));
+ earth*=1.-scuff*.12;
+ vec3 c=mix(grass,earth,road.x);
+ if(road.y>.005){
+  CITYP vec2 q=p*vec2(2.05,2.35);
+  q+=vec2(cityNoise(p*1.8),cityNoise(p*2.15+vec2(2.,7.)))*.32;
+  CITYP float row=floor(q.y);
+  q.x+=row*.49+cityHash(vec2(row,7.))*.28;
+  CITYP vec2 cell=floor(q);
+  vec2 f=abs(fract(q)-.5);
+  float e=pow(pow(f.x,3.)+pow(f.y,3.),.33333)+fine*.035;
+  float seam=smoothstep(.414,.503,e);
+  float bevel=smoothstep(.32,.43,e)*(1.-seam);
+  float variation=cityHash(cell);
+  vec3 slab=mix(vec3(.33,.32,.29),vec3(.57,.52,.45),variation);
+  slab*=1.+fine*.11+grit*.22-bevel*.18;
+  slab=mix(slab,vec3(.33,.29,.23),seam*.82);
+  // Individual stones at the margins disappear amongst earth and gravel.
+  float reveal=smoothstep(.02,.85,road.y+(cityHash(cell+7.)-.5)*.24);
+  c=mix(c,slab,reveal*.90);
+ }
+ float bank=1.-smoothstep(.2,3.25,min(abs(p.y-72.),abs(p.y-96.))+rough*.45);
+ c=mix(c,vec3(.55,.48,.32)*(1.+.20*fine),bank*.57*(1.-road.x));
+ return c;
+}
+
 void main(){
   vec3 lightColor=color.rgb;
   if(color.a>.98){
@@ -234,6 +298,37 @@ void main(){
         vec3(.90,.86,.97)*(pow(veil,2.4)*.36*strength+rim*.30);
       gl_FragColor=vec4(mix(lightColor,fog,smoothstep(27.,76.,depth)*.62),1.);
       return;
+    }
+    if(surface>25.5&&surface<26.5){
+      CITYP vec2 p=townPos.xz;
+      float age=cityNoise(p*.47);
+      float fine=cityNoise(p*17.)-.5;
+      float mineral=cityNoise(p*1.6);
+      lightColor*=.91+.17*age+.12*fine+.085*mineral;
+      float crown=pow(1.-clamp(abs(townPos.x)/22.,0.,1.),1.8);
+      // Soft indirect warm light reflected upwards by the lanterns and central floor.
+      lightColor+=vec3(.052,.045,.032)*crown;
+    }
+    if(surface>22.5&&surface<23.5){
+      lightColor=romanLand19(townPos.xz,depth);
+    }
+    if(surface>23.5&&surface<24.5){
+      CITYP vec2 p=n.x>n.z?townPos.zy:townPos.xy;
+      if(n.y>.72)p=townPos.xz;
+      float age=cityNoise(p*.63),grit=cityNoise(p*20.)-.5;
+      float stains=(1.-smoothstep(.25,1.4,townPos.y))*cityNoise(p*vec2(1.9,.65));
+      lightColor*=.91+.18*age+.15*grit-.15*stains;
+      lightColor=mix(lightColor,lightColor*vec3(.77,.74,.66),stains*.32);
+    }
+    if(surface>24.5&&surface<25.5){
+      CITYP vec2 p=townPos.xz;
+      vec2 cell=p*vec2(4.0,3.4);
+      float row=floor(cell.y);
+      vec2 q=fract(cell);
+      float rib=pow(max(0.,sin(q.x*3.141592)),2.0);
+      float seam=1.-smoothstep(.02,.13,min(q.y,1.-q.y));
+      float channel=1.-smoothstep(.08,.27,min(q.x,1.-q.x));
+      lightColor*=.86+.25*rib-.19*seam-.11*channel+.17*(cityHash(floor(cell))-.5)+.07*(cityNoise(p*23.)-.5);
     }
     if(surface>19.5&&surface<20.5){
       lightColor=landscape18(townPos.xz,depth,hallQuality);

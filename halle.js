@@ -144,6 +144,92 @@ function instituteIntro(on){
  if(on){introContinue.textContent='Weiter zur Halle';if(!weimarClassMode)introTitle.textContent='Die Halle der Zeit';if(!weimarClassMode)introStory.textContent='Tief im Wald verbirgt sich ein Forschungszentrum. Elf Forschende haben hier eine Zeitmaschine entdeckt. Hinter jedem Portal wartet eine andere Epoche. Welche Spuren wirst du finden?'}
 }
 
+function hallVault19(){
+  const R=22.5,base=9.43,rise=4.72,n=quality===1?16:24;
+  const ribs=[-22.50,-18,-11,0,11,18,22.50];
+  // Longitude along the hall, angular coordinate across the elliptical vault.
+  const P=(a,z,offset=0)=>[(R-offset)*Math.cos(a),base+(rise-offset)*Math.sin(a),z];
+  const face=(a,b,z0,z1,offset,color,mat=26)=>{
+    surfaceMaterial=mat;poly([P(a,z0,offset),P(b,z0,offset),P(b,z1,offset),P(a,z1,offset)],color,0);
+  };
+  const bevel=(a,b,z0,z1,a0,b0,z2,z3,off0,off1,color,mat=26)=>{
+    surfaceMaterial=mat;const A=P(a,z0,off0),B=P(b,z0,off0),C=P(b,z1,off0),D=P(a,z1,off0),
+     E=P(a0,z2,off1),F=P(b0,z2,off1),G=P(b0,z3,off1),H=P(a0,z3,off1);
+    poly([A,B,F,E],color);poly([B,C,G,F],shade(color,.94));poly([C,D,H,G],shade(color,.90));poly([D,A,E,H],shade(color,1.04));
+  };
+  // An unbroken masonry backing prevents minute cracks at the curved coffer joins.
+  for(let i=0;i<n;i++)face(i*Math.PI/n,(i+1)*Math.PI/n,-22.62,22.62,-.34,'#79756f');
+  // Each bay is subdivided into panels with bevelled frames and a recessed stone centre.
+  for(let bay=0;bay<ribs.length-1;bay++){
+    const left=ribs[bay]+.25,right=ribs[bay+1]-.25,rows=Math.max(1,Math.round((right-left)/2.6));
+    for(let i=0;i<n;i++){
+      const a=i*Math.PI/n,b=(i+1)*Math.PI/n;
+      for(let j=0;j<rows;j++){
+        const z0=left+(right-left)*j/rows,z1=left+(right-left)*(j+1)/rows;
+        const tint=shade('#8d877f',.96+.065*Math.sin(i*9.3+j*5.2+bay*2.7));
+        const da=(b-a)*.105,dz=Math.min(.21,(z1-z0)*.11);
+        // No holes even in low detail: solid edges and continuous inner panels.
+        face(a,b,z0,z0+dz,.04,'#a29786');face(a,b,z1-dz,z1,.04,'#a29786');
+        face(a,a+da,z0+dz,z1-dz,.04,'#a09a8e');face(b-da,b,z0+dz,z1-dz,.04,'#a09a8e');
+        const aa=a+da,bb=b-da,ll=z0+dz,rr=z1-dz;
+        const innerA=aa+(b-a)*.075,innerB=bb-(b-a)*.075;
+        bevel(aa,bb,ll,rr,innerA,innerB,ll+.115,rr-.115,.04,-.20,'#b1a594');
+        face(innerA,innerB,ll+.115,rr-.115,-.20,tint);
+        if(quality>1&&i>1&&i<n-2&&(i+j+bay)%3===0){
+          // Small carved rosette/stone boss set into selected coffers.
+          const c=(a+b)*.5,v=(z0+z1)*.5;
+          const radius=Math.min(.22,(R*Math.sin(c)+rise*Math.abs(Math.cos(c)))*(b-a)*.135);
+          const t=radius/Math.max(3,Math.hypot(R*Math.sin(c),rise*Math.cos(c)));
+          surfaceMaterial=26;
+          for(let petal=0;petal<8;petal++){
+            const l=petal*Math.PI/4,m=l+Math.PI/8,h=l+Math.PI/4;
+            poly([P(c,v,-.13),P(c+t*Math.cos(l),v+radius*Math.sin(l),-.155),P(c+t*1.23*Math.cos(m),v+radius*1.23*Math.sin(m),-.08),P(c+t*Math.cos(h),v+radius*Math.sin(h),-.155)],petal%2?'#b8a78d':'#aa9b85');
+          }
+        }
+      }
+    }
+  }
+  // Transverse load-bearing ribs spring precisely from the existing pier capitals.
+  for(const z of ribs){
+    const steps=quality===1?20:32;
+    for(let j=0;j<steps;j++){
+      const a=j*Math.PI/steps,b=(j+1)*Math.PI/steps;
+      const t=shade('#ac9e89',.94+.08*Math.abs(Math.sin(j*5.7+z)));
+      surfaceMaterial=26;
+      poly([P(a,z-.25,0),P(b,z-.25,0),P(b,z+.25,0),P(a,z+.25,0)],'#898073');
+      for(const sign of [-1,1]){
+        poly([P(a,z+sign*.25,0),P(b,z+sign*.25,0),P(b,z+sign*.30,.23),P(a,z+sign*.30,.23)],t);
+        poly([P(a,z+sign*.30,.23),P(b,z+sign*.30,.23),P(b,z+sign*.18,.42),P(a,z+sign*.18,.42)],'#b9aa93');
+        poly([P(a,z+sign*.18,.42),P(b,z+sign*.18,.42),P(b,z+sign*.13,.54),P(a,z+sign*.13,.54)],'#938373');
+      }
+      poly([P(a,z-.13,.54),P(b,z-.13,.54),P(b,z+.13,.54),P(a,z+.13,.54)],t);
+      if(quality>1){
+        // Narrow warm-metal inlay between the stone profiles, not an emissive stripe.
+        surfaceMaterial=10;poly([P(a,z-.018,.547),P(b,z-.018,.547),P(b,z+.018,.547),P(a,z+.018,.547)],'#b69b6b');
+      }
+    }
+    surfaceMaterial=26;
+    // A real keystone caps the top of every transverse arch.
+    const a=Math.PI/2-.022,b=Math.PI/2+.022;
+    poly([P(a,z-.22,.56),P(b,z-.22,.56),P(b,z+.22,.56),P(a,z+.22,.56)],'#b6a48b');
+  }
+  // Continuous spring-line cornice and stone infill behind the end arches.
+  surfaceMaterial=26;
+  for(const side of [-1,1]){
+    box(side*22.08,9.12,0,.62,.22,44.9,'#b0a090');
+    box(side*21.85,9.34,0,.37,.16,44.9,'#8e8276');
+    box(side*22.0,9.52,0,.61,.20,44.9,'#b8aa96');
+    for(let j=0;j<n;j++){
+      const a=j*Math.PI/n,b=(j+1)*Math.PI/n,A=P(a,side*22.62,0),B=P(b,side*22.62,0);
+      if(Math.max(A[1],B[1])>11.8)poly([[A[0],Math.min(A[1],11.8),A[2]],[B[0],Math.min(B[1],11.8),B[2]],B,A],'#8c867e');
+    }
+  }
+  // Solid carved crown boss, integrated into the central transverse rib.
+  surfaceMaterial=26;box(0,13.43,0,.37,.45,.37,'#b09f85');
+  surfaceMaterial=10;hallRing(0,0,13.42,.12,.27,'#b19b77',quality===1?12:20);
+  surfaceMaterial=0;
+}
+
 function hallArchitecture(){
   surfaceMaterial=9;
   for(let x=-24;x<24;x+=2)for(let z=-24;z<24;z+=2){
@@ -173,17 +259,9 @@ function hallArchitecture(){
       box(x,9.22,z,1.72,.28,1.72,'#716052');
     }
   }
-  // Segmented stone ribs curve from the side gallery towards the lantern ceiling.
-  for(const z of [-15.5,-7.7,0,7.7,15.5]) for(let i=0;i<16;i++){
-    const a=i*Math.PI/16,b=(i+1)*Math.PI/16;
-    const p=(angle,r,v)=>[Math.cos(angle)*r,9.2+Math.sin(angle)*3.95,z+v];
-    for(const k of [-.23,.23])
-      poly([p(a,20.8,k),p(b,20.8,k),p(b,21.55,k),p(a,21.55,k)],shade('#aa9280',.80+i%4*.055));
-  }
-  surfaceMaterial=0;
-  for(let x=-24;x<24;x+=8)for(let z=-24;z<24;z+=8){
-    poly([[x,hallCeilingHeight,z],[x+8,hallCeilingHeight,z],[x+8,hallCeilingHeight,z+8],[x,hallCeilingHeight,z+8]],'#514b52');
-  }
+  // Continuous vaulted ceiling with recessed coffers, moulded masonry ribs and
+  // a shallow central crown. Constructed geometry, rather than a flat dark lid.
+  hallVault19();
   surfaceMaterial=10;
   for(const r of [3.4,4.0,6.45,7.0]) hallRing(0,0,.019,r,r+.10,r===6.45?'#ab9274':'#c6a557');
   for(const side of [-1,1]) for(const o of [-2.08,2.08]){
