@@ -185,10 +185,12 @@ medievalHouses.push([22,73,9,6,4],[33,74,7,5,3],[56,74,9,7,4.6],[63,78,4,4,3],[-
 const medievalStalls=[-7,-4.5,4.5,7,9.5];
 const castleBounds={x:10,z0:-12,z1:12,ceiling:7.8};
 function enterMedievalCastle(){
+  if(conversation?.speaker?.medieval15)conversation=null;
   castleInside=true;px=0;pz=-7;yaw=heading=walk=gait=0;
   resetCamera();cameraDistance=4.2;closePanel();
 }
 function leaveMedievalCastle(){
+  if(conversation?.speaker?.medieval15)conversation=null;
   castleInside=false;px=0;pz=45;yaw=heading=Math.PI;walk=gait=0;
   resetCamera();cameraDistance=4.5;closePanel();
 }
@@ -213,8 +215,8 @@ function medievalPass(x,z){
   if(Math.abs(z-5.6)<.9&&medievalStalls.some(stall=>Math.abs(x-stall)<1.02)) return false;
   return pasturePass(x,z)&&!medievalHouses.some(([a,b,w,d])=>Math.abs(x-a)<w/2+.24&&Math.abs(z-b)<d/2+.24);
 }
-function medievalArch(x,z,w,h,color){
-  surfaceMaterial=1;
+function medievalArch(x,z,w,h,color,urban=false){
+  surfaceMaterial=urban?19:1;
   for(const k of [-1,1]){
     box(x+k*(w/2+.53),0,z,1.05,h,.99,color);
     box(x+k*(w/2+1.06),h-.23,z,1.6,.24,1.12,'#b3a08b');
@@ -228,8 +230,11 @@ function medievalArch(x,z,w,h,color){
   }
   surfaceMaterial=0;
 }
+function cityHouse15(x,z){
+  return Math.abs(x)<=52&&z>=-56&&z<=23;
+}
 function medievalBuilding(x,z,w,d,h,i){
-  const town14wall=Math.abs(x)<44&&z<18&&z>-50;
+  const town14wall=cityHouse15(x,z);
   if(town14wall&&Math.hypot(x-px,z-pz)<10+quality*3)weeds14(x,z,w,d,i);
   if(town14wall&&Math.hypot(x-px,z-pz)<36){
     surfaceMaterial=0;
@@ -338,7 +343,7 @@ function buildMedievalGround(){
 }
 function medievalWalls(){
   const {halfWidth,south,north}=medievalWallsAt;
-  surfaceMaterial=1;
+  surfaceMaterial=19;
   for(const side of [-1,1]){
     for(const [from,to] of [[south,-7.15],[-2.85,north]]){
       box(side*halfWidth,0,(from+to)/2,.96,4.1,to-from,'#908679');
@@ -354,8 +359,12 @@ function medievalWalls(){
     box(side*halfWidth,4.35,-5,1.05,.48,5.15,'#a1937e');
   }
   surfaceMaterial=0;
-  medievalArch(0,north,4.3,4.7,'#9d8e7b');
-  medievalArch(0,south,4.3,4.7,'#9d8e7b');
+  medievalArch(0,north,4.3,4.7,'#9d8e7b',true);
+  medievalArch(0,south,4.3,4.7,'#9d8e7b',true);
+  // Gate leaves remain open; no geometry obstructs the established passage.
+  for(const z of [south,north])gateDetails15(0,z);
+  for(const x of [-halfWidth,halfWidth])sideGateDetails15(x,-5);
+
 }
 function marketStall(x,z,color){
   for(const u of [-.85,.85])for(const v of [-.54,.54])box(x+u,0,z+v,.12,2.18,.12,'#76563c');
@@ -748,13 +757,13 @@ function medievalOutside(){
   medievalWalls();
   medievalHouses.forEach((v,i)=>{
     const d=Math.hypot(v[0]-px,v[1]-pz);
-    if(d<76){medievalBuilding(...v,i);if(Math.abs(v[0])<44&&v[1]<18)facade558(...v,i)}
+    if(d<76){medievalBuilding(...v,i);if(cityHouse15(v[0],v[1])){facade558(...v,i);facade15(...v,i)}}
     else if(d<111) simpleMedievalRoof(v,i);
   });
   extendedMedievalNature();
   medievalDistricts();
   for(let i=0;i<medievalStalls.length;i++)marketStall(medievalStalls[i],5.6,i%2?'#84594b':'#627665');
-  for(const [x,z,c] of locals13.slice(0,4))medievalPerson(x,z,c,'town');
+  for(let i=0;i<4;i++){const [x,z,c]=locals13[i];medievalPerson(x,z,c,'town',standingTurn15(i));}
   barrel(-7.3,-5.9);barrel(-6.3,-5.7);
   medievalCountry();
   castleExterior();
@@ -839,10 +848,16 @@ function feudal556(){return '<section class="study-material"><h4>Wer gibt wem ei
 }
 
 function simpleMedievalRoof([x,z,w,d,h],i){
-  box(x,0,z,w,h,d,i%2?'#b4a089':'#a08c76');
-  for(const k of [-1,1])
+  const urban=cityHouse15(x,z);
+  surfaceMaterial=urban?11:0;
+  box(x,0,z,w,h,d,urban?['#c1ab89','#bcb299','#ad967b','#c4b197','#cbb9a0','#b6a48a','#afab8d'][i%7]:i%2?'#b4a089':'#a08c76');
+  for(const k of [-1,1]){
+    surfaceMaterial=urban?18:0;
     poly([[x-w*.54,h,z+k*d*.54],[x+w*.54,h,z+k*d*.54],
-      [x+w*.54,h+w*.40,z],[x-w*.54,h+w*.40,z]],i%2?'#79594a':'#6d5645');
+      [x+w*.54,h+w*.40,z],[x-w*.54,h+w*.40,z]],urban?['#795347','#8b634b','#66534c','#936c56','#73564a'][i%5]:i%2?'#79594a':'#6d5645');
+    if(urban){surfaceMaterial=11;poly([[x+k*w*.52,h,z-d*.52],[x+k*w*.52,h,z+d*.52],[x+k*w*.52,h+w*.40,z]],'#b39a79')}
+  }
+  surfaceMaterial=0;
 }
 const medievalGrove=[];
 for(let i=0;i<510;i++){
@@ -918,6 +933,18 @@ let tick558=-1;
 const locals13=[[-4.3,6.83,'#8e634a'],[2.2,6.35,'#687450'],[-6.3,-7,'#705a4c'],[8.3,-5.7,'#65556a'],[-13,-28,'#896952'],[14,-27,'#667257'],[25,-5,'#846d66'],[-25,-5,'#8e7757'],[-15.7,-19,'#586b5b'],[15.9,8,'#89564c']];
 const play13=[-1,1].map((side,i)=>({side,x:side*2,z:11,c:i?'#407276':'#b15b38'}));
 function kids13(dt){
+ const chat=medievalConversation15();
+ if(chat?.child){
+  for(const p of play13){
+   const active=p===chat.actor;
+   if(active)angle13(p,Math.atan2(px-p.x,pz-p.z),dt);
+   else angle13(p,Math.atan2(chat.actor.x-p.x,chat.actor.z-p.z),dt);
+   if(Math.hypot(px-p.x,pz-p.z)<26)medievalPerson(p.x,p.z,p.c,'child',p.yaw,0,0);
+  }
+  if(Math.hypot(px-chat.actor.x,pz-chat.actor.z)<26)
+    jewel(chat.actor.x+.19*Math.cos(chat.actor.yaw),.66,chat.actor.z-.19*Math.sin(chat.actor.yaw),.10,.10,.10,'#c78542');
+  return;
+ }
  const t=sceneTime,phase=t*.36+.052*Math.sin(t*1.35),u=phase%1,f=Math.min(1,u/.68),dir=Math.floor(phase)%2?1:-1;
  for(const p of play13){
  const x=p.side*(2.02+.55*Math.sin(t*1.71+p.side)),z=11.8+.96*Math.sin(t*1.36+p.side);
@@ -928,7 +955,8 @@ function kids13(dt){
  const [l,r]=play13;
  for(const p of play13){
  const pitch=p.side===dir?Math.sin(Math.PI*f)**4:0;
- medievalPerson(p.x,p.z,p.c,'child',Math.atan2(-p.side*(r.x-l.x),-p.side*(r.z-l.z)),p.step,.24*pitch)
+ p.yaw=Math.atan2(-p.side*(r.x-l.x),-p.side*(r.z-l.z));
+ medievalPerson(p.x,p.z,p.c,'child',p.yaw,p.step,.24*pitch)
  }
  const k=dir===1?f:1-f;
  const catchK=.088+.824*k;
@@ -951,6 +979,7 @@ function clear13(p,x,z){
  return !trees14.some(([a,b])=>nearer(a,b,p.r+.19))&&!heaps14.some(([a,b])=>nearer(a,b,p.r+.54))&&!nearer(px,pz,p.r+.46)&&!(dog559.active&&nearer(dog559.x,dog559.z,p.r+.48))&&!locals13.some(([a,b])=>nearer(a,b,p.r+.43))&&!lanes558.some(q=>q!==p&&nearer(q.x,q.z,p.r+q.r+.06))&&!medievalHouses.some(([a,b,w,d])=>Math.abs(x-a)<w/2+p.r&&Math.abs(z-b)<d/2+p.r)&&!carts558.some(([a,b])=>Math.abs(x-a)<1&&z>b-1.08&&z<b+2.03)&&!(Math.abs(z-5.6)<.7+p.r&&medievalStalls.some(a=>Math.abs(x-a)<1+p.r))
 }
 function angle13(p,r,dt){
+ p.yaw=(Number.isFinite(p.yaw)?p.yaw:r);
  p.yaw+=Math.atan2(Math.sin(r-p.yaw),Math.cos(r-p.yaw))*Math.min(1,dt*7)
 }
 function wander13(p,dt){
@@ -983,6 +1012,10 @@ function traffic558(){
  kids13(dt);
  for(const p of lanes558){
  if(p.route){wander13(p,dt);continue}
+ if(medievalConversation15()?.actor===p){
+   p.step=0;p.blocked=0;
+   angle13(p,Math.atan2(px-p.x,pz-p.z),dt);continue;
+ }
  if(p.rest>sceneTime){p.step=0;continue}
  if(p.job&&Math.random()<dt*.105){p.rest=sceneTime+.55+Math.random()*2.9;continue}
  const pace=.94+.17*Math.sin(sceneTime*.91+p.i*3)+.09*Math.sin(sceneTime*1.78+p.i);
@@ -1132,9 +1165,10 @@ function medievalDistricts(){
  town14();townsfolk558();
  for(const [x,z] of carts558)if(Math.hypot(px-x,pz-z)<27)cart558(x,z);
 
-  for(const [x,z,color] of locals13.slice(4)){
+  for(let i=4;i<locals13.length;i++){
+    const [x,z,color]=locals13[i];
     if(Math.hypot(x-px,z-pz)>56) continue;
-    medievalPerson(x,z,color,'town');
+    medievalPerson(x,z,color,'town',standingTurn15(i));
     if(Math.abs(x)>19) barrel(x+1.12,z+1.05);
   }
   for(const [x,z] of [[-7,-27],[7,-29],[22,-11],[-22,10]]){
@@ -1331,4 +1365,229 @@ function weeds14(x,z,w,d,i){
  const u=X+k*.028,v=Z+.12*Math.sin(k*4),h=.14+.16*Math.abs(Math.sin(k+i));
  poly([[u,.01,v],[u+.053,.01,v+.019],[u+.06*Math.sin(sceneTime*1.4+i)+.06*k,h,v+.061*k]],k%2?'#63753a':'#879548')
  }}
+}
+
+
+// CHRONOS 5.5.15 — frontage details within the existing street geometry.
+function gateDetails15(x,z){
+ const dist=Math.hypot(px-x,pz-z);
+ if(dist>48)return;
+ for(const side of [-1,1]){
+  const X=x+side*2.39;
+  // Timber gate leaf turned along the wall, free passage of more than four units.
+  surfaceMaterial=12;
+  box(X,.08,z,.19,3.04,1.10,'#6c4a32');
+  for(const u of [-.38,-.12,.14,.40]){
+   box(X-side*.105,.12,z+u,.035,2.95,.027,'#48382e');
+  }
+  surfaceMaterial=13;
+  for(const y of [.66,1.55,2.56])box(X-side*.09,y,z,.045,.15,1.12,'#553b29');
+  surfaceMaterial=0;
+  for(const y of [.66,2.56]){
+   box(X-side*.13,y,z,.045,.095,1.10,'#403d39');
+   for(const q of [-.36,.34])box(X-side*.16,y+.02,z+q,.035,.075,.075,'#776e5c');
+  }
+  surfaceMaterial=19;
+  // Cut stone jambs and cap, with existing arch opening retained.
+  box(x+side*3.23,0,z,.21,3.18,1.22,'#a69a86');
+  box(x+side*3.23,3.18,z,.47,.16,1.30,'#938571');
+ }
+ surfaceMaterial=0;
+}
+function sideGateDetails15(x,z){
+ if(Math.hypot(px-x,pz-z)>44)return;
+ for(const q of [-1,1]){
+  surfaceMaterial=12;
+  box(x,.08,z+q*2.25,1.00,2.9,.18,'#674a34');
+  surfaceMaterial=13;
+  for(const y of [.65,2.5])box(x,y,z+q*2.14,1.02,.11,.08,'#49362b');
+  surfaceMaterial=19;
+  box(x,0,z+q*3.05,1.25,3.3,.28,'#a69a86');
+ }
+ surfaceMaterial=0;
+}
+function facade15(x,z,w,d,h,i){
+ const dist=Math.hypot(x-px,z-pz);
+ if(dist>24+quality*4||(x-px)*projectedCamera.sy+(z-pz)*projectedCamera.cy < -projectedCamera.d-5)return;
+ const wood=['#624839','#654733','#554337','#70513a','#5b4435'][i%5];
+ // Chimneys on selected urban houses; rural roof forms remain unchanged.
+ if(i%5===1||i%7===2){
+  const u=x+w*.24,v=z-d*.16,r=h+w*.45*(1-Math.abs(v-z)/(d/2+.20));
+  surfaceMaterial=19;box(u,r-.22,v,.58,1.20,.62,'#837365');
+  box(u,r+.88,v,.75,.19,.77,'#8e7962');
+  surfaceMaterial=0;box(u,r+1.08,v,.47,.018,.49,'#38322c');
+ }
+ if(dist>12+quality*4){surfaceMaterial=0;return;}
+ // Old frame panels receive close-range braces, with varied carpentry rather than repeating one pattern.
+ for(const side of [-1,1]){
+  const zz=z+side*(d/2+.064);
+  if((pz-zz)*side>=-.2){
+   surfaceMaterial=12;
+   const lower=Math.max(2.42,h*.55+.33),upper=h-.28;
+   if(upper-lower>.6){
+    for(const dir of [-1,1]){
+     const a=x+dir*w*.10,b=x+dir*w*(i%3===0?.37:.43);
+     const y0=i%4<2?lower:upper,y1=i%4<2?upper:lower;
+     poly([[a-.057,y0,zz],[a+.057,y0,zz],[b+.057,y1,zz],[b-.057,y1,zz]],wood);
+    }
+   }
+   if(h>=4.72&&i%3===1){
+    const u=x+(i%2?-.23:.23)*w, y=h*.78;
+    surfaceMaterial=0;box(u,y,zz+side*.06,.40,.48,.06,'#38322d');
+    surfaceMaterial=13;
+    box(u,y-.065,zz+side*.097,.53,.065,.13,wood);
+    box(u,y+.46,zz+side*.085,.52,.06,.10,wood);
+    surfaceMaterial=12;
+    for(const k of [-1,1])box(u+k*.22,y,zz+side*.09,.065,.48,.10,wood);
+   }
+   // Timber joints, dark pegs, rough doorstep edge. Details remain inside the existing house collision envelope.
+   if(dist<12+quality*2){
+    surfaceMaterial=0;
+    for(const dir of [-1,1]){
+     box(x+dir*w*.45,h-.40,zz+side*.070,.058,.058,.034,'#342b23');
+     box(x+dir*w*.45,2.21,zz+side*.070,.058,.058,.034,'#342b23');
+    }
+    const u=x+(i%2?-.29:.29);
+    surfaceMaterial=13;
+    box(u,.15,zz+side*.171,.40,.12,.19,'#7c634d');
+   }
+  }
+  const X=x+side*(w/2+.075);
+  if((px-X)*side>=-.2){
+   // The gable receives real diagonal timbers, tie-beam and a small attic vent.
+   surfaceMaterial=12;
+   const peak=h+w*.45;
+   const G=x+side*(w/2+.207),p=(u,v)=>[G,v,z+u];
+   for(const k of [-1,1]){
+    poly([p(k*d*.45,h+.08),p(k*d*.39,h+.08),p(k*.08,peak-.27),p(k*.17,peak-.27)],wood);
+   }
+   surfaceMaterial=13;box(G,h+.16,z,.09,.13,d*.92,wood);
+   if(i%2===0){surfaceMaterial=0;box(G+side*.032,h+w*.19,z,.045,.45,.32,'#39332b');surfaceMaterial=12;
+    box(G+side*.06,h+w*.19-.05,z,.12,.07,.45,wood);
+    box(G+side*.062,h+w*.19,z,.075,.45,.054,wood);
+   }
+  }
+ }
+ surfaceMaterial=0;
+}
+
+// Fictional dialogues for the educational model town around 1400.
+// The same speaker object follows the actual walking actor, never a separate NPC.
+const walkingWords15=[
+ ['Hinrik','Markthändler','Heute ist der Markt gut besucht.','Wer meine Ware kauft, möchte ein gerechtes Maß.','Am Marktplatz in der Stadtmitte findest du die Aufgabe zu Waren und Maßen.','Vergleiche, was vom Land kommt und was Handwerker verkaufen.'],
+ ['Cord','Träger','Der Sack ist schwer. Zum Glück ist die Straße gepflastert.','Ich bringe die Ware zum Händler.','Am Markt kannst du den Handel zwischen Stadt und Land untersuchen.','Die großen grünen Marker zeigen die Pflichtstationen.'],
+ ['Jost','Bote','Ich muss noch rechtzeitig durch das Tor.','Ein Bote muss viele Wege kennen.','Untersuche das Stadttor an der Brücke. Dort geht es um Gründungsrechte.','Die Brücke verbindet unsere Stadt mit den Höfen, dem Kloster und der Burg.'],
+ ['Alheit','Kundin','Ich hoffe, das Getreide reicht bis zum nächsten Markt.','An manchen Ständen kann man handeln.','Suche die Marktstände nahe der Stadtmitte. Achte auf Maße und Gewichte.','Die Schreibaufgabe will Beispiele für den Austausch zwischen Stadt und Land.'],
+ ['Merten','Geselle','Für meine Arbeit brauche ich gutes Werkzeug.','Eine eigene Werkstatt ist nicht für jeden Gesellen erreichbar.','Westlich der Stadtmitte liegt die Station Werkstatt und Zunft.','Achte beim Lesen auf den Unterschied zwischen Lehrling, Geselle und Meister.'],
+ ['Gesche','Händlerin','Aus dem Umland kommen neue Lebensmittel.','Auf dem Markt treffe ich Leute aus vielen Orten.','Wenn du von der Stadt über die Brücke gehst, findest du links den Bauernhof.','Überlege am Markt, was Bauern und städtische Handwerker voneinander brauchen.'],
+ ['Bernd','Fuhrknecht','In den engen Gassen muss ich aufpassen.','Auf nassem Boden werden meine Schuhe ganz schmutzig.','In den Nebenstraßen kannst du sehen, wie sich Erde und Pflaster unterscheiden.','Die offene Rinne führt schmutziges Wasser ab. Schau auch auf die Pfützen.'],
+ ['Willem','Stadtbewohner','Die Mauer schützt uns, aber das Tor wird bewacht.','Immerzu laufen Händler durch die Gassen.','Am Stadttor erfährst du, warum eine Stadt am Handelsweg wachsen konnte.','Der Marktplatz und die Brücke sind wichtige Orientierungspunkte.'],
+ ['Else','Korbverkäuferin','Meine Körbe habe ich heute selbst zum Markt getragen.','Ich hoffe, meine Waren finden Käufer.','Bei den Marktständen findest du eine Lernstation.','Schau auf die unterschiedlichen Waren der Stände. Das hilft dir bei der Aufgabe.'],
+ ['Hermann','Handwerker','Das Holz für meine Werkstatt muss trocken bleiben.','Die Arbeit eines Lehrlings will angeleitet werden.','Die Station zu Werkstatt und Zunft liegt westlich des Marktes.','Lies nach, welche Regeln eine Zunft für einen Handwerksberuf festlegen konnte.'],
+ ['Anna','Stadtbewohnerin','Heute ist in den Gassen viel los.','Nicht jeder Einwohner darf im Rat mitbestimmen.','Das Rathaus liegt östlich der Stadtmitte. Dort geht es um Bürgerrechte.','Vergleiche die Rechte der Menschen. Wohnen in der Stadt bedeutet nicht automatisch Bürgerrecht.'],
+ ['Heinrich','Kaufmann','Der Markt bringt viele Menschen in die Stadt.','Ich hoffe, niemand betrügt mich beim Abwiegen.','Untersuche am Stadttor die Urkunde über den Markt.','Am Rathaus kannst du herausfinden, wer an städtischen Entscheidungen beteiligt war.'],
+ ['Margarete','Marktkundin','Heute nehme ich Eier vom Markt mit.','Der Weg nach Hause führt durch die schmale Gasse.','Bei der Brücke beginnt der Weg zum Bauernhof und zum Kloster.','Die kleine Lichtkugel zur Kindheit zeigt eine freiwillige Entdeckung.']
+];
+const standingWords15=[
+ ['Grete','Marktverkäuferin','Frische Ware vom Land! Wer braucht noch etwas?','Heute kommen viele Bauern in die Stadt.','Die Station Marktplatz steht mitten zwischen den Ständen.','Überlege, warum ein gemeinsames Maß beim Einkaufen nützlich ist.'],
+ ['Elsabe','Händlerin','Meine Lebensmittel dürfen nicht verderben.','Am Markt sind die Wege besonders belebt.','Schau dir am Marktplatz an, welche Waren die Bauern liefern.','Nicht alle Waren entstehen auf dem Land. Suche auch Handwerksprodukte.'],
+ ['Konrad','Schmied','Der Lehrling muss noch viel üben.','Ein gutes Werkzeug entsteht nicht von selbst.','Gleich bei der Werkstatt ist der Marker zu den Zünften.','Ordne die drei Begriffe nach der Ausbildung: Lehrling, Geselle, Meister.'],
+ ['Mechthild','Stadtbewohnerin','Im Rat werden wichtige Dinge entschieden.','Nicht jede Familie hat dieselben Rechte.','Hier beim Rathaus kannst du die Station zur Bürgerschaft öffnen.','Prüfe, ob wirklich alle Bewohner dieselben Rechte hatten.'],
+ ['Brun','Stadtbewohner','Die Gassen sind heute noch feucht.','Vor dem Haus muss ich den Unrat aufräumen.','Zum Markt kommst du über die gepflasterte Hauptstraße in die Mitte.','Die Straße neben dir zeigt, wie unterschiedlich der Boden einer Stadt sein kann.'],
+ ['Mette','Stadtbewohnerin','Ein Dach über dem Kopf und genug Brot – das ist viel wert.','Die Handwerkerfamilien arbeiten schon seit dem Morgen.','Der Marktplatz liegt nahe der Stadtmitte.','Westlich vom Markt findest du die Aufgabe zu den Handwerkern.'],
+ ['Hilde','Stadtbewohnerin','Gleich hole ich Wasser für den Haushalt.','Die Rinnen sind nach dem Regen voll.','Vergleiche eine gepflasterte Straße mit einer ungepflasterten Gasse.','Gehe für die Hauptstationen zu den großen Markern.'],
+ ['Diederik','Händler','Mein Handel bringt mich auch in andere Orte.','Ein sicherer Flussübergang ist für mich wichtig.','Das Stadttor an der Brücke zeigt dir, weshalb die Lage beim Handel wichtig war.','Hinter der Brücke kannst du Kloster und Bauernhof erkunden.'],
+ ['Wulf','Geselle','Ich arbeite in der Werkstatt eines Meisters.','Heute muss ich Werkzeug und Holz hinübertragen.','Westlich der Stadtmitte findest du die Lernstation Werkstatt und Zunft.','Überlege, warum Zunftregeln auch den Aufstieg erschweren konnten.'],
+ ['Ida','Stadtbewohnerin','Die Kinder spielen nahe dem Markt.','Viele Kinder helfen auch zu Hause bei der Arbeit.','Die kleine Lichtkugel bei den Kindern zeigt eine Zusatzstation zur Kindheit.','Vergleiche bei der Aufgabe die Tätigkeiten von Kindern früher und heute.']
+];
+const childrenWords15=[
+ ['Jakob','Kind','Wir haben einen Ball aus Stoff!','Ich helfe meiner Familie, wenn Arbeit ansteht.','Bei der Lichtkugel kannst du etwas über den Alltag von Kindern erfahren.','Vergleiche unser Spiel mit deinen Freizeitbeschäftigungen.'],
+ ['Lene','Kind','Komm, jetzt werfe ich den Ball!','Nach dem Spielen muss ich wieder helfen.','Die Aufgabe zur Kindheit liegt hier ganz in der Nähe.','Nicht jedes Kind hatte dieselben Möglichkeiten. Achte auf Stadt und Land.']
+];
+function makeSpeaker15(data,actor,opts={}){
+ const [n,role,a,b,t1,t2]=data;
+ return {n,role,voices:[a,b],tips:[t1,t2],actor,kind:'talk',medieval15:true,...opts,
+  get x(){return actor.x},get z(){return actor.z},get height(){return opts.child?1.67:2.44}};
+}
+const walkingSpeakers15=lanes558.filter(p=>p.job).map((p,i)=>makeSpeaker15(walkingWords15[i],p,{walking:true}));
+const standingSpeakers15=locals13.map(([x,z],i)=>makeSpeaker15(standingWords15[i],{x,z,yaw:0,turnTime:-1},{standing:true}));
+const childSpeakers15=play13.map((p,i)=>makeSpeaker15(childrenWords15[i],p,{child:true}));
+const speakers15=[...walkingSpeakers15,...standingSpeakers15,...childSpeakers15];
+function medievalOut15(){return medieval&&!hall&&!castleInside&&!discoveryInside&&!examMode&&!introActive&&!worldFinale;}
+function medievalConversation15(){
+ if(!medievalOut15()||!conversation?.speaker?.medieval15)return null;
+ const s=conversation.speaker;
+ if(conversation.until<=sceneTime||Math.hypot(s.x-px,s.z-pz)>4.4){conversation=null;return null;}
+ return s;
+}
+function standingTurn15(i){
+ const s=standingSpeakers15[i],p=s.actor;
+ const target=medievalConversation15()===s?Math.atan2(px-p.x,pz-p.z):0;
+ const dt=Math.max(0,Math.min(.075,sceneTime-p.turnTime));
+ p.turnTime=sceneTime;angle13(p,target,dt);
+ return p.yaw;
+}
+// Ray against the footprints of houses and the wall segments. This prevents
+// selecting or displaying dialogue for someone on the other side of a wall.
+function segmentHits15(x,z,X,Z,a,b,w,d){
+ let lo=.025,hi=.975;
+ for(const [start,delta,min,max] of [[x,X-x,a-w/2,a+w/2],[z,Z-z,b-d/2,b+d/2]]){
+  if(Math.abs(delta)<.00001){if(start<min||start>max)return false;continue;}
+  let first=(min-start)/delta,last=(max-start)/delta;if(first>last)[first,last]=[last,first];
+  lo=Math.max(lo,first);hi=Math.min(hi,last);
+  if(lo>=hi)return false;
+ }
+ return true;
+}
+function speakerVisible15(s,x=px,z=pz){
+ const X=s.x,Z=s.z;
+ if(!Number.isFinite(X)||!Number.isFinite(Z))return false;
+ if(medievalHouses.some(([a,b,w,d])=>segmentHits15(x,z,X,Z,a,b,w-.03,d-.03)))return false;
+ const {halfWidth,south,north}=medievalWallsAt;
+ for(const v of [south,north])for(const side of [-1,1])
+  if(segmentHits15(x,z,X,Z,side*(halfWidth+2.15)/2,v,halfWidth-2.15,.85))return false;
+ for(const side of [-1,1])for(const [a,b] of [[south,-7.15],[-2.85,north]])
+  if(segmentHits15(x,z,X,Z,side*halfWidth,(a+b)/2,.85,b-a))return false;
+ return true;
+}
+function medievalSpeakers15(){
+ if(!medievalOut15())return [];
+ return speakers15.filter(s=>Math.hypot(s.x-px,s.z-pz)<16&&speakerVisible15(s));
+}
+function nearMedievalTalk15(){
+ const active=medievalConversation15();
+ const available=medievalSpeakers15().filter(s=>Math.hypot(s.x-px,s.z-pz)<3.2);
+ if(active&&available.includes(active))return active;
+ return available.sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))[0];
+}
+function talkMedieval15(s){
+ if(!medievalOut15()||!O.hidden||!s?.medieval15||Math.hypot(s.x-px,s.z-pz)>=3.2||!speakerVisible15(s))return;
+ talkTo(s);
+ conversation.until=sceneTime+9;
+}
+function medievalChat15(){
+ if(!medievalOut15()||!O.hidden||menuOrbit)return;
+ const active=medievalConversation15();
+ const people=medievalSpeakers15();
+ const visible=(s,lim=15)=>{
+  if(Math.hypot(s.x-px,s.z-pz)>lim)return false;
+  const [u,v,d]=project(s.x,s.height,s.z);
+  return d>1&&u>10&&u<W-10&&v>12&&v<H-12;
+ };
+ if(active){
+  if(visible(active)&&speakerVisible15(active))streetLabel(active.x,active.height,active.z,active.n+' · Tipp: '+active.tips[active.tip],15,true);
+  return;
+ }
+ // Only one ambient voice at a time, with individual staggered rhythms.
+ const talking=people.filter(s=>{
+  const i=speakers15.indexOf(s),t=sceneTime+i*5.73;
+  return visible(s,12)&&t%20<5.2;
+ }).sort((a,b)=>Math.hypot(a.x-px,a.z-pz)-Math.hypot(b.x-px,b.z-pz))[0];
+ if(talking){
+  const i=speakers15.indexOf(talking),k=Math.floor((sceneTime+i*5.73)/20)%talking.voices.length;
+  streetLabel(talking.x,talking.height,talking.z,talking.n+': '+talking.voices[k],12,true);
+ }else{
+  const nearby=nearMedievalTalk15();
+  if(nearby&&visible(nearby,3.2))streetLabel(nearby.x,nearby.height,nearby.z,nearby.n+' · '+nearby.role,4);
+ }
 }

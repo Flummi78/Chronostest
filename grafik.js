@@ -162,7 +162,7 @@ void main(){
       gl_FragColor=vec4(mix(lightColor,fog,smoothstep(27.,76.,depth)*.62),1.);
       return;
     }
-    if(surface>10.5&&surface<18.5){
+    if(surface>10.5&&surface<19.5){
       CITYP vec2 uv14=n.y>.58 ? townPos.xz :
         (n.x>n.z ? vec2(townPos.z,townPos.y) : townPos.xy);
       float near14=1.-smoothstep(4.,15.+hallQuality*4.,depth);
@@ -228,7 +228,7 @@ void main(){
         lightColor=mix(stone,mortar,joint*.78);
         float wet=smoothstep(.47,.78,cityNoise(uv14*.78));
         lightColor=mix(lightColor,lightColor*.77+vec3(.035,.047,.045),wet*.68);
-      }else{
+      }else if(surface<18.5){
         // Laid roof tiles, weathered individually with fine overlap shadows.
         vec2 st=uv14*vec2(4.5,3.4);
         st.x+=floor(st.y)*.5;
@@ -237,6 +237,23 @@ void main(){
         float seam=1.-smoothstep(.01,.08,min(f.x,1.-f.x));
         float rib=sin(f.x*3.14159);
         lightColor*=.83+.24*cityHash(floor(st))+.10*rib-.20*overlap-.12*seam+.10*grit+.12*fine;
+      }else{
+        // Rough squared stone, staggered variable-width courses, recessed mortar.
+        CITYP vec2 st=uv14*vec2(2.05,3.35);
+        st+=vec2(cityNoise(uv14*2.1),cityNoise(uv14*2.6+7.))* .13;
+        CITYP float row=floor(st.y);
+        st.x+=row*.50+cityHash(vec2(row,3.4))*.45;
+        CITYP vec2 cell=floor(st);
+        vec2 f=abs(fract(st)-.5);
+        float edge=max(f.x,f.y);
+        float joint=smoothstep(.444,.497,edge+.028*grit);
+        float block=cityHash(cell);
+        float grain=cityNoise(uv14*19.)-.5;
+        float lip=smoothstep(.34,.44,edge)*(1.-joint);
+        float damp=(1.-smoothstep(.20,1.42+weather*.48,townPos.y))*smoothstep(.28,.65,cityNoise(uv14*.95));
+        vec3 stone=lightColor*(.82+.30*block+.14*grit+.15*fine+.11*grain-.14*lip-.19*damp);
+        stone+=vec3(.060,.023,-.026)*(weather-.5);
+        lightColor=mix(stone,vec3(.31,.28,.24)*(.9+.16*weather),joint*.83);
       }
     }
     float nearDetail=(1.-smoothstep(20.,51.,depth))*detail;

@@ -1,0 +1,26 @@
+CHRONOS · Version 5.5.15 — 27. Dezember 2026
+Update für eine bestehende vollständige Installation von 5.5.14
+
+Installation: ZIP entpacken und die fünf gleichnamigen Spieldateien im
+CHRONOS-Projektordner ersetzen. Alle übrigen Dateien und assets unverändert
+lassen. Bei GitHub Pages die fünf Dateien an ihren ursprünglichen Orten im
+Repository ersetzen; nach Abschluss des Deployments die Seite neu laden.
+
+Änderungen
+- Vier unmittelbar vor der Stadt liegende Häuser verwenden nun die neuen
+  Stadtmaterialien auch in größerer Entfernung.
+- Mehr Fachwerkdetails, Giebel, Schornsteine und Holzdetails an Fassaden.
+- Strukturierte Steinmauern und zusätzliche Details an den offenen Stadttoren.
+- Die bisherige Gestaltung von Straßen, Schmutz, Hof und Landschaft bleibt.
+- 25 Stadtbewohner mit individuellen Rollen, je zwei wechselnden spontanen
+  Aussagen und zwei Tipps zu Orientierung oder Lernstationen.
+- Beim Ansprechen bleiben Bewohner kurz stehen, wenden sich dem Spieler zu
+  und setzen danach ihre vorherige Aktivität fort.
+- Lernstationen haben weiterhin Vorrang; eine zusätzliche Schaltfläche
+  erlaubt Gespräche neben einer erreichbaren Station. Gespräche zählen nicht
+  als Pflicht-Lernstationen. Weimar bleibt unverändert.
+
+Prüfung: JavaScript-Syntax; WebGL-Shader in GLES2 kompiliert/gelinkt;
+fünf Stadtansichten gerendert; simulierte Interaktion mit allen 25 Figuren,
+Tippwechsel, Stationserreichbarkeit, Figurbewegung, Weltenwechsel, drei
+Qualitätsstufen. Kein Test auf einem physischen iPad oder in Safari.
